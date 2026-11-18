@@ -410,5 +410,14 @@
     "seviyeAdi": "{{seviye}}. seviye",
     "esikYok": "Eşik yok",
     "esikUstu": "{{tutar}} ve üstü"
+  },
+  "masaustu": {
+    "matrisAciklama": "Her satır bir kural bloğudur. Her sütun bir ortak türüdür. Onay işareti, blok o türe uygulanır demektir.",
+    "sutunBlok": "Kural bloğu",
+    "sutunDurum": "Durum",
+    "surumSatiri": "Geçerli sürüm",
+    "turTablosuBaslik": "Türlerin bilgileri",
+    "karsilastirmaAciklama": "İki tür seçin. Her türün blokları kendi sütununda yan yana görünür.",
+    "vergi": "Vergi"
   }
 }
