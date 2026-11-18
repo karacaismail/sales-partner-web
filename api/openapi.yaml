@@ -132,6 +132,8 @@ paths:
     $ref: ./paths/kurallar.yaml#/kural_seti
   /kural-bloklari:
     $ref: ./paths/kurallar.yaml#/kural_bloklari
+  /kural-matrisi:
+    $ref: ./paths/kurallar.yaml#/kural_matrisi
   /senaryolar:
     $ref: ./paths/senaryolar.yaml#/senaryolar
   /senaryolar/{no}:
@@ -367,6 +369,16 @@ components:
       $ref: ./schemas/kurallar.yaml#/KuralBloguTanimi
     KuralBloguKatalogu:
       $ref: ./schemas/kurallar.yaml#/KuralBloguKatalogu
+    Kademe:
+      $ref: ./schemas/kurallar.yaml#/Kademe
+    KademeTablosu:
+      $ref: ./schemas/kurallar.yaml#/KademeTablosu
+    KuralMatrisiHucresi:
+      $ref: ./schemas/kurallar.yaml#/KuralMatrisiHucresi
+    KuralMatrisiTuru:
+      $ref: ./schemas/kurallar.yaml#/KuralMatrisiTuru
+    KuralMatrisi:
+      $ref: ./schemas/kurallar.yaml#/KuralMatrisi
     SenaryoSatiri:
       $ref: ./schemas/senaryolar.yaml#/SenaryoSatiri
     Senaryo:

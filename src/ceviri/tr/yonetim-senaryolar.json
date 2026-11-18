@@ -82,5 +82,40 @@
   },
   "notlar": {
     "baslik": "Notlar"
+  },
+  "telefon": {
+    "turEtiketi": "Tür: {{tur}}",
+    "yon": {
+      "fazla": "Artar",
+      "az": "Azalır",
+      "ayni": "Değişmez"
+    },
+    "gorunum": {
+      "etiket": "Hangi tutarı görmek istiyorsunuz?",
+      "simdiki": "Şimdiki",
+      "taslak": "Taslak",
+      "fark": "Fark"
+    },
+    "gorunumAciklamasi": {
+      "simdiki": "Kartlar şimdiki kuralla ödenen tutarı gösterir.",
+      "taslak": "Kartlar taslakla ödenecek tutarı gösterir.",
+      "fark": "Kartlar taslağın tutarı ne kadar değiştirdiğini gösterir."
+    },
+    "tur": {
+      "simdiki": "Şimdiki kuralla {{tutar}} ödenir.",
+      "taslak": "Taslakla {{tutar}} ödenirdi.",
+      "fazla": "Taslak bu türe {{tutar}} daha fazla ödetir.",
+      "az": "Taslak bu türe {{tutar}} daha az ödetir.",
+      "ayni": "Bu türün tutarı değişmez."
+    },
+    "sirketBasligi": "Bütün türler",
+    "grafik": {
+      "baslik": "Türlere göre fark",
+      "ozet": "Grafik her türün farkını gösterir. Çubuk sağa uzarsa taslak daha fazla ödetir. Çubuk sola uzarsa taslak daha az ödetir.",
+      "seri": "Fark"
+    },
+    "ayrintiBasligi": "Ayrıntılar",
+    "aylarSonOnIki": "Listede son 12 ay görünür.",
+    "aylarHepsi": "Listede bütün aylar görünür."
   }
 }

@@ -630,12 +630,94 @@ export function yayinEngeli(kural: KuralKaydi, rol: Rol): string | null {
   return null;
 }
 
+// ---------------------------------------------------------------------------
+// Kota seviyeleri ve blok tablosu
+// ---------------------------------------------------------------------------
+
+const KADEME_BASLIGI: Record<Katki, string> = {
+  kapatir: 'Satışı kapatanın seviyeleri',
+  tanistir: 'Tanıştıranın seviyeleri',
+};
+
+const UYGULAMA_CUMLESI: Record<string, string> = {
+  tum_ciroya: 'Ulaşılan oran ayın bütün cirosuna uygulanır.',
+  dilim_bazinda: 'Her seviyenin oranı yalnız kendi dilimine uygulanır.',
+};
+
+/**
+ * Kota bloğunun ayarlarından seviye tablolarını yazar.
+ * İlk oran eşik altındaki orandır. Bu yüzden ilk seviyenin eşiği sıfırdır.
+ * Ayarlar şemaya uymuyorsa o katkının tablosu yazılmaz.
+ */
+export function kademeTablolari(
+  bloklar: readonly Blok[],
+  katkilar?: readonly Katki[],
+): Sema<'KademeTablosu'>[] {
+  const kota = bloklar.find((b) => b.tur === 'kota');
+  if (!kota) return [];
+  const a = kota.ayarlar;
+  const aciklama =
+    (typeof a.uygulama === 'string' ? UYGULAMA_CUMLESI[a.uygulama] : undefined) ??
+    UYGULAMA_CUMLESI.tum_ciroya ??
+    '';
+  const tablolar: Sema<'KademeTablosu'>[] = [];
+  for (const k of katkiAnahtarlari(a, katkilar)) {
+    const seviye = a[k];
+    if (!nesneMi(seviye)) continue;
+    const esikler: unknown = seviye.esikler;
+    const oranlar: unknown = seviye.oranlar;
+    if (!Array.isArray(esikler) || !esikler.every(sayiMi) || !oranListesiMi(oranlar)) continue;
+    if (oranlar.length !== esikler.length + 1) continue;
+    const sinirlar: number[] = [0, ...(esikler as number[])];
+    tablolar.push({
+      katki: k,
+      baslik: KADEME_BASLIGI[k],
+      aciklama,
+      satirlar: oranlar.map((oran, i) => ({ seviye: i + 1, esik: sinirlar[i] ?? 0, oran })),
+    });
+  }
+  return tablolar;
+}
+
+/** Türün geçerli kuralı: yürürlükteki sürüm, yoksa en yeni sürüm. */
+function gecerliKural(proje: Proje, tur: string): KuralKaydi | undefined {
+  const turKurallari = kuralDurumu()
+    .kurallar.filter((k) => k.proje === proje && k.tur === tur)
+    .sort((x, y) => y.surum - x.surum);
+  return turKurallari.find((k) => k.durum === 'yururlukte') ?? turKurallari[0];
+}
+
+/** Bütün türlerin geçerli kurallarında hangi blokların olduğunu yazar. */
+export function kuralMatrisi(proje: Proje): Sema<'KuralMatrisi'> {
+  const katalog = blokKatalogu();
+  return {
+    bloklar: katalog.map((b) => ({ tur: b.tur, ad: b.ad, gorev: b.gorev })),
+    turler: kuralDurumu().turler.map((tur) => {
+      const kural = gecerliKural(proje, tur.kod);
+      const bloklar = kural?.bloklar ?? [];
+      return {
+        kod: tur.kod,
+        ad: tur.ad,
+        surum: kural?.surum ?? null,
+        surum_durumu: kural?.durum ?? null,
+        bloklar: katalog.map((b) => {
+          const blok = bloklar.find((x) => x.tur === b.tur);
+          return { tur: b.tur, uygulanir: blok !== undefined, aciklama: blok?.aciklama ?? null };
+        }),
+        kademeler: kademeTablolari(bloklar, tur.katkilar),
+      };
+    }),
+  };
+}
+
 /** Sözleşmedeki kural sürümü. Rol, düzenleme iznini ve yayın engelini belirler. */
 export function kuralGorunumu(kural: KuralKaydi, rol: Rol): Sema<'KuralSeti'> {
   const { proje: _proje, ...geri } = kopya(kural);
   void _proje;
+  const katkilar = kuralDurumu().turler.find((t) => t.kod === kural.tur)?.katkilar;
   return {
     ...geri,
+    kademeler: kademeTablolari(geri.bloklar, katkilar),
     bloklar: geri.bloklar.map((b) => ({ ...b, ayar_semasi: blokSemasi(b.tur) ?? b.ayar_semasi })),
     duzenleyebilir: rol === 'sahip' && kural.durum === 'taslak',
     yayin_engeli: yayinEngeli(kural, rol),
@@ -1020,6 +1102,12 @@ export const kurallarIsleyicileri: HttpHandler[] = [
     // Yürürlük tarihi her zaman bugünden sonradır. Sürüm o güne kadar onaylı kalır.
     kural.durum = 'onayli';
     return yanit(kuralGorunumu(kural, b.rol) satisfies Sema<'KuralSeti'>);
+  }),
+
+  http.get(`${API}/kural-matrisi`, () => {
+    const b = personelBaglami();
+    if (b instanceof HttpResponse) return b;
+    return yanit(kuralMatrisi(b.proje) satisfies Sema<'KuralMatrisi'>);
   }),
 
   http.get(`${API}/kural-bloklari`, () => {

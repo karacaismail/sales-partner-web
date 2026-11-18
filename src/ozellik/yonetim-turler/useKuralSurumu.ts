@@ -40,6 +40,7 @@ import {
   useTaslakKaydet,
   useTur,
   useYeniTaslakAc,
+  type KademeTablosu,
   type KuralSeti,
   type OrtakTuruAyrintisi,
 } from './sorgular';
@@ -122,6 +123,8 @@ export interface KuralSurumuGorunumu {
   durum: EkranDurumu;
   surum: SurumOzeti | null;
   bloklar: BlokGorunumu[];
+  /** Kota bloğunun seviye tabloları. Sunucu yazar. Kota yoksa boştur. */
+  kademeler: KademeTablosu[];
   duzenlenebilir: boolean;
   saltOkunurNedeni: SaltOkunurNedeni | null;
   anaEylem: KuralAnaEylemi | null;
@@ -261,6 +264,7 @@ export function useKuralSurumu({
     durum,
     surum: surumOzeti,
     bloklar,
+    kademeler: kural?.kademeler ?? [],
     duzenlenebilir,
     saltOkunurNedeni,
     anaEylem: kural ? kuralAnaEylemi(kural, turVerisi) : null,

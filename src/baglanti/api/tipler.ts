@@ -659,6 +659,28 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/kural-matrisi': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Blok ve tür tablosunu getirir.
+     * @description Her ortak türünün geçerli kural sürümünde hangi blokların olduğunu döner.
+     *     Geçerli sürüm yürürlükteki sürümdür. Yürürlükte sürüm yoksa en yeni sürümdür.
+     *     Kota bloğu olan türlerin seviye tablolarını da döner.
+     */
+    get: operations['kuralMatrisiGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/senaryolar': {
     parameters: {
       query?: never;
@@ -1867,6 +1889,8 @@ export interface components {
       degisiklikler: string[];
       /** @description Kural blokları, çalışma sırasıyla. */
       bloklar: components['schemas']['KuralBlogu'][];
+      /** @description Bu sürümdeki kota bloğunun seviye tabloları. Kota yoksa boştur. */
+      kademeler?: components['schemas']['KademeTablosu'][];
     };
     /** @description Kural setindeki tek blok ve ayarları. */
     KuralBlogu: {
@@ -1895,6 +1919,60 @@ export interface components {
     /** @description Bütün blok türleri. */
     KuralBloguKatalogu: {
       bloklar: components['schemas']['KuralBloguTanimi'][];
+    };
+    /** @description Kota tablosunun bir satırı. Ortak bu ciroya ulaşınca bu oranı alır. */
+    Kademe: {
+      /** @description Seviyenin numarası. İlk seviye eşik altındaki seviyedir. */
+      seviye: number;
+      /** @description Seviyeye geçmek için gereken aylık ciro. İlk seviyede sıfırdır. */
+      esik: components['schemas']['Tutar'];
+      oran: components['schemas']['Oran'];
+    };
+    /** @description Bir katkı türünün kota seviyeleri. Sunucu kota bloğunun ayarlarından yazar. */
+    KademeTablosu: {
+      katki: components['schemas']['Katki'];
+      /** @description Tablonun başlığı, örneğin "Satışı kapatanın seviyeleri". */
+      baslik: string;
+      /** @description Oranın nasıl uygulandığını anlatan yalın cümle. */
+      aciklama: string;
+      /** @description Seviyeler, küçük eşik öncedir. */
+      satirlar: components['schemas']['Kademe'][];
+    };
+    /** @description Bir bloğun bir türdeki durumu. */
+    KuralMatrisiHucresi: {
+      tur: components['schemas']['KuralBloguTuru'];
+      /** @description Blok bu türün geçerli kuralında varsa doğrudur. */
+      uygulanir: boolean;
+      /** @description Bloğun bu türdeki işi, yalın Türkçe. Blok yoksa boştur. */
+      aciklama: string | null;
+    };
+    /** @description Bir türün geçerli kural sürümü ve blokları. */
+    KuralMatrisiTuru: {
+      /** @description Türün kısa adı. */
+      kod: string;
+      /** @description Türün adı. */
+      ad: string;
+      /** @description Geçerli kural sürümünün numarası. Türün sürümü yoksa boştur. */
+      surum: number | null;
+      /** @description Geçerli kural sürümünün durumu. */
+      surum_durumu: components['schemas']['KuralSetiDurumu'] | null;
+      /** @description Katalogdaki her blok için bir hücre. Sıra katalog sırasıdır. */
+      bloklar: components['schemas']['KuralMatrisiHucresi'][];
+      /** @description Kota bloğunun seviye tabloları. Türde kota yoksa boştur. */
+      kademeler: components['schemas']['KademeTablosu'][];
+    };
+    /** @description Hangi kural bloğunun hangi ortak türüne uygulandığını gösteren tablo. */
+    KuralMatrisi: {
+      /** @description Blok kataloğu. Satırların sırası budur. */
+      bloklar: {
+        tur: components['schemas']['KuralBloguTuru'];
+        /** @description Bloğun adı. */
+        ad: string;
+        /** @description Bloğun görevi. */
+        gorev: string;
+      }[];
+      /** @description Bütün ortak türleri. */
+      turler: components['schemas']['KuralMatrisiTuru'][];
     };
     /** @description Senaryonun bir satırı. Eski ve yeni kuralla tutar yan yana durur. */
     SenaryoSatiri: {
@@ -3668,6 +3746,30 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['KuralBloguKatalogu'];
+        };
+      };
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  kuralMatrisiGetir: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['KuralMatrisi'];
         };
       };
       401: components['responses']['Yetkisiz'];

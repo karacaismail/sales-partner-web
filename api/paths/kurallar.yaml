@@ -228,3 +228,28 @@ kural_bloklari:
         $ref: '../openapi.yaml#/components/responses/Yasak'
       '404':
         $ref: '../openapi.yaml#/components/responses/Bulunamadi'
+kural_matrisi:
+  get:
+    operationId: kuralMatrisiGetir
+    tags: [kurallar]
+    summary: Blok ve tür tablosunu getirir.
+    description: |
+      Her ortak türünün geçerli kural sürümünde hangi blokların olduğunu döner.
+      Geçerli sürüm yürürlükteki sürümdür. Yürürlükte sürüm yoksa en yeni sürümdür.
+      Kota bloğu olan türlerin seviye tablolarını da döner.
+    responses:
+      '200':
+        description: Başarılı yanıt.
+        headers:
+          X-Ornek-Veri:
+            $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+        content:
+          application/json:
+            schema:
+              $ref: '../openapi.yaml#/components/schemas/KuralMatrisi'
+      '401':
+        $ref: '../openapi.yaml#/components/responses/Yetkisiz'
+      '403':
+        $ref: '../openapi.yaml#/components/responses/Yasak'
+      '404':
+        $ref: '../openapi.yaml#/components/responses/Bulunamadi'

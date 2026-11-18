@@ -17,6 +17,15 @@ export type KuralBloguTanimi = Sema<'KuralBloguTanimi'>;
 export type KuralBloguTuru = Sema<'KuralBloguTuru'>;
 export type Senaryo = Sema<'Senaryo'>;
 export type VergiProfili = Sema<'VergiProfili'>;
+export type KuralMatrisi = Sema<'KuralMatrisi'>;
+export type KuralMatrisiTuru = Sema<'KuralMatrisiTuru'>;
+export type KademeTablosu = Sema<'KademeTablosu'>;
+
+/**
+ * Blok ve tür tablosunun sorgu anahtarı.
+ * Anahtar bu özelliğe aittir. Kural değişince aşağıdaki kancalar tabloyu tazeler.
+ */
+export const KURAL_MATRISI_ANAHTARI = ['kural-matrisi'] as const;
 
 /** Yeni tür isteğinin gövdesi. */
 export type YeniTurIstegi = operations['turEkle']['requestBody']['content']['application/json'];
@@ -55,6 +64,14 @@ export function useKuralSeti(tur: string, surum: number) {
   });
 }
 
+/** Her türün geçerli kuralında hangi blokların olduğunu getirir. */
+export function useKuralMatrisi() {
+  return useQuery({
+    queryKey: KURAL_MATRISI_ANAHTARI,
+    queryFn: async () => veri(await api.GET('/kural-matrisi')),
+  });
+}
+
 export function useKuralBloklari() {
   return useQuery({
     queryKey: sorguAnahtari.kuralBloklari(),
@@ -79,6 +96,7 @@ export function useTurEkle() {
     onSuccess: async (sonuc) => {
       istemci.setQueryData(sorguAnahtari.tur(sonuc.tur.kod), sonuc);
       await istemci.invalidateQueries({ queryKey: sorguAnahtari.turler() });
+      await istemci.invalidateQueries({ queryKey: KURAL_MATRISI_ANAHTARI, exact: true });
     },
   });
 }
@@ -90,6 +108,7 @@ function useKuralOnbellegi() {
     istemci.setQueryData(sorguAnahtari.kuralSeti(sonuc.tur, sonuc.surum), sonuc);
     await istemci.invalidateQueries({ queryKey: sorguAnahtari.tur(sonuc.tur), exact: true });
     await istemci.invalidateQueries({ queryKey: sorguAnahtari.turler(), exact: true });
+    await istemci.invalidateQueries({ queryKey: KURAL_MATRISI_ANAHTARI, exact: true });
   };
 }
 
