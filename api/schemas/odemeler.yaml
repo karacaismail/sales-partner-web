@@ -29,6 +29,35 @@ OdemeTalebi:
       type: string
       description: Ortağın belgesinin durumu.
       enum: [bekleniyor, geldi, gerekmiyor]
+    dokum:
+      type: [object, 'null']
+      description: |
+        Tutarın vergi dökümü. Bütün tutarları sunucu hesaplar.
+        Nakit ödemede gelir. Bordro ve ücretsiz kullanımda boştur.
+        Alan gelmezse ön yüz yalnız `tutar` alanını gösterir.
+      required: [kdv_haric, kdv_orani, kdv, stopaj_orani, stopaj, odenecek]
+      properties:
+        kdv_haric:
+          $ref: '../openapi.yaml#/components/schemas/Tutar'
+        kdv_orani:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+          description: KDV oranı. Belgede KDV yoksa boştur.
+        kdv:
+          type: [number, 'null']
+          description: KDV tutarı. Belgede KDV yoksa boştur.
+        stopaj_orani:
+          type: [number, 'null']
+          minimum: 0
+          maximum: 1
+          description: Stopaj oranı. Muhasebe belirlemediyse boştur.
+        stopaj:
+          type: [number, 'null']
+          description: Kesilen stopaj tutarı. Muhasebe belirlemediyse boştur.
+        odenecek:
+          type: [number, 'null']
+          description: Hesaba yatacak tutar. Stopaj belli değilse boştur.
 OdemeTalebiListesi:
   type: object
   description: Ödeme talepleri. Yeni ay öncedir.

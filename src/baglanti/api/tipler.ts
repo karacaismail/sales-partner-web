@@ -285,7 +285,13 @@ export interface paths {
      */
     get: operations['belgeleriGetir'];
     put?: never;
-    post?: never;
+    /**
+     * Kesilen belgeyi yükler.
+     * @description Ortak kestiği belgeyi yükler. Yalnız belgenin sahibi yükleyebilir.
+     *     Dosya en çok 5 MB olur. Dosya PDF, XML, JPG ya da PNG olur.
+     *     Sunucu belgeyi ödeme talebiyle eşleştirir. Yanıt belgenin yeni durumunu verir.
+     */
+    post: operations['belgeYukle'];
     delete?: never;
     options?: never;
     head?: never;
@@ -1148,6 +1154,24 @@ export interface components {
        * @enum {string}
        */
       belge_durumu: 'bekleniyor' | 'geldi' | 'gerekmiyor';
+      /**
+       * @description Tutarın vergi dökümü. Bütün tutarları sunucu hesaplar.
+       *     Nakit ödemede gelir. Bordro ve ücretsiz kullanımda boştur.
+       *     Alan gelmezse ön yüz yalnız `tutar` alanını gösterir.
+       */
+      dokum?: {
+        kdv_haric: components['schemas']['Tutar'];
+        /** @description KDV oranı. Belgede KDV yoksa boştur. */
+        kdv_orani: number | null;
+        /** @description KDV tutarı. Belgede KDV yoksa boştur. */
+        kdv: number | null;
+        /** @description Stopaj oranı. Muhasebe belirlemediyse boştur. */
+        stopaj_orani: number | null;
+        /** @description Kesilen stopaj tutarı. Muhasebe belirlemediyse boştur. */
+        stopaj: number | null;
+        /** @description Hesaba yatacak tutar. Stopaj belli değilse boştur. */
+        odenecek: number | null;
+      } | null;
     };
     /** @description Ödeme talepleri. Yeni ay öncedir. */
     OdemeTalebiListesi: {
@@ -1159,21 +1183,68 @@ export interface components {
       no: string;
       /** @description Belgenin ait olduğu ödeme talebi. */
       odeme_talebi_no: string;
+      /** @description Belgeyi kesecek ortağın kodu. */
+      ortak_kodu: string;
+      /** @description Belgeyi kesecek ortağın adı. */
+      ortak_adi: string;
       tur: components['schemas']['BelgeTuru'];
       ay: components['schemas']['AyKodu'];
       tutar: components['schemas']['Tutar'];
       /**
-       * @description Belgenin durumu.
+       * @description Belgenin durumu. `kesilmeli` belge bekleniyor demektir.
+       *     `yuklendi` belge geldi ve muhasebe ödemeyle eşleştiriyor demektir.
+       *     `onaylandi` belge ödemeyle eşleşti demektir.
        * @enum {string}
        */
       durum: 'kesilmeli' | 'yuklendi' | 'onaylandi';
       son_tarih: components['schemas']['Tarih'];
-      /** @description Ortağın ne yapacağını anlatan yalın cümle. */
+      /** @description Ortağın ne yapacağını ya da belgenin durumunu anlatan yalın cümle. */
       aciklama: string;
+      /** @description Belgeyi kesmenin sıralı adımları. Her adım fiille biten tek bir iştir. */
+      adimlar: string[];
+      /** @description Belgeye yazılacak tutarlar. Bütün tutarları sunucu hesaplar. */
+      fatura: {
+        kdv_haric: components['schemas']['Tutar'];
+        /** @description KDV oranı. Belgede KDV yoksa boştur. */
+        kdv_orani: number | null;
+        /** @description KDV tutarı. Belgede KDV yoksa boştur. */
+        kdv: number | null;
+        toplam: components['schemas']['Tutar'];
+        /** @description Stopaj oranı. Muhasebe belirlemediyse boştur. */
+        stopaj_orani: number | null;
+        /** @description Stopaj tutarı. Muhasebe belirlemediyse boştur. */
+        stopaj: number | null;
+      };
+      /** @description Belgenin kesileceği şirket. */
+      alici: {
+        /** @description Şirketin tam adı. */
+        unvan: string;
+        /** @description Şirketin vergi dairesi. */
+        vergi_dairesi: string;
+        /** @description Şirketin vergi numarası. */
+        vergi_no: string;
+        /** @description Şirketin açık adresi. */
+        adres: string;
+      };
+      /** @description Yüklenen belgenin bilgisi. Dosyanın içeriği gelmez. Belge yüklenmediyse boştur. */
+      dosya: {
+        /** @description Dosyanın adı. */
+        ad: string;
+        /** @description Dosyanın türü, örneğin `application/pdf`. */
+        tur: string;
+        /** @description Dosyanın bayt cinsinden boyutu. */
+        boyut: number;
+        yuklenme_tarihi: components['schemas']['Tarih'];
+      } | null;
     };
     /** @description Kullanıcının belgeleri. */
     BelgeListesi: {
       belgeler: components['schemas']['Belge'][];
+      /**
+       * @description Ortağın vergi profilindeki belge türü. Yönetim ekibinde boştur.
+       *     `bordro` ise ortak belge kesmez. Prim bordroya eklenir.
+       */
+      ortak_belge_turu: components['schemas']['BelgeTuru'] | null;
     };
     /** @description Kullanıcının kendi bilgileri. Kullanıcı ortaksa ortak bilgileri de gelir. */
     Profil: {
@@ -2050,6 +2121,41 @@ export interface operations {
       401: components['responses']['Yetkisiz'];
       403: components['responses']['Yasak'];
       404: components['responses']['Bulunamadi'];
+    };
+  };
+  belgeYukle: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'multipart/form-data': {
+          /** @description Yüklenen belgenin numarası. */
+          belge_no: string;
+          /** @description Belgenin dosyası. */
+          dosya: string;
+        };
+      };
+    };
+    responses: {
+      /** @description Belge yüklendi. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Belge'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+      409: components['responses']['Cakisma'];
     };
   };
   profilGetir: {

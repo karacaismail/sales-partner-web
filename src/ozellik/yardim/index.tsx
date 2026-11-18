@@ -1,17 +1,32 @@
 import { useTranslation } from 'react-i18next';
-import { BilgiKutusu } from '@/katalog/BilgiKutusu';
+import { CevapBolumu } from '@/katalog/CevapBolumu';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
+import { KisiListesi } from './parcalar/KisiListesi';
+import { SoruListesi } from './parcalar/SoruListesi';
+import { useYardim } from './useYardim';
+import stiller from './YardimSayfasi.module.css';
 
-/** Yer tutucu sayfa. İlgili iş paketi bu dosyayı gerçek ekranla değiştirir. */
+/** Yardım ekranı. Kime sorulacağını, sık soruları ve iletişim yollarını gösterir. */
 export default function YardimSayfasi({ adresKimligi }: { adresKimligi: string }) {
   const { t } = useTranslation();
+  const model = useYardim();
   return (
-    <>
+    <div className={stiller.sayfa}>
       <SayfaBasligi
         baslik={t(`yardim:rotalar.${adresKimligi}.baslik`)}
         aciklama={t(`yardim:rotalar.${adresKimligi}.soru`)}
       />
-      <BilgiKutusu>{t('yardim:yerTutucu.metin')}</BilgiKutusu>
-    </>
+      <CevapBolumu>
+        <p>{model.cevap.ana}</p>
+        <p>{model.cevap.ek}</p>
+      </CevapBolumu>
+      <KisiListesi
+        baslik={model.kisilerBasligi}
+        ornekNotu={model.ornekNotu}
+        ornekAciklama={model.ornekAciklama}
+        kisiler={model.kisiler}
+      />
+      <SoruListesi baslik={model.sorularBasligi} sorular={model.sorular} />
+    </div>
   );
 }
