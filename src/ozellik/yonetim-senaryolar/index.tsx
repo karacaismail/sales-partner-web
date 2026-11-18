@@ -1,17 +1,22 @@
-import { useTranslation } from 'react-i18next';
-import { BilgiKutusu } from '@/katalog/BilgiKutusu';
-import { SayfaBasligi } from '@/katalog/SayfaBasligi';
+import { lazy, Suspense } from 'react';
+import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 
-/** Yer tutucu sayfa. İlgili iş paketi bu dosyayı gerçek ekranla değiştirir. */
+const SenaryolarSayfasi = lazy(() => import('./SenaryolarSayfasi'));
+const SenaryoSayfasi = lazy(() => import('./SenaryoSayfasi'));
+
+/**
+ * Senaryolar özelliği iki adresi çizer:
+ * - `yonetim-senaryolar`: denenen senaryoların listesi,
+ * - `yonetim-senaryo`: bir senaryonun sonucu.
+ */
 export default function YonetimSenaryolarSayfasi({ adresKimligi }: { adresKimligi: string }) {
-  const { t } = useTranslation();
   return (
-    <>
-      <SayfaBasligi
-        baslik={t(`yonetim-senaryolar:rotalar.${adresKimligi}.baslik`)}
-        aciklama={t(`yonetim-senaryolar:rotalar.${adresKimligi}.soru`)}
-      />
-      <BilgiKutusu>{t('yonetim-senaryolar:yerTutucu.metin')}</BilgiKutusu>
-    </>
+    <Suspense fallback={<YukleniyorDurumu />}>
+      {adresKimligi === 'yonetim-senaryo' ? (
+        <SenaryoSayfasi adresKimligi={adresKimligi} />
+      ) : (
+        <SenaryolarSayfasi adresKimligi={adresKimligi} />
+      )}
+    </Suspense>
   );
 }
