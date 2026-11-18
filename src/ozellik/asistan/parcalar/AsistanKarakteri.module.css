@@ -1,0 +1,141 @@
+/*
+ * Asistan karakteri: yuvarlak vurgu dolgusunun içindeki robot yüzü.
+ * Renk yuvadan gelir (currentColor). Yuva rengi --sp-renk-vurgu-ustu-metin tokenıdır.
+ * Varsayılan yüz durağandır. Hareket yalnız az hareket tercihi yoksa açılır.
+ */
+.kok {
+  display: block;
+  inline-size: 1.3em;
+  block-size: 1.3em;
+  overflow: visible;
+  color: inherit;
+}
+
+.cizgi {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.dolgu {
+  fill: currentColor;
+}
+
+.kafa,
+.bakis,
+.gozler,
+.goz {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.kafa {
+  transform-origin: 50% 100%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Baş çok yavaş ve hafifçe sağa sola eğilir. */
+  .kafa {
+    animation: kafaEgilir calc(var(--sp-sure-uzun-acilis) * 31) var(--sp-egri) infinite;
+  }
+
+  /* Gözler ara sıra sola, sonra sağa bakar. Çoğu zaman ortadadır. */
+  .gozler {
+    animation: gozlerBakar calc(var(--sp-sure-uzun-acilis) * 22) var(--sp-egri) infinite;
+  }
+
+  /* Gözler birkaç saniyede bir kırpışır. Süre bakış döngüsüyle çakışmaz. */
+  .goz {
+    animation: gozKirpar calc(var(--sp-sure-uzun-acilis) * 13) var(--sp-egri) infinite;
+  }
+
+  /* Bakış soru kutusuna döner. Gidiş ve dönüş süreleri ayrıdır. */
+  .bakis {
+    transition: transform var(--sp-sure-orta-kapanis) var(--sp-egri);
+  }
+
+  :global(button):is(:hover, :focus-visible) .kok .bakis,
+  .kok[data-bakiyor] .bakis {
+    transition-duration: var(--sp-sure-orta-acilis);
+  }
+
+  :global(button):is(:hover, :focus-visible) .kok[data-bakis='sag'] .bakis,
+  .kok[data-bakiyor][data-bakis='sag'] .bakis {
+    transform: translate(1.6px, 0);
+  }
+
+  :global(button):is(:hover, :focus-visible) .kok[data-bakis='asagi'] .bakis,
+  .kok[data-bakiyor][data-bakis='asagi'] .bakis {
+    transform: translate(0, 1.5px);
+  }
+
+  /* Bakarken gözler gezinmez. Kırpma sürer. */
+  :global(button):is(:hover, :focus-visible) .kok .gozler,
+  .kok[data-bakiyor] .gozler {
+    animation: none;
+  }
+}
+
+@keyframes kafaEgilir {
+  0%,
+  20%,
+  100% {
+    transform: rotate(0deg);
+  }
+
+  32%,
+  44% {
+    transform: rotate(-4deg);
+  }
+
+  56%,
+  70% {
+    transform: rotate(0deg);
+  }
+
+  80%,
+  90% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes gozlerBakar {
+  0%,
+  30%,
+  100% {
+    transform: translate(0, 0);
+  }
+
+  35%,
+  47% {
+    transform: translate(-1.5px, 0);
+  }
+
+  52%,
+  68% {
+    transform: translate(0, 0);
+  }
+
+  73%,
+  85% {
+    transform: translate(1.5px, 0);
+  }
+
+  90% {
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes gozKirpar {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+
+  96% {
+    transform: scaleY(0.1);
+  }
+}

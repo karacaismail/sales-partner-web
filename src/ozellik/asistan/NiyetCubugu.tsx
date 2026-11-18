@@ -7,6 +7,7 @@ import { ORNEK_VERI_ETKIN } from '@/baglanti/api';
 import { useAktifAdres } from '@/uygulama/hooks/useAktifAdres';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { useKisayol } from './model/useKisayol';
+import { AsistanKarakteri } from './parcalar/AsistanKarakteri';
 import stiller from './parcalar/parcalar.module.css';
 
 /** Panel ağırdır. Ant Design X ve X Cards yalnız çekmece ilk açılınca iner. */
@@ -49,7 +50,7 @@ export function NiyetCubugu() {
         onClick={ac}
       >
         <span className={stiller.cubukIkonu} aria-hidden>
-          <RobotOutlined />
+          <AsistanKarakteri bakis="sag" />
         </span>
         <span className={stiller.cubukMetni}>{t('asistan:niyet.acDugmesi')}</span>
         <span className={stiller.kisayollar}>

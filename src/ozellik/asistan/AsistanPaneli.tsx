@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import type { Mesaj, NiyetKipi } from './model/konusmaDeposu';
 import { useNiyetYuzeyi } from './model/useNiyetYuzeyi';
 import { NiyetYuzeyi } from './NiyetYuzeyi';
+import { AsistanKarakteri } from './parcalar/AsistanKarakteri';
 import { AsistanMesaji } from './parcalar/AsistanMesaji';
 import { OrnekAsistanEtiketi } from './parcalar/OrnekAsistanEtiketi';
 import { XSaglayici } from './parcalar/XSaglayici';
@@ -117,7 +118,7 @@ export function AsistanPaneli({
         {vm.mesajlar.length === 0 ? (
           <Welcome
             variant="borderless"
-            icon={<RobotOutlined aria-hidden />}
+            icon={<AsistanKarakteri bakis="asagi" bakiyor={vm.yukleniyor} />}
             // Başlık alanı h4 çizer. Sayfada h1'den sonra h2 gelir. Bu yüzden selam düz metindir.
             description={
               <>
