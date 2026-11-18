@@ -1,0 +1,41 @@
+/* Ayrım zemin tonu, ikon ve sözle yapılır. Renkli kenar çizgisi yasaktır. */
+.kok {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-bosluk-b3);
+  min-width: 0;
+  padding: var(--sp-bosluk-b4);
+  border-radius: var(--sp-yaricap-orta);
+  background: var(--sp-durum-bilgi-zemin);
+  color: var(--sp-durum-bilgi-metin);
+  font-size: var(--sp-yazi-govde);
+  line-height: var(--sp-satir-govde);
+}
+
+.ikon {
+  flex: none;
+  font-size: var(--sp-yazi-baslik3);
+  line-height: var(--sp-satir-govde);
+  color: var(--sp-durum-bilgi-ikon);
+}
+
+.govde {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b1);
+  min-width: 0;
+  overflow-wrap: break-word;
+}
+
+.etiket {
+  font-size: var(--sp-yazi-taban);
+  font-weight: var(--sp-agirlik-kalin);
+}
+
+.baslik {
+  font-weight: var(--sp-agirlik-kalin);
+}
+
+.icerik > * {
+  margin: 0;
+}

@@ -1,0 +1,15 @@
+import type { KatalogTanimi } from '@/katalog/katalog';
+
+export const tanim: KatalogTanimi = {
+  kimlik: 'bos-durum',
+  ad: 'BosDurum',
+  amac: 'Gösterilecek kayıt olmadığını söyler.',
+  ozellikler: {
+    baslik: 'Ne olmadığını söyleyen tam cümle.',
+    aciklama: 'Ne zaman dolacağını ya da ne yapılacağını söyler.',
+    eylem: 'Tek eylem yuvası. Örneğin bir ikincil düğme.',
+  },
+  telefon: 'İkon, başlık ve açıklama alt alta durur.',
+  masaustu: 'Telefonla aynı görünür.',
+  erisilebilirlik: ['Başlık h2 olarak okunur.', 'İkon süstür ve ekran okuyucudan gizlenir.'],
+};

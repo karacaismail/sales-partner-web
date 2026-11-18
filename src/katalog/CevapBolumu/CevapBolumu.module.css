@@ -1,0 +1,43 @@
+/* Köşe yarıçapı serbesttir. Renkli kenar çizgisi yasaktır. */
+.kok {
+  min-width: 0;
+  border-radius: var(--sp-yaricap-buyuk);
+  overflow: hidden;
+}
+
+.ic {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b3);
+  padding: var(--sp-bosluk-b5) var(--sp-sayfa-kenari);
+  background: var(--sp-renk-zemin);
+  color: var(--sp-renk-metin);
+}
+
+.baslik {
+  margin: 0;
+  font-size: var(--sp-yazi-govde);
+  font-weight: var(--sp-agirlik-orta);
+  line-height: var(--sp-satir-govde);
+  color: var(--sp-renk-metin-ikincil);
+}
+
+.cevap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b2);
+  font-size: var(--sp-yazi-buyuk);
+  line-height: var(--sp-satir-govde);
+  overflow-wrap: break-word;
+}
+
+.cevap > :first-child {
+  font-size: var(--sp-yazi-cevap);
+  font-weight: var(--sp-agirlik-kalin);
+  line-height: var(--sp-satir-baslik);
+  color: var(--sp-renk-baslik);
+}
+
+.cevap > * {
+  margin: 0;
+}

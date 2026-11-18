@@ -1,0 +1,32 @@
+{
+  "adimlar": {
+    "durum": {
+      "yapildi": "Yapıldı",
+      "siradaki": "Sıradaki iş",
+      "bekliyor": "Bekliyor"
+    },
+    "adim": "{{sira}}. adım"
+  },
+  "kutu": {
+    "uyari": "Uyarı",
+    "bilgi": "Bilgi"
+  },
+  "hata": {
+    "baslik": "Bu bilgi şu an açılmadı.",
+    "aciklama": "Bir sorun oldu. Biraz sonra yeniden deneyin.",
+    "tekrarDene": "Tekrar deneyin"
+  },
+  "yukleniyor": {
+    "metin": "Yükleniyor"
+  },
+  "durum": {
+    "bekliyor": "Bekliyor",
+    "odendi": "Ödendi",
+    "iptal": "İptal edildi",
+    "taslak": "Taslak",
+    "onayli": "Onaylandı",
+    "acik": "Açık",
+    "kapandi": "Kapandı",
+    "uyari": "Dikkat edin"
+  }
+}
