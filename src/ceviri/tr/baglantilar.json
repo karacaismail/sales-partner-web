@@ -5,7 +5,71 @@
       "soru": "Paylaşacağım bağlantı hangisi?"
     }
   },
-  "yerTutucu": {
-    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
-  }
+  "cevap": {
+    "kendi": "Paylaşacağınız bağlantı aşağıda.",
+    "kendiCok": "Paylaşacağınız {{sayi}} bağlantı aşağıda.",
+    "proje": "Projede {{sayi}} bağlantı var."
+  },
+  "baslik": {
+    "kendi": "Sizin bağlantınız",
+    "ortak": "{{kod}} kodlu ortağın bağlantısı"
+  },
+  "etiket": {
+    "adres": "Bağlantı",
+    "metin": "Hazır paylaşım metni"
+  },
+  "paylasimMetni": "Merhaba. Bu bağlantıdan bize ulaşabilirsiniz: {{adres}}",
+  "gecerlilik": {
+    "gun": "Bu bağlantı {{sayi}} gün geçerlidir.",
+    "ay": "Bu bağlantı {{sayi}} ay geçerlidir."
+  },
+  "sure": {
+    "gun": "{{sayi}} gün",
+    "ay": "{{sayi}} ay"
+  },
+  "tiklama": {
+    "olculmuyor": "Tıklama sayısı henüz ölçülmüyor.",
+    "kendi": "Bağlantınıza {{sayi}} kez tıklandı.",
+    "ortak": "Bu bağlantıya {{sayi}} kez tıklandı."
+  },
+  "tanistirma": {
+    "kendi": "Bu bağlantıyla {{sayi}} müşteri tanıştırdınız.",
+    "kendiYok": "Bu bağlantıyla henüz müşteri tanıştırmadınız.",
+    "ortak": "Bu bağlantıyla {{sayi}} müşteri tanıştırıldı.",
+    "ortakYok": "Bu bağlantıyla henüz müşteri tanıştırılmadı."
+  },
+  "satis": "Bunlardan {{sayi}} müşteri satın aldı.",
+  "olusturma": "Bu bağlantı {{tarih}} oluşturuldu.",
+  "dugme": {
+    "adresKopyala": "Bağlantıyı kopyalayın",
+    "metinKopyala": "Metni kopyalayın",
+    "paylas": "Paylaşın",
+    "dahaFazla": "Daha fazla bağlantı gösterin"
+  },
+  "duyuru": {
+    "adresTamam": "Bağlantı kopyalandı.",
+    "adresHata": "Bağlantı kopyalanamadı. Bağlantıyı seçip elle kopyalayın.",
+    "metinTamam": "Metin kopyalandı.",
+    "metinHata": "Metin kopyalanamadı. Metni seçip elle kopyalayın."
+  },
+  "cerez": {
+    "baslik": "Bağlantı nasıl çalışır?",
+    "tiklamaKendi": "Biri bağlantınıza tıklayınca tarayıcısına küçük bir not kaydedilir.",
+    "tiklamaProje": "Biri bir bağlantıya tıklayınca tarayıcısına küçük bir not kaydedilir.",
+    "terim": "Bu nota çerez denir.",
+    "kendi": "Kişi {{sure}} içinde satın alırsa satış size yazılır.",
+    "proje": "Kişi {{sure}} içinde satın alırsa satış bağlantının sahibine yazılır.",
+    "kendiSuresiz": "Kişi bağlantının geçerlilik süresi içinde satın alırsa satış size yazılır.",
+    "projeSuresiz": "Kişi geçerlilik süresi içinde satın alırsa satış bağlantının sahibine yazılır."
+  },
+  "liste": {
+    "ad": "Bağlantılar",
+    "gorunen": "{{toplam}} bağlantının {{gorunen}} tanesi görünüyor."
+  },
+  "bos": {
+    "kendi": "Henüz bağlantınız yok.",
+    "proje": "Projede henüz bağlantı yok.",
+    "aciklama": "Bağlantı hazır olunca burada görünür."
+  },
+  "yetkiYok": "Bu bilgiyi göremezsiniz."
 }

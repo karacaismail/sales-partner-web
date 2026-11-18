@@ -1,17 +1,19 @@
 import { useTranslation } from 'react-i18next';
-import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
+import { Baglantilar } from './Baglantilar';
+import { useBaglantilar } from './useBaglantilar';
 
-/** Yer tutucu sayfa. İlgili iş paketi bu dosyayı gerçek ekranla değiştirir. */
+/** Ortağın paylaşacağı takip bağlantıları. Personel projenin bütün bağlantılarını görür. */
 export default function BaglantilarSayfasi({ adresKimligi }: { adresKimligi: string }) {
   const { t } = useTranslation();
+  const v = useBaglantilar();
   return (
     <>
       <SayfaBasligi
         baslik={t(`baglantilar:rotalar.${adresKimligi}.baslik`)}
         aciklama={t(`baglantilar:rotalar.${adresKimligi}.soru`)}
       />
-      <BilgiKutusu>{t('baglantilar:yerTutucu.metin')}</BilgiKutusu>
+      <Baglantilar v={v} />
     </>
   );
 }
