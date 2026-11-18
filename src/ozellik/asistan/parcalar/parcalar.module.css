@@ -627,12 +627,13 @@ html[data-klavye='acik'] .kip:has(input:focus) {
   gap: var(--sp-bosluk-b3);
   flex: 1 1 20rem;
   min-inline-size: 0;
-  min-block-size: calc(var(--sp-dokunma-alani) + var(--sp-bosluk-b3));
-  padding-block: var(--sp-bosluk-b1);
-  padding-inline: var(--sp-bosluk-b2);
+  /*
+   * Çubuğun yüksekliği içteki dairenin boyu + iki eşit dolgudur. Dolgu dört yanda aynıdır.
+   * Yarıçap tam haptır. Böylece dış köşe içteki daireyle eş merkezlidir ve kenar pürüzsüzdür.
+   */
+  padding: var(--sp-bosluk-b1);
   border: 1px solid var(--sp-renk-kenar);
-  /* İç içe yarıçap: içteki daire yarıçapı + dolgu. Çubuk bu yüzden hap biçimindedir. */
-  border-radius: calc(var(--sp-kontrol-yuksekligi) / 2 + var(--sp-bosluk-b1));
+  border-radius: var(--sp-yaricap-tam);
   background: var(--sp-renk-yuzey);
   box-shadow: var(--sp-golge-yuzey);
   color: var(--sp-renk-metin-ikincil);
