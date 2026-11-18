@@ -188,7 +188,7 @@ odemeler:
         description: Yalnız bu durumdaki talepler döner.
         schema:
           type: string
-          enum: [bekliyor, onaylandi, odendi]
+          enum: [bekliyor, bekletildi, onaylandi, odendi]
       - name: belge
         in: query
         required: false
@@ -238,6 +238,48 @@ odemeler:
           application/json:
             schema:
               $ref: '../schemas/yonetim.yaml#/TopluOnaySonucu'
+      '400':
+        $ref: '../openapi.yaml#/components/responses/GecersizIstek'
+      '401':
+        $ref: '../openapi.yaml#/components/responses/Yetkisiz'
+      '403':
+        $ref: '../openapi.yaml#/components/responses/Yasak'
+      '404':
+        $ref: '../openapi.yaml#/components/responses/Bulunamadi'
+      '409':
+        $ref: '../openapi.yaml#/components/responses/Cakisma'
+odeme_talebi:
+  patch:
+    operationId: odemeTalebiIslemi
+    tags: [yonetim]
+    summary: Tek ödeme talebini onaylar ya da bekletir.
+    description: >-
+      `onayla` bekleyen ya da bekletilen talebi onaylar. `beklet` bekleyen talebin onayını
+      erteler. Yalnız Sahip rolü yapar. İş talebin seçenekleri arasında değilse 409 döner.
+    security: [{ frappeOturumu: [], csrfBelirteci: [] }]
+    parameters:
+      - name: no
+        in: path
+        required: true
+        description: Talebin numarası.
+        schema:
+          type: string
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../schemas/yonetim.yaml#/TalepIslemiIstegi'
+    responses:
+      '200':
+        description: Talebin yeni hali.
+        headers:
+          X-Ornek-Veri:
+            $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/yonetim.yaml#/YonetimOdemeTalebi'
       '400':
         $ref: '../openapi.yaml#/components/responses/GecersizIstek'
       '401':

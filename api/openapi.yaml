@@ -118,6 +118,8 @@ paths:
     $ref: ./paths/takvim.yaml#/takvim
   /yonetim/odemeler:
     $ref: ./paths/yonetim.yaml#/odemeler
+  /yonetim/odemeler/{no}:
+    $ref: ./paths/yonetim.yaml#/odeme_talebi
   /ortaklar:
     $ref: ./paths/ortaklar.yaml#/ortaklar
   /ortaklar/{kod}:

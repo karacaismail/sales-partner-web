@@ -25,6 +25,10 @@ export interface KararKartVerisi {
   neden: string;
   tutarCumlesi?: string;
   sonTarih?: string;
+  /** Sunucu, kararın son gününün geçtiğini söylüyorsa doğrudur. */
+  gecikti: boolean;
+  /** Sunucunun verdiği para etkisi. Tutar burada hesaplanmaz. */
+  etki?: { tutar: number; cumle: string };
   kartDurumu: 'bekliyor' | 'tamamlandi';
   eylem: KararEylemi;
   baglanti: KararBaglantisi;
@@ -56,10 +60,51 @@ function kartVerisi(k: Karar): KararKartVerisi {
     // Tutarı sunucu hesaplar. Burada yalnız biçimlenip cümleye yerleştirilir.
     tutarCumlesi: k.etki ? k.etki.cumle.replace('{{tutar}}', tutar(k.etki.tutar)) : undefined,
     sonTarih: k.son_tarih ?? undefined,
+    gecikti: k.gecikti,
+    etki: k.etki ?? undefined,
     kartDurumu: k.durum === 'bekliyor' ? 'bekliyor' : 'tamamlandi',
     eylem: eylemBul(k),
     baglanti: baglantiAyir(k.adres),
   };
+}
+
+/** Kuyruğun sekmeleri. Bekleyen sekmesi geciken kararları da gösterir. */
+export const KARAR_SEKMELERI = ['bekleyen', 'geciken', 'tamamlanan'] as const;
+export type KararSekmesi = (typeof KARAR_SEKMELERI)[number];
+
+/** Adresteki `durum` değerini okur. Yanlış ya da boş değer "bekleyen" olur. */
+export function sekmeOku(deger: unknown): KararSekmesi {
+  return (KARAR_SEKMELERI as readonly unknown[]).includes(deger)
+    ? (deger as KararSekmesi)
+    : 'bekleyen';
+}
+
+function sekmedeMi(kart: KararKartVerisi, sekme: KararSekmesi): boolean {
+  switch (sekme) {
+    case 'bekleyen':
+      return kart.kartDurumu === 'bekliyor';
+    case 'geciken':
+      return kart.kartDurumu === 'bekliyor' && kart.gecikti;
+    case 'tamamlanan':
+      return kart.kartDurumu === 'tamamlandi';
+  }
+}
+
+/** Son günü yakın olan önce gelir. Son günü olmayan kararlar sona gider. */
+function sonTariheGore(x: KararKartVerisi, y: KararKartVerisi): number {
+  if (x.sonTarih === y.sonTarih) return 0;
+  if (x.sonTarih === undefined) return 1;
+  if (y.sonTarih === undefined) return -1;
+  return x.sonTarih < y.sonTarih ? -1 : 1;
+}
+
+/** Sekmenin kartlarını son güne göre sıralı verir. Her sekmenin kart sayısını da verir. */
+export function sekmeleriKur(kartlar: KararKartVerisi[], sekme: KararSekmesi) {
+  const sayilar = Object.fromEntries(
+    KARAR_SEKMELERI.map((s) => [s, kartlar.filter((k) => sekmedeMi(k, s)).length]),
+  ) as Record<KararSekmesi, number>;
+  const gorunen = kartlar.filter((k) => sekmedeMi(k, sekme)).sort(sonTariheGore);
+  return { sayilar, gorunen };
 }
 
 /** Kararlar ekranının görünüm modeli. */

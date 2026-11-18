@@ -37,5 +37,46 @@
     "etiket": "Bekleyen kararlar",
     "bekleyenSayisi": "{{count}} karar sizi bekliyor.",
     "baglanti": "Kararları görün"
+  },
+  "telefon": {
+    "sekmeEtiketi": "Hangi kararları görmek istiyorsunuz?",
+    "sekme": {
+      "bekleyen": "Bekleyen",
+      "geciken": "Geciken",
+      "tamamlanan": "Tamamlanan"
+    },
+    "sekmeCumlesi": {
+      "bekleyen": "{{count}} karar sizi bekliyor.",
+      "geciken": "{{count}} kararın son günü geçti.",
+      "tamamlanan": "{{count}} karar tamamlandı."
+    },
+    "bos": {
+      "bekleyen": "Sizi bekleyen karar yok.",
+      "geciken": "Son günü geçen karar yok.",
+      "tamamlanan": "Henüz tamamlanan karar yok.",
+      "aciklama": "Yeni bir karar gelince burada görünür."
+    },
+    "konu": {
+      "odeme_talebi": "Ödeme",
+      "kural_seti": "Kural",
+      "politika": "Politika",
+      "ay_kapanisi": "Ay kapanışı"
+    },
+    "durum": {
+      "bekliyor": "Bekliyor",
+      "gecikti": "Gecikti",
+      "onaylandi": "Onaylandı",
+      "reddedildi": "Reddedildi"
+    },
+    "nedenBasligi": "Neden bekliyor?",
+    "sonGun": "Bu kararı en geç <tarih>{{tarih}}</tarih> verin.",
+    "gecikmeBasligi": "Gecikti",
+    "gecikmeCumlesi": "Son gün <tarih>{{tarih}}</tarih> idi. Bu kararı ilk fırsatta verin.",
+    "kararVerin": "Karar verin",
+    "cekmece": {
+      "baslik": "Kararınızı verin",
+      "aciklama": "Bu kararı onaylayabilir ya da reddedebilirsiniz.",
+      "geriAlinamaz": "Seçiminiz kaydedilir. Bu işlem geri alınamaz."
+    }
   }
 }

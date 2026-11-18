@@ -11,6 +11,7 @@ const karar: KararKartVerisi = {
   baslik: 'Ödeme onayı',
   aciklama: 'Ekim ödemesi onay bekliyor.',
   neden: 'Belge geldi.',
+  gecikti: false,
   kartDurumu: 'bekliyor',
   eylem: 'sec',
   baglanti: { to: '/yonetim/odemeler', search: {} },

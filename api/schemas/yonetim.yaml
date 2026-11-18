@@ -11,6 +11,7 @@ Karar:
       durum,
       olusturma_tarihi,
       son_tarih,
+      gecikti,
       etki_tutari,
       etki,
       secenekler,
@@ -44,6 +45,10 @@ Karar:
         - $ref: '../openapi.yaml#/components/schemas/Tarih'
         - type: 'null'
       description: Kararın en geç verileceği gün.
+    gecikti:
+      type: boolean
+      description: >-
+        Karar bekliyorsa ve son gün geçtiyse doğrudur. Sunucu bugünün tarihine göre belirler.
     etki_tutari:
       type: [number, 'null']
       description: Kararın para etkisi. Eksi değer daha az ödeme demektir. Bilinmiyorsa boştur.
@@ -237,6 +242,8 @@ YonetimOdemeTalebi:
       durum,
       odeme_tarihi,
       belge_durumu,
+      vergi_cumlesi,
+      secenekler,
     ]
   properties:
     no:
@@ -275,14 +282,44 @@ YonetimOdemeTalebi:
       $ref: '../openapi.yaml#/components/schemas/BelgeTuru'
     durum:
       type: string
-      description: Talebin durumu.
-      enum: [bekliyor, onaylandi, odendi]
+      description: >-
+        Talebin durumu. `bekletildi` talebin onayının bir süre ertelendiğini söyler. Bekletilen
+        talep toplu onaya girmez. Sahip onu sonra tek başına onaylayabilir.
+      enum: [bekliyor, bekletildi, onaylandi, odendi]
     odeme_tarihi:
       $ref: '../openapi.yaml#/components/schemas/Tarih'
     belge_durumu:
       type: string
       description: Ortağın belgesinin durumu.
       enum: [bekleniyor, geldi, gerekmiyor]
+    vergi_cumlesi:
+      type: string
+      description: >-
+        Vergi dökümünü anlatan yalın Türkçe metin. KDV hariç tutarı, KDV'yi, stopajı ve ödenecek
+        tutarı sunucu yazar. Ekran bu metni olduğu gibi gösterir.
+      examples:
+        [
+          'KDV hariç tutar 10.000,00 ₺. Yüzde 20 KDV olarak 2.000,00 ₺ eklenir. Stopaj yok. Ortağa 12.000,00 ₺ ödenir.',
+        ]
+    secenekler:
+      type: array
+      description: >-
+        Oturumdaki kişinin bu talepte yapabileceği işler. Boş liste, kişinin bu talepte iş
+        yapamayacağını söyler.
+      items:
+        $ref: './yonetim.yaml#/TalepIslemi'
+TalepIslemi:
+  type: string
+  description: >-
+    Tek talepte yapılan iş. `onayla` talebi onaylar. `beklet` talebin onayını erteler.
+  enum: [onayla, beklet]
+TalepIslemiIstegi:
+  type: object
+  description: Tek talepte iş yapma isteği.
+  required: [islem]
+  properties:
+    islem:
+      $ref: './yonetim.yaml#/TalepIslemi'
 YonetimOdemeTalebiListesi:
   type: object
   description: Bir ayın ödeme talepleri ve özeti.

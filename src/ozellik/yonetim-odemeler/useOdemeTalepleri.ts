@@ -14,7 +14,12 @@ import {
   type YonetimOdemeTalebi,
 } from './model';
 
-const TALEP_DURUMLARI: readonly TalepDurumu[] = ['bekliyor', 'onaylandi', 'odendi'];
+export const TALEP_DURUMLARI: readonly TalepDurumu[] = [
+  'bekliyor',
+  'bekletildi',
+  'onaylandi',
+  'odendi',
+];
 const BELGE_DURUMLARI: readonly BelgeDurumu[] = ['bekleniyor', 'geldi', 'gerekmiyor'];
 
 /** TutarCumlesi kalıbındaki tutar yeri çeviride korunur. */
@@ -68,6 +73,16 @@ export interface TalepSatiri {
   belgeDurumu: EtiketBilgisi;
   durum: EtiketBilgisi;
   odemeGunu: string;
+  /** Sunucunun durum kodu. Telefon görünümü talepleri buna göre gruplar. */
+  durumKodu: TalepDurumu;
+  /** Sunucunun yazdığı vergi dökümü cümlesi. */
+  vergiCumlesi: string;
+  /** Ödenecek tutar. Sunucudan gelir, burada hesaplanmaz. */
+  odenecekTutar: number;
+  /** "YYYY-AA-GG" biçiminde ödeme günü. */
+  odemeTarihi: string;
+  /** Oturumdaki kişinin bu talepte yapabileceği işler. */
+  secenekler: YonetimOdemeTalebi['secenekler'];
 }
 
 export type EkranDurumu = 'yukleniyor' | 'hata' | 'yetkiYok' | 'hazir';
@@ -111,6 +126,8 @@ function talepDurumuSozu(t: TFunction, durum: TalepDurumu): string {
   switch (durum) {
     case 'bekliyor':
       return t('yonetim-odemeler:durum.bekliyor');
+    case 'bekletildi':
+      return t('yonetim-odemeler:durum.bekletildi');
     case 'onaylandi':
       return t('yonetim-odemeler:durum.onaylandi');
     case 'odendi':
@@ -121,6 +138,7 @@ function talepDurumuSozu(t: TFunction, durum: TalepDurumu): string {
 function talepEtiketi(t: TFunction, durum: TalepDurumu): EtiketBilgisi {
   const etiket: Record<TalepDurumu, EtiketDurumu> = {
     bekliyor: 'bekliyor',
+    bekletildi: 'uyari',
     onaylandi: 'onayli',
     odendi: 'odendi',
   };
@@ -157,6 +175,11 @@ function satiraCevir(t: TFunction, talep: YonetimOdemeTalebi): TalepSatiri {
     belgeDurumu: belgeEtiketi(t, talep.belge_durumu),
     durum: talepEtiketi(t, talep.durum),
     odemeGunu: tarih(talep.odeme_tarihi),
+    durumKodu: talep.durum,
+    vergiCumlesi: talep.vergi_cumlesi,
+    odenecekTutar: talep.odenecek_tutar,
+    odemeTarihi: talep.odeme_tarihi,
+    secenekler: talep.secenekler,
   };
 }
 

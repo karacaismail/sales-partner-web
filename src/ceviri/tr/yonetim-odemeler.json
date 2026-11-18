@@ -15,6 +15,7 @@
   },
   "durum": {
     "bekliyor": "Onay bekliyor",
+    "bekletildi": "Bekletildi",
     "onaylandi": "Onaylandı",
     "odendi": "Ödendi"
   },
@@ -67,5 +68,44 @@
     "onayla": "Talepleri onaylayın",
     "vazgec": "Vazgeçin",
     "sonuc": "{{sayi}} talep onaylandı. Toplam {{tutar}} ödenecek."
+  },
+  "telefon": {
+    "ozetBasligi": "Onay bekleyen talep",
+    "grup": {
+      "bekliyor": "Onay bekleyen talepler",
+      "bekletildi": "Bekletilen talepler",
+      "onaylandi": "Onaylanan talepler",
+      "odendi": "Ödenen talepler"
+    },
+    "grupCumlesi": {
+      "bekliyor": "Bu talepler onayınızı bekliyor.",
+      "bekletildi": "Bu talepler toplu onaya girmez. Her birini ayrı onaylayabilirsiniz.",
+      "onaylandi": "Bu taleplerin ödemesi ödeme gününde yapılır.",
+      "odendi": "Bu taleplerin ödemesi yapıldı."
+    },
+    "kart": {
+      "odenecek": "Ortağa {{tutar}} ödenecek.",
+      "odemeGunu": "Ödeme <tarih>{{tarih}}</tarih> yapılır.",
+      "onaylayin": "Onaylayın",
+      "bekletin": "Bekletin"
+    },
+    "cekmece": {
+      "onayBasligi": "Bu talebi onaylıyor musunuz?",
+      "bekletBasligi": "Bu talebi bekletiyor musunuz?",
+      "onayNotu": "Onaydan sonra ödeme <tarih>{{tarih}}</tarih> yapılır. Bu işlem geri alınamaz.",
+      "bekletNotu": "Bekletilen talep toplu onaya girmez. Talebi sonra tek başına onaylayabilirsiniz.",
+      "onayla": "Talebi onaylayın",
+      "beklet": "Talebi bekletin",
+      "vazgec": "Vazgeçin"
+    },
+    "sonuc": {
+      "onaylandi": "{{ad}} adlı ortağın talebini onayladınız.",
+      "bekletildi": "{{ad}} adlı ortağın talebini beklettiniz.",
+      "hata": "İşlem kaydedilemedi. Lütfen yeniden deneyin."
+    },
+    "toplu": {
+      "baslik": "Bekleyen talepleri onaylıyor musunuz?",
+      "bekletilenNotu": "Bekletilen talepler bu onaya girmez."
+    }
   }
 }

@@ -6,6 +6,7 @@ export type YonetimOdemeTalebi = Sema<'YonetimOdemeTalebi'>;
 export type TopluOnaySonucu = Sema<'TopluOnaySonucu'>;
 export type TalepDurumu = YonetimOdemeTalebi['durum'];
 export type BelgeDurumu = YonetimOdemeTalebi['belge_durumu'];
+export type TalepIslemi = Sema<'TalepIslemi'>;
 
 /** Sunucuya giden süzgeç. Yalnız doğrulanmış değerler buraya girer. */
 export interface OdemeSuzgeci {
@@ -39,6 +40,34 @@ export function useTopluOnay() {
     mutationFn: async (nolar: string[]): Promise<TopluOnaySonucu> => {
       const { data } = await api.PATCH('/yonetim/odemeler', { body: { nolar } });
       if (!data) throw new Error('Onay sonucu boş geldi.');
+      return data;
+    },
+    // Hata da olsa yenilenir. Örneğin 409 durumunda ekran sunucunun güncel halini gösterir.
+    onSettled: async () => {
+      await Promise.all([
+        istemci.invalidateQueries({ queryKey: ['yonetim'] }),
+        istemci.invalidateQueries({ queryKey: sorguAnahtari.ozet() }),
+      ]);
+    },
+  });
+}
+
+/** Tek talebi onaylar ya da bekletir. Başarıda yönetim ve özet verisi yenilenir. */
+export function useTalepIslemi() {
+  const istemci = useQueryClient();
+  return useMutation({
+    mutationFn: async ({
+      no,
+      islem,
+    }: {
+      no: string;
+      islem: TalepIslemi;
+    }): Promise<YonetimOdemeTalebi> => {
+      const { data } = await api.PATCH('/yonetim/odemeler/{no}', {
+        params: { path: { no } },
+        body: { islem },
+      });
+      if (!data) throw new Error('Talep yanıtı boş geldi.');
       return data;
     },
     // Hata da olsa yenilenir. Örneğin 409 durumunda ekran sunucunun güncel halini gösterir.
