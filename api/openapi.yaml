@@ -170,6 +170,10 @@ paths:
     $ref: ./paths/asistan.yaml#/calisma_olaylari
   /asistan/calismalar/{kod}/iptal:
     $ref: ./paths/asistan.yaml#/calisma_iptal
+  /asistan/geri-bildirim:
+    $ref: ./paths/asistan.yaml#/geri_bildirim
+  /asistan/arama:
+    $ref: ./paths/asistan.yaml#/arama
   /suzgec/cozumle:
     $ref: ./paths/suzgec.yaml#/cozumle
   /suzgec/oneriler:
@@ -489,6 +493,14 @@ components:
       $ref: ./schemas/asistan.yaml#/AsistanAkisOlayi
     AsistanAkisOlayListesi:
       $ref: ./schemas/asistan.yaml#/AsistanAkisOlayListesi
+    AsistanGeriBildirimi:
+      $ref: ./schemas/asistan.yaml#/AsistanGeriBildirimi
+    AsistanGeriBildirimKaydi:
+      $ref: ./schemas/asistan.yaml#/AsistanGeriBildirimKaydi
+    AsistanAramaSonucu:
+      $ref: ./schemas/asistan.yaml#/AsistanAramaSonucu
+    AsistanAramaListesi:
+      $ref: ./schemas/asistan.yaml#/AsistanAramaListesi
     SemaBelgesi:
       $ref: ./schemas/sema.yaml#/SemaBelgesi
     SuzgecEkrani:

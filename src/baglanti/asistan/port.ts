@@ -13,12 +13,26 @@
  * - Örnek veri ya da simülasyon cevabı açıkça etiketlenir. Gerçek işlem gibi gösterilmez.
  */
 
+/** Ekranda görünen bir kayıt. Tutar ya da gizli alan taşımaz. */
+export type AsistanEkranKaydi = {
+  tur: string;
+  kimlik: string;
+  /** Kaydın yalın adı. Örnek: "Kasım 2026 hakedişi". */
+  konu?: string;
+};
+
 export type AsistanBaglami = {
   /** Sorunun sorulduğu ekranın kimliği. Örnek: `ortak-bugun`. */
   ekranKimligi: string;
   /** `YYYY-AA` biçiminde ay. Örnek: `2026-11`. */
   ay?: string;
   ortakKodu?: string;
+  /** Sorunun ilgili olduğu kayıt (sözleşme C2). Sunucu yetkiyi yeniden denetler. */
+  nesne?: { tur: string; kimlik: string };
+  /** Ekranın adres süzgeçleri. */
+  suzgec?: Readonly<Record<string, string>>;
+  /** Ekranda görünen kayıtlar (sözleşme C2). */
+  kayitlar?: readonly AsistanEkranKaydi[];
 };
 
 export type OnerilenSoru = {
@@ -139,8 +153,31 @@ export interface AsistanCalismaPortu {
   iptalEt(calismaKodu: string): Promise<void>;
 }
 
+/** Bir cevap için geri bildirim (sözleşme C11). */
+export type AsistanGeriBildirimi = {
+  /** Cevabın kodu. Çalışma kodu ya da mesaj anahtarıdır. */
+  mesaj: string;
+  deger: 'iyi' | 'kotu';
+  /** İsteğe bağlı kısa neden. */
+  neden?: string;
+};
+
+/** Kullanıcının görebildiği bir kayıt (sözleşme C12). Tutar taşımaz. */
+export type AsistanKayitSonucu = {
+  tur: 'ortak' | 'musteri' | 'odeme' | 'karar';
+  kimlik: string;
+  baslik: string;
+  aciklama: string;
+  /** Uygulama içi yol. */
+  adres: string;
+};
+
 export interface AsistanPortu {
   oneriler(baglam: AsistanBaglami): Promise<OnerilenSoru[]>;
+  /** Geri bildirimi kaydeder. Yoksa ekran geri bildirim düğmelerini göstermez. */
+  geriBildirim?(bildirim: AsistanGeriBildirimi): Promise<void>;
+  /** Kayıt arar. Yoksa "Ara" kipi yalnız sayfaları arar. */
+  kayitAra?(sorgu: string, secenekler?: AsistanSoruSecenekleri): Promise<AsistanKayitSonucu[]>;
   /**
    * Cevabı olay akışı olarak verir. Akış `bitti` olayıyla kapanır.
    * Kullanıcı durdurursa `sinyal` iptal edilir. Uyarlayıcı isteği keser ve akışı bitirir.

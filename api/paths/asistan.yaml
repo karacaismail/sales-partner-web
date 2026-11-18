@@ -2,13 +2,33 @@ oneriler:
   get:
     operationId: asistanOnerileriGetir
     tags: [asistan]
-    summary: Hazır soruları getirir.
-    description: Rol ve ekrana göre hazır soruları döner.
+    summary: Sonraki en iyi adımları getirir.
+    description: |
+      Rol, ekran ve kayda göre önerileri döner (sözleşme C3). Sunucu önerileri sabit kurallarla
+      seçer ve `oncelik` alanına göre sıralar. Her önerinin nedeni ve kuralı yazılıdır.
     parameters:
       - name: adres
         in: query
         required: false
-        description: Soruların gösterileceği ekranın adresi.
+        description: Önerilerin gösterileceği ekranın kimliği. Örneğin `bugun`.
+        schema:
+          type: string
+      - name: ay
+        in: query
+        required: false
+        description: Ekranın ayı.
+        schema:
+          $ref: '../openapi.yaml#/components/schemas/AyKodu'
+      - name: nesne_turu
+        in: query
+        required: false
+        description: Önerilerin ilgili olduğu kaydın türü.
+        schema:
+          type: string
+      - name: nesne_kimligi
+        in: query
+        required: false
+        description: Önerilerin ilgili olduğu kaydın kimliği.
         schema:
           type: string
     responses:
@@ -193,6 +213,73 @@ calisma_iptal:
         headers:
           X-Ornek-Veri:
             $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+      '401':
+        $ref: '../openapi.yaml#/components/responses/Yetkisiz'
+      '403':
+        $ref: '../openapi.yaml#/components/responses/Yasak'
+      '404':
+        $ref: '../openapi.yaml#/components/responses/Bulunamadi'
+geri_bildirim:
+  post:
+    operationId: asistanGeriBildirimiGonder
+    tags: [asistan]
+    summary: Bir cevap için geri bildirim kaydeder.
+    description: |
+      Kullanıcı cevabın faydalı olup olmadığını söyler (sözleşme C11). Kısa bir neden ekleyebilir.
+      Kayıt kalite döngüsünde kullanılır. İstek ekranı beklemeye almaz.
+    security: [{ frappeOturumu: [], csrfBelirteci: [] }]
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../openapi.yaml#/components/schemas/AsistanGeriBildirimi'
+    responses:
+      '202':
+        description: Geri bildirim alındı.
+        headers:
+          X-Ornek-Veri:
+            $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+        content:
+          application/json:
+            schema:
+              $ref: '../openapi.yaml#/components/schemas/AsistanGeriBildirimKaydi'
+      '400':
+        $ref: '../openapi.yaml#/components/responses/GecersizIstek'
+      '401':
+        $ref: '../openapi.yaml#/components/responses/Yetkisiz'
+      '403':
+        $ref: '../openapi.yaml#/components/responses/Yasak'
+      '404':
+        $ref: '../openapi.yaml#/components/responses/Bulunamadi'
+arama:
+  get:
+    operationId: asistanKayitAra
+    tags: [asistan]
+    summary: Kullanıcının görebildiği kayıtları arar.
+    description: |
+      Ortakları, müşterileri, ödemeleri ve kararları arar (sözleşme C12).
+      Sunucu yalnız rolün görebildiği kayıtları döner. Sonuçta tutar ya da gizli alan yoktur.
+    parameters:
+      - name: q
+        in: query
+        required: true
+        description: Aranan metin. En az 2 harftir.
+        schema:
+          type: string
+          minLength: 2
+    responses:
+      '200':
+        description: Başarılı yanıt.
+        headers:
+          X-Ornek-Veri:
+            $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+        content:
+          application/json:
+            schema:
+              $ref: '../openapi.yaml#/components/schemas/AsistanAramaListesi'
+      '400':
+        $ref: '../openapi.yaml#/components/responses/GecersizIstek'
       '401':
         $ref: '../openapi.yaml#/components/responses/Yetkisiz'
       '403':

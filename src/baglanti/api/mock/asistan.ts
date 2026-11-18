@@ -18,6 +18,7 @@ import {
 } from './veri';
 import { ayKapanisiBul } from './yonetim';
 import { ORNEK_VERI_BASLIGI } from '../ornekVeri';
+import { ARAMA_EN_AZ, geriBildirimKaydet, kayitAra, onerileriKur } from './asistanOnerileri';
 import { API, baglamAl, bosYanit, BU_AY, hata, ONCEKI_AY, yanit, type Baglam } from './yardimci';
 
 /**
@@ -42,7 +43,14 @@ type Cevap = Omit<Sema<'AsistanCevabi'>, 'soru' | 'uretim' | 'zaman' | 'kip'> & 
   /** İnsan kararı gereken nokta. Yalnız akış ucunda gönderilir. */
   karar?: Sema<'AkisKarari'>;
 };
-type Kapsam = { ay: string; ortakKodu: string | null };
+type Kapsam = {
+  ay: string;
+  ortakKodu: string | null;
+  /** Ekranda görünen kayıtların sayısı (sözleşme C2). Araç girdisine yazılır. */
+  kayitSayisi: number;
+  /** Sorunun ilgili olduğu kayıt. Sunucu yetkiyi yeniden denetler. */
+  nesne: { tur: string; kimlik: string } | null;
+};
 
 /** Örnek verinin bugünü. Kartlardaki zaman budur. */
 const ZAMAN = meta.bugun;
@@ -55,24 +63,6 @@ function gunMetni(tarih: string): string {
   const gunAdi = GUN_ADLARI[new Date(Date.UTC(yil, ay - 1, gun)).getUTCDay()];
   return `${gun} ${ayMetni(`${yil}-${String(ay).padStart(2, '0')}`)} ${gunAdi}`;
 }
-
-const ORTAK_ONERILERI: Sema<'AsistanOnerisi'>[] = [
-  { kod: 'bu-ay-kazanc', soru: 'Bu ay ne kadar kazandım?', kip: 'sor' },
-  { kod: 'son-tutar-neden', soru: 'Son tutarım neden bu kadar?', kip: 'sor' },
-  { kod: 'odeme-tarihi', soru: 'Ödemem ne zaman yapılacak?', kip: 'sor' },
-  { kod: 'sonraki-seviye', soru: 'Sonraki seviyeye ne kadar kaldı?', kip: 'sor' },
-];
-
-const YONETIM_ONERILERI: Sema<'AsistanOnerisi'>[] = [
-  { kod: 'bu-ay-odeme', soru: 'Bu ay ortaklara ne ödeyeceğim?', kip: 'sor' },
-  { kod: 'bekleyen-kararlar', soru: 'Hangi kararlar beni bekliyor?', kip: 'sor' },
-  { kod: 'senaryo', soru: 'Prim senaryosunu karşılaştırın.', kip: 'islem' },
-  {
-    kod: 'kural-taslagi',
-    soru: 'Kadrolu uzman prim kuralı için taslak hazırlayın.',
-    kip: 'taslak',
-  },
-];
 
 /** Yalnız sahip, muhasebe ve operasyon personeldir. Kodsuz ortak personel sayılmaz. */
 function personelMi(b: Baglam): boolean {
@@ -584,13 +574,47 @@ function kipAl(govde: SoruGovdesi): Kip {
   return govde?.kip && KIPLER.includes(govde.kip) ? govde.kip : 'sor';
 }
 
+/** Kaydın kimliğindeki ayı bulur. `2026-11` ya da `ORTAK-2026-11` biçimini tanır. */
+function kimliktekiAy(kimlik: string): string | null {
+  const eslesme = /([0-9]{4}-(0[1-9]|1[0-2]))$/.exec(kimlik);
+  return eslesme?.[1] ?? null;
+}
+
 function soruKapsami(b: Baglam, govde: SoruGovdesi): Kapsam {
-  const istenenAy = govde?.kapsam?.ay;
+  const k = govde?.kapsam;
+  // Ekran kaydı sözleşmeye uymuyorsa atılır. Tutar ya da gizli alan zaten gelmez.
+  const nesne =
+    k?.nesne && typeof k.nesne.tur === 'string' && typeof k.nesne.kimlik === 'string'
+      ? { tur: k.nesne.tur, kimlik: k.nesne.kimlik }
+      : null;
+  const kayitSayisi = Array.isArray(k?.kayitlar)
+    ? k.kayitlar.filter((x) => typeof x?.tur === 'string' && typeof x?.kimlik === 'string').length
+    : 0;
+  const nesneAyi = nesne?.tur === 'hakedis-ayi' ? kimliktekiAy(nesne.kimlik) : null;
+  const istenenAy = nesneAyi ?? k?.ay;
   const ay = istenenAy && AY_BICIMI.test(istenenAy) ? istenenAy : BU_AY;
   // Ortak kapsamı yalnız personel için geçerlidir. Ortak yalnız kendi verisini görür.
-  const istenenOrtak = govde?.kapsam?.ortak_kodu;
+  const istenenOrtak = k?.ortak_kodu;
   const ortakKodu = personelMi(b) && istenenOrtak?.startsWith(`${b.proje}-`) ? istenenOrtak : null;
-  return { ay, ortakKodu };
+  return { ay, ortakKodu, kayitSayisi, nesne };
+}
+
+/**
+ * Ekran bağlamı araç girdisine yazılır. Böylece kullanıcı asistanın ekranı gördüğünü bilir.
+ * Yalnız kayıt sayısı ve kaydın türü yazılır. Kimlik ve tutar yazılmaz.
+ */
+function baglamiYaz(cevap: Cevap, kapsam: Kapsam): Cevap {
+  if (kapsam.kayitSayisi === 0 && !kapsam.nesne) return cevap;
+  const ek: Record<string, string> = {};
+  if (kapsam.kayitSayisi > 0) ek.ekrandaki_kayit = `${kapsam.kayitSayisi} kayıt`;
+  if (kapsam.nesne) ek.secili_kayit = kapsam.nesne.tur;
+  return { ...cevap, adimlar: cevap.adimlar.map((a) => ({ ...a, girdi: { ...a.girdi, ...ek } })) };
+}
+
+/** Soruyu kapsamıyla cevaplar ve ekran bağlamını araç girdisine yazar. */
+function kapsamlaCevapla(b: Baglam, govde: SoruGovdesi, soru: string): Cevap {
+  const kapsam = soruKapsami(b, govde);
+  return baglamiYaz(cevapla(b, soru, kipAl(govde), kapsam), kapsam);
 }
 
 // Çalışmalar ve olay akışı (bağlantı noktası 2. sürüm)
@@ -800,12 +824,57 @@ function olayAkisi(c: Calisma, sonra: number, sinyal: AbortSignal): ReadableStre
 }
 
 export const asistanIsleyicileri: HttpHandler[] = [
-  http.get(`${API}/asistan/oneriler`, () => {
+  // Bu uç `api/paths/asistan.yaml#/oneriler` sözleşmesine uyar (C3).
+  http.get(`${API}/asistan/oneriler`, ({ request }) => {
     const b = baglamAl();
     if (b instanceof HttpResponse) return b;
+    const sorgu = new URL(request.url).searchParams;
+    const istenenAy = sorgu.get('ay');
+    if (istenenAy !== null && !AY_BICIMI.test(istenenAy)) {
+      return hata(400, 'ay-gecersiz', 'Ay YYYY-AA biçiminde olmalı.');
+    }
+    const nesneTuru = sorgu.get('nesne_turu');
+    const nesneKimligi = sorgu.get('nesne_kimligi');
     return yanit({
-      oneriler: personelMi(b) ? YONETIM_ONERILERI : ORTAK_ONERILERI,
+      oneriler: onerileriKur(b, {
+        ekran: sorgu.get('adres'),
+        ay: istenenAy ?? BU_AY,
+        nesne: nesneTuru && nesneKimligi ? { tur: nesneTuru, kimlik: nesneKimligi } : null,
+      }),
     } satisfies Sema<'AsistanOneriListesi'>);
+  }),
+
+  // Bu uç `api/paths/asistan.yaml#/geri_bildirim` sözleşmesine uyar (C11).
+  http.post(`${API}/asistan/geri-bildirim`, async ({ request }) => {
+    const b = baglamAl();
+    if (b instanceof HttpResponse) return b;
+    const govde = (await request.json().catch(() => null)) as Partial<
+      Sema<'AsistanGeriBildirimi'>
+    > | null;
+    const mesaj = govde?.mesaj?.trim();
+    if (!mesaj || (govde?.deger !== 'iyi' && govde?.deger !== 'kotu')) {
+      return hata(400, 'geri-bildirim-gecersiz', 'Geri bildirimde cevap ve değer olmalı.');
+    }
+    const neden = govde.neden?.trim().slice(0, 280);
+    return yanit(
+      geriBildirimKaydet(sahipKimligi(b), {
+        mesaj,
+        deger: govde.deger,
+        ...(neden ? { neden } : {}),
+      }),
+      202,
+    );
+  }),
+
+  // Bu uç `api/paths/asistan.yaml#/arama` sözleşmesine uyar (C12).
+  http.get(`${API}/asistan/arama`, ({ request }) => {
+    const b = baglamAl();
+    if (b instanceof HttpResponse) return b;
+    const sorgu = (new URL(request.url).searchParams.get('q') ?? '').trim();
+    if (sorgu.length < ARAMA_EN_AZ) {
+      return hata(400, 'arama-kisa', 'Lütfen en az 2 harf yazın.');
+    }
+    return yanit({ sorgu, sonuclar: kayitAra(b, sorgu) } satisfies Sema<'AsistanAramaListesi'>);
   }),
 
   http.post(`${API}/asistan/sor`, async ({ request }) => {
@@ -816,7 +885,7 @@ export const asistanIsleyicileri: HttpHandler[] = [
     if (!soru) return hata(400, 'soru-bos', 'Lütfen bir soru yazın.');
     const kip = kipAl(govde);
     // 1. sürüm cevabı karar noktası taşımaz. Karar kartı aynı bağlantıyı zaten gösterir.
-    const cevap = cevapla(b, soru, kip, soruKapsami(b, govde));
+    const cevap = kapsamlaCevapla(b, govde, soru);
     return yanit({
       soru,
       uretim: 'kural',
@@ -840,7 +909,7 @@ export const asistanIsleyicileri: HttpHandler[] = [
     const onceki = anahtar ? calismaAnahtarlari.get(`${sahip}|${anahtar}`) : undefined;
     const calisma =
       (onceki ? calismaBul(onceki) : undefined) ??
-      calismaKur(sahip, cevapla(b, soru, kipAl(govde), soruKapsami(b, govde)));
+      calismaKur(sahip, kapsamlaCevapla(b, govde, soru));
     if (anahtar) calismaAnahtarlari.set(`${sahip}|${anahtar}`, calisma.kod);
     return yanit(
       {

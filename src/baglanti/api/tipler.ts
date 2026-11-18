@@ -854,8 +854,9 @@ export interface paths {
       cookie?: never;
     };
     /**
-     * Hazır soruları getirir.
-     * @description Rol ve ekrana göre hazır soruları döner.
+     * Sonraki en iyi adımları getirir.
+     * @description Rol, ekran ve kayda göre önerileri döner (sözleşme C3). Sunucu önerileri sabit kurallarla
+     *     seçer ve `oncelik` alanına göre sıralar. Her önerinin nedeni ve kuralı yazılıdır.
      */
     get: operations['asistanOnerileriGetir'];
     put?: never;
@@ -968,6 +969,48 @@ export interface paths {
      *     Bitmiş çalışma için istek bir şey değiştirmez.
      */
     post: operations['asistanCalismasiniDurdur'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/asistan/geri-bildirim': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Bir cevap için geri bildirim kaydeder.
+     * @description Kullanıcı cevabın faydalı olup olmadığını söyler (sözleşme C11). Kısa bir neden ekleyebilir.
+     *     Kayıt kalite döngüsünde kullanılır. İstek ekranı beklemeye almaz.
+     */
+    post: operations['asistanGeriBildirimiGonder'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/asistan/arama': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Kullanıcının görebildiği kayıtları arar.
+     * @description Ortakları, müşterileri, ödemeleri ve kararları arar (sözleşme C12).
+     *     Sunucu yalnız rolün görebildiği kayıtları döner. Sonuçta tutar ya da gizli alan yoktur.
+     */
+    get: operations['asistanKayitAra'];
+    put?: never;
+    post?: never;
     delete?: never;
     options?: never;
     head?: never;
@@ -2541,15 +2584,26 @@ export interface components {
     VergiProfiliListesi: {
       profiller: components['schemas']['VergiProfiliAyrintisi'][];
     };
-    /** @description Hazır soru önerisi. */
+    /**
+     * @description Sonraki en iyi adım önerisi. Sunucu öneriyi sabit kurallarla seçer ve sıralar.
+     *     `adres` varsa öneri o ekrana gider. Yoksa öneri asistana `soru` olarak sorulur.
+     */
     AsistanOnerisi: {
       /** @description Önerinin kodu. */
       kod: string;
-      /** @description Kullanıcıya önerilen soru. */
+      /** @description Kullanıcıya önerilen soru ya da iş. Tutar içermez. */
       soru: string;
       kip?: components['schemas']['AsistanKipi'];
+      /** @description Önerinin neden gösterildiğini anlatan tek yalın cümle. */
+      neden: string;
+      /** @description Önerinin sırası. 1 en önemlidir. Liste bu sıraya göre gelir. */
+      oncelik: number;
+      /** @description Öneriyi seçen kuralın kimliği. Örneğin `oneri.belge-bekleniyor`. */
+      kaynak: string;
+      /** @description Önerinin götürdüğü uygulama içi ekran. Yoksa öneri asistana sorulur. */
+      adres?: string;
     };
-    /** @description Rol ve ekrana göre hazır sorular. */
+    /** @description Rol, ekran ve kayda göre sıralı öneriler. */
     AsistanOneriListesi: {
       oneriler: components['schemas']['AsistanOnerisi'][];
     };
@@ -2774,6 +2828,48 @@ export interface components {
       olaylar: components['schemas']['AsistanAkisOlayi'][];
       /** @description Doğruysa çalışma bitti ve yeni olay gelmez. */
       bitti: boolean;
+    };
+    /** @description Bir cevap için kullanıcının geri bildirimi. Kalite döngüsünde kullanılır. */
+    AsistanGeriBildirimi: {
+      /** @description Cevabın kodu. Çalışma kodu ya da mesaj anahtarıdır. */
+      mesaj: string;
+      /**
+       * @description `iyi` cevap faydalıydı demektir. `kotu` faydalı değildi demektir.
+       * @enum {string}
+       */
+      deger: 'iyi' | 'kotu';
+      /** @description İsteğe bağlı kısa neden. */
+      neden?: string;
+    };
+    /** @description Kaydedilen geri bildirimin kodu. */
+    AsistanGeriBildirimKaydi: {
+      /** @description Geri bildirim kaydının kodu. */
+      kod: string;
+    };
+    /**
+     * @description Kullanıcının görebildiği bir kayıt. Tutar ya da gizli alan içermez.
+     *     Sunucu her aramada rolü ve kapsamı yeniden denetler.
+     */
+    AsistanAramaSonucu: {
+      /**
+       * @description Kaydın türü.
+       * @enum {string}
+       */
+      tur: 'ortak' | 'musteri' | 'odeme' | 'karar';
+      /** @description Kaydın kodu. */
+      kimlik: string;
+      /** @description Kaydın yalın adı. */
+      baslik: string;
+      /** @description Kaydı tanıtan kısa cümle. Tutar içermez. */
+      aciklama: string;
+      /** @description Kaydın açıldığı uygulama içi ekran. */
+      adres: string;
+    };
+    /** @description Arama sonuçları. Türlerine göre sıralıdır. En çok 12 sonuç gelir. */
+    AsistanAramaListesi: {
+      /** @description Aranan metin. */
+      sorgu: string;
+      sonuclar: components['schemas']['AsistanAramaSonucu'][];
     };
     /** @description Bir türün ya da bloğun JSON Schema belgesi. */
     SemaBelgesi: {
@@ -3189,11 +3285,37 @@ export interface components {
      * @enum {string}
      */
     AsistanKipi: 'sor' | 'taslak' | 'islem';
+    /** @description Sorunun ilgili olduğu kayıt. */
+    AsistanNesnesi: {
+      /** @description Kaydın türü. Örneğin `hakedis-ayi` ya da `karar`. */
+      tur: string;
+      /** @description Kaydın kimliği. */
+      kimlik: string;
+    };
+    /** @description Ekranda görünen bir kayıt. */
+    AsistanEkranKaydi: {
+      /** @description Kaydın türü. */
+      tur: string;
+      /** @description Kaydın kimliği. */
+      kimlik: string;
+      /** @description Kaydın yalın adı. Tutar içermez. */
+      konu?: string;
+    };
     /** @description Sorunun kapsamı. Ekranda görünen kapsam düğmelerinden gelir. */
     AsistanKapsami: {
       ay?: components['schemas']['AyKodu'];
       /** @description Sorunun ilgili olduğu ortağın kodu. */
       ortak_kodu?: string;
+      nesne?: components['schemas']['AsistanNesnesi'];
+      /** @description Ekranın adres süzgeçleri. Yalnız tanınan anahtarlar gelir. */
+      suzgec?: {
+        [key: string]: string;
+      };
+      /**
+       * @description Ekranda görünen kayıtlar (sözleşme C2). Tutar ya da gizli alan içermez.
+       *     Sunucu her kaydın yetkisini yeniden denetler. En çok 40 kayıt gelir.
+       */
+      kayitlar?: components['schemas']['AsistanEkranKaydi'][];
     };
     /** @description Kartın dayandığı kaynak. */
     KartKaynagi: {
@@ -4789,8 +4911,14 @@ export interface operations {
   asistanOnerileriGetir: {
     parameters: {
       query?: {
-        /** @description Soruların gösterileceği ekranın adresi. */
+        /** @description Önerilerin gösterileceği ekranın kimliği. Örneğin `bugun`. */
         adres?: string;
+        /** @description Ekranın ayı. */
+        ay?: components['schemas']['AyKodu'];
+        /** @description Önerilerin ilgili olduğu kaydın türü. */
+        nesne_turu?: string;
+        /** @description Önerilerin ilgili olduğu kaydın kimliği. */
+        nesne_kimligi?: string;
       };
       header?: never;
       path?: never;
@@ -4950,6 +5078,63 @@ export interface operations {
         };
         content?: never;
       };
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  asistanGeriBildirimiGonder: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AsistanGeriBildirimi'];
+      };
+    };
+    responses: {
+      /** @description Geri bildirim alındı. */
+      202: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AsistanGeriBildirimKaydi'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  asistanKayitAra: {
+    parameters: {
+      query: {
+        /** @description Aranan metin. En az 2 harftir. */
+        q: string;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AsistanAramaListesi'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
       401: components['responses']['Yetkisiz'];
       403: components['responses']['Yasak'];
       404: components['responses']['Bulunamadi'];

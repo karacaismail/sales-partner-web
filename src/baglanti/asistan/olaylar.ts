@@ -23,9 +23,20 @@ export interface KipliSoru extends AsistanSorusu {
   kip: AsistanKipi;
 }
 
-/** Kipli öneri. Öneri seçilince kip de seçilir. */
+/**
+ * Kipli öneri. Öneri seçilince kip de seçilir.
+ * Sonraki en iyi adım alanları (sözleşme C3) isteğe bağlıdır.
+ */
 export interface KipliOneri extends OnerilenSoru {
   kip?: AsistanKipi;
+  /** Önerinin neden gösterildiğini anlatan tek cümle. */
+  neden?: string;
+  /** Önerinin sırası. 1 en önemlidir. */
+  oncelik?: number;
+  /** Öneriyi seçen kuralın kimliği. */
+  kaynak?: string;
+  /** Varsa öneri bu uygulama içi ekrana gider. Yoksa asistana sorulur. */
+  adres?: string;
 }
 
 /** Araç çağrısı. Girdisi ve sonucu ekranda listelenir. */
