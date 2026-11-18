@@ -101,7 +101,14 @@
       "aySayisi": "{{sayi}} ay",
       "ayrintiyiGorun": "Ayın ayrıntısını görün"
     },
-    "durumPersonelAcik": "Bu ay sürüyor. Ortakların kazancı ay sonuna kadar değişebilir."
+    "durumPersonelAcik": "Bu ay sürüyor. Ortakların kazancı ay sonuna kadar değişebilir.",
+    "masaustu": {
+      "grafikBasligi": "Son 12 ayın kazancı",
+      "aySayisi": "{{sayi}} ay",
+      "sonAyBasligi": "En yeni ay",
+      "sonAyAciklama": "Listedeki en yeni ayın durumu burada görünür.",
+      "ayrintiyiGorun": "Ayın ayrıntısını görün"
+    }
   },
   "ay": {
     "geriDon": "Bütün aylara dönün",
