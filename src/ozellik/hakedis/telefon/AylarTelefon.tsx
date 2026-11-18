@@ -4,6 +4,8 @@ import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { RightOutlined } from '@ant-design/icons';
 import { useId, useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
+import { AiEylemleri } from '@/katalog/AiEylemleri';
 import { AyMetni } from '@/katalog/AyMetni';
 import { BosDurum } from '@/katalog/BosDurum';
 import { Grafik, type GrafikSecenegi } from '@/katalog/Grafik';
@@ -13,6 +15,7 @@ import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { sayi, tutar } from '@/uygulama/bicim';
 import { yaricap, yazi } from '@/tasarim/tokenlar';
+import { useAciklama, type AciklamaModeli } from '@/uygulama/hooks/useAciklama';
 import { AyDurumuEtiketi } from '../parcalar/AyDurumuEtiketi';
 import { useAylar, type AylarGorunumu, type AylarGrafigi, type AySatiri } from '../aylar/useAylar';
 import stiller from './AylarTelefon.module.css';
@@ -127,7 +130,12 @@ function AyKarti({ satir }: { satir: AySatiri }) {
   );
 }
 
-function AyKartlari({ g }: { g: AylarGorunumu }) {
+/**
+ * Ay kartlarının listesi. Kartın tamamı bir bağlantıdır.
+ * Bu yüzden yapay zekâ eylemleri kartın içinde değil, hemen altında durur.
+ */
+function AyKartlari({ g, eylemler }: { g: AylarGorunumu; eylemler: AciklamaModeli['eylemler'] }) {
+  const { t } = useTranslation();
   const baslikKimligi = useId();
   return (
     <section className={stiller.bolum} aria-labelledby={baslikKimligi}>
@@ -146,8 +154,15 @@ function AyKartlari({ g }: { g: AylarGorunumu }) {
       <p className={stiller.metin}>{g.girisCumlesi}</p>
       <ul className={stiller.kartlar} role="list">
         {g.satirlar.map((satir) => (
-          <li key={satir.ay}>
+          <li key={satir.ay} className={stiller.kartOgesi}>
             <AyKarti satir={satir} />
+            <AiEylemleri
+              {...eylemler({
+                nesne: 'hakedis-ayi',
+                kimlik: satir.ay,
+                konu: t('aciklama:konu.hakedisAyi', { ay: satir.ayAdi }),
+              })}
+            />
           </li>
         ))}
       </ul>
@@ -156,6 +171,7 @@ function AyKartlari({ g }: { g: AylarGorunumu }) {
 }
 
 function Icerik({ g }: { g: AylarGorunumu }) {
+  const aciklama = useAciklama();
   if (g.durum === 'yukleniyor') return <YukleniyorDurumu metin={g.yukleniyorMetni} />;
   if (g.durum === 'hata') {
     return <HataDurumu baslik={g.hataBaslik} aciklama={g.hataAciklama} tekrarDene={g.tekrarDene} />;
@@ -164,7 +180,8 @@ function Icerik({ g }: { g: AylarGorunumu }) {
   return (
     <>
       {g.grafik ? <AyGrafigi grafik={g.grafik} /> : null}
-      <AyKartlari g={g} />
+      <AyKartlari g={g} eylemler={aciklama.eylemler} />
+      <AciklamaPaneli {...aciklama.panel} />
     </>
   );
 }

@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next';
 import type { Sema } from '@/baglanti/api';
+import { AiEylemleri } from '@/katalog/AiEylemleri';
 import { CevapBolumu } from '@/katalog/CevapBolumu';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { ay as ayAdi, sayi, tarihGunu, yuzde } from '@/uygulama/bicim';
+import type { AciklamaModeli } from '@/uygulama/hooks/useAciklama';
 import { AyDurumuEtiketi } from '../parcalar/AyDurumuEtiketi';
 import { ayDurumuCumlesi } from '../parcalar/sozler';
 import type { HazirAy } from './useAy';
@@ -31,11 +33,36 @@ function AyDurumu({
   );
 }
 
-/** Ayın koyu cevap bölümü. Ekrandaki tek koyu bölümdür. */
-export function AyOzeti({ model }: { model: HazirAy }) {
+/**
+ * Ayın koyu cevap bölümü. Ekrandaki tek koyu bölümdür.
+ * Toplamın altında "Açıklayın" ve "Asistana sorun" eylemleri durur.
+ */
+export function AyOzeti({
+  model,
+  ortak,
+  eylemler,
+}: {
+  model: HazirAy;
+  /** Yönetim ekibinin adresteki ortak süzgeci. */
+  ortak: string | null;
+  eylemler: AciklamaModeli['eylemler'];
+}) {
   const { t } = useTranslation();
   const { ozet, personel, ortakAdi, seviye } = model;
   const ad = ayAdi(model.ay);
+  const ayEylemleri = (
+    <AiEylemleri
+      {...eylemler({
+        nesne: 'hakedis-ayi',
+        kimlik: model.ay,
+        ortak: personel ? ortak : null,
+        konu:
+          personel && ortakAdi
+            ? t('aciklama:konu.ortakHakedisAyi', { ay: ad, ortak: ortakAdi })
+            : t('aciklama:konu.hakedisAyi', { ay: ad }),
+      })}
+    />
+  );
   const tarih = tarihGunu(ozet.odeme_tarihi);
   const odendi = ozet.durum === 'odendi';
 
@@ -59,6 +86,7 @@ export function AyOzeti({ model }: { model: HazirAy }) {
               ? t('hakedis:ay.ucretsiz.personelAciklama')
               : t('hakedis:ay.ucretsiz.aciklama')}
           </p>
+          {ayEylemleri}
         </CevapBolumu>
         <AyDurumu durum={ozet.durum} odemeBicimi={ozet.odeme_bicimi} />
       </>
@@ -84,6 +112,7 @@ export function AyOzeti({ model }: { model: HazirAy }) {
         <p>
           <TutarCumlesi deger={ozet.toplam_hakedis} kalip={ilkCumle} />
         </p>
+        {ayEylemleri}
         <p>
           {personel
             ? odendi

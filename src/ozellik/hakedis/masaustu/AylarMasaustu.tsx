@@ -4,6 +4,8 @@ import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { RightOutlined } from '@ant-design/icons';
 import { useId, useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
+import { AiEylemleri } from '@/katalog/AiEylemleri';
 import { AyMetni } from '@/katalog/AyMetni';
 import { BosDurum } from '@/katalog/BosDurum';
 import { Grafik, type GrafikSecenegi } from '@/katalog/Grafik';
@@ -15,6 +17,7 @@ import { VeriTablosu } from '@/katalog/VeriTablosu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { sayi, tutar } from '@/uygulama/bicim';
 import { yaricap, yazi } from '@/tasarim/tokenlar';
+import { useAciklama, type AciklamaModeli } from '@/uygulama/hooks/useAciklama';
 import { AyDurumuEtiketi } from '../parcalar/AyDurumuEtiketi';
 import { useAylar, type AylarGorunumu, type AylarGrafigi, type AySatiri } from '../aylar/useAylar';
 import stiller from './AylarMasaustu.module.css';
@@ -107,8 +110,11 @@ function AyGrafigi({ grafik }: { grafik: AylarGrafigi }) {
   );
 }
 
-/** Yan sütun. Listedeki en yeni ayı kısa cümlelerle gösterir. */
-function SonAy({ satir }: { satir: AySatiri }) {
+/**
+ * Yan sütun. Listedeki en yeni ayı kısa cümlelerle gösterir.
+ * Tutarın altında "Açıklayın" ve "Asistana sorun" eylemleri durur.
+ */
+function SonAy({ satir, eylemler }: { satir: AySatiri; eylemler: AciklamaModeli['eylemler'] }) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
   return (
@@ -127,6 +133,13 @@ function SonAy({ satir }: { satir: AySatiri }) {
         <p className={stiller.kazanc}>
           <KazancCumlesi satir={satir} />
         </p>
+        <AiEylemleri
+          {...eylemler({
+            nesne: 'hakedis-ayi',
+            kimlik: satir.ay,
+            konu: t('aciklama:konu.hakedisAyi', { ay: satir.ayAdi }),
+          })}
+        />
         <p className={stiller.metin}>{satir.odemeCumlesi}</p>
         <p className={stiller.ikincil}>{satir.durumCumlesi}</p>
         <Link to={satir.adres} className={stiller.baglanti}>
@@ -210,6 +223,7 @@ function AyTablosu({ g }: { g: AylarGorunumu }) {
 }
 
 function Icerik({ g }: { g: AylarGorunumu }) {
+  const aciklama = useAciklama();
   if (g.durum === 'yukleniyor') return <YukleniyorDurumu metin={g.yukleniyorMetni} />;
   if (g.durum === 'hata') {
     return <HataDurumu baslik={g.hataBaslik} aciklama={g.hataAciklama} tekrarDene={g.tekrarDene} />;
@@ -220,9 +234,10 @@ function Icerik({ g }: { g: AylarGorunumu }) {
     <>
       <div className={stiller.ust}>
         {g.grafik ? <AyGrafigi grafik={g.grafik} /> : null}
-        {sonAy ? <SonAy satir={sonAy} /> : null}
+        {sonAy ? <SonAy satir={sonAy} eylemler={aciklama.eylemler} /> : null}
       </div>
       <AyTablosu g={g} />
+      <AciklamaPaneli {...aciklama.panel} />
     </>
   );
 }

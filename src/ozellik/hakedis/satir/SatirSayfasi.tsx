@@ -1,5 +1,6 @@
 import { Link, useParams, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { AiEylemleri } from '@/katalog/AiEylemleri';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { BosDurum } from '@/katalog/BosDurum';
 import { CevapBolumu } from '@/katalog/CevapBolumu';
@@ -9,6 +10,7 @@ import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { useAsistanaSor } from '@/uygulama/hooks/asistanaSor';
 import { useSatir, type SatirBaglantisi, type SatirIcerigi } from './useSatir';
 import stiller from './SatirSayfasi.module.css';
 
@@ -89,14 +91,26 @@ function OrtakSecimi({ secenekler }: { secenekler: SatirBaglantisi[] }) {
   );
 }
 
+/**
+ * Bu ekran zaten sunucunun hesap izini gösterir. Bu yüzden burada yalnız
+ * "Asistana sorun" eylemi vardır. Asistana satırın kimliği gider, tutar gitmez.
+ */
 function SatirIcerigiBolumu({ icerik }: { icerik: SatirIcerigi }) {
   const { t } = useTranslation();
+  const asistanaSor = useAsistanaSor();
+  const konu = icerik.ortakAdi
+    ? t('aciklama:konu.ortakHakedisSatiri', { ortak: icerik.ortakAdi, no: icerik.no })
+    : t('aciklama:konu.hakedisSatiri', { no: icerik.no });
   return (
     <>
       <CevapBolumu baslik={t('hakedis:satir.cevapBasligi')}>
         <p>
           <TutarCumlesi deger={icerik.tutar} kalip={icerik.tutarKalibi} />
         </p>
+        <AiEylemleri
+          konu={konu}
+          asistanaSorun={() => asistanaSor({ tur: 'hakedis-satiri', kimlik: icerik.kimlik }, konu)}
+        />
         {icerik.dususCumlesi ? <p>{icerik.dususCumlesi}</p> : null}
         {icerik.ortakCumlesi ? <p>{icerik.ortakCumlesi}</p> : null}
         <p>{icerik.musteriCumlesi}</p>

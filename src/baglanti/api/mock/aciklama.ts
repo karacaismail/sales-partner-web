@@ -69,6 +69,13 @@ function cevap(
   };
 }
 
+/** Eksi tutar sözle anlatılır. Ekranda eksi işareti olmaz. */
+function geriAlmaCumlesi(ek: number): string {
+  return ek < 0
+    ? `Geri alınan ödemeler toplamdan ${tutarMetni(-ek)} düşürdü.`
+    : `Düzeltmeler toplama ${tutarMetni(ek)} ekledi.`;
+}
+
 function yuzdeMetni(oran: number): string {
   return `%${Math.round(oran * 100)}`;
 }
@@ -201,14 +208,15 @@ function ortakAyAdimlari(ortakKodu: string, ay: string, siz: boolean): HamAdim[]
     });
   }
   if (o.kota_seviyesi !== null && o.oran !== null) {
+    // Sunucu ilk seviyeyi 0 olarak tutar. Okur ilk seviyeyi "1. seviye" diye bilir.
     adimlar.push({
       blok: 'kota',
       kural_surumu: meta.kural_surumu,
       girdi: { tahsilat: o.tahsilat },
       sonuc: { seviye: o.kota_seviyesi, oran: o.oran },
       aciklama: siz
-        ? `Bu tahsilatla ${o.kota_seviyesi}. seviyedesiniz. Oranınız ${yuzdeMetni(o.oran)} oldu.`
-        : `Bu tahsilatla ${ad} ${o.kota_seviyesi}. seviyede. Oranı ${yuzdeMetni(o.oran)} oldu.`,
+        ? `Bu tahsilatla ${o.kota_seviyesi + 1}. seviyedesiniz. Oranınız ${yuzdeMetni(o.oran)} oldu.`
+        : `Bu tahsilatla ${ad} ${o.kota_seviyesi + 1}. seviyede. Oranı ${yuzdeMetni(o.oran)} oldu.`,
     });
   }
   adimlar.push({
@@ -221,7 +229,7 @@ function ortakAyAdimlari(ortakKodu: string, ay: string, siz: boolean): HamAdim[]
     adimlar.push({
       blok: 'geri-alma',
       sonuc: { tutar: ek },
-      aciklama: `Geri alınan ödemeler toplamı ${tutarMetni(ek)} değiştirdi.`,
+      aciklama: geriAlmaCumlesi(ek),
     });
   }
   adimlar.push({
@@ -232,6 +240,23 @@ function ortakAyAdimlari(ortakKodu: string, ay: string, siz: boolean): HamAdim[]
       : `${ad} için satırların toplamı ${tutarMetni(o.toplam_hakedis)} eder. Ödeme ${odeme} günü yapılır.`,
   });
   return adimlar;
+}
+
+/** Ortağın ayını tek cümleyle söyler. Tutar ortak ay özetinden gelir. */
+function ortakAyCumlesi(ortakKodu: string, ay: string, siz: boolean): string {
+  const o = ortakAyiOzeti(ortakKodu, ay);
+  const ad = ortakHaritasi.get(ortakKodu)?.ad ?? ortakKodu;
+  const ayAdi = ayMetni(ay);
+  if (o.odeme_bicimi === 'ucretsiz_kullanim') {
+    const adet = o.ucretsiz_ay ?? 0;
+    return siz
+      ? `${ayAdi} ayında ${adet} ay ücretsiz kullanım kazandınız.`
+      : `${ad} ${ayAdi} ayında ${adet} ay ücretsiz kullanım kazandı.`;
+  }
+  const tur = o.odeme_bicimi === 'bordro' ? 'prim' : 'hakediş';
+  return siz
+    ? `${ayAdi} ayında ${tutarMetni(o.toplam_hakedis)} ${tur} kazandınız.`
+    : `${ad} ${ayAdi} ayında ${tutarMetni(o.toplam_hakedis)} ${tur} kazandı.`;
 }
 
 function projeAyAdimlari(b: Baglam, ay: string): HamAdim[] | null {
@@ -263,7 +288,7 @@ function projeAyAdimlari(b: Baglam, ay: string): HamAdim[] | null {
     adimlar.push({
       blok: 'geri-alma',
       sonuc: { tutar: ek },
-      aciklama: `Geri alınan ödemeler toplamı ${tutarMetni(ek)} değiştirdi.`,
+      aciklama: geriAlmaCumlesi(ek),
     });
   }
   adimlar.push({
@@ -278,17 +303,26 @@ function hakedisAyiAciklamasi(b: Baglam, ay: string, ortakSuzgeci: string | null
   if (!AY_DESENI.test(ay)) return null;
   const kendi = etkinOrtakKodu(b);
   if (kendi) {
-    return cevap('hakedis-ayi', ay, ortakAyAdimlari(kendi, ay, true), [
-      kuralKaynagi(b, ortakHaritasi.get(kendi)?.tur),
-      ayKaynagi(ay, null, false),
-    ]);
+    return cevap(
+      'hakedis-ayi',
+      ay,
+      ortakAyAdimlari(kendi, ay, true),
+      [kuralKaynagi(b, ortakHaritasi.get(kendi)?.tur), ayKaynagi(ay, null, false)],
+      ortakAyCumlesi(kendi, ay, true),
+    );
   }
   if (ortakSuzgeci && ortakHaritasi.has(ortakSuzgeci) && projesi(ortakSuzgeci) === b.proje) {
-    return cevap('hakedis-ayi', ay, ortakAyAdimlari(ortakSuzgeci, ay, false), [
-      kuralKaynagi(b, ortakHaritasi.get(ortakSuzgeci)?.tur),
-      ayKaynagi(ay, ortakSuzgeci, true),
-      kapanisKaynagi(b, ay),
-    ]);
+    return cevap(
+      'hakedis-ayi',
+      ay,
+      ortakAyAdimlari(ortakSuzgeci, ay, false),
+      [
+        kuralKaynagi(b, ortakHaritasi.get(ortakSuzgeci)?.tur),
+        ayKaynagi(ay, ortakSuzgeci, true),
+        kapanisKaynagi(b, ay),
+      ],
+      ortakAyCumlesi(ortakSuzgeci, ay, false),
+    );
   }
   const adimlar = projeAyAdimlari(b, ay);
   if (!adimlar) return null;
@@ -494,7 +528,10 @@ function kapanisAciklamasi(b: Baglam, ay: string): Aciklama | null {
     adimlar.push({
       blok: 'duzeltme',
       sonuc: { duzeltme_toplami: kapanis.duzeltme_toplami },
-      aciklama: `Ön kapanıştaki düzeltmeler toplamı ${tutarMetni(kapanis.duzeltme_toplami)} değiştirdi.`,
+      aciklama:
+        kapanis.duzeltme_toplami < 0
+          ? `Ön kapanıştaki düzeltmeler toplamdan ${tutarMetni(-kapanis.duzeltme_toplami)} düşürdü.`
+          : `Ön kapanıştaki düzeltmeler toplama ${tutarMetni(kapanis.duzeltme_toplami)} ekledi.`,
     });
   }
   adimlar.push({

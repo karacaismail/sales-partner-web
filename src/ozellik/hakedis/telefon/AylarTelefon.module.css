@@ -87,3 +87,11 @@
   font-size: var(--sp-yazi-govde);
   font-weight: var(--sp-agirlik-orta);
 }
+
+/* Kart ve altındaki yapay zekâ eylemleri. Eylemler kartın dışında, sola hizalı durur. */
+.kartOgesi {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b1);
+  min-inline-size: 0;
+}

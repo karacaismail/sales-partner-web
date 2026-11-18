@@ -55,6 +55,11 @@ export interface KaynakBilgisi {
 }
 
 export interface SatirIcerigi {
+  /** Satırın sunucudaki kimliği. Asistana bu kimlik gider. */
+  kimlik: string;
+  no: number;
+  /** Yalnız yönetim ekibi için dolar. */
+  ortakAdi: string | null;
   tutar: number;
   tutarKalibi: string;
   dususCumlesi: string | null;
@@ -175,6 +180,9 @@ export function useSatir({ ay, no, ortak }: SatirGirdisi): SatirModeli {
   }
 
   const icerik: SatirIcerigi = {
+    kimlik: satir.id,
+    no: satir.no,
+    ortakAdi: personel ? satir.ortak_adi : null,
     tutar: satir.hakedis,
     tutarKalibi: tutarKalibi(t, satir.satir_turu, personel ? satir.ortak_adi : null),
     dususCumlesi,

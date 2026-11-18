@@ -2,10 +2,12 @@ import { Link } from '@tanstack/react-router';
 import { Avatar } from 'antd';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AiEylemleri } from '@/katalog/AiEylemleri';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { TarihMetni } from '@/katalog/TarihMetni';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { tarih, tutar } from '@/uygulama/bicim';
+import type { AciklamaModeli } from '@/uygulama/hooks/useAciklama';
 import { donemSozu, katkiSozu, satirTuruSozu } from '../parcalar/sozler';
 import type { OrtakGrubu, SatirGrubu, SatirModeli } from './useAy';
 import stiller from './AySayfasi.module.css';
@@ -43,14 +45,18 @@ function SatirNumarasi({ no }: { no: number }) {
   return <span className={stiller.no}>{t('hakedis:ay.satirlar.no', { no })}</span>;
 }
 
+type Eylemler = AciklamaModeli['eylemler'];
+
 function NormalSatir({
   satir,
   personel,
   ortakIcinde,
+  eylemler,
 }: {
   satir: SatirModeli;
   personel: boolean;
   ortakIcinde: boolean;
+  eylemler: Eylemler;
 }) {
   const { t } = useTranslation();
   return (
@@ -72,7 +78,18 @@ function NormalSatir({
           }
         />
       </p>
-      <HesapBaglantisi satir={satir} personel={personel} />
+      <div className={stiller.baglantilar}>
+        <HesapBaglantisi satir={satir} personel={personel} />
+        <AiEylemleri
+          {...eylemler({
+            nesne: 'hakedis-satiri',
+            kimlik: satir.kimlik,
+            konu: personel
+              ? t('aciklama:konu.ortakHakedisSatiri', { ortak: satir.ortakAdi, no: satir.no })
+              : t('aciklama:konu.hakedisSatiri', { no: satir.no }),
+          })}
+        />
+      </div>
     </li>
   );
 }
@@ -82,10 +99,12 @@ function MusteriGruplari({
   gruplar,
   personel,
   altBaslik,
+  eylemler,
 }: {
   gruplar: SatirGrubu[];
   personel: boolean;
   altBaslik: boolean;
+  eylemler: Eylemler;
 }) {
   const { t } = useTranslation();
   const Baslik = altBaslik ? 'h4' : 'h3';
@@ -104,6 +123,7 @@ function MusteriGruplari({
                 satir={satir}
                 personel={personel}
                 ortakIcinde={altBaslik}
+                eylemler={eylemler}
               />
             ))}
           </ul>
@@ -131,10 +151,12 @@ export function SatirBolumu({
   gruplar,
   ortaklar,
   personel,
+  eylemler,
 }: {
   gruplar: SatirGrubu[];
   ortaklar: OrtakGrubu[] | null;
   personel: boolean;
+  eylemler: Eylemler;
 }) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
@@ -168,12 +190,22 @@ export function SatirBolumu({
                   <span className={stiller.gizli}>({ortak.ad})</span>
                 </Link>
               </div>
-              <MusteriGruplari gruplar={ortak.gruplar} personel={personel} altBaslik />
+              <MusteriGruplari
+                gruplar={ortak.gruplar}
+                personel={personel}
+                altBaslik
+                eylemler={eylemler}
+              />
             </li>
           ))}
         </ul>
       ) : (
-        <MusteriGruplari gruplar={gruplar} personel={personel} altBaslik={false} />
+        <MusteriGruplari
+          gruplar={gruplar}
+          personel={personel}
+          altBaslik={false}
+          eylemler={eylemler}
+        />
       )}
     </section>
   );

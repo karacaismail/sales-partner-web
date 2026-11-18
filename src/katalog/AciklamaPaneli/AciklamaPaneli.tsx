@@ -8,7 +8,7 @@ import { HataDurumu } from '@/katalog/HataDurumu';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { IzAdimlari, type IzAdimi } from '@/katalog/IzAdimlari';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
-import { tarihGunu } from '@/uygulama/bicim';
+import { tarih } from '@/uygulama/bicim';
 import { useYerlesim } from '@/uygulama/hooks/useYerlesim';
 import stiller from './AciklamaPaneli.module.css';
 
@@ -162,7 +162,7 @@ export function AciklamaPaneli({
               ) : null}
               <div className={stiller.bilgi}>
                 {veriZamani ? (
-                  <p>{t('aciklama:panel.veriZamani', { tarih: tarihGunu(veriZamani) })}</p>
+                  <p>{t('aciklama:panel.veriZamani', { tarih: tarih(veriZamani) })}</p>
                 ) : null}
                 <p>{t('aciklama:panel.uretim')}</p>
                 {ornekVeri ? (
