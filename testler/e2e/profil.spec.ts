@@ -6,7 +6,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect as temelExpect, test, type Page } from '@playwright/test';
 import { GENISLIKLER } from '../genislikler';
-import { kucukHedefleriBul, kucukMetinleriBul, yatayTasma } from '../yardimci';
+import { BASLIK_BEKLEME, kucukHedefleriBul, kucukMetinleriBul, yatayTasma } from '../yardimci';
 
 type AxeSayfasi = ConstructorParameters<typeof AxeBuilder>[0]['page'];
 const ETIKETLER = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -30,7 +30,7 @@ async function ac(page: Page, rol: string, genislik: { width: number; height: nu
   await page.addInitScript((r) => localStorage.setItem('sp-ornek-rol', r), rol);
   await page.goto('/profil');
   await expect(page.getByRole('heading', { level: 1, name: 'Profilim' })).toBeVisible({
-    timeout: 60_000,
+    timeout: BASLIK_BEKLEME,
   });
 }
 

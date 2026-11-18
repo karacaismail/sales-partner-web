@@ -6,6 +6,7 @@
  * Murat Bey bekleyen talepleri bir onay penceresinden sonra topluca onaylar.
  */
 import { expect as temelExpect, test, type Locator, type Page } from '@playwright/test';
+import { BASLIK_BEKLEME } from '../yardimci';
 import {
   GENISLIKLER,
   ILK_GENISLIK,
@@ -34,7 +35,7 @@ async function ac(
   await page.setViewportSize({ width: genislik.width, height: genislik.height });
   await rolSec(page, rol);
   await page.goto(yol);
-  await expect(page.locator('h1')).toHaveCount(1, { timeout: 60_000 });
+  await expect(page.locator('h1')).toHaveCount(1, { timeout: BASLIK_BEKLEME });
 }
 
 const EYLUL = '/yonetim/odemeler?ay=2026-09';

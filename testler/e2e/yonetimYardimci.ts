@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page } from '@playwright/test';
 import { GENISLIKLER, type Genislik } from '../genislikler';
-import { kucukHedefleriBul, kucukMetinleriBul, yatayTasma } from '../yardimci';
+import { BASLIK_BEKLEME, kucukHedefleriBul, kucukMetinleriBul, yatayTasma } from '../yardimci';
 
 /**
  * Yönetim ekranlarının (P4) uçtan uca yardımcıları.
@@ -42,7 +42,7 @@ export async function ac(
   await page.setViewportSize({ width: genislik.width, height: genislik.height });
   await rolSec(page, rol);
   await page.goto(yol);
-  await expect(page.locator('h1')).toHaveCount(1, { timeout: 60_000 });
+  await expect(page.locator('h1')).toHaveCount(1, { timeout: BASLIK_BEKLEME });
 }
 
 /** Taşma, küçük metin ve küçük dokunma hedefi olmamalı. */
