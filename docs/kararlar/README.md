@@ -12,5 +12,6 @@ Yeni karar yeni bir dosyaya yazılır. Dosya adı sıra numarasıyla başlar.
 | 0004 | Odak sistemi | [0004-odak-sistemi.md](0004-odak-sistemi.md) |
 | 0005 | Açık sayfa ve koyu bölüm | [0005-acik-sayfa-koyu-bolum.md](0005-acik-sayfa-koyu-bolum.md) |
 | 0006 | Outfit yazı tipi | [0006-yazi-tipi-outfit.md](0006-yazi-tipi-outfit.md) |
+| 0007 | Asistan bağlantı noktası ve MCP uyarlayıcısı | [0007-asistan-mcp-uyarlayicisi.md](0007-asistan-mcp-uyarlayicisi.md) |
 
 Bir karar değişirse eski dosya silinmez. Yeni dosya eski kararın yerini aldığını yazar.
