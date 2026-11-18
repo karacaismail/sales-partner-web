@@ -32,6 +32,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/oturum/keycloak': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Keycloak dönüşünden Frappe oturumu açar.
+     * @description Ön yüz Keycloak'tan dönen kodu ve PKCE doğrulayıcısını gönderir.
+     *     Sunucu kodu Keycloak ile takas eder ve kimlik belirtecini doğrular.
+     *     Sonra Frappe oturumunu açar ve oturum bilgisini döner.
+     *     Keycloak belirteçleri ön yüze dönmez.
+     */
+    post: operations['oturumKeycloakIleAc'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/ozet': {
     parameters: {
       query?: never;
@@ -778,6 +801,11 @@ export interface components {
       /** @description Kullanıcı bir ortaksa ortağın kodu. Yönetim ekibinde boştur. */
       ortak_kodu: string | null;
       proje: components['schemas']['Proje'];
+      /**
+       * @description Frappe CSRF belirteci. Ön yüz bunu yalnız bellekte tutar.
+       *     Veri değiştiren isteklerde `X-Frappe-CSRF-Token` başlığıyla gönderir.
+       */
+      csrf_belirteci?: string;
     };
     /** @description Giriş için gönderilen bilgiler. */
     OturumAcIstegi: {
@@ -788,6 +816,23 @@ export interface components {
       eposta: string;
       /** @description Kullanıcının parolası. */
       parola: string;
+    };
+    /**
+     * @description Keycloak dönüşünde ön yüzün gönderdiği bilgiler. Sunucu kodu Keycloak ile takas eder.
+     *     Kimlik belirtecini doğrular. Sonra Frappe oturumunu açar.
+     */
+    KeycloakDonusIstegi: {
+      /** @description Keycloak'ın verdiği tek kullanımlık yetki kodu. */
+      kod: string;
+      /** @description PKCE doğrulayıcısı. Sunucu bunu kod takasında Keycloak'a gönderir. */
+      kod_dogrulayici: string;
+      /**
+       * Format: uri
+       * @description Yetki isteğindeki `redirect_uri` değerinin aynısı.
+       */
+      donus_adresi: string;
+      /** @description Kimlik belirtecindeki `nonce` değeriyle karşılaştırılır. */
+      nonce: string;
     };
     /** @description Rolüne göre ana sayfa özeti. Ortak ve ağ lideri ortak özetini alır. Yönetim ekibi yönetim özetini alır. */
     Ozet: components['schemas']['OrtakOzeti'] | components['schemas']['YonetimOzeti'];
@@ -1780,6 +1825,35 @@ export interface operations {
         };
         content?: never;
       };
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  oturumKeycloakIleAc: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['KeycloakDonusIstegi'];
+      };
+    };
+    responses: {
+      /** @description Oturum açıldı. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Oturum'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
       401: components['responses']['Yetkisiz'];
       403: components['responses']['Yasak'];
       404: components['responses']['Bulunamadi'];

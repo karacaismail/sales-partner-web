@@ -70,6 +70,8 @@ tags:
 paths:
   /oturum:
     $ref: ./paths/oturum.yaml#/oturum
+  /oturum/keycloak:
+    $ref: ./paths/oturum.yaml#/oturum_keycloak
   /ozet:
     $ref: ./paths/ozet.yaml#/ozet
   /hakedis:
@@ -219,6 +221,8 @@ components:
       $ref: ./schemas/oturum.yaml#/Oturum
     OturumAcIstegi:
       $ref: ./schemas/oturum.yaml#/OturumAcIstegi
+    KeycloakDonusIstegi:
+      $ref: ./schemas/oturum.yaml#/KeycloakDonusIstegi
     Ozet:
       $ref: ./schemas/ozet.yaml#/Ozet
     OrtakOzeti:

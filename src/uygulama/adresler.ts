@@ -239,6 +239,14 @@ export const ADRESLER: readonly AdresTanimi[] = [
     ornekYol: '/sorun',
     acik: true,
   },
+  {
+    kimlik: 'hata-cevrimdisi',
+    yol: '/baglanti-yok',
+    ozellik: 'hata',
+    bolum: 'genel',
+    ornekYol: '/baglanti-yok',
+    acik: true,
+  },
 ];
 
 /** Bulunamayan adres (404). Router'ın bulunamadı ekranı bu kimliği kullanır. */
