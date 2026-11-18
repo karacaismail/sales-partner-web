@@ -301,4 +301,4 @@ CalismaIsiListesi:
     isler:
       type: array
       items:
-        $ref: '#/CalismaIsi'
+        $ref: '../openapi.yaml#/components/schemas/CalismaIsi'

@@ -132,6 +132,8 @@ paths:
     $ref: ./paths/asistan.yaml#/oneriler
   /asistan/sor:
     $ref: ./paths/asistan.yaml#/sor
+  /asistan/isler:
+    $ref: ./paths/asistan.yaml#/isler
   /sema/ortak-turu/{tur}:
     $ref: ./paths/sema.yaml#/ortak_turu
   /sema/kural-blogu/{tur}:
@@ -361,5 +363,9 @@ components:
       $ref: ./schemas/asistan.yaml#/AracAdimi
     AsistanCevabi:
       $ref: ./schemas/asistan.yaml#/AsistanCevabi
+    CalismaIsi:
+      $ref: ./schemas/asistan.yaml#/CalismaIsi
+    CalismaIsiListesi:
+      $ref: ./schemas/asistan.yaml#/CalismaIsiListesi
     SemaBelgesi:
       $ref: ./schemas/sema.yaml#/SemaBelgesi

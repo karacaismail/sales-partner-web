@@ -2,26 +2,15 @@
  * Süren işler istemcisi.
  *
  * Uç: `GET /asistan/isler`. Sözleşme `api/paths/asistan.yaml#/isler` içindedir.
- * Uç henüz kök `api/openapi.yaml` belgesine bağlı değildir. Bu yüzden üretilmiş tiplerde yoktur.
- * Bağlantı birleştirme paketinden istendi. Bağlanınca bu dosya tipli istemciye geçer.
- * O güne kadar tip burada elle yazılır ve gelen kayıt koruyucuyla denetlenir.
+ * İstek tipli API istemcisiyle yapılır. Tipler sözleşmeden üretilir.
+ * Gelen her kayıt yine de koruyucuyla denetlenir. Biçimi bozuk kayıt atılır.
  */
-import { API_KOKU, ApiHatasi } from '../api/istemci';
+import type { Sema } from '../api';
+import { api, istemciOlustur } from '../api/istemci';
 
-export type CalismaIsiTuru = 'ay_kapanisi' | 'senaryo' | 'aktarim';
-export type CalismaIsiDurumu = 'sirada' | 'calisiyor' | 'tamamlandi' | 'hata';
-
-/** `CalismaIsi` şemasının aynısı. */
-export interface CalismaIsi {
-  kod: string;
-  tur: CalismaIsiTuru;
-  baslik: string;
-  durum: CalismaIsiDurumu;
-  durum_cumlesi: string;
-  baslangic: string | null;
-  bitis: string | null;
-  adres: string;
-}
+export type CalismaIsi = Sema<'CalismaIsi'>;
+export type CalismaIsiTuru = CalismaIsi['tur'];
+export type CalismaIsiDurumu = CalismaIsi['durum'];
 
 const TURLER: readonly string[] = ['ay_kapanisi', 'senaryo', 'aktarim'];
 const DURUMLAR: readonly string[] = ['sirada', 'calisiyor', 'tamamlandi', 'hata'];
@@ -47,23 +36,10 @@ export function calismaIsiMi(deger: unknown): deger is CalismaIsi {
   );
 }
 
-function varsayilanKok(): string {
-  const koken = typeof window !== 'undefined' ? window.location.origin : '';
-  return `${koken}${API_KOKU}`;
-}
-
-/** Süren işleri getirir. 2xx dışındaki yanıt `ApiHatasi` olur. */
-export async function calismaIsleriniGetir(kok: string = varsayilanKok()): Promise<CalismaIsi[]> {
-  const yanit = await globalThis.fetch(`${kok}/asistan/isler`, { credentials: 'include' });
-  const govde: unknown = await yanit.json().catch(() => null);
-  if (!yanit.ok) {
-    const hata = (govde ?? {}) as { kod?: unknown; mesaj?: unknown };
-    throw new ApiHatasi(
-      typeof hata.kod === 'string' ? hata.kod : 'istek-hatasi',
-      typeof hata.mesaj === 'string' ? hata.mesaj : 'İstek tamamlanamadı. Lütfen yeniden deneyin.',
-      yanit.status,
-    );
-  }
-  const isler = (govde as { isler?: unknown } | null)?.isler;
+/** Süren işleri getirir. 2xx dışındaki yanıtı istemci `ApiHatasi` yapar. */
+export async function calismaIsleriniGetir(kok?: string): Promise<CalismaIsi[]> {
+  const istemci = kok === undefined ? api : istemciOlustur(kok);
+  const { data } = await istemci.GET('/asistan/isler');
+  const isler: unknown = data?.isler;
   return Array.isArray(isler) ? isler.filter(calismaIsiMi) : [];
 }

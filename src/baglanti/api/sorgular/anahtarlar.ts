@@ -32,6 +32,8 @@ export const sorguAnahtari = {
   senaryo: (no: string) => ['senaryolar', no] as const,
   karlilik: () => ['karlilik'] as const,
   vergiProfilleri: () => ['vergi', 'profiller'] as const,
+  /** Süren işler. Liste role göre değişir. Bu yüzden rol anahtardadır. */
+  asistanIsleri: (rol?: string | null) => ['asistan', 'isler', rol ?? null] as const,
   asistanOnerileri: (adres?: string) => ['asistan', 'oneriler', adres ?? null] as const,
   ortakTuruSemasi: (tur: string) => ['sema', 'ortak-turu', tur] as const,
   kuralBloguSemasi: (tur: string) => ['sema', 'kural-blogu', tur] as const,

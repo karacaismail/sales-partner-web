@@ -669,6 +669,27 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/asistan/isler': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Süren işleri getirir.
+     * @description Ay kapanışı, senaryo ve aktarım gibi uzun işleri durumlarıyla döner.
+     *     Durumu sunucu verir. Ortak rolü için liste boştur.
+     */
+    get: operations['calismaIsleriniGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/sema/ortak-turu/{tur}': {
     parameters: {
       query?: never;
@@ -1717,6 +1738,35 @@ export interface components {
       kaynaklar: components['schemas']['AsistanKaynagi'][];
       adimlar: components['schemas']['AracAdimi'][];
       kartlar: components['schemas']['AsistanKarti'][];
+    };
+    /** @description Uzun süren bir iş. Örneğin ay kapanışı, senaryo ya da ödeme listesi aktarımı. */
+    CalismaIsi: {
+      /** @description İşin kodu. */
+      kod: string;
+      /**
+       * @description İşin türü.
+       * @enum {string}
+       */
+      tur: 'ay_kapanisi' | 'senaryo' | 'aktarim';
+      /** @description İşin kısa başlığı. */
+      baslik: string;
+      /**
+       * @description İşin durumu. Sunucu verir. Ön yüz ilerleme uydurmaz.
+       * @enum {string}
+       */
+      durum: 'sirada' | 'calisiyor' | 'tamamlandi' | 'hata';
+      /** @description Durumu anlatan yalın cümle. */
+      durum_cumlesi: string;
+      /** @description İşin başladığı gün. */
+      baslangic: components['schemas']['Tarih'] | null;
+      /** @description İşin bittiği gün. */
+      bitis: components['schemas']['Tarih'] | null;
+      /** @description İşin ayrıntısının açıldığı ekran. */
+      adres: string;
+    };
+    /** @description Kullanıcının görebildiği uzun işler. Ortak için liste boştur. */
+    CalismaIsiListesi: {
+      isler: components['schemas']['CalismaIsi'][];
     };
     /** @description Bir türün ya da bloğun JSON Schema belgesi. */
     SemaBelgesi: {
@@ -2876,6 +2926,30 @@ export interface operations {
         };
       };
       400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  calismaIsleriniGetir: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['CalismaIsiListesi'];
+        };
+      };
       401: components['responses']['Yetkisiz'];
       403: components['responses']['Yasak'];
       404: components['responses']['Bulunamadi'];

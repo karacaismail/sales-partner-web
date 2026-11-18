@@ -6,6 +6,7 @@ import {
   type CalismaIsiDurumu,
   type CalismaIsiTuru,
 } from '@/baglanti/asistan';
+import { sorguAnahtari } from '@/baglanti/api';
 import { useOturum, yonetimRoluMu } from '@/baglanti/oturum';
 import { tarihGunu } from '@/uygulama/bicim';
 
@@ -32,15 +33,13 @@ export interface CalismaSeridiModeli {
 /** Bir iş çalışırken şerit bu aralıkla yenilenir. Yalnız açık oturumda çalışır. */
 const CALISIRKEN_YENILEME = 15_000;
 
-export const CALISMA_ISLERI_ANAHTARI = ['asistan', 'isler'] as const;
-
 /** Süren işler şeridinin görünüm modeli. Durumları sunucu verir. Ekran ilerleme uydurmaz. */
 export function useCalismaSeridi(): CalismaSeridiModeli {
   const { t } = useTranslation();
   const { oturum } = useOturum();
   const personel = oturum ? yonetimRoluMu(oturum.aktifRol) : false;
   const sorgu = useQuery({
-    queryKey: [...CALISMA_ISLERI_ANAHTARI, oturum?.aktifRol ?? null],
+    queryKey: sorguAnahtari.asistanIsleri(oturum?.aktifRol),
     queryFn: () => calismaIsleriniGetir(),
     enabled: personel,
     refetchInterval: (q) =>

@@ -77,6 +77,10 @@ isler:
         content:
           application/json:
             schema:
-              $ref: '../schemas/asistan.yaml#/CalismaIsiListesi'
+              $ref: '../openapi.yaml#/components/schemas/CalismaIsiListesi'
       '401':
         $ref: '../openapi.yaml#/components/responses/Yetkisiz'
+      '403':
+        $ref: '../openapi.yaml#/components/responses/Yasak'
+      '404':
+        $ref: '../openapi.yaml#/components/responses/Bulunamadi'
