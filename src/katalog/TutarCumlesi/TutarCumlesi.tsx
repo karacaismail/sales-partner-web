@@ -26,7 +26,10 @@ export function TutarCumlesi({ deger, kalip, vurgu = true, ai }: TutarCumlesiOze
   const sonra = kalip.slice(yer + YER_TUTUCU.length);
   const tutarMetni = tutar(deger);
   return (
-    <span className={stiller.cumle} {...aiOznitelikleri('tutar-cumlesi', ai, tanim.ai.eylemler)}>
+    <span
+      className={stiller.cumle}
+      {...aiOznitelikleri('tutar-cumlesi', ai, tanim.ai.eylemler, true)}
+    >
       {once}
       {vurgu ? (
         <strong className={stiller.tutar}>{tutarMetni}</strong>

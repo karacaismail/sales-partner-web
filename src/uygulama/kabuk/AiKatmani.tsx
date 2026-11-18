@@ -1,6 +1,6 @@
 import { CloseOutlined } from '@ant-design/icons';
 import { Drawer } from 'antd';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
@@ -25,7 +25,9 @@ function kayitOgesi(hedef: EventTarget | null): Aktif | null {
   const oge = hedef.closest<HTMLElement>(`[${AI_OZNITELIK.eylemler}]`);
   if (!oge) return null;
   const baglam = aiBaglaminiOku(oge);
-  if (!baglam?.nesne || !baglam.eylemler?.length) return null;
+  if (!baglam?.nesne) return null;
+  // Yalnız kapalı eylem olsa da çubuk açılır. Kullanıcı nedeni görür.
+  if (!baglam.eylemler?.length && !baglam.yasakEylemler?.length) return null;
   return { oge, baglam };
 }
 
@@ -115,9 +117,11 @@ export function AiKatmani() {
   useEffect(() => {
     if (yerlesim !== 'telefon') return undefined;
     let zamanlayici: ReturnType<typeof setTimeout> | null = null;
+    let baslangic: { x: number; y: number } | null = null;
     const basla = (olay: PointerEvent) => {
       const yeni = kayitOgesi(olay.target);
       if (!yeni) return;
+      baslangic = { x: olay.clientX, y: olay.clientY };
       zamanlayici = setTimeout(() => {
         aktifAyarla(yeni);
         sayfaAcikAyarla(true);
@@ -126,19 +130,30 @@ export function AiKatmani() {
     const birak = () => {
       if (zamanlayici) clearTimeout(zamanlayici);
       zamanlayici = null;
+      baslangic = null;
+    };
+    // Parmak yalnız gerçekten kayınca uzun basma iptal olur. Küçük titremeler sayılmaz.
+    const kaydir = (olay: PointerEvent) => {
+      if (!baslangic) return;
+      if (Math.hypot(olay.clientX - baslangic.x, olay.clientY - baslangic.y) > 10) birak();
     };
     document.addEventListener('pointerdown', basla);
     document.addEventListener('pointerup', birak);
     document.addEventListener('pointercancel', birak);
-    document.addEventListener('pointermove', birak);
+    document.addEventListener('pointermove', kaydir);
     return () => {
       birak();
       document.removeEventListener('pointerdown', basla);
       document.removeEventListener('pointerup', birak);
       document.removeEventListener('pointercancel', birak);
-      document.removeEventListener('pointermove', birak);
+      document.removeEventListener('pointermove', kaydir);
     };
   }, [yerlesim]);
+
+  // Çubuk çizildikten sonra gerçek genişliğiyle yeniden yerleşir. Böylece ekranın sağından taşmaz.
+  useLayoutEffect(() => {
+    if (aktif && yerlesim === 'masaustu') konumla(aktif.oge);
+  }, [aktif, konumla, yerlesim]);
 
   // Kaydırma ve boyut değişince çubuk kaydın yanında kalır.
   useEffect(() => {
@@ -177,6 +192,7 @@ export function AiKatmani() {
   );
 
   const eylemler = aktif?.baglam.eylemler ?? [];
+  const yasakEylemler = aktif?.baglam.yasakEylemler ?? [];
   const konu = aktif?.baglam.konu ?? '';
   const vazgec = () => {
     aktif?.oge.focus();
@@ -190,6 +206,7 @@ export function AiKatmani() {
             <AiEylemCubugu
               ref={cubuk}
               eylemler={eylemler}
+              yasakEylemler={yasakEylemler}
               konu={konu}
               sec={calistir}
               vazgec={vazgec}
@@ -211,6 +228,7 @@ export function AiKatmani() {
         >
           <AiEylemCubugu
             eylemler={eylemler}
+            yasakEylemler={yasakEylemler}
             konu={konu}
             sec={calistir}
             vazgec={() => sayfaAcikAyarla(false)}

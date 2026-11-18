@@ -92,7 +92,7 @@ export function DurumEtiketi({ durum, metin, ai }: DurumEtiketiOzellikleri) {
       icon={<Ikon aria-hidden="true" className={stiller.ikon} />}
       data-durum={durum}
       data-ton={ton}
-      {...aiOznitelikleri('durum-etiketi', ai, tanim.ai.eylemler)}
+      {...aiOznitelikleri('durum-etiketi', ai, tanim.ai.eylemler, true)}
     >
       {metin ?? durumSozu(t, durum)}
     </Tag>
