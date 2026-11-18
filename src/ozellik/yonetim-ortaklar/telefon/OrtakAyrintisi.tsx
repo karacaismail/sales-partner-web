@@ -22,6 +22,10 @@ import type { OrtakAyrintisi as Ayrinti, OrtakMusterisi } from '../sorgular';
 import { sekmeOku, type SekmeAdi } from '../useOrtakSekmeleri';
 import { useOrtakSayfasi, type AlanDegeri, type OrtakSayfasiModeli } from '../useOrtakSayfasi';
 import { BasHarf, OrtakDurumRozeti } from './parcalar';
+import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
+import { SayfaKapsami } from '@/katalog/SayfaBasligi';
+import { aiOznitelikleri } from '@/katalog/ai';
+import { musteriAi, ortakAi } from '../ai';
 import stiller from './telefon.module.css';
 
 const OdemelerSekmesi = lazy(() => import('./OdemelerSekmesi'));
@@ -210,6 +214,7 @@ function OzetSekmesi({
 }) {
   const { t } = useTranslation();
   const { ortak } = ayrinti;
+  const ortakBaglami = ortakAi(t, ortak.kod, ortak.ad);
   const bilgiler = [
     { key: 'tur', label: t('yonetim-ortaklar:ayrinti.tur'), children: ortak.tur_adi },
     {
@@ -276,6 +281,7 @@ function OzetSekmesi({
                     deger={a.hakedis}
                     vurgu={false}
                     kalip={t('yonetim-ortaklar:ayrinti.aySatiri', { ay: ay(a.ay), tutar: TUTAR })}
+                    ai={ortakBaglami}
                   />
                 ),
               }))}
@@ -303,8 +309,12 @@ function MusteriSatiri({ musteri }: { musteri: OrtakMusterisi }) {
     ayrildi: t('yonetim-ortaklar:ayrinti.musteriDurumu.ayrildi'),
     iade: t('yonetim-ortaklar:ayrinti.musteriDurumu.iade'),
   }[musteri.durum];
+  const ai = musteriAi(t, musteri.kod, musteri.ad);
   return (
-    <li className={stiller.satir}>
+    <li
+      className={stiller.satir}
+      {...aiOznitelikleri('satir-listesi-satiri', ai, SATIR_AI_EYLEMLERI)}
+    >
       <h3 className={stiller.satirBasligi}>{musteri.ad}</h3>
       <div className={stiller.etiketler}>
         <Tag variant="filled" className={stiller.turEtiketi}>
@@ -312,7 +322,7 @@ function MusteriSatiri({ musteri }: { musteri: OrtakMusterisi }) {
             ? t('yonetim-ortaklar:ayrinti.katki.tanistir')
             : t('yonetim-ortaklar:ayrinti.katki.kapatir')}
         </Tag>
-        <DurumEtiketi durum={MUSTERI_ETIKETLERI[musteri.durum]} metin={durumMetni} />
+        <DurumEtiketi durum={MUSTERI_ETIKETLERI[musteri.durum]} metin={durumMetni} ai={ai} />
       </div>
       <p className={stiller.ikincilCumle}>
         {musteri.satis_tarihi
@@ -324,6 +334,7 @@ function MusteriSatiri({ musteri }: { musteri: OrtakMusterisi }) {
           <TutarCumlesi
             deger={musteri.toplam_hakedis}
             kalip={t('yonetim-ortaklar:telefon.musteriHakedisi', { tutar: TUTAR })}
+            ai={ai}
           />
         ) : (
           t('yonetim-ortaklar:telefon.musteriHakedisiYok')
@@ -390,6 +401,7 @@ function Icerik({
   return (
     <>
       <BaslikKarti ayrinti={ayrinti} />
+      <SayfaKapsami />
       <Sayilar ayrinti={ayrinti} />
       <Sekmeler
         className={stiller.sekmeler}

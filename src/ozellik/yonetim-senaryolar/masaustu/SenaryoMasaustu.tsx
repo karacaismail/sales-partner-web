@@ -23,6 +23,8 @@ import {
   type SenaryoGorunumu,
   type TurSatiri,
 } from '../useSenaryoSayfasi';
+import type { AiBaglami } from '@/katalog/ai';
+import { senaryoAi } from '../ai';
 import stiller from './masaustu.module.css';
 
 type Hazir = Extract<SenaryoGorunumu, { durum: 'hazir' }>;
@@ -111,7 +113,10 @@ function Bulgular({ g, ayrinti }: { g: Hazir; ayrinti: Ayrinti }) {
   return (
     <>
       <div className={stiller.ikiSutun}>
-        <CevapBolumu baslik={t('yonetim-senaryolar:sonuc.cevapBasligi')}>
+        <CevapBolumu
+          baslik={t('yonetim-senaryolar:sonuc.cevapBasligi')}
+          ai={senaryoAi(t, s.no, s.baslik)}
+        >
           <p>{s.ozet_cumlesi}</p>
           <p>
             {g.toplamYonu === 'ayni' ? (
@@ -182,7 +187,7 @@ function Bulgular({ g, ayrinti }: { g: Hazir; ayrinti: Ayrinti }) {
       <YanYana g={g} />
 
       <div className={stiller.genisVeYan}>
-        <FarkGrafigi satirlar={g.turSatirlari} />
+        <FarkGrafigi satirlar={g.turSatirlari} ai={senaryoAi(t, g.senaryo.no, g.senaryo.baslik)} />
         <Degisiklikler g={g} />
       </div>
 
@@ -234,6 +239,7 @@ function farkCumlesi(t: (k: string) => string, satir: TurSatiri) {
 function YanYana({ g }: { g: Hazir }) {
   const { t } = useTranslation();
   const s = g.senaryo;
+  const ai = senaryoAi(t, s.no, s.baslik);
   return (
     <section className={stiller.bolum} aria-labelledby="senaryo-yan-yana">
       <div className={stiller.bolumUst}>
@@ -253,7 +259,7 @@ function YanYana({ g }: { g: Hazir }) {
         </div>
 
         {g.turSatirlari.map((satir) => (
-          <TurCifti key={satir.anahtar} satir={satir} />
+          <TurCifti key={satir.anahtar} satir={satir} ai={ai} />
         ))}
 
         <div className={stiller.hucre} data-son>
@@ -263,6 +269,7 @@ function YanYana({ g }: { g: Hazir }) {
             <TutarCumlesi
               deger={s.sirket_toplami.eski_tutar}
               kalip={t('yonetim-senaryolar:sonuc.eskiToplam')}
+              ai={ai}
             />
           </p>
         </div>
@@ -288,7 +295,7 @@ function YanYana({ g }: { g: Hazir }) {
   );
 }
 
-function TurCifti({ satir }: { satir: TurSatiri }) {
+function TurCifti({ satir, ai }: { satir: TurSatiri; ai: AiBaglami }) {
   const { t } = useTranslation();
   return (
     <>
@@ -296,7 +303,11 @@ function TurCifti({ satir }: { satir: TurSatiri }) {
         <h4 className={stiller.altBaslik}>{satir.etiket}</h4>
         <p className={stiller.tutar}>{tutar(satir.eski)}</p>
         <p className={stiller.ikincilMetin}>
-          <TutarCumlesi deger={satir.eski} kalip={t('yonetim-senaryolar:telefon.tur.simdiki')} />
+          <TutarCumlesi
+            deger={satir.eski}
+            kalip={t('yonetim-senaryolar:telefon.tur.simdiki')}
+            ai={ai}
+          />
         </p>
       </div>
       <div className={stiller.hucre} data-taraf="taslak">
@@ -311,7 +322,7 @@ function TurCifti({ satir }: { satir: TurSatiri }) {
   );
 }
 
-function FarkGrafigi({ satirlar }: { satirlar: TurSatiri[] }) {
+function FarkGrafigi({ satirlar, ai }: { satirlar: TurSatiri[]; ai: AiBaglami }) {
   const { t } = useTranslation();
   const secenek = useMemo<GrafikSecenegi>(
     () => ({
@@ -358,6 +369,7 @@ function FarkGrafigi({ satirlar }: { satirlar: TurSatiri[] }) {
         secenek={secenek}
         yukseklik={yukseklik}
         yuzey="yok"
+        ai={ai}
       />
     </section>
   );
@@ -474,7 +486,12 @@ function AyrintiSekmeleri({ g, ayrinti }: { g: Hazir; ayrinti: Ayrinti }) {
           ? t('yonetim-senaryolar:aylar.hepsi')
           : t('yonetim-senaryolar:aylar.sonOnIki')}
       </p>
-      <VeriTablosu model={ayModeli} baslik={t('yonetim-senaryolar:aylar.baslik')} yuzey="yok" />
+      <VeriTablosu
+        model={ayModeli}
+        baslik={t('yonetim-senaryolar:aylar.baslik')}
+        yuzey="yok"
+        ai={senaryoAi(t, s.no, s.baslik)}
+      />
       {g.ayDugmesiGorunur ? (
         <div>
           <IkincilDugme
@@ -493,7 +510,12 @@ function AyrintiSekmeleri({ g, ayrinti }: { g: Hazir; ayrinti: Ayrinti }) {
   );
 
   const ortaklar = (
-    <VeriTablosu model={ortakModeli} baslik={t('yonetim-senaryolar:ortaklar.baslik')} yuzey="yok" />
+    <VeriTablosu
+      model={ortakModeli}
+      baslik={t('yonetim-senaryolar:ortaklar.baslik')}
+      yuzey="yok"
+      ai={senaryoAi(t, s.no, s.baslik)}
+    />
   );
 
   return (

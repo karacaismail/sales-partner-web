@@ -1,6 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
 import type { Sema } from './tipler';
-import { API, hata, HATALAR, personelBaglami, yanit } from './yardimci';
+import { API, hata, HATALAR, personelBaglami, yanit, type Baglam } from './yardimci';
 import { ayMetni } from './bicim';
 import {
   govdeOku,
@@ -24,6 +24,11 @@ function ozetCumlesi(turAdi: string, ilk: string, son: string, fark: number): st
   const yon = fark < 0 ? 'daha az' : 'daha fazla';
   const ortaklar = `${turAdi.toLocaleLowerCase('tr')} ortaklarına`;
   return `Bu taslakla ${donem} ${ortaklar} ${paraMetni(Math.abs(fark))} ${yon} ödenirdi.`;
+}
+
+/** "Bu neden böyle?" ucu için senaryo kaydı. Başka projenin senaryosu için `null` döner. */
+export function senaryoKaydi(proje: Baglam['proje'], no: string): Sema<'Senaryo'> | null {
+  return kuralDurumu().senaryolar.find((s) => s.no === no && s.proje === proje) ?? null;
 }
 
 export const senaryolarIsleyicileri: HttpHandler[] = [

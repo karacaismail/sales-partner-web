@@ -6,6 +6,7 @@ import type { TurSatiri } from '../useTurlerSayfasi';
 import type { TurKarti } from '../useTurMatrisi';
 import { BlokEtiketleri } from './BlokEtiketleri';
 import { KademeIzgarasi } from './KademeIzgarasi';
+import { turAi } from '../ai';
 import stiller from './telefon.module.css';
 
 /** Bir türün kartı: geçerli sürüm, bloklar ve kota seviyeleri. */
@@ -39,7 +40,11 @@ export function MatrisKarti({
       {satir ? <p className={stiller.ikincilMetin}>{satir.ortakCumlesi}</p> : null}
       {kart.surumEtiketi && kart.surumAdresi ? (
         <div className={stiller.etiketler}>
-          <DurumEtiketi durum={kart.surumEtiketi.durum} metin={kart.surumEtiketi.metin} />
+          <DurumEtiketi
+            durum={kart.surumEtiketi.durum}
+            metin={kart.surumEtiketi.metin}
+            ai={turAi(t, kart.kod, kart.ad)}
+          />
           <Link to={kart.surumAdresi} className={stiller.baglanti}>
             {t('yonetim-turler:matris.surumuGorun')}
           </Link>

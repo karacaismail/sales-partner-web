@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { ConfigProvider, Input, Table, Tag, type TableColumnsType } from 'antd';
 import { SekmeGrubu } from '@/katalog/SekmeGrubu';
-import { lazy, Suspense, useId, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useId, useState, type FormEvent, type HTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { BosDurum } from '@/katalog/BosDurum';
@@ -11,6 +11,8 @@ import { HataDurumu } from '@/katalog/HataDurumu';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { Gecis } from '@/katalog/Gecis';
 import { tutar } from '@/uygulama/bicim';
 import { MusterilerAkilliSuzgec } from '../parcalar/MusterilerAkilliSuzgec';
@@ -170,7 +172,7 @@ function MusteriTablosu({ model, adres }: { model: MusteriListesiModeli; adres: 
               {k.ad}
             </Link>
             <div className={stiller.etiketler}>
-              <DurumEtiketi durum={DURUM_ETIKETLERI[k.durum]} metin={k.durumMetni} />
+              <DurumEtiketi durum={DURUM_ETIKETLERI[k.durum]} metin={k.durumMetni} ai={k.ai} />
               <Tag variant="filled" className={stiller.turEtiketi}>
                 {k.paket}
               </Tag>
@@ -206,7 +208,14 @@ function MusteriTablosu({ model, adres }: { model: MusteriListesiModeli; adres: 
           pagination={false}
           tableLayout="auto"
           rowClassName={() => stiller.tiklanir ?? ''}
-          onRow={(k) => ({ onClick: () => adres.musteriSec(k.kod) })}
+          onRow={(k) => ({
+            onClick: () => adres.musteriSec(k.kod),
+            ...(aiOznitelikleri(
+              'veri-tablosu-satiri',
+              k.ai,
+              SATIR_AI_EYLEMLERI,
+            ) as HTMLAttributes<HTMLTableRowElement>),
+          })}
         />
       </ConfigProvider>
     </div>

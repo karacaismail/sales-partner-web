@@ -5,6 +5,8 @@
  * Sunucu blokların anlatımını yeniden yazar ve son senaryoyu boşaltır.
  * Ekranın tek ana eylemini seçer: senaryo, yayın ya da yeni taslak.
  */
+import type { AiBaglami } from '@/katalog/ai';
+import { surumAi } from './ai';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import i18next, { type TFunction } from 'i18next';
@@ -76,6 +78,8 @@ export interface SurumOzeti {
   yururlukTarihi: string | null;
   aciklama: string;
   degisiklikler: string[];
+  /** Sürümün AI bağlamı. Konu yalnız tür kodu ve sürüm numarasıdır. */
+  ai: AiBaglami;
 }
 
 /** Ekranın tek ana eylemini seçer. */
@@ -227,6 +231,7 @@ export function useKuralSurumu({
         yururlukTarihi: kural.yururluk_tarihi ?? null,
         aciklama: kural.aciklama,
         degisiklikler: kural.degisiklikler,
+        ai: surumAi(t, tur, kural.surum),
       }
     : null;
 

@@ -13,6 +13,7 @@ import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { useTurMatrisi, type TurKarti } from '../useTurMatrisi';
 import { useTurSayfasi, type TurSayfasiGorunumu } from '../useTurSayfasi';
 import { BlokIsareti, KademeTablosu } from './parcalar';
+import { turAi } from '../ai';
 import stiller from './masaustu.module.css';
 
 /**
@@ -98,7 +99,7 @@ function Icerik({ vm, tur }: { vm: TurSayfasiGorunumu; tur: string }) {
                   <Link to={s.adres} className={stiller.baglanti}>
                     {s.ad}
                   </Link>
-                  <DurumEtiketi durum={s.etiket.durum} metin={s.etiket.metin} />
+                  <DurumEtiketi durum={s.etiket.durum} metin={s.etiket.metin} ai={s.ai} />
                 </div>
                 <p className={stiller.metin}>{s.yururluk}</p>
                 <p className={stiller.ikincilMetin}>{s.aciklama}</p>
@@ -199,7 +200,11 @@ function GecerliKural({ kart }: { kart: TurKarti }) {
         <p className={stiller.metin}>{kart.blokCumlesi}</p>
         {kart.surumEtiketi && kart.surumAdresi ? (
           <div className={stiller.etiketler}>
-            <DurumEtiketi durum={kart.surumEtiketi.durum} metin={kart.surumEtiketi.metin} />
+            <DurumEtiketi
+              durum={kart.surumEtiketi.durum}
+              metin={kart.surumEtiketi.metin}
+              ai={turAi(t, kart.kod, kart.ad)}
+            />
             <Link to={kart.surumAdresi} className={stiller.baglanti}>
               {t('yonetim-turler:matris.surumuGorun')}
             </Link>

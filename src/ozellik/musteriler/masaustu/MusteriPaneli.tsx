@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ConfigProvider, Statistic, Table, Tag, type TableColumnsType } from 'antd';
 import { Sekmeler } from '@/katalog/Sekmeler';
-import type { ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
@@ -14,6 +14,9 @@ import { useMusteriAyrintisi, type MusteriAyrintisiModeli } from '../useMusteriA
 import { durumMetni } from '../useMusteriler';
 import type { PanelAdresi } from './MusterilerBolunmus';
 import { BasHarf, Bolum, DURUM_ETIKETLERI, TABLO_TEMASI } from './parcalar';
+import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { musteriAi } from '../ai';
 import stiller from './masaustu.module.css';
 
 function BaslikKarti({ ayrinti }: { ayrinti: Ayrinti }) {
@@ -30,6 +33,7 @@ function BaslikKarti({ ayrinti }: { ayrinti: Ayrinti }) {
             <DurumEtiketi
               durum={DURUM_ETIKETLERI[musteri.durum]}
               metin={durumMetni(t, musteri.durum)}
+              ai={musteriAi(t, musteri.kod, musteri.ad)}
             />
             <Tag variant="filled" className={stiller.turEtiketi}>
               {musteri.paket}
@@ -186,9 +190,11 @@ function OzetSekmesi({ ayrinti, personel }: { ayrinti: Ayrinti; personel: boolea
 function OdemelerSekmesi({
   model,
   degistir,
+  ai,
 }: {
   model: MusteriAyrintisiModeli;
   degistir: () => void;
+  ai: AiBaglami;
 }) {
   const { t } = useTranslation();
   if (model.odemeDurumu === 'yukleniyor') return <YukleniyorDurumu />;
@@ -257,6 +263,13 @@ function OdemelerSekmesi({
             rowKey={(o) => o.id}
             pagination={false}
             tableLayout="auto"
+            onRow={() =>
+              aiOznitelikleri(
+                'veri-tablosu-satiri',
+                ai,
+                SATIR_AI_EYLEMLERI,
+              ) as HTMLAttributes<HTMLTableRowElement>
+            }
           />
         </ConfigProvider>
       </div>
@@ -334,6 +347,7 @@ export default function MusteriPaneli({
               <OdemelerSekmesi
                 model={model}
                 degistir={() => adresiDegistir({ ...adres, butunOdemeler: !adres.butunOdemeler })}
+                ai={musteriAi(t, ayrinti.musteri.kod, ayrinti.musteri.ad)}
               />
             ),
           },

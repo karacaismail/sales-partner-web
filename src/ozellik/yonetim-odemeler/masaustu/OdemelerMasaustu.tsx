@@ -2,7 +2,7 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { Gecis } from '@/katalog/Gecis';
 import { Avatar, ConfigProvider, List, Statistic, Table } from 'antd';
 import type { TableColumnsType, ThemeConfig } from 'antd';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type HTMLAttributes } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { AnaDugme } from '@/katalog/AnaDugme';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
@@ -13,6 +13,8 @@ import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { tarihGunu, tutar } from '@/uygulama/bicim';
 import type { TalepIslemi } from '../model';
 import { basHarfler } from '../parcalar/metinler';
@@ -82,6 +84,7 @@ export function OdemelerMasaustu({ adresKimligi }: { adresKimligi: string }) {
     <SayfaBasligi
       baslik={t(`yonetim-odemeler:rotalar.${adresKimligi}.baslik`)}
       aciklama={t(`yonetim-odemeler:rotalar.${adresKimligi}.soru`)}
+      kapsamAyi={model.secilenAy}
     />
   );
 
@@ -201,7 +204,7 @@ export function OdemelerMasaustu({ adresKimligi }: { adresKimligi: string }) {
       title: t('yonetim-odemeler:liste.durum'),
       onCell: () => ({ className: stiller.etiketHucresi }),
       render: (_: unknown, s: TalepSatiri) => (
-        <DurumEtiketi durum={s.durum.durum} metin={s.durum.metin} />
+        <DurumEtiketi durum={s.durum.durum} metin={s.durum.metin} ai={s.ai} />
       ),
     },
     {
@@ -209,7 +212,7 @@ export function OdemelerMasaustu({ adresKimligi }: { adresKimligi: string }) {
       title: t('yonetim-odemeler:liste.belgeDurumu'),
       onCell: () => ({ className: stiller.etiketHucresi }),
       render: (_: unknown, s: TalepSatiri) => (
-        <DurumEtiketi durum={s.belgeDurumu.durum} metin={s.belgeDurumu.metin} />
+        <DurumEtiketi durum={s.belgeDurumu.durum} metin={s.belgeDurumu.metin} ai={s.ai} />
       ),
     },
   ];
@@ -342,6 +345,13 @@ export function OdemelerMasaustu({ adresKimligi }: { adresKimligi: string }) {
                   tableLayout="auto"
                   scroll={{ x: 'max-content' }}
                   rowClassName={(s) => (s.no === secili.no ? stiller.seciliSatir : '')}
+                  onRow={(s) =>
+                    aiOznitelikleri(
+                      'veri-tablosu-satiri',
+                      s.ai,
+                      SATIR_AI_EYLEMLERI,
+                    ) as HTMLAttributes<HTMLTableRowElement>
+                  }
                   rowSelection={
                     topluVar
                       ? {
@@ -396,6 +406,7 @@ export function OdemelerMasaustu({ adresKimligi }: { adresKimligi: string }) {
               <TutarCumlesi
                 deger={acikIslem.talep.odenecekTutar}
                 kalip={t('yonetim-odemeler:telefon.kart.odenecek', TUTAR_YERI)}
+                ai={acikIslem.talep.ai}
               />
             </p>
             <p className={stiller.metin}>{acikIslem.talep.vergiCumlesi}</p>
@@ -439,6 +450,7 @@ export function OdemelerMasaustu({ adresKimligi }: { adresKimligi: string }) {
                 <TutarCumlesi
                   deger={s.odenecekTutar}
                   kalip={t('yonetim-odemeler:telefon.kart.odenecek', TUTAR_YERI)}
+                  ai={s.ai}
                 />
               </span>
             </List.Item>

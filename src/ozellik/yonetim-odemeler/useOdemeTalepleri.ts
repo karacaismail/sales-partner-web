@@ -5,6 +5,8 @@ import { ApiHatasi } from '@/baglanti/api';
 import type { EtiketDurumu } from '@/katalog/DurumEtiketi';
 import { useKapsam } from '@/uygulama/hooks/useKapsam';
 import { ay as ayMetni, gecerliAyMi, tarih, tutar, yuzde } from '@/uygulama/bicim';
+import type { AiBaglami } from '@/katalog/ai';
+import { kayitAi, veriZamani } from '@/uygulama/hooks/useAsistanBaglami';
 import {
   useOdemeTalepleriSorgusu,
   useTopluOnay,
@@ -83,6 +85,8 @@ export interface TalepSatiri {
   odemeTarihi: string;
   /** Oturumdaki kişinin bu talepte yapabileceği işler. */
   secenekler: YonetimOdemeTalebi['secenekler'];
+  /** Talebin AI bağlamı. Konu yalnız ortağın adı ve talep numarasıdır. Tutar yazılmaz. */
+  ai: AiBaglami;
 }
 
 export type EkranDurumu = 'yukleniyor' | 'hata' | 'yetkiYok' | 'hazir';
@@ -157,8 +161,18 @@ function vergiMetni(
   return t('yonetim-odemeler:liste.oranli', { tutar: tutar(miktar), oran: yuzde(oran) });
 }
 
-function satiraCevir(t: TFunction, talep: YonetimOdemeTalebi): TalepSatiri {
+function satiraCevir(
+  t: TFunction,
+  talep: YonetimOdemeTalebi,
+  zaman: string | undefined,
+): TalepSatiri {
   return {
+    ai: kayitAi(
+      'odeme-talebi',
+      talep.no,
+      t('yonetim-odemeler:ai.konu', { ad: talep.ortak_adi, no: talep.no }),
+      { veriZamani: zaman },
+    ),
     no: talep.no,
     ortakAdi: talep.ortak_adi,
     talepNo: t('yonetim-odemeler:liste.talepNo', { no: talep.no }),
@@ -221,7 +235,8 @@ export function useOdemeTalepleri(arama: Record<string, unknown>) {
   ];
 
   const talepler = veri?.odeme_talepleri ?? [];
-  const satirlar = talepler.map((talep) => satiraCevir(t, talep));
+  const zaman = veriZamani(sorgu.dataUpdatedAt);
+  const satirlar = talepler.map((talep) => satiraCevir(t, talep, zaman));
   const belirlenmeyenVar = talepler.some(
     (talep) =>
       talep.kdv_orani === null ||

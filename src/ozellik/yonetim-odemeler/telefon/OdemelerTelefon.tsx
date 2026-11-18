@@ -60,6 +60,7 @@ export function OdemelerTelefon({ adresKimligi }: { adresKimligi: string }) {
     <SayfaBasligi
       baslik={t(`yonetim-odemeler:rotalar.${adresKimligi}.baslik`)}
       aciklama={t(`yonetim-odemeler:rotalar.${adresKimligi}.soru`)}
+      kapsamAyi={model.secilenAy}
     />
   );
 
@@ -237,6 +238,7 @@ export function OdemelerTelefon({ adresKimligi }: { adresKimligi: string }) {
               <TutarCumlesi
                 deger={acikIslem.talep.odenecekTutar}
                 kalip={t('yonetim-odemeler:telefon.kart.odenecek', TUTAR_YERI)}
+                ai={acikIslem.talep.ai}
               />
             </p>
             <p className={stiller.cumle}>{acikIslem.talep.vergiCumlesi}</p>

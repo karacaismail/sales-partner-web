@@ -4,6 +4,8 @@
  * Türün özetini cümlelere çevirir. Kural sürümlerini satır olarak hazırlar.
  * Ekranın tek ana eylemini seçer: açık taslağa gitmek ya da yeni taslak açmak.
  */
+import type { AiBaglami } from '@/katalog/ai';
+import { surumAi } from './ai';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -62,6 +64,8 @@ export interface SurumSatiri {
   etiket: SurumEtiketi;
   yururluk: string;
   aciklama: string;
+  /** Sürümün AI bağlamı. Konu yalnız tür kodu ve sürüm numarasıdır. */
+  ai: AiBaglami;
 }
 
 export type TurAnaEylemi =
@@ -213,6 +217,7 @@ export function useTurSayfasi({
       etiket: surumEtiketi(k.durum, t),
       yururluk: yururlukCumlesi(k.durum, k.yururluk_tarihi ?? null, t),
       aciklama: k.aciklama,
+      ai: surumAi(t, k.tur, k.surum),
     }));
     anaEylem = turAnaEylemi(veri.kural_setleri, veri.duzenleyebilir);
   }

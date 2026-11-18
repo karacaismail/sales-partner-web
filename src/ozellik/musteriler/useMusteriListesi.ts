@@ -7,6 +7,8 @@
  * Tutarlar sunucudan gelir. Burada hesap yapılmaz.
  */
 import { useNavigate, useSearch } from '@tanstack/react-router';
+import type { AiBaglami } from '@/katalog/ai';
+import { musteriAi } from './ai';
 import type { TFunction } from 'i18next';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -42,6 +44,8 @@ export interface MusteriKarti {
   kazancYok: string;
   /** Kimin getirdiğini söyleyen cümle. */
   getiren: string;
+  /** Müşterinin AI bağlamı. Konu yalnız müşterinin adıdır. */
+  ai: AiBaglami;
 }
 
 function metin(deger: unknown): string | undefined {
@@ -102,6 +106,7 @@ function kart(t: TFunction, m: Musteri, personel: boolean, ortakKodu: string | n
       ? t('musteriler:satir.hakedisProjeYok')
       : t('musteriler:satir.hakedisOrtakYok'),
     getiren,
+    ai: musteriAi(t, m.kod, m.ad),
   };
 }
 

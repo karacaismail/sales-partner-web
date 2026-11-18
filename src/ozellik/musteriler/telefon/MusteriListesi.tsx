@@ -13,6 +13,8 @@ import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { MusterilerAkilliSuzgec } from '../parcalar/MusterilerAkilliSuzgec';
 import type { SecimDegeri } from '../useMusteriler';
 import {
@@ -92,7 +94,7 @@ function Suzgec({ model }: { model: MusteriListesiModeli }) {
 
 function MusteriKarti({ kart }: { kart: Kart }) {
   return (
-    <li>
+    <li {...aiOznitelikleri('satir-listesi-satiri', kart.ai, SATIR_AI_EYLEMLERI)}>
       <Link to={`/musteriler/${kart.kod}`} className={stiller.kart}>
         <BasHarf ad={kart.ad} />
         <div className={stiller.kartGovdesi}>
@@ -100,14 +102,18 @@ function MusteriKarti({ kart }: { kart: Kart }) {
             {kart.ad}
           </h3>
           <div className={stiller.etiketler}>
-            <DurumEtiketi durum={DURUM_ETIKETLERI[kart.durum]} metin={kart.durumMetni} />
+            <DurumEtiketi
+              durum={DURUM_ETIKETLERI[kart.durum]}
+              metin={kart.durumMetni}
+              ai={kart.ai}
+            />
             <Tag variant="filled" className={stiller.turEtiketi}>
               {kart.paket}
             </Tag>
           </div>
           <p className={stiller.cumle}>
             {kart.kazancKalibi ? (
-              <TutarCumlesi deger={kart.kazanc} kalip={kart.kazancKalibi} />
+              <TutarCumlesi deger={kart.kazanc} kalip={kart.kazancKalibi} ai={kart.ai} />
             ) : (
               kart.kazancYok
             )}

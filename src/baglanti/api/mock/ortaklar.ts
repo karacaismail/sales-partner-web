@@ -14,7 +14,7 @@ import {
 } from './veri';
 import { ayMetni, haftaGunluTarih, kurus, kurussuzTutarMetni } from './bicim';
 import { gorunenTalepler, vergiDokumu } from './odemeler';
-import { API, BU_AY, HATALAR, personelBaglami, yanit } from './yardimci';
+import { API, BU_AY, HATALAR, personelBaglami, yanit, type Baglam } from './yardimci';
 
 type OrtakMusterisi = Sema<'OrtakAyrintisi'>['musteriler'][number];
 
@@ -177,6 +177,24 @@ function performansCumleleri(
 
   if (ortak.durum === 'pasif') cumleler.push('Ortak şu anda pasif.');
   return cumleler;
+}
+
+/**
+ * "Bu neden böyle?" ucu için ortağın izi. Cümleler ortak ayrıntısındaki performans cümleleridir.
+ * Tutarlar örnek veri dosyalarından gelir. Görülemeyen ortak için `null` döner.
+ */
+export function ortakIzi(
+  b: Baglam,
+  kod: string,
+): { ortak: Sema<'Ortak'>; cumleler: string[] } | null {
+  const ortak = ortakHaritasi.get(kod);
+  if (!ortak || ortak.proje !== b.proje) return null;
+  const toplam = toplamHakedis.get(ortak.kod) ?? 0;
+  const buAy = ortakAyi(ortak.kod, BU_AY)?.toplam_hakedis ?? 0;
+  return {
+    ortak,
+    cumleler: performansCumleleri(ortak, toplam, buAy, ortakMusteriSatirlari(ortak.kod)),
+  };
 }
 
 export const ortaklarIsleyicileri: HttpHandler[] = [

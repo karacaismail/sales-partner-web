@@ -1471,7 +1471,7 @@ export interface components {
       iz: components['schemas']['IzAdimi'][];
     };
     /**
-     * @description Açıklanabilen nesne türleri. Şimdilik örnek sunucu hakediş satırını, hakediş ayını, ödeme talebini, kârlılık satırını ve ay kapanışını açıklar. Kararı, vergi profilini, belge eşleşmesini, huni adımını ve ağ payını da açıklar. Diğer türler 404 döner.
+     * @description Açıklanabilen nesne türleri. Şimdilik örnek sunucu hakediş satırını, hakediş ayını, ödeme talebini, kârlılık satırını ve ay kapanışını açıklar. Kararı, vergi profilini, belge eşleşmesini, huni adımını ve ağ payını da açıklar. Ortağı, müşteriyi ve senaryoyu da açıklar. Diğer türler 404 döner.
      * @enum {string}
      */
     AciklamaNesnesi:
@@ -1487,7 +1487,10 @@ export interface components {
       | 'karlilik-satiri'
       | 'vergi-profili'
       | 'belge-eslesmesi'
-      | 'huni-adimi';
+      | 'huni-adimi'
+      | 'ortak'
+      | 'musteri'
+      | 'senaryo';
     /**
      * @description Kayıt için sunulan yapay zekâ eylemi. `acikla` hesap izini açar. `sor` asistana sorar. `taslak` bir taslak ister. `ozetle` özet ister.
      * @enum {string}
@@ -1551,7 +1554,8 @@ export interface components {
         | 'karar'
         | 'belge'
         | 'baglanti'
-        | 'ortak';
+        | 'ortak'
+        | 'musteri';
       /** @description Kaydın kimliği. */
       kimlik: string;
       /** @description Kaydın sürümü. Sürümü olmayan kayıtta boştur. */

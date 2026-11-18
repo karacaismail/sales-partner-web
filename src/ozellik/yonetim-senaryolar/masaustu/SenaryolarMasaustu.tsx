@@ -13,6 +13,7 @@ import { sayi as sayiYaz } from '@/uygulama/bicim';
 import { SenaryoDurumu } from '../parcalar/SenaryoDurumu';
 import { SenaryolarAkilliSuzgec, useSenaryoSuzgeci } from '../parcalar/SenaryolarSuzgeci';
 import { useSenaryolarSayfasi, type SenaryoListeSatiri } from '../useSenaryolarSayfasi';
+import { senaryoAi } from '../ai';
 import stiller from './masaustu.module.css';
 
 const BOS: SenaryoListeSatiri[] = [];
@@ -114,7 +115,11 @@ export default function SenaryolarMasaustu({ adresKimligi }: { adresKimligi: str
                 : t('yonetim-senaryolar:liste.sayi', { sayi: sayiYaz(g.sayi) })}
             </p>
           </div>
-          <VeriTablosu model={model} baslik={t('yonetim-senaryolar:liste.tabloBasligi')} />
+          <VeriTablosu
+            model={model}
+            baslik={t('yonetim-senaryolar:liste.tabloBasligi')}
+            satirAi={(s) => senaryoAi(t, s.no, s.baslik)}
+          />
         </section>
       ) : null}
     </div>

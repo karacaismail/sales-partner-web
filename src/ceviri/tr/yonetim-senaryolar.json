@@ -128,5 +128,8 @@
     "sayilarAciklama": "Bu sayıları sunucu hesaplar. Fark, taslağın toplamı ne kadar değiştirdiğini gösterir.",
     "yanYanaBasligi": "Şimdiki kural ve taslak",
     "yanYanaAciklama": "Sol sütun şimdiki kuralı gösterir. Sağ sütun taslağı gösterir. Her satır bir ortak türüdür."
+  },
+  "ai": {
+    "senaryo": "{{no}} numaralı senaryo: {{baslik}}"
   }
 }

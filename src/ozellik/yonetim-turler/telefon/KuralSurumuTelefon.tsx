@@ -155,7 +155,7 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
           <h2 id="surum-basligi" className={stiller.kartBasligi}>
             {surum.ad}
           </h2>
-          <DurumEtiketi durum={surum.etiket.durum} metin={surum.etiket.metin} />
+          <DurumEtiketi durum={surum.etiket.durum} metin={surum.etiket.metin} ai={surum.ai} />
         </div>
         <p className={stiller.metin}>{surum.yururlukCumlesi}</p>
         <p className={stiller.ikincilMetin}>{surum.aciklama}</p>

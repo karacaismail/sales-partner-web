@@ -21,6 +21,9 @@ import {
   type OrtaklarSuzgeci,
 } from '../useOrtaklarSayfasi';
 import { BasHarf, OrtakDurumRozeti } from './parcalar';
+import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
+import { aiOznitelikleri } from '@/katalog/ai';
+import { ortakAi } from '../ai';
 import stiller from './telefon.module.css';
 
 const LISTE_ADRESI = '/yonetim/ortaklar';
@@ -141,8 +144,9 @@ function SuzgecCumleleri({ model }: { model: OrtaklarSayfasiModeli }) {
 
 function OrtakKarti({ ortak }: { ortak: OrtakListeSatiri }) {
   const { t } = useTranslation();
+  const ai = ortakAi(t, ortak.kod, ortak.ad);
   return (
-    <li>
+    <li {...aiOznitelikleri('satir-listesi-satiri', ai, SATIR_AI_EYLEMLERI)}>
       <Link to={`${LISTE_ADRESI}/${ortak.kod}`} className={stiller.kart}>
         <BasHarf ad={ortak.ad} />
         <div className={stiller.kartGovdesi}>
@@ -158,6 +162,7 @@ function OrtakKarti({ ortak }: { ortak: OrtakListeSatiri }) {
               <TutarCumlesi
                 deger={ortak.bu_ay_hakedis}
                 kalip={t('yonetim-ortaklar:telefon.buAyKart', { tutar: TUTAR })}
+                ai={ai}
               />
             ) : (
               t('yonetim-ortaklar:telefon.buAyYok')
@@ -168,6 +173,7 @@ function OrtakKarti({ ortak }: { ortak: OrtakListeSatiri }) {
               deger={ortak.toplam_hakedis}
               vurgu={false}
               kalip={t('yonetim-ortaklar:telefon.toplamKart', { tutar: TUTAR })}
+              ai={ai}
             />
           </p>
         </div>

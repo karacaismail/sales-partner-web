@@ -122,5 +122,8 @@
       "baslik": "Seçilen talepleri onaylıyor musunuz?",
       "listeNotu": "Her talebin ödenecek tutarı aşağıda yazar."
     }
+  },
+  "ai": {
+    "konu": "{{ad}} için {{no}} numaralı ödeme talebi"
   }
 }

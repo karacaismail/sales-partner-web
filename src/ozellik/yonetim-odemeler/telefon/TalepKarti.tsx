@@ -42,14 +42,19 @@ export function TalepKarti({ talep, isleSec }: TalepKartiOzellikleri) {
         </div>
 
         <div className={stiller.etiketler}>
-          <DurumEtiketi durum={talep.durum.durum} metin={talep.durum.metin} />
-          <DurumEtiketi durum={talep.belgeDurumu.durum} metin={talep.belgeDurumu.metin} />
+          <DurumEtiketi durum={talep.durum.durum} metin={talep.durum.metin} ai={talep.ai} />
+          <DurumEtiketi
+            durum={talep.belgeDurumu.durum}
+            metin={talep.belgeDurumu.metin}
+            ai={talep.ai}
+          />
         </div>
 
         <p className={stiller.tutar}>
           <TutarCumlesi
             deger={talep.odenecekTutar}
             kalip={t('yonetim-odemeler:telefon.kart.odenecek', TUTAR_YERI)}
+            ai={talep.ai}
           />
         </p>
 

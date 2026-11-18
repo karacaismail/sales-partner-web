@@ -20,6 +20,7 @@ import {
 import { useYeniTur } from '../useYeniTur';
 import { YeniTurCekmecesi } from '../YeniTurCekmecesi';
 import { BlokIsareti, KademeTablosu } from './parcalar';
+import { turAi } from '../ai';
 import stiller from './masaustu.module.css';
 
 const ACMA_DUGMESI = 'yeni-tur-ac';
@@ -252,7 +253,11 @@ function TurTablosu({ kartlar, satirlar }: { kartlar: TurKarti[]; satirlar: TurS
                     <div className={stiller.ickume}>
                       {k.surumEtiketi ? (
                         <span>
-                          <DurumEtiketi durum={k.surumEtiketi.durum} metin={k.surumEtiketi.metin} />
+                          <DurumEtiketi
+                            durum={k.surumEtiketi.durum}
+                            metin={k.surumEtiketi.metin}
+                            ai={turAi(t, k.kod, k.ad)}
+                          />
                         </span>
                       ) : null}
                       <span>{satir?.kuralCumlesi ?? k.blokCumlesi}</span>

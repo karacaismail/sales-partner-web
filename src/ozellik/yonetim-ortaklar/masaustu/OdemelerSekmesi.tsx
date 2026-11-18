@@ -1,9 +1,13 @@
 import { ConfigProvider, Table, type TableColumnsType } from 'antd';
+import type { HTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
 import { DurumEtiketi, type EtiketDurumu } from '@/katalog/DurumEtiketi';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
+import { aiOznitelikleri } from '@/katalog/ai';
+import { talepAi } from '../ai';
 import { ay, tarih, tutar } from '@/uygulama/bicim';
 import type { OdemeTalebi } from '../sorgular';
 import { useOrtakOdemeSekmesi } from '../useOrtakSekmeleri';
@@ -62,7 +66,11 @@ export default function OdemelerSekmesi({ kod, ad }: { kod: string; ad: string }
       key: 'durum',
       title: t('yonetim-ortaklar:masaustu.odemeSutun.durum'),
       render: (_: unknown, s) => (
-        <DurumEtiketi durum={ETIKETLER[s.durum]} metin={durumMetni[s.durum]} />
+        <DurumEtiketi
+          durum={ETIKETLER[s.durum]}
+          metin={durumMetni[s.durum]}
+          ai={talepAi(t, s.no)}
+        />
       ),
     },
     {
@@ -133,6 +141,13 @@ export default function OdemelerSekmesi({ kod, ad }: { kod: string; ad: string }
             rowKey={(s) => s.no}
             pagination={false}
             tableLayout="auto"
+            onRow={(s) =>
+              aiOznitelikleri(
+                'veri-tablosu-satiri',
+                talepAi(t, s.no),
+                SATIR_AI_EYLEMLERI,
+              ) as HTMLAttributes<HTMLTableRowElement>
+            }
           />
         </ConfigProvider>
       </div>

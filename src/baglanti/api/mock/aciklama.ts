@@ -15,6 +15,7 @@ import {
 } from './veri';
 import { ayKapanisiBul } from './yonetim';
 import { kayitAciklamasi, kayitNesnesiMi } from './aciklamaKayitlari';
+import { yonetimAciklamasi, yonetimNesnesiMi } from './aciklamaYonetim';
 import {
   API,
   baglamAl,
@@ -595,6 +596,8 @@ function aciklamaKur(
     }
     default:
       // Karar, vergi profili, belge eşleşmesi, huni adımı ve ağ payı ayrı dosyadadır.
+      // Ortak, müşteri ve senaryo aciklamaYonetim.ts dosyasındadır.
+      if (yonetimNesnesiMi(nesne)) return yonetimAciklamasi(nesne, kimlik);
       return kayitNesnesiMi(nesne) ? kayitAciklamasi(nesne, kimlik) : null;
   }
 }

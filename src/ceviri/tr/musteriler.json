@@ -140,5 +140,8 @@
     },
     "odendi": "Ödendi",
     "iadeAciklama": "İade edilen ödemeler toplam ödemeye girmez."
+  },
+  "ai": {
+    "musteri": "{{ad}} adlı müşteri"
   }
 }

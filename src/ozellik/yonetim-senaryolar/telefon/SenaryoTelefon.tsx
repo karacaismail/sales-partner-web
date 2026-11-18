@@ -21,6 +21,9 @@ import {
   type SenaryoGorunumu,
   type TurSatiri,
 } from '../useSenaryoSayfasi';
+import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { senaryoAi } from '../ai';
 import stiller from './telefon.module.css';
 
 type Hazir = Extract<SenaryoGorunumu, { durum: 'hazir' }>;
@@ -111,7 +114,10 @@ function Bulgular({ g, gorunum }: { g: Hazir; gorunum: KarsilastirmaGorunumu }) 
 
   return (
     <>
-      <CevapBolumu baslik={t('yonetim-senaryolar:sonuc.cevapBasligi')}>
+      <CevapBolumu
+        baslik={t('yonetim-senaryolar:sonuc.cevapBasligi')}
+        ai={senaryoAi(t, s.no, s.baslik)}
+      >
         <p>{s.ozet_cumlesi}</p>
         <p>
           <TutarCumlesi
@@ -167,7 +173,7 @@ function Bulgular({ g, gorunum }: { g: Hazir; gorunum: KarsilastirmaGorunumu }) 
       ) : null}
 
       <TurlerBolumu g={g} gorunum={gorunum} />
-      <FarkGrafigi satirlar={g.turSatirlari} />
+      <FarkGrafigi satirlar={g.turSatirlari} ai={senaryoAi(t, s.no, s.baslik)} />
       <KurallarBolumu eski={s.eski_kural} taslak={s.yeni_kural} />
       <DegisikliklerBolumu g={g} />
       <AyrintiBolumu g={g} />
@@ -240,7 +246,12 @@ function TurlerBolumu({ g, gorunum }: { g: Hazir; gorunum: KarsilastirmaGorunumu
       </p>
       <ul className={stiller.liste}>
         {g.turSatirlari.map((satir) => (
-          <TurKarti key={satir.anahtar} satir={satir} gorunum={gorunum} />
+          <TurKarti
+            key={satir.anahtar}
+            satir={satir}
+            gorunum={gorunum}
+            ai={senaryoAi(t, s.no, s.baslik)}
+          />
         ))}
       </ul>
       <div className={stiller.kart}>
@@ -260,7 +271,15 @@ function TurlerBolumu({ g, gorunum }: { g: Hazir; gorunum: KarsilastirmaGorunumu
   );
 }
 
-function TurKarti({ satir, gorunum }: { satir: TurSatiri; gorunum: KarsilastirmaGorunumu }) {
+function TurKarti({
+  satir,
+  gorunum,
+  ai,
+}: {
+  satir: TurSatiri;
+  gorunum: KarsilastirmaGorunumu;
+  ai: AiBaglami;
+}) {
   const { t } = useTranslation();
   let cumle: React.ReactNode;
   if (gorunum === 'simdiki') {
@@ -282,7 +301,10 @@ function TurKarti({ satir, gorunum }: { satir: TurSatiri; gorunum: Karsilastirma
     );
   }
   return (
-    <li className={stiller.kart}>
+    <li
+      className={stiller.kart}
+      {...aiOznitelikleri('satir-listesi-satiri', ai, SATIR_AI_EYLEMLERI)}
+    >
       <div className={stiller.kartUst}>
         <h3 className={stiller.kartBasligi}>{satir.etiket}</h3>
         <YonEtiketi yon={satir.yon} />
@@ -292,7 +314,7 @@ function TurKarti({ satir, gorunum }: { satir: TurSatiri; gorunum: Karsilastirma
   );
 }
 
-function FarkGrafigi({ satirlar }: { satirlar: TurSatiri[] }) {
+function FarkGrafigi({ satirlar, ai }: { satirlar: TurSatiri[]; ai: AiBaglami }) {
   const { t } = useTranslation();
   const secenek = useMemo<GrafikSecenegi>(
     () => ({
@@ -333,6 +355,7 @@ function FarkGrafigi({ satirlar }: { satirlar: TurSatiri[] }) {
         ozet={t('yonetim-senaryolar:telefon.grafik.ozet')}
         secenek={secenek}
         yukseklik={yukseklik}
+        ai={ai}
       />
     </section>
   );
@@ -398,6 +421,7 @@ function AyrintiBolumu({ g }: { g: Hazir }) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const s = g.senaryo;
+  const ai = senaryoAi(t, s.no, s.baslik);
   const ciftler = (eski: number, yeni: number, fark: number) => (
     <dl className={stiller.ciftler}>
       <div className={stiller.cift}>
@@ -424,7 +448,11 @@ function AyrintiBolumu({ g }: { g: Hazir }) {
       </p>
       <ul className={stiller.liste}>
         {g.aylar.map((a) => (
-          <li key={a.ay} className={stiller.satir}>
+          <li
+            key={a.ay}
+            className={stiller.satir}
+            {...aiOznitelikleri('satir-listesi-satiri', ai, SATIR_AI_EYLEMLERI)}
+          >
             <span className={stiller.metin}>{ay(a.ay)}</span>
             {ciftler(a.eski_tutar, a.yeni_tutar, a.fark)}
           </li>
@@ -448,7 +476,11 @@ function AyrintiBolumu({ g }: { g: Hazir }) {
   const ortaklar = (
     <ul className={stiller.liste}>
       {s.satirlar.map((o: SenaryoSatiri) => (
-        <li key={o.kod ?? o.etiket} className={stiller.satir}>
+        <li
+          key={o.kod ?? o.etiket}
+          className={stiller.satir}
+          {...aiOznitelikleri('satir-listesi-satiri', ai, SATIR_AI_EYLEMLERI)}
+        >
           <span className={stiller.metin}>{o.etiket}</span>
           {ciftler(o.eski_tutar, o.yeni_tutar, o.fark)}
         </li>

@@ -10,9 +10,11 @@ export const tanim: KatalogTanimi = {
     ust: 'Başlığın üstündeki yuva. Örneğin geri bağlantısı.',
     kapsam:
       'Kapsam çubuğu. Varsayılan olarak açıktır. Ekran, ay, seçili kayıt ve süzgeçleri gösterir. Asistan aynı kapsamı görür.',
+    kapsamAyi: 'Ekranın gösterdiği ay adreste yoksa verilir. Kapsam çubuğu bu ayı yazar.',
     ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
-  telefon: 'Başlık tam genişlikte durur. Uzun başlık kelime sınırından alt satıra geçer.',
+  telefon:
+    'Başlığı kendi kartında çizen ekran SayfaKapsami parçasıyla aynı kapsam çubuğunu kullanır. Başlık tam genişlikte durur. Uzun başlık kelime sınırından alt satıra geçer.',
   masaustu: 'Başlık çalışma alanının üstünde durur. Yazı boyutu küçülmez.',
   erisilebilirlik: [
     'Her ekranda yalnız bir h1 vardır.',

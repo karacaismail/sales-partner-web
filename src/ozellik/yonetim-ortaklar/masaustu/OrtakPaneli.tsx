@@ -9,7 +9,7 @@ import {
   type TableColumnsType,
 } from 'antd';
 import { Sekmeler } from '@/katalog/Sekmeler';
-import { lazy, Suspense, useMemo } from 'react';
+import { lazy, Suspense, useMemo, type HTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
 import { DurumEtiketi, type EtiketDurumu } from '@/katalog/DurumEtiketi';
@@ -18,6 +18,9 @@ import { HataDurumu } from '@/katalog/HataDurumu';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { musteriAi, ortakAi } from '../ai';
 import { ay, sayi, tarih, tarihGunu, tutar } from '@/uygulama/bicim';
 import type { AyToplami, OrtakAyrintisi as Ayrinti, OrtakMusterisi } from '../sorgular';
 import { sekmeOku } from '../useOrtakSekmeleri';
@@ -128,7 +131,7 @@ function Sayilar({ ayrinti }: { ayrinti: Ayrinti }) {
 }
 
 /** Aylık hakediş çubukları. Değerler sunucudan gelir. Eski ay solda durur. */
-function AylarGrafigi({ aylar, ad }: { aylar: AyToplami[]; ad: string }) {
+function AylarGrafigi({ aylar, ad, ai }: { aylar: AyToplami[]; ad: string; ai: AiBaglami }) {
   const { t } = useTranslation();
   const secenek = useMemo<GrafikSecenegi>(() => {
     const sirali = [...aylar].reverse();
@@ -152,6 +155,7 @@ function AylarGrafigi({ aylar, ad }: { aylar: AyToplami[]; ad: string }) {
       secenek={secenek}
       yukseklik={320}
       yuzey="yok"
+      ai={ai}
     />
   );
 }
@@ -167,6 +171,7 @@ function OzetSekmesi({
 }) {
   const { t } = useTranslation();
   const { ortak } = ayrinti;
+  const ortakBaglami = ortakAi(t, ortak.kod, ortak.ad);
   const bilgiler = [
     { key: 'tur', label: t('yonetim-ortaklar:ayrinti.tur'), children: ortak.tur_adi },
     {
@@ -226,7 +231,7 @@ function OzetSekmesi({
                     })}
               </p>
             ) : null}
-            <AylarGrafigi aylar={model.gorunenAylar} ad={ortak.ad} />
+            <AylarGrafigi aylar={model.gorunenAylar} ad={ortak.ad} ai={ortakBaglami} />
             <Timeline
               items={model.gorunenAylar.map((a) => ({
                 key: a.ay,
@@ -235,6 +240,7 @@ function OzetSekmesi({
                     deger={a.hakedis}
                     vurgu={false}
                     kalip={t('yonetim-ortaklar:ayrinti.aySatiri', { ay: ay(a.ay), tutar: TUTAR })}
+                    ai={ortakBaglami}
                   />
                 ),
               }))}
@@ -292,7 +298,11 @@ function MusterilerSekmesi({ musteriler }: { musteriler: OrtakMusterisi[] }) {
       key: 'durum',
       title: t('yonetim-ortaklar:masaustu.musteriSutun.durum'),
       render: (_: unknown, m) => (
-        <DurumEtiketi durum={MUSTERI_ETIKETLERI[m.durum]} metin={durumMetinleri[m.durum]} />
+        <DurumEtiketi
+          durum={MUSTERI_ETIKETLERI[m.durum]}
+          metin={durumMetinleri[m.durum]}
+          ai={musteriAi(t, m.kod, m.ad)}
+        />
       ),
     },
     {
@@ -337,6 +347,13 @@ function MusterilerSekmesi({ musteriler }: { musteriler: OrtakMusterisi[] }) {
             rowKey={(m) => m.kod}
             pagination={false}
             tableLayout="auto"
+            onRow={(m) =>
+              aiOznitelikleri(
+                'veri-tablosu-satiri',
+                musteriAi(t, m.kod, m.ad),
+                SATIR_AI_EYLEMLERI,
+              ) as HTMLAttributes<HTMLTableRowElement>
+            }
           />
         </ConfigProvider>
       </div>

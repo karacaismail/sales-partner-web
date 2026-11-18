@@ -34,7 +34,7 @@ export function SurumListesi({ surumler, baslik }: SurumListesiOzellikleri) {
         baslik: t('yonetim-turler:surum.sutun.durum'),
         tur: 'durum',
         enAzGenislik: 10,
-        deger: (s) => <DurumEtiketi durum={s.etiket.durum} metin={s.etiket.metin} />,
+        deger: (s) => <DurumEtiketi durum={s.etiket.durum} metin={s.etiket.metin} ai={s.ai} />,
       },
       {
         anahtar: 'yururluk',
@@ -50,5 +50,5 @@ export function SurumListesi({ surumler, baslik }: SurumListesiOzellikleri) {
       },
     ],
   };
-  return <VeriGorunumu model={model} baslik={baslik} />;
+  return <VeriGorunumu model={model} baslik={baslik} satirAi={(s) => s.ai} />;
 }

@@ -21,6 +21,10 @@ import type { MusteriAyrintisi as Ayrinti, MusteriOdemesi, MusteriOrtagi } from 
 import { useMusteriAyrintisi, type MusteriAyrintisiModeli } from '../useMusteriAyrintisi';
 import { durumMetni } from '../useMusteriler';
 import { BasHarf, DURUM_ETIKETLERI } from './parcalar';
+import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
+import { SayfaKapsami } from '@/katalog/SayfaBasligi';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { musteriAi } from '../ai';
 import stiller from './telefon.module.css';
 
 const LISTE_ADRESI = '/musteriler';
@@ -91,6 +95,7 @@ function BaslikKarti({ ayrinti }: { ayrinti: Ayrinti }) {
           <DurumEtiketi
             durum={DURUM_ETIKETLERI[musteri.durum]}
             metin={durumMetni(t, musteri.durum)}
+            ai={musteriAi(t, musteri.kod, musteri.ad)}
           />
           <Tag variant="filled" className={stiller.turEtiketi}>
             {musteri.paket}
@@ -242,10 +247,13 @@ function Getirenler({ ayrinti, personel }: { ayrinti: Ayrinti; personel: boolean
   );
 }
 
-function OdemeSatiri({ odeme }: { odeme: MusteriOdemesi }) {
+function OdemeSatiri({ odeme, ai }: { odeme: MusteriOdemesi; ai?: AiBaglami }) {
   const { t } = useTranslation();
   return (
-    <li className={stiller.satir}>
+    <li
+      className={stiller.satir}
+      {...aiOznitelikleri('satir-listesi-satiri', ai, SATIR_AI_EYLEMLERI)}
+    >
       <h3 className={stiller.satirBasligi}>
         <time dateTime={odeme.tarih}>{tarih(odeme.tarih)}</time>
       </h3>
@@ -263,13 +271,22 @@ function OdemeSatiri({ odeme }: { odeme: MusteriOdemesi }) {
               ? t('musteriler:telefon.odemeIade', { tutar: TUTAR })
               : t('musteriler:telefon.odemeSatiri', { tutar: TUTAR })
           }
+          ai={ai}
         />
       </p>
     </li>
   );
 }
 
-function Odemeler({ model, degistir }: { model: MusteriAyrintisiModeli; degistir: () => void }) {
+function Odemeler({
+  model,
+  degistir,
+  ai,
+}: {
+  model: MusteriAyrintisiModeli;
+  degistir: () => void;
+  ai?: AiBaglami;
+}) {
   const { t } = useTranslation();
   let govde: ReactNode;
   if (model.odemeDurumu === 'yukleniyor') {
@@ -298,7 +315,7 @@ function Odemeler({ model, degistir }: { model: MusteriAyrintisiModeli; degistir
         </div>
         <ul className={stiller.liste}>
           {model.gorunenOdemeler.map((o) => (
-            <OdemeSatiri key={o.id} odeme={o} />
+            <OdemeSatiri key={o.id} odeme={o} ai={ai} />
           ))}
         </ul>
         {model.dahaFazlaOdemeVar ? (
@@ -342,9 +359,14 @@ export default function MusteriAyrintisi({ adresKimligi }: { adresKimligi: strin
     govde = (
       <>
         <BaslikKarti ayrinti={ayrinti} />
+        <SayfaKapsami />
         <Sayilar ayrinti={ayrinti} personel={model.personel} />
         <Getirenler ayrinti={ayrinti} personel={model.personel} />
-        <Odemeler model={model} degistir={odemeleriDegistir} />
+        <Odemeler
+          model={model}
+          degistir={odemeleriDegistir}
+          ai={musteriAi(t, ayrinti.musteri.kod, ayrinti.musteri.ad)}
+        />
       </>
     );
   }

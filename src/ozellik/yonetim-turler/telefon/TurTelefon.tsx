@@ -124,7 +124,7 @@ function Icerik({ vm, tur }: { vm: TurSayfasiGorunumu; tur: string }) {
                 <Link to={s.adres} className={`${stiller.baglanti} ${stiller.kartBasligi}`}>
                   {s.ad}
                 </Link>
-                <DurumEtiketi durum={s.etiket.durum} metin={s.etiket.metin} />
+                <DurumEtiketi durum={s.etiket.durum} metin={s.etiket.metin} ai={s.ai} />
               </div>
               <p className={stiller.metin}>{s.yururluk}</p>
               <p className={stiller.ikincilMetin}>{s.aciklama}</p>

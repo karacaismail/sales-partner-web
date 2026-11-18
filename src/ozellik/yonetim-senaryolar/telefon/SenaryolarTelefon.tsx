@@ -10,6 +10,9 @@ import { sayi as sayiYaz } from '@/uygulama/bicim';
 import { SenaryoDurumu } from '../parcalar/SenaryoDurumu';
 import { SenaryolarAkilliSuzgec, useSenaryoSuzgeci } from '../parcalar/SenaryolarSuzgeci';
 import { useSenaryolarSayfasi, type SenaryoListeSatiri } from '../useSenaryolarSayfasi';
+import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
+import { aiOznitelikleri } from '@/katalog/ai';
+import { senaryoAi } from '../ai';
 import stiller from './telefon.module.css';
 
 /** Denenen senaryolar. Telefonda her senaryo ayrı bir karttır. */
@@ -76,7 +79,14 @@ export default function SenaryolarTelefon({ adresKimligi }: { adresKimligi: stri
 function SenaryoKarti({ satir }: { satir: SenaryoListeSatiri }) {
   const { t } = useTranslation();
   return (
-    <li className={stiller.kart}>
+    <li
+      className={stiller.kart}
+      {...aiOznitelikleri(
+        'satir-listesi-satiri',
+        senaryoAi(t, satir.no, satir.baslik),
+        SATIR_AI_EYLEMLERI,
+      )}
+    >
       <Link
         to="/yonetim/senaryolar/$no"
         params={{ no: satir.no }}

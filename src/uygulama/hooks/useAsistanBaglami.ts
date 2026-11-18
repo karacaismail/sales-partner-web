@@ -132,8 +132,9 @@ function useKayitAdi(nesne: AiNesne | undefined): string | undefined {
 /**
  * Ekranın asistan bağlamını ve kapsam çubuğunun parçalarını verir.
  * Yalnız yönlendirici içinde çağrılır.
+ * Ekran adreste yazmayan bir ayı gösteriyorsa `ay` ile verir. Örneğin sunucunun seçtiği ay.
  */
-export function useAsistanBaglami(): AsistanBaglamiOzeti {
+export function useAsistanBaglami(secenek: { ay?: string } = {}): AsistanBaglamiOzeti {
   const { t, i18n } = useTranslation();
   const router = useRouter();
   const kabuk = useKapsam();
@@ -170,7 +171,9 @@ export function useAsistanBaglami(): AsistanBaglamiOzeti {
       ? rotaAyi
       : suzgec.ay && gecerliAyMi(suzgec.ay)
         ? suzgec.ay
-        : kabuk.ay;
+        : secenek.ay && gecerliAyMi(secenek.ay)
+          ? secenek.ay
+          : kabuk.ay;
 
   const kayitParametresi = (Object.keys(KAYIT_PARAMETRELERI) as KayitParametresi[]).find((p) =>
     metin(yaprak.params[p]),
@@ -297,4 +300,16 @@ export function kayitAi(
   ek: Pick<AiBaglami, 'veriZamani' | 'eylemler' | 'uretim'> = {},
 ): AiBaglami {
   return { nesne: { tur, kimlik }, konu, uretim: VERI_URETIMI, ...ek };
+}
+
+const iki = (sayi: number) => String(sayi).padStart(2, '0');
+
+/**
+ * Sorgunun yanıt zamanını yerel saatle ISO biçimine çevirir: `2026-11-19T02:10:00`.
+ * Örnek: `veriZamani(sorgu.dataUpdatedAt)`. Zaman yoksa `undefined` döner.
+ */
+export function veriZamani(milisaniye: number | undefined): string | undefined {
+  if (!milisaniye) return undefined;
+  const d = new Date(milisaniye);
+  return `${d.getFullYear()}-${iki(d.getMonth() + 1)}-${iki(d.getDate())}T${iki(d.getHours())}:${iki(d.getMinutes())}:${iki(d.getSeconds())}`;
 }

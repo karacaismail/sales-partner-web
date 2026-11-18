@@ -1,7 +1,7 @@
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { ConfigProvider, Input, Table, Tag, type TableColumnsType } from 'antd';
 import { SekmeGrubu } from '@/katalog/SekmeGrubu';
-import { lazy, Suspense, useId, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useId, useState, type FormEvent, type HTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
 import { HataDurumu } from '@/katalog/HataDurumu';
@@ -10,6 +10,9 @@ import { MarkaliSecim } from '@/katalog/MarkaliSecim';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { Gecis } from '@/katalog/Gecis';
+import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
+import { aiOznitelikleri } from '@/katalog/ai';
+import { ortakAi } from '../ai';
 import { tutar } from '@/uygulama/bicim';
 import type { OrtakListeSatiri } from '../sorgular';
 import { sekmeOku, type SekmeAdi } from '../useOrtakSekmeleri';
@@ -259,7 +262,14 @@ function OrtakTablosu({ model, adres }: { model: OrtaklarSayfasiModeli; adres: B
           pagination={false}
           tableLayout="auto"
           rowClassName={() => stiller.tiklanir ?? ''}
-          onRow={(s) => ({ onClick: () => adres.ortakSec(s.kod) })}
+          onRow={(s) => ({
+            onClick: () => adres.ortakSec(s.kod),
+            ...(aiOznitelikleri(
+              'veri-tablosu-satiri',
+              ortakAi(t, s.kod, s.ad),
+              SATIR_AI_EYLEMLERI,
+            ) as HTMLAttributes<HTMLTableRowElement>),
+          })}
         />
       </ConfigProvider>
     </div>

@@ -431,5 +431,9 @@
       "esik": "Hak kazanma eşiğini 40.000 TL yapın.",
       "taban": "Taban oranı yüzde 18 yapın."
     }
+  },
+  "ai": {
+    "tur": "{{ad}} ortak türü",
+    "surum": "{{tur}} türünün {{surum}}. kural sürümü"
   }
 }

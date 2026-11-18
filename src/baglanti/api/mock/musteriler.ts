@@ -10,6 +10,7 @@ import {
   projesi,
 } from './veri';
 import { API, baglamAl, hata, HATALAR, yanit, type Baglam } from './yardimci';
+import { haftaGunluTarih, tutarMetni } from './bicim';
 
 /** Ortak kendi kapattığı ya da tanıştırdığı müşteriyi görür. Personel projenin bütün müşterilerini görür. */
 function gorebilir(b: Baglam, m: MusteriKaydi): boolean {
@@ -70,6 +71,58 @@ function musteriSatiri(b: Baglam, m: MusteriKaydi): Sema<'Musteri'> {
 }
 
 const DURUMLAR = new Set(['aktif', 'ayrildi', 'iade']);
+
+const DURUM_CUMLESI: Record<string, string> = {
+  aktif: 'Müşteri şu anda aktif.',
+  ayrildi: 'Müşteri ayrıldı.',
+  iade: 'Müşteri ödemesini iade aldı.',
+};
+
+/**
+ * "Bu neden böyle?" ucu için müşterinin izi. Cümleler müşteri kaydından kurulur.
+ * Tutarlar örnek veri dosyalarından gelir. Görülemeyen müşteri için `null` döner.
+ */
+export function musteriIzi(
+  b: Baglam,
+  kod: string,
+): { musteri: MusteriKaydi; cumleler: string[] } | null {
+  const m = musteriHaritasi.get(kod);
+  if (!m || !gorebilir(b, m)) return null;
+  const satir = musteriSatiri(b, m);
+  const kapatan = musteriOrtagi(b, m.kapatan_kodu);
+  const cumleler = [`${m.ad} ${haftaGunluTarih(m.satis_tarihi)} günü müşteri oldu.`];
+  cumleler.push(
+    kapatan.siz
+      ? 'Satışı siz kapattınız.'
+      : kapatan.ad
+        ? `Satışı ${kapatan.ad} kapattı.`
+        : 'Satışı başka bir çözüm ortağı kapattı.',
+  );
+  if (m.tanistiran_kodu) {
+    const tanistiran = musteriOrtagi(b, m.tanistiran_kodu);
+    cumleler.push(
+      tanistiran.siz
+        ? 'Müşteriyi siz tanıştırdınız.'
+        : tanistiran.ad
+          ? `Müşteriyi ${tanistiran.ad} tanıştırdı.`
+          : 'Müşteriyi başka bir çözüm ortağı tanıştırdı.',
+    );
+    if (satir.tanistirma_bitis_tarihi) {
+      cumleler.push(
+        `Tanıştırmanın takip süresi ${haftaGunluTarih(satir.tanistirma_bitis_tarihi)} günü biter.`,
+      );
+    }
+  }
+  cumleler.push(`Müşteri bugüne kadar ${tutarMetni(satir.toplam_odeme)} ödedi.`);
+  cumleler.push(
+    b.personel
+      ? `Bu müşteriden toplam ${tutarMetni(satir.toplam_hakedis)} hakediş doğdu.`
+      : `Bu müşteriden toplam ${tutarMetni(satir.toplam_hakedis)} hakediş kazandınız.`,
+  );
+  const durum = DURUM_CUMLESI[m.durum];
+  if (durum) cumleler.push(durum);
+  return { musteri: m, cumleler };
+}
 
 export const musterilerIsleyicileri: HttpHandler[] = [
   http.get(`${API}/musteriler`, ({ request }) => {
