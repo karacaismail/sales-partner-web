@@ -17,6 +17,8 @@ Musteri:
     - durum
     - ayrilma_tarihi
     - toplam_hakedis
+    - toplam_odeme
+    - tanistirma_bitis_tarihi
   properties:
     kod:
       type: string
@@ -66,6 +68,15 @@ Musteri:
       description: Müşterinin ayrıldığı tarih.
     toplam_hakedis:
       $ref: '../openapi.yaml#/components/schemas/Tutar'
+    toplam_odeme:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    tanistirma_bitis_tarihi:
+      oneOf:
+        - $ref: '../openapi.yaml#/components/schemas/Tarih'
+        - type: 'null'
+      description: >-
+        Tanıştırmanın takip süresinin son günü. Müşteri bu günden önce satın alırsa
+        tanıştırma geçerlidir. Tanıştıran yoksa boştur.
 MusteriListesi:
   type: object
   description: Kullanıcının görebildiği müşteriler.

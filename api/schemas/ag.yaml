@@ -2,7 +2,17 @@ AgDugumu:
   type: object
   description: Ağdaki tek ortak. Görünürlük politikası hangi alanların dolu geleceğini belirler.
   required:
-    [ortak_kodu, ad, tur, seviye, bu_ay_hakedis, toplam_hakedis, musteri_sayisi, alt_ortaklar]
+    [
+      ortak_kodu,
+      ad,
+      tur,
+      tur_adi,
+      seviye,
+      bu_ay_hakedis,
+      toplam_hakedis,
+      musteri_sayisi,
+      alt_ortaklar,
+    ]
   properties:
     ortak_kodu:
       type: string
@@ -13,6 +23,9 @@ AgDugumu:
     tur:
       type: string
       description: Ortağın türü, örneğin `marka-elcisi`.
+    tur_adi:
+      type: string
+      description: Türün ekranda görünen adı, örneğin "Marka elçisi".
     seviye:
       type: integer
       minimum: 0

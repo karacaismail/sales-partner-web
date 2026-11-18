@@ -41,10 +41,13 @@ function musterileri(ortakKodu: string) {
   );
 }
 
-/** Rolün ağ politikası. Ortak rolü yalnız kendini görür. Ağ lideri türünün politikasını alır. */
+/**
+ * Rolün ağ politikası. Ortak ve ağ lideri kendi türünün politikasını alır.
+ * Böylece ikisi de yalnız kendi alt ağını, politikanın izin verdiği kadar görür.
+ */
 export function politikaAl(b: Baglam): Politika {
   if (b.personel) return PERSONEL_POLITIKASI;
-  if (b.rol !== 'ag-lideri' || !b.ortakKodu) return YALNIZ_KENDI;
+  if (!b.ortakKodu) return YALNIZ_KENDI;
   const tur = ortakHaritasi.get(b.ortakKodu)?.tur;
   return turler.find((t) => t.kod === tur)?.gorunurluk_politikasi ?? YALNIZ_KENDI;
 }
@@ -62,6 +65,7 @@ function dugum(
     ortak_kodu: kod,
     ad: kendisi || politika.ad_gorunur ? (ortak?.ad ?? kod) : 'Gizli ortak',
     tur: ortak?.tur ?? '',
+    tur_adi: ortak?.tur_adi ?? '',
     seviye,
     bu_ay_hakedis: toplamGorunur ? (ortakAyi(kod, BU_AY)?.toplam_hakedis ?? 0) : null,
     toplam_hakedis: toplamGorunur ? (toplamHakedis.get(kod) ?? 0) : null,

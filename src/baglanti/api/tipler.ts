@@ -999,6 +999,8 @@ export interface components {
       ad: string;
       /** @description Ortağın türü, örneğin `marka-elcisi`. */
       tur: string;
+      /** @description Türün ekranda görünen adı, örneğin "Marka elçisi". */
+      tur_adi: string;
       /** @description Ağdaki derinlik. Bakan kişi 0 seviyesindedir. */
       seviye: number;
       /** @description Bu ayki toplam hakediş. Politika gizlerse boştur. */
@@ -1079,6 +1081,9 @@ export interface components {
       /** @description Müşterinin ayrıldığı tarih. */
       ayrilma_tarihi: components['schemas']['Tarih'] | null;
       toplam_hakedis: components['schemas']['Tutar'];
+      toplam_odeme: components['schemas']['Tutar'];
+      /** @description Tanıştırmanın takip süresinin son günü. Müşteri bu günden önce satın alırsa tanıştırma geçerlidir. Tanıştıran yoksa boştur. */
+      tanistirma_bitis_tarihi: components['schemas']['Tarih'] | null;
     };
     /** @description Kullanıcının görebildiği müşteriler. */
     MusteriListesi: {
@@ -1118,6 +1123,16 @@ export interface components {
       tanistirma_sayisi: number;
       /** @description Satışa dönen geçerli tanıştırma sayısı. */
       satis_sayisi: number;
+      /** @description Bağlantının geçerlilik süresi. Sahibinin türündeki takip süresi kuralından gelir. Müşteri bu süre içinde satın alırsa satış bağlantının sahibine yazılır. */
+      takip_suresi: {
+        /** @description Sürenin sayısı. */
+        deger: number;
+        /**
+         * @description Sürenin birimi.
+         * @enum {string}
+         */
+        birim: 'gun' | 'ay';
+      };
     };
     /** @description Kullanıcının görebildiği bağlantılar. */
     BaglantiListesi: {
