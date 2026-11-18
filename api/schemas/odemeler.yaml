@@ -63,6 +63,24 @@ OdemeTalebiListesi:
   description: Ödeme talepleri. Yeni ay öncedir.
   required: [odeme_talepleri]
   properties:
+    ozet:
+      type: object
+      description: |
+        Bu yılın ödeme özeti. Toplamı sunucu hesaplar. Ön yüz toplam hesaplamaz.
+        Ortak kendi ödemelerinin özetini alır. Yönetim ekibi görebildiği bütün ödemelerin özetini alır.
+      required: [yil, odenen_toplam, odenen_sayisi]
+      properties:
+        yil:
+          type: integer
+          description: Özetin yılı. Sunucunun bugünkü tarihinden gelir.
+          examples: [2026]
+        odenen_toplam:
+          $ref: '../openapi.yaml#/components/schemas/Tutar'
+          description: Bu yıl yapılan ödemelerin hakediş toplamı. KDV ve stopaj dahil değildir.
+        odenen_sayisi:
+          type: integer
+          minimum: 0
+          description: Bu yıl yapılan ödemelerin sayısı.
     odeme_talepleri:
       type: array
       items:

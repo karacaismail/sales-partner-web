@@ -1,6 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
 import type { Sema } from './tipler';
-import { odemeTalepleri, ortakHaritasi, vergiProfilleri } from './veri';
+import { meta, odemeTalepleri, ortakHaritasi, vergiProfilleri } from './veri';
 import { API, baglamAl, gorebilir, yanit, type Baglam } from './yardimci';
 
 type Dokum = NonNullable<Sema<'OdemeTalebi'>['dokum']>;
@@ -70,11 +70,30 @@ export function gorunenTalepler(b: Baglam): Sema<'OdemeTalebi'>[] {
     .sort((x, y) => (x.ay === y.ay ? x.no.localeCompare(y.no) : y.ay.localeCompare(x.ay)));
 }
 
+type OdemeOzeti = NonNullable<Sema<'OdemeTalebiListesi'>['ozet']>;
+
+/**
+ * Bu yılın ödeme özeti. Yıl örnek verinin bugününden gelir.
+ * Toplamı sunucu hesaplar. Ön yüz bu toplamı yalnız gösterir.
+ */
+export function odemeOzeti(talepler: Sema<'OdemeTalebi'>[]): OdemeOzeti {
+  const yil = Number(meta.bugun.slice(0, 4));
+  const odenenler = talepler.filter(
+    (t) => t.durum === 'odendi' && t.odeme_tarihi.startsWith(`${yil}-`),
+  );
+  const toplam = odenenler.reduce((t, o) => t + o.tutar, 0);
+  return { yil, odenen_toplam: kurus(toplam), odenen_sayisi: odenenler.length };
+}
+
 export const odemelerIsleyicileri: HttpHandler[] = [
   http.get(`${API}/odemeler`, () => {
     const b = baglamAl();
     if (b instanceof HttpResponse) return b;
-    const odemeTalepleri = gorunenTalepler(b).map((t) => ({ ...t, dokum: vergiDokumu(t) }));
-    return yanit({ odeme_talepleri: odemeTalepleri } satisfies Sema<'OdemeTalebiListesi'>);
+    const talepler = gorunenTalepler(b);
+    const odemeTalepleri = talepler.map((t) => ({ ...t, dokum: vergiDokumu(t) }));
+    return yanit({
+      ozet: odemeOzeti(talepler),
+      odeme_talepleri: odemeTalepleri,
+    } satisfies Sema<'OdemeTalebiListesi'>);
   }),
 ];

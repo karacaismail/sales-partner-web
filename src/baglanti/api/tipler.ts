@@ -1317,6 +1317,21 @@ export interface components {
     };
     /** @description Ödeme talepleri. Yeni ay öncedir. */
     OdemeTalebiListesi: {
+      /**
+       * @description Bu yılın ödeme özeti. Toplamı sunucu hesaplar. Ön yüz toplam hesaplamaz.
+       *     Ortak kendi ödemelerinin özetini alır. Yönetim ekibi görebildiği bütün ödemelerin özetini alır.
+       */
+      ozet?: {
+        /**
+         * @description Özetin yılı. Sunucunun bugünkü tarihinden gelir.
+         * @example 2026
+         */
+        yil: number;
+        /** @description Bu yıl yapılan ödemelerin hakediş toplamı. KDV ve stopaj dahil değildir. */
+        odenen_toplam: components['schemas']['Tutar'];
+        /** @description Bu yıl yapılan ödemelerin sayısı. */
+        odenen_sayisi: number;
+      };
       odeme_talepleri: components['schemas']['OdemeTalebi'][];
     };
     /** @description Ortağın bir ödeme için kesmesi gereken belge. */
