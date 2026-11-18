@@ -96,6 +96,8 @@ paths:
     $ref: ./paths/musteriler.yaml#/musteri_odemeleri
   /baglantilar:
     $ref: ./paths/baglantilar.yaml#/baglantilar
+  /baglantilar/huni:
+    $ref: ./paths/baglantilar.yaml#/baglanti_hunisi
   /odemeler:
     $ref: ./paths/odemeler.yaml#/odemeler
   /belgeler:
@@ -285,6 +287,12 @@ components:
       $ref: ./schemas/baglantilar.yaml#/Baglanti
     BaglantiListesi:
       $ref: ./schemas/baglantilar.yaml#/BaglantiListesi
+    HuniAdimTuru:
+      $ref: ./schemas/baglantilar.yaml#/HuniAdimTuru
+    HuniAdimi:
+      $ref: ./schemas/baglantilar.yaml#/HuniAdimi
+    BaglantiHunisi:
+      $ref: ./schemas/baglantilar.yaml#/BaglantiHunisi
     OdemeTalebi:
       $ref: ./schemas/odemeler.yaml#/OdemeTalebi
     OdemeTalebiListesi:

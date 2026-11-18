@@ -275,6 +275,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/baglantilar/huni': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Bağlantıların hunisini getirir.
+     * @description Tıklamadan tahsilata kadar dört adımın sayısını döner. Sunucu her adımın kaybını ve geçiş oranını da verir. Ortak yalnız kendi bağlantılarını görür. Personel projenin bütün bağlantılarını görür.
+     */
+    get: operations['baglantiHunisiGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/odemeler': {
     parameters: {
       query?: never;
@@ -1290,6 +1310,27 @@ export interface components {
     /** @description Kullanıcının görebildiği bağlantılar. */
     BaglantiListesi: {
       baglantilar: components['schemas']['Baglanti'][];
+    };
+    /**
+     * @description Huninin adımı. `tiklama` bağlantıya tıklayan kişidir. `kayit` bağlantıyla kayıt olan kişidir, yani tanıştırmadır. `musteri` satın alan kişidir. `tahsilat` en az bir ödemesi alınmış müşteridir.
+     * @enum {string}
+     */
+    HuniAdimTuru: 'tiklama' | 'kayit' | 'musteri' | 'tahsilat';
+    /** @description Huninin tek adımı. Sayılar sunucuda hesaplanır. */
+    HuniAdimi: {
+      adim: components['schemas']['HuniAdimTuru'];
+      /** @description Bu adıma ulaşan kişi sayısı. Adım ölçülmüyorsa boştur. */
+      sayi: number | null;
+      /** @description Önceki adımdan bu adıma geçmeyen kişi sayısı. İlk adımda ya da önceki adım ölçülmüyorsa boştur. */
+      kayip: number | null;
+      /** @description Önceki adımdan bu adıma geçenlerin oranı, 0 ile 1 arasında. İlk adımda ya da önceki adım ölçülmüyorsa boştur. */
+      gecis_orani: number | null;
+    };
+    /** @description Kullanıcının görebildiği bağlantıların hunisi. Adımlar sıralıdır. */
+    BaglantiHunisi: {
+      /** @description Huniye katılan bağlantı sayısı. */
+      baglanti_sayisi: number;
+      adimlar: components['schemas']['HuniAdimi'][];
     };
     /** @description Bir ortağa bir ay için açılan ödeme talebi. */
     OdemeTalebi: {
@@ -2713,6 +2754,30 @@ export interface operations {
       404: components['responses']['Bulunamadi'];
     };
   };
+  baglantiHunisiGetir: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BaglantiHunisi'];
+        };
+      };
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
   odemeleriGetir: {
     parameters: {
       query?: never;
@@ -3018,6 +3083,7 @@ export interface operations {
       400: components['responses']['GecersizIstek'];
       401: components['responses']['Yetkisiz'];
       403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
     };
   };
   odemeTalepleriniGetir: {
