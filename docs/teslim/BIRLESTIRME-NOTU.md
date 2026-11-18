@@ -9,8 +9,8 @@ Paketler şu sırayla birleştirilir:
 1. P3 paketi birleştirildi.
 2. P7 paketi birleştirildi.
 3. P2 paketi birleştirildi. Kapılar geçti.
-4. P6 paketi birleştirildi. Ortak istekler uygulandı. Kapılar çalışıyor.
-5. P4 paketi sırada bekliyor.
+4. P6 paketi birleştirildi. Kapılar geçti.
+5. P4 paketi birleştirildi. Kapılar geçti.
 6. P5 paketi sırada bekliyor.
 7. P1 paketi sırada bekliyor.
 8. Son doğrulama en sonda yapılır.
