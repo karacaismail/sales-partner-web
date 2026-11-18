@@ -3,11 +3,43 @@ import { ayinSonGunu, ayMetni, odemeTarihi, tutarMetni } from './bicim';
 import { ayKapanisiBul, bekleyenKararSayisi } from './yonetim';
 import { ekToplam, etkinOrtakKodu, odemeBicimi, projeEkToplami, sonHareketler } from './hakedis';
 import type { Sema } from './tipler';
-import { aylikOzetler, kadrolu, odemeTalepleri, oduller, ortakAyi } from './veri';
+import {
+  aylikOzetler,
+  kadrolu,
+  odemeTalepleri,
+  oduller,
+  ortakAyi,
+  ortakHaritasi,
+  projeOrtaklari,
+} from './veri';
 import { API, baglamAl, BU_AY, ONCEKI_AY, yanit, type Baglam } from './yardimci';
 
 function yuvarla(sayi: number): number {
   return Math.round(sayi * 100) / 100;
+}
+
+/**
+ * Bu ay ortaklara ödenecek tutarın türlere dağılımı.
+ * Ortağın ay özeti ile örnek geri almalar türüne göre toplanır.
+ * Böylece toplam, ortaklara ödenecek tutara eşit olur.
+ */
+function ortakOdemesiTurleri(b: Baglam): Sema<'OrtakOdemesiTuru'>[] {
+  const turler = new Map<string, Sema<'OrtakOdemesiTuru'>>();
+  const ekle = (ortakKodu: string, tutar: number) => {
+    const ortak = ortakHaritasi.get(ortakKodu);
+    if (!ortak || tutar === 0) return;
+    const kayit = turler.get(ortak.tur) ?? { tur: ortak.tur, tur_adi: ortak.tur_adi, tutar: 0 };
+    kayit.tutar += tutar;
+    turler.set(ortak.tur, kayit);
+  };
+  for (const o of projeOrtaklari(b.proje)) {
+    ekle(o.kod, ortakAyi(o.kod, BU_AY)?.toplam_hakedis ?? 0);
+    ekle(o.kod, ekToplam(o.kod, BU_AY));
+  }
+  return [...turler.values()]
+    .map((t) => ({ ...t, tutar: yuvarla(t.tutar) }))
+    .filter((t) => t.tutar !== 0)
+    .sort((x, y) => y.tutar - x.tutar);
 }
 
 function yonetimOzeti(b: Baglam): Sema<'YonetimOzeti'> {
@@ -22,6 +54,7 @@ function yonetimOzeti(b: Baglam): Sema<'YonetimOzeti'> {
     // Karar sayısının tek kaynağı yönetim işleyicisidir.
     bekleyen_karar_sayisi: bekleyenKararSayisi(b.proje),
     ay_kapanisi_durumu: ayKapanisiBul(b.proje, BU_AY)?.durum ?? 'acik',
+    ortak_odemesi_turleri: ortakOdemesiTurleri(b),
   };
 }
 

@@ -231,6 +231,8 @@ components:
       $ref: ./schemas/ozet.yaml#/OrtakOzeti
     YonetimOzeti:
       $ref: ./schemas/ozet.yaml#/YonetimOzeti
+    OrtakOdemesiTuru:
+      $ref: ./schemas/ozet.yaml#/OrtakOdemesiTuru
     Yapilacak:
       $ref: ./schemas/ozet.yaml#/Yapilacak
     HakedisHareketi:

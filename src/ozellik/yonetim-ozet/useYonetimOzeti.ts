@@ -13,6 +13,13 @@ export interface AdresHedefi {
   arama: Record<string, string>;
 }
 
+/** Bir ortak türüne bu ay ödenecek tutar. Sunucudan gelir. */
+export interface OdemeTuru {
+  tur: string;
+  turAdi: string;
+  tutar: number;
+}
+
 export interface OzetGorunumu {
   /** `2026-11` biçimindeki ay. */
   ay: string;
@@ -24,6 +31,8 @@ export interface OzetGorunumu {
   bekleyenKararSayisi: number;
   kapanisDurumu: KapanisDurumu;
   kapanisAdresi: string;
+  /** Ortaklara ödenecek tutarın türlere dağılımı. Büyük tutar öncedir. */
+  odemeTurleri: OdemeTuru[];
 }
 
 export interface BekleyenKararOgesi {
@@ -76,6 +85,11 @@ export function useYonetimOzeti(): YonetimOzetiModeli {
         bekleyenKararSayisi: yonetimOzeti.bekleyen_karar_sayisi,
         kapanisDurumu: yonetimOzeti.ay_kapanisi_durumu,
         kapanisAdresi: `/yonetim/ay-kapanisi/${yonetimOzeti.ay}`,
+        odemeTurleri: yonetimOzeti.ortak_odemesi_turleri.map((t) => ({
+          tur: t.tur,
+          turAdi: t.tur_adi,
+          tutar: t.tutar,
+        })),
       }
     : null;
 
