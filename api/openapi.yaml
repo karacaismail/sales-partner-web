@@ -47,6 +47,8 @@ tags:
     description: Ortağın ödeme talepleri.
   - name: belgeler
     description: Ortağın kesmesi gereken belgeler.
+  - name: hareketler
+    description: Kullanıcının hesabındaki son olaylar.
   - name: profil
     description: Kullanıcının ve ortağın kendi bilgileri.
   - name: yonetim
@@ -98,6 +100,8 @@ paths:
     $ref: ./paths/odemeler.yaml#/odemeler
   /belgeler:
     $ref: ./paths/belgeler.yaml#/belgeler
+  /hareketler:
+    $ref: ./paths/hareketler.yaml#/hareketler
   /profil:
     $ref: ./paths/profil.yaml#/profil
   /yonetim/kararlar:
@@ -289,6 +293,12 @@ components:
       $ref: ./schemas/belgeler.yaml#/Belge
     BelgeListesi:
       $ref: ./schemas/belgeler.yaml#/BelgeListesi
+    HareketTuru:
+      $ref: ./schemas/hareketler.yaml#/HareketTuru
+    Hareket:
+      $ref: ./schemas/hareketler.yaml#/Hareket
+    HareketListesi:
+      $ref: ./schemas/hareketler.yaml#/HareketListesi
     Profil:
       $ref: ./schemas/profil.yaml#/Profil
     OrtakProfili:
