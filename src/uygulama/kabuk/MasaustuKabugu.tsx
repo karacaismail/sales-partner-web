@@ -1,0 +1,126 @@
+import { Link } from '@tanstack/react-router';
+import { Select } from 'antd';
+import { useId, type CSSProperties, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useMarka } from '@/tasarim';
+import { markalar, yerlesim } from '@/tasarim/tokenlar';
+import { ay as ayMetni } from '@/uygulama/bicim';
+import { useKapsam } from '@/uygulama/hooks/useKapsam';
+import { useYuva } from '@/uygulama/yuvalar';
+import type { GezinmeOgesi } from './gezinme';
+import stiller from './MasaustuKabugu.module.css';
+import { useKabukModeli } from './useKabukModeli';
+import { InspectorSlot, IntentSurfaceSlot, KararKuyruguSlot, RunStripSlot } from './Yuvalar';
+
+const olcuDegiskenleri = {
+  '--kabuk-sol-menu': `${yerlesim.solMenuGenisligi}px`,
+  '--kabuk-denetci': `${yerlesim.denetciGenisligi}px`,
+} as CSSProperties;
+
+function MenuListesi({ ogeler }: { ogeler: GezinmeOgesi[] }) {
+  return (
+    <ul className={stiller.menuListesi}>
+      {ogeler.map((oge) => (
+        <li key={oge.kimlik}>
+          <Link
+            to={oge.yol}
+            className={stiller.menuBaglantisi}
+            activeOptions={{ exact: oge.yol === '/' }}
+          >
+            {oge.etiket}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * Masaüstü kabuğu: solda sabit menü, üstte çalışma alanı ve kapsam çubuğu,
+ * ortada çalışma alanı, sağda gerektiğinde ayrıntı paneli.
+ */
+export function MasaustuKabugu({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  const marka = markalar[useMarka()];
+  const { gezinme, rolAdi, proje } = useKabukModeli();
+  const { ay, aylar, aySec } = useKapsam();
+  const denetciVar = useYuva('denetci') !== null;
+  const aySecimKimligi = useId();
+  const ortam = import.meta.env.DEV
+    ? t('ortak:kabuk.ortamGelistirme')
+    : t('ortak:kabuk.ortamYayin');
+
+  return (
+    <div className={stiller.kok} data-denetci={denetciVar ? 'var' : 'yok'} style={olcuDegiskenleri}>
+      <nav aria-label={t('ortak:kabuk.anaMenu')} className={stiller.solMenu}>
+        <p className={stiller.uygulamaAdi}>{t('ortak:uygulama.ad')}</p>
+        <MenuListesi ogeler={gezinme.masaustuAna} />
+        {gezinme.yonetim.length > 0 ? (
+          <section aria-labelledby="menu-yonetim" className={stiller.menuGrubu}>
+            <h2 id="menu-yonetim" className={stiller.grupBasligi}>
+              {t('ortak:kabuk.yonetimGrubu')}
+            </h2>
+            <MenuListesi ogeler={gezinme.yonetim} />
+          </section>
+        ) : null}
+        <section aria-labelledby="menu-genel" className={stiller.menuGrubu}>
+          <h2 id="menu-genel" className={stiller.grupBasligi}>
+            {t('ortak:kabuk.genelGrup')}
+          </h2>
+          <MenuListesi ogeler={gezinme.genel} />
+        </section>
+      </nav>
+
+      <header className={stiller.ustCubuk}>
+        <dl className={stiller.kimlik}>
+          <div className={stiller.kimlikOgesi}>
+            <dt>{t('ortak:kabuk.calismaAlani')}</dt>
+            <dd>
+              {marka.ad} | {ortam}
+            </dd>
+          </div>
+          {proje ? (
+            <div className={stiller.kimlikOgesi}>
+              <dt>{t('ortak:kabuk.proje')}</dt>
+              <dd>{markalar[proje].ad}</dd>
+            </div>
+          ) : null}
+          {rolAdi ? (
+            <div className={stiller.kimlikOgesi}>
+              <dt>{t('ortak:kabuk.rol')}</dt>
+              <dd>{rolAdi}</dd>
+            </div>
+          ) : null}
+        </dl>
+        <div className={stiller.kapsam}>
+          <label htmlFor={aySecimKimligi} className={stiller.kapsamEtiketi}>
+            {t('ortak:kabuk.ay')}
+          </label>
+          <Select
+            id={aySecimKimligi}
+            className={stiller.aySecimi}
+            value={ay}
+            onChange={aySec}
+            options={aylar.map((deger) => ({ value: deger, label: ayMetni(deger) }))}
+            popupMatchSelectWidth={false}
+          />
+        </div>
+      </header>
+
+      <div className={stiller.orta}>
+        <IntentSurfaceSlot className={stiller.yuva} />
+        <RunStripSlot className={stiller.yuva} />
+        <KararKuyruguSlot className={stiller.yuva} />
+        <main id="ana-icerik" tabIndex={-1} className={stiller.icerik}>
+          {children}
+        </main>
+      </div>
+
+      {denetciVar ? (
+        <aside aria-label={t('ortak:kabuk.ayrintiPaneli')} className={stiller.denetci}>
+          <InspectorSlot />
+        </aside>
+      ) : null}
+    </div>
+  );
+}

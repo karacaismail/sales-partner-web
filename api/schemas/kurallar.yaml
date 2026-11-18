@@ -1,0 +1,106 @@
+KuralSetiDurumu:
+  type: string
+  description: Kural setinin durumu. Onaylı sürüm değişmez.
+  enum: [taslak, onayli, yururlukte, eski]
+KuralBloguTuru:
+  type: string
+  description: Kural bloğunun türü. Blok kataloğundan gelir.
+  enum:
+    - takip-suresi
+    - taban-oran
+    - kota
+    - kidem
+    - hak-kazanma
+    - pay-bolme
+    - maas-prim
+    - ucretsiz-kullanim
+    - ag-payi
+    - geri-alma
+    - odeme-takvimi
+    - kosullu-kural
+KuralSetiOzeti:
+  type: object
+  description: Kural setinin kısa bilgisi.
+  required: [tur, surum, durum, yururluk_tarihi, aciklama]
+  properties:
+    tur:
+      type: string
+      description: Kuralın ait olduğu ortak türü.
+    surum:
+      type: integer
+      minimum: 1
+      description: Sürüm numarası.
+    durum:
+      $ref: '../openapi.yaml#/components/schemas/KuralSetiDurumu'
+    yururluk_tarihi:
+      oneOf:
+        - $ref: '../openapi.yaml#/components/schemas/Tarih'
+        - type: 'null'
+      description: Sürümün geçerli olduğu ilk gün. Taslakta boş olabilir.
+    aciklama:
+      type: string
+      description: Sürümün yalın Türkçe anlatımı.
+KuralSeti:
+  description: Bir kural sürümü ve sıralı blokları.
+  allOf:
+    - $ref: '../openapi.yaml#/components/schemas/KuralSetiOzeti'
+    - type: object
+      required: [degisiklikler, bloklar]
+      properties:
+        degisiklikler:
+          type: array
+          description: Önceki sürüme göre değişenler. Her biri yalın bir cümledir.
+          items:
+            type: string
+        bloklar:
+          type: array
+          description: Kural blokları, çalışma sırasıyla.
+          items:
+            $ref: '../openapi.yaml#/components/schemas/KuralBlogu'
+KuralBlogu:
+  type: object
+  description: Kural setindeki tek blok ve ayarları.
+  required: [sira, tur, ad, aciklama, ayar_semasi, ayarlar]
+  properties:
+    sira:
+      type: integer
+      minimum: 1
+      description: Bloğun çalışma sırası.
+    tur:
+      $ref: '../openapi.yaml#/components/schemas/KuralBloguTuru'
+    ad:
+      type: string
+      description: Bloğun adı.
+    aciklama:
+      type: string
+      description: Bloğun bu sürümdeki işi, yalın Türkçe.
+    ayar_semasi:
+      $ref: '../openapi.yaml#/components/schemas/JsonSemasi'
+    ayarlar:
+      type: object
+      additionalProperties: true
+      description: Bloğun ayarları. Ayar şemasına uyar.
+KuralBloguTanimi:
+  type: object
+  description: Blok kataloğundaki bir blok türü.
+  required: [tur, ad, gorev, ayar_semasi]
+  properties:
+    tur:
+      $ref: '../openapi.yaml#/components/schemas/KuralBloguTuru'
+    ad:
+      type: string
+      description: Bloğun adı.
+    gorev:
+      type: string
+      description: Bloğun görevi.
+    ayar_semasi:
+      $ref: '../openapi.yaml#/components/schemas/JsonSemasi'
+KuralBloguKatalogu:
+  type: object
+  description: Bütün blok türleri.
+  required: [bloklar]
+  properties:
+    bloklar:
+      type: array
+      items:
+        $ref: '../openapi.yaml#/components/schemas/KuralBloguTanimi'

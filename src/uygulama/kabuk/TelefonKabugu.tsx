@@ -1,0 +1,117 @@
+import {
+  ApartmentOutlined,
+  AppstoreOutlined,
+  HomeOutlined,
+  WalletOutlined,
+} from '@ant-design/icons';
+import { Link } from '@tanstack/react-router';
+import { Drawer } from 'antd';
+import { useState, type CSSProperties, type ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
+import { yerlesim } from '@/tasarim/tokenlar';
+import type { GezinmeOgesi } from './gezinme';
+import stiller from './TelefonKabugu.module.css';
+import { useKabukModeli } from './useKabukModeli';
+
+const IKONLAR: Record<string, ReactNode> = {
+  bugun: <HomeOutlined aria-hidden />,
+  'hakedis-aylar': <WalletOutlined aria-hidden />,
+  ag: <ApartmentOutlined aria-hidden />,
+};
+
+const olcuDegiskenleri = {
+  '--kabuk-alt-sekme': `${yerlesim.altSekmeYuksekligi}px`,
+} as CSSProperties;
+
+function BaglantiListesi({ ogeler, kapat }: { ogeler: GezinmeOgesi[]; kapat: () => void }) {
+  return (
+    <ul className={stiller.cekmeceListesi}>
+      {ogeler.map((oge) => (
+        <li key={oge.kimlik}>
+          <Link
+            to={oge.yol}
+            className={stiller.cekmeceBaglantisi}
+            activeOptions={{ exact: oge.yol === '/' }}
+            onClick={kapat}
+          >
+            {oge.etiket}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Telefon kabuğu: üstte ekran adı ve rol, altta dört sekme. */
+export function TelefonKabugu({ children }: { children: ReactNode }) {
+  const { t } = useTranslation();
+  const { gezinme, ekranAdi, rolAdi } = useKabukModeli();
+  const [cekmeceAcik, cekmeceyiAc] = useState(false);
+  const kapat = () => cekmeceyiAc(false);
+  const yonetimKimlikleri = new Set(gezinme.yonetim.map((o) => o.kimlik));
+  const ortakOgeler = gezinme.dahaFazla.filter((o) => !yonetimKimlikleri.has(o.kimlik));
+
+  return (
+    <div className={stiller.kok} style={olcuDegiskenleri}>
+      <header className={stiller.ustCubuk}>
+        <p className={stiller.ekranAdi}>{ekranAdi}</p>
+        {rolAdi ? <p className={stiller.rol}>{rolAdi}</p> : null}
+      </header>
+
+      <main id="ana-icerik" tabIndex={-1} className={stiller.icerik}>
+        {children}
+      </main>
+
+      <nav aria-label={t('ortak:kabuk.altSekmeler')} className={stiller.altSekmeler}>
+        <ul className={stiller.sekmeListesi}>
+          {gezinme.telefonSekmeleri.map((sekme) => (
+            <li key={sekme.kimlik} className={stiller.sekmeOgesi}>
+              {sekme.yol === null ? (
+                <button
+                  type="button"
+                  className={stiller.sekme}
+                  aria-haspopup="dialog"
+                  aria-expanded={cekmeceAcik}
+                  onClick={() => cekmeceyiAc(true)}
+                >
+                  <AppstoreOutlined aria-hidden className={stiller.ikon} />
+                  <span>{sekme.etiket}</span>
+                </button>
+              ) : (
+                <Link
+                  to={sekme.yol}
+                  className={stiller.sekme}
+                  activeOptions={{ exact: sekme.yol === '/' }}
+                >
+                  <span className={stiller.ikon}>{IKONLAR[sekme.kimlik]}</span>
+                  <span>{sekme.etiket}</span>
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      <Drawer
+        open={cekmeceAcik}
+        onClose={kapat}
+        placement="bottom"
+        size="auto"
+        title={t('ortak:kabuk.dahaFazlaBaslik')}
+        destroyOnHidden
+      >
+        <nav aria-label={t('ortak:kabuk.dahaFazlaBaslik')} className={stiller.cekmece}>
+          <BaglantiListesi ogeler={ortakOgeler} kapat={kapat} />
+          {gezinme.yonetim.length > 0 ? (
+            <section aria-labelledby="cekmece-yonetim" className={stiller.cekmeceGrubu}>
+              <h2 id="cekmece-yonetim" className={stiller.grupBasligi}>
+                {t('ortak:kabuk.yonetimGrubu')}
+              </h2>
+              <BaglantiListesi ogeler={gezinme.yonetim} kapat={kapat} />
+            </section>
+          ) : null}
+        </nav>
+      </Drawer>
+    </div>
+  );
+}

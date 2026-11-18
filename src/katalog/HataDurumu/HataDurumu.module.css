@@ -1,0 +1,34 @@
+.kok {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-bosluk-b3);
+  min-width: 0;
+  padding-block: var(--sp-bosluk-b6);
+}
+
+.ikon {
+  font-size: var(--sp-yazi-cevap);
+  color: var(--sp-durum-hata-ikon);
+}
+
+.baslik {
+  margin: 0;
+  font-size: var(--sp-yazi-baslik3);
+  font-weight: var(--sp-agirlik-kalin);
+  line-height: var(--sp-satir-baslik);
+  color: var(--sp-renk-baslik);
+  overflow-wrap: break-word;
+}
+
+.aciklama {
+  margin: 0;
+  font-size: var(--sp-yazi-govde);
+  line-height: var(--sp-satir-govde);
+  color: var(--sp-renk-metin-ikincil);
+  overflow-wrap: break-word;
+}
+
+.eylem {
+  margin-top: var(--sp-bosluk-b2);
+}

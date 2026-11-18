@@ -1,0 +1,40 @@
+OdemeTalebi:
+  type: object
+  description: Bir ortağa bir ay için açılan ödeme talebi.
+  required: [no, ortak_kodu, ortak_adi, ay, tutar, odeme_bicimi, durum, odeme_tarihi, belge_durumu]
+  properties:
+    no:
+      type: string
+      description: Talebin numarası.
+      examples: [OT-2026-10-0001]
+    ortak_kodu:
+      type: string
+      description: Ödeme alacak ortağın kodu.
+    ortak_adi:
+      type: string
+      description: Ödeme alacak ortağın adı.
+    ay:
+      $ref: '../openapi.yaml#/components/schemas/AyKodu'
+    tutar:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    odeme_bicimi:
+      $ref: '../openapi.yaml#/components/schemas/OdemeBicimi'
+    durum:
+      type: string
+      description: Talebin durumu.
+      enum: [bekliyor, onaylandi, odendi]
+    odeme_tarihi:
+      $ref: '../openapi.yaml#/components/schemas/Tarih'
+    belge_durumu:
+      type: string
+      description: Ortağın belgesinin durumu.
+      enum: [bekleniyor, geldi, gerekmiyor]
+OdemeTalebiListesi:
+  type: object
+  description: Ödeme talepleri. Yeni ay öncedir.
+  required: [odeme_talepleri]
+  properties:
+    odeme_talepleri:
+      type: array
+      items:
+        $ref: '../openapi.yaml#/components/schemas/OdemeTalebi'

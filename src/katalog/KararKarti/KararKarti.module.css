@@ -1,0 +1,85 @@
+/* Ayrım yüzey tonu ve gölgeyle yapılır. Renkli kenar çizgisi kullanılmaz. */
+.kart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b3);
+  padding: var(--sp-bosluk-b4);
+  background: var(--sp-renk-yuzey);
+  border-radius: var(--sp-yaricap-buyuk);
+  box-shadow: var(--sp-golge-yuzey);
+  color: var(--sp-renk-metin);
+  font-size: var(--sp-yazi-govde);
+  line-height: var(--sp-satir-govde);
+  min-width: 0;
+}
+
+.ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-bosluk-b2);
+}
+
+.baslik {
+  margin: 0;
+  color: var(--sp-renk-baslik);
+  font-size: var(--sp-yazi-baslik3);
+  line-height: var(--sp-satir-baslik);
+  font-weight: var(--sp-agirlik-kalin);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.durum {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-bosluk-b1) var(--sp-bosluk-b2);
+  border-radius: var(--sp-yaricap-tam);
+  font-size: var(--sp-yazi-taban);
+  font-weight: var(--sp-agirlik-orta);
+  white-space: nowrap;
+}
+
+.durum[data-durum='bekliyor'] {
+  background: var(--sp-durum-bilgi-zemin);
+  color: var(--sp-durum-bilgi-metin);
+}
+
+.durum[data-durum='gecikti'] {
+  background: var(--sp-durum-uyari-zemin);
+  color: var(--sp-durum-uyari-metin);
+}
+
+.durum[data-durum='tamamlandi'] {
+  background: var(--sp-durum-basari-zemin);
+  color: var(--sp-durum-basari-metin);
+}
+
+.aciklama,
+.tutar,
+.sonTarih {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.tutar {
+  font-weight: var(--sp-agirlik-orta);
+  font-variant-numeric: tabular-nums;
+}
+
+.sonTarih {
+  color: var(--sp-renk-metin-ikincil);
+}
+
+.sonTarih time {
+  color: var(--sp-renk-metin);
+  font-weight: var(--sp-agirlik-orta);
+}
+
+.eylem {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-bosluk-b2);
+  margin-top: var(--sp-bosluk-b1);
+}

@@ -1,0 +1,15 @@
+{
+  "rotalar": {
+    "yonetim-senaryolar": {
+      "baslik": "Senaryolar",
+      "soru": "Hangi senaryolar denendi?"
+    },
+    "yonetim-senaryo": {
+      "baslik": "Senaryo",
+      "soru": "Bu kural bana kaça mal olur?"
+    }
+  },
+  "yerTutucu": {
+    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
+  }
+}

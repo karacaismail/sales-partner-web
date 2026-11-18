@@ -1,0 +1,42 @@
+.kok {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-bosluk-b2) var(--sp-bosluk-b4);
+  padding-block: var(--sp-bosluk-b2);
+  padding-inline: max(var(--sp-sayfa-kenari), env(safe-area-inset-left))
+    max(var(--sp-sayfa-kenari), env(safe-area-inset-right));
+  padding-block-start: max(var(--sp-bosluk-b2), env(safe-area-inset-top));
+  background: var(--sp-durum-bilgi-zemin);
+  color: var(--sp-durum-bilgi-metin);
+}
+
+.metin {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-bosluk-b1) var(--sp-bosluk-b2);
+  margin: 0;
+  min-inline-size: 0;
+  font-size: var(--sp-yazi-taban);
+  line-height: var(--sp-satir-govde);
+}
+
+.ikon {
+  color: var(--sp-durum-bilgi-ikon);
+}
+
+.rolSecimi {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-bosluk-b2);
+}
+
+.etiket {
+  font-size: var(--sp-yazi-taban);
+}
+
+.secim {
+  min-inline-size: calc(var(--sp-dokunma-alani) * 3);
+}

@@ -1,0 +1,6 @@
+.kok {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-oge-arasi);
+  inline-size: 100%;
+}

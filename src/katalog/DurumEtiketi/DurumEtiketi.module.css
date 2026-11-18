@@ -1,0 +1,38 @@
+/* Durum renkleri 7:1 kontrastlı token çiftleridir. Kenar çizgisi yoktur. */
+.etiket {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-bosluk-b1);
+  max-width: 100%;
+  padding: var(--sp-bosluk-b1) var(--sp-bosluk-b2);
+  border-radius: var(--sp-yaricap-kucuk);
+  font-size: var(--sp-yazi-taban);
+  font-weight: var(--sp-agirlik-orta);
+  line-height: var(--sp-satir-govde);
+  overflow-wrap: break-word;
+}
+
+.etiket[data-ton='uyari'] {
+  background: var(--sp-durum-uyari-zemin);
+  color: var(--sp-durum-uyari-metin);
+}
+
+.etiket[data-ton='bilgi'] {
+  background: var(--sp-durum-bilgi-zemin);
+  color: var(--sp-durum-bilgi-metin);
+}
+
+.etiket[data-ton='basari'] {
+  background: var(--sp-durum-basari-zemin);
+  color: var(--sp-durum-basari-metin);
+}
+
+.etiket[data-ton='hata'] {
+  background: var(--sp-durum-hata-zemin);
+  color: var(--sp-durum-hata-metin);
+}
+
+.etiket[data-ton='notr'] {
+  background: var(--sp-renk-yuzey-ikincil);
+  color: var(--sp-renk-metin);
+}

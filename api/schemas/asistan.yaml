@@ -1,0 +1,89 @@
+AsistanOnerisi:
+  type: object
+  description: Hazır soru önerisi.
+  required: [kod, soru]
+  properties:
+    kod:
+      type: string
+      description: Önerinin kodu.
+    soru:
+      type: string
+      description: Kullanıcıya önerilen soru.
+AsistanOneriListesi:
+  type: object
+  description: Rol ve ekrana göre hazır sorular.
+  required: [oneriler]
+  properties:
+    oneriler:
+      type: array
+      items:
+        $ref: '../openapi.yaml#/components/schemas/AsistanOnerisi'
+AsistanSorusu:
+  type: object
+  description: Asistana sorulan soru.
+  required: [soru]
+  properties:
+    soru:
+      type: string
+      minLength: 1
+      description: Kullanıcının sorusu.
+    adres:
+      type: string
+      description: Sorunun sorulduğu ekranın adresi.
+AsistanKaynagi:
+  type: object
+  description: Cevabın dayandığı kaynak.
+  required: [tur, baslik, adres]
+  properties:
+    tur:
+      type: string
+      description: Kaynağın türü.
+      enum: [hakedis_satiri, ay, kural_seti, ortak, belge]
+    baslik:
+      type: string
+      description: Kaynağın adı.
+    adres:
+      type: string
+      description: Kaynağın ekrandaki adresi.
+AracAdimi:
+  type: object
+  description: Asistanın çalıştırdığı gerçek araç adımı. İç düşünce değildir.
+  required: [sira, arac, aciklama, durum]
+  properties:
+    sira:
+      type: integer
+      minimum: 1
+      description: Adımın sırası.
+    arac:
+      type: string
+      description: Çalışan aracın adı.
+    aciklama:
+      type: string
+      description: Adımın yalın Türkçe anlatımı.
+    durum:
+      type: string
+      description: Adımın durumu.
+      enum: [tamamlandi, hata]
+AsistanCevabi:
+  type: object
+  description: Asistanın yapılandırılmış cevabı.
+  required: [soru, cevap, uretim, kaynaklar, adimlar]
+  properties:
+    soru:
+      type: string
+      description: Sorulan soru.
+    cevap:
+      type: string
+      description: Cevabın yalın Türkçe metni.
+    uretim:
+      type: string
+      description: Cevabın nasıl üretildiği. `kural` sabit kuralla, `yapay_zeka` yapay zekâyla üretildi demektir.
+      enum: [kural, yapay_zeka]
+    kaynaklar:
+      type: array
+      items:
+        $ref: '../openapi.yaml#/components/schemas/AsistanKaynagi'
+    adimlar:
+      type: array
+      items:
+        $ref: '../openapi.yaml#/components/schemas/AracAdimi'

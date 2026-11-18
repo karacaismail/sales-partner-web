@@ -1,0 +1,15 @@
+{
+  "rotalar": {
+    "ag": {
+      "baslik": "Ağım",
+      "soru": "Altımdaki kişiler ne durumda?"
+    },
+    "ag-ortak": {
+      "baslik": "Bir alt ortak",
+      "soru": "Bu kişi ne kadar kazandırdı?"
+    }
+  },
+  "yerTutucu": {
+    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
+  }
+}

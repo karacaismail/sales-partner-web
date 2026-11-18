@@ -1,0 +1,19 @@
+{
+  "rotalar": {
+    "hakedis-aylar": {
+      "baslik": "Aylar",
+      "soru": "Hangi ay ne kadar kazandım?"
+    },
+    "hakedis-ay": {
+      "baslik": "Aylık hakediş",
+      "soru": "Bu ayki hakedişim nereden geldi?"
+    },
+    "hakedis-satir": {
+      "baslik": "Tek tutar",
+      "soru": "Bu tutar neden bu kadar?"
+    }
+  },
+  "yerTutucu": {
+    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
+  }
+}

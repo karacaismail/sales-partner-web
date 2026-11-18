@@ -1,0 +1,21 @@
+.kok {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-bosluk-b3);
+  min-width: 0;
+  padding-block: var(--sp-bosluk-b5);
+  font-size: var(--sp-yazi-govde);
+  line-height: var(--sp-satir-govde);
+  color: var(--sp-renk-metin);
+}
+
+.metin {
+  overflow-wrap: break-word;
+}
+
+/* Hareket azaltma tercihinde dönen ikon durur. Yazı görünür kalır. */
+@media (prefers-reduced-motion: reduce) {
+  .donen :global(*) {
+    animation: none;
+  }
+}

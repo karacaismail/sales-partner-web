@@ -1,0 +1,55 @@
+{
+  "uygulama": {
+    "ad": "Satış Ortaklığı"
+  },
+  "kabuk": {
+    "icerigeGecin": "Ana içeriğe geçin",
+    "altSekmeler": "Ana sekmeler",
+    "anaMenu": "Ana menü",
+    "yonetimGrubu": "Yönetim",
+    "genelGrup": "Diğer",
+    "dahaFazla": "Daha fazla",
+    "dahaFazlaBaslik": "Diğer sayfalar",
+    "rol": "Rolünüz",
+    "proje": "Proje",
+    "ay": "Ay",
+    "calismaAlani": "Çalışma alanı",
+    "ayrintiPaneli": "Ayrıntı paneli",
+    "ortamGelistirme": "Geliştirme ortamı",
+    "ortamYayin": "Yayın ortamı"
+  },
+  "gezinme": {
+    "bugun": "Bugün",
+    "hakedis": "Hakediş",
+    "ag": "Ağ",
+    "agim": "Ağım",
+    "musteriler": "Müşteriler",
+    "baglantilar": "Bağlantılar",
+    "odemeler": "Ödemeler",
+    "belgeler": "Belgeler",
+    "profil": "Profil",
+    "yardim": "Yardım",
+    "asistan": "Asistan",
+    "yonetimOzet": "Özet",
+    "yonetimKararlar": "Kararlar",
+    "yonetimAyKapanisi": "Ay kapanışı",
+    "yonetimOdemeler": "Ödeme talepleri",
+    "yonetimVergi": "Vergi profilleri",
+    "yonetimOrtaklar": "Ortaklar",
+    "yonetimTurler": "Ortak türleri",
+    "yonetimSenaryolar": "Senaryolar",
+    "yonetimKarlilik": "Karlılık"
+  },
+  "roller": {
+    "sahip": "Sahip",
+    "muhasebe": "Muhasebe",
+    "operasyon": "Operasyon",
+    "agLideri": "Ağ lideri",
+    "ortak": "Ortak"
+  },
+  "ornekVeri": {
+    "etiket": "Bilgi",
+    "metin": "Bu ekranda örnek veri var. Sayılar gerçek değildir.",
+    "rolSecimi": "Örnek rol"
+  }
+}

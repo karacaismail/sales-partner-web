@@ -1,0 +1,15 @@
+{
+  "rotalar": {
+    "yonetim-ortaklar": {
+      "baslik": "Ortaklar",
+      "soru": "Kim ne kadar kazandırıyor?"
+    },
+    "yonetim-ortak": {
+      "baslik": "Bir ortak",
+      "soru": "Bu ortak nasıl çalışıyor?"
+    }
+  },
+  "yerTutucu": {
+    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
+  }
+}

@@ -1,0 +1,72 @@
+.kok {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b3);
+  min-width: 0;
+}
+
+.baslik {
+  margin: 0;
+  font-size: var(--sp-yazi-baslik3);
+  font-weight: var(--sp-agirlik-kalin);
+  line-height: var(--sp-satir-baslik);
+  color: var(--sp-renk-baslik);
+}
+
+/* Numara görünür metindir. CSS sayacı kullanılmaz. */
+.liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b4);
+}
+
+.adim {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-bosluk-b3);
+  font-size: var(--sp-yazi-govde);
+  line-height: var(--sp-satir-govde);
+  color: var(--sp-renk-metin);
+}
+
+.numara {
+  flex: none;
+  min-width: var(--sp-bosluk-b5);
+  font-weight: var(--sp-agirlik-kalin);
+  font-variant-numeric: tabular-nums;
+}
+
+.govde {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b1);
+  min-width: 0;
+}
+
+.metin {
+  overflow-wrap: break-word;
+}
+
+.durum {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-bosluk-b2);
+  font-size: var(--sp-yazi-taban);
+  font-weight: var(--sp-agirlik-orta);
+  color: var(--sp-renk-metin-ikincil);
+}
+
+.adim[data-durum='yapildi'] .durum {
+  color: var(--sp-durum-basari-metin);
+}
+
+.adim[data-durum='yapildi'] .durum :global(.anticon) {
+  color: var(--sp-durum-basari-ikon);
+}
+
+.adim[data-durum='siradaki'] .metin {
+  font-weight: var(--sp-agirlik-orta);
+}

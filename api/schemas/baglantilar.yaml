@@ -1,0 +1,38 @@
+Baglanti:
+  type: object
+  description: Ortağın paylaştığı takip bağlantısı.
+  required:
+    [kod, ortak_kodu, adres, olusturma_tarihi, tiklama_sayisi, tanistirma_sayisi, satis_sayisi]
+  properties:
+    kod:
+      type: string
+      description: Bağlantının kodu.
+    ortak_kodu:
+      type: string
+      description: Bağlantının sahibi olan ortak.
+    adres:
+      type: string
+      format: uri
+      description: Paylaşılacak adres.
+    olusturma_tarihi:
+      $ref: '../openapi.yaml#/components/schemas/Tarih'
+    tiklama_sayisi:
+      type: [integer, 'null']
+      description: Tıklama sayısı. Veri yoksa boştur.
+    tanistirma_sayisi:
+      type: integer
+      minimum: 0
+      description: Bu bağlantıyla gelen tanıştırma sayısı.
+    satis_sayisi:
+      type: integer
+      minimum: 0
+      description: Satışa dönen geçerli tanıştırma sayısı.
+BaglantiListesi:
+  type: object
+  description: Kullanıcının görebildiği bağlantılar.
+  required: [baglantilar]
+  properties:
+    baglantilar:
+      type: array
+      items:
+        $ref: '../openapi.yaml#/components/schemas/Baglanti'
