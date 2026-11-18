@@ -20,7 +20,7 @@ import {
   type TalepSatiri,
 } from '../useOdemeTalepleri';
 import { useTalepIslemi } from '../useTalepIslemi';
-import { grupBasligi, grupCumlesi } from './metinler';
+import { grupBasligi, grupCumlesi } from '../parcalar/metinler';
 import { OnayCekmecesi } from './OnayCekmecesi';
 import { TalepKarti } from './TalepKarti';
 import stiller from './OdemelerTelefon.module.css';

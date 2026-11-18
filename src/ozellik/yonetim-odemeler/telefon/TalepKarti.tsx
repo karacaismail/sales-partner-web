@@ -7,7 +7,7 @@ import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { tarihGunu } from '@/uygulama/bicim';
 import type { TalepIslemi } from '../model';
 import type { TalepSatiri } from '../useOdemeTalepleri';
-import { basHarfler } from './metinler';
+import { basHarfler } from '../parcalar/metinler';
 import stiller from './TalepKarti.module.css';
 
 /** Çeviride korunan tutar yeri. */

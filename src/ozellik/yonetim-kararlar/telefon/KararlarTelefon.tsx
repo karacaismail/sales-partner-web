@@ -18,7 +18,7 @@ import {
 } from '../useKararlar';
 import { KararCekmecesi } from './KararCekmecesi';
 import { KararKartiTelefon } from './KararKartiTelefon';
-import { bosCumlesi, sekmeAdi, sekmeCumlesi } from './metinler';
+import { bosCumlesi, sekmeAdi, sekmeCumlesi } from '../parcalar/metinler';
 import stiller from './KararlarTelefon.module.css';
 
 const EKRAN_YOLU = '/yonetim/kararlar';
