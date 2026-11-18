@@ -1,66 +1,128 @@
-import { Link } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AnaDugme } from '@/katalog/AnaDugme';
 import { BosDurum } from '@/katalog/BosDurum';
 import { CevapBolumu } from '@/katalog/CevapBolumu';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { useAdresBasligi } from '@/uygulama/hooks/useAdresBasligi';
+import { Yetkili } from '@/uygulama/hooks/useYetkiler';
 import { SeviyeBolumu } from './masaustu/SeviyeBolumu';
+import {
+  AgKarti,
+  BaglantiKarti,
+  KapanisKarti,
+  KararKarti,
+  OdemeGunleriKarti,
+} from './parcalar/BilgiKartlari';
 import { Cumleler } from './parcalar/Cumleler';
 import { HareketListesi } from './parcalar/HareketListesi';
+import { OdemeHalkasi } from './parcalar/OdemeHalkasi';
 import { RakamListesi } from './parcalar/RakamListesi';
 import { SonOlaylar } from './parcalar/SonOlaylar';
 import { YapilacakListesi } from './parcalar/YapilacakListesi';
-import { useBugun, type BugunGorunumu, type OrtakGorunumu, type YonetimGorunumu } from './useBugun';
+import {
+  useBugun,
+  type BugunGorunumu,
+  type Cumle,
+  type Eylem,
+  type OrtakGorunumu,
+  type YonetimGorunumu,
+} from './useBugun';
 import stiller from './masaustu/masaustu.module.css';
 
-/** Son olaylar sağ sütunda durur. Pano solda kalır. */
-function YanSutun() {
+/** Koyu cevap bölümü ve altında tek ana düğme. */
+function Cevap({
+  baslik,
+  cevap,
+  anaEylem,
+}: {
+  baslik: string;
+  cevap: Cumle[];
+  anaEylem: Eylem | null;
+}) {
+  const navigate = useNavigate();
+  if (cevap.length === 0 && !anaEylem) return null;
+  return (
+    <div className={stiller.cevap}>
+      {cevap.length > 0 ? (
+        <div data-bolum="cevap">
+          <CevapBolumu baslik={baslik}>
+            <Cumleler cumleler={cevap} />
+          </CevapBolumu>
+        </div>
+      ) : null}
+      {anaEylem ? (
+        <div className={stiller.eylem}>
+          <AnaDugme onClick={() => void navigate({ to: anaEylem.adres })}>
+            {anaEylem.metin}
+          </AnaDugme>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+/** Kartlar iki sütunlu ızgarada durur. Okuma sırası değişmez. */
+function Kartlar({ children }: { children: ReactNode }) {
+  return <div className={stiller.kartlar}>{children}</div>;
+}
+
+/**
+ * Pano solda, son olaylar sağ sütunda durur.
+ * Son olayları görme izni yoksa pano bütün genişliği alır.
+ */
+function Duzen({ olaylar, children }: { olaylar: boolean; children: ReactNode }) {
   const { t } = useTranslation();
   return (
-    <aside className={stiller.yanSutun} aria-label={t('bugun:masaustu.yanSutun')}>
-      <SonOlaylar />
-    </aside>
+    <div className={stiller.duzen} data-yan-sutun={olaylar ? 'var' : 'yok'}>
+      <div className={stiller.anaSutun}>{children}</div>
+      {olaylar ? (
+        <Yetkili anahtar="bugun.olaylar.liste">
+          <aside className={stiller.yanSutun} aria-label={t('bugun:masaustu.yanSutun')}>
+            <SonOlaylar />
+          </aside>
+        </Yetkili>
+      ) : null}
+    </div>
   );
 }
 
 function OrtakIcerigi({ gorunum }: { gorunum: OrtakGorunumu }) {
   return (
-    <div className={stiller.duzen}>
-      <div className={stiller.anaSutun}>
-        <div data-bolum="cevap">
-          <CevapBolumu baslik={gorunum.cevapBasligi}>
-            <Cumleler cumleler={gorunum.cevap} />
-          </CevapBolumu>
-        </div>
-        <RakamListesi bolum={gorunum.rakamlar} />
-        <div className={stiller.ikili}>
-          {gorunum.ikinci ? <SeviyeBolumu bolum={gorunum.ikinci} /> : null}
-          <YapilacakListesi bolum={gorunum.yapilacaklar} />
-        </div>
-        <HareketListesi bolum={gorunum.hareketler} />
-      </div>
-      <YanSutun />
-    </div>
+    <Duzen olaylar={gorunum.olaylar}>
+      <Cevap baslik={gorunum.cevapBasligi} cevap={gorunum.cevap} anaEylem={gorunum.anaEylem} />
+      {gorunum.rakamlar ? <RakamListesi bolum={gorunum.rakamlar} /> : null}
+      <Kartlar>
+        {gorunum.ikinci ? <SeviyeBolumu bolum={gorunum.ikinci} /> : null}
+        {gorunum.yapilacaklar ? <YapilacakListesi bolum={gorunum.yapilacaklar} /> : null}
+        {gorunum.ag ? <AgKarti bolum={gorunum.ag} /> : null}
+      </Kartlar>
+      {gorunum.hareketler ? <HareketListesi bolum={gorunum.hareketler} /> : null}
+    </Duzen>
   );
 }
 
 function YonetimIcerigi({ gorunum }: { gorunum: YonetimGorunumu }) {
+  const halka = gorunum.odemeDagilimi;
   return (
-    <div className={stiller.duzen}>
-      <div className={stiller.anaSutun} data-bolum="cevap">
-        <CevapBolumu baslik={gorunum.cevapBasligi}>
-          <Cumleler cumleler={gorunum.cevap} />
-          <p>
-            <Link to={gorunum.baglanti.adres} className={stiller.koyuBaglanti}>
-              {gorunum.baglanti.metin}
-            </Link>
-          </p>
-        </CevapBolumu>
+    <Duzen olaylar={gorunum.olaylar}>
+      <div className={stiller.ust} data-halka={halka ? 'var' : 'yok'}>
+        <Cevap baslik={gorunum.cevapBasligi} cevap={gorunum.cevap} anaEylem={gorunum.anaEylem} />
+        {halka ? <OdemeHalkasi bolum={halka} yukseklik={280} /> : null}
       </div>
-      <YanSutun />
-    </div>
+      {gorunum.rakamlar ? <RakamListesi bolum={gorunum.rakamlar} /> : null}
+      <Kartlar>
+        {gorunum.kararlar ? <KararKarti bolum={gorunum.kararlar} /> : null}
+        {gorunum.kapanis ? <KapanisKarti bolum={gorunum.kapanis} /> : null}
+        {gorunum.odemeGunleri ? <OdemeGunleriKarti bolum={gorunum.odemeGunleri} /> : null}
+        {gorunum.yapilacaklar ? <YapilacakListesi bolum={gorunum.yapilacaklar} /> : null}
+        {gorunum.ag ? <AgKarti bolum={gorunum.ag} /> : null}
+        {gorunum.baglantilar ? <BaglantiKarti bolum={gorunum.baglantilar} /> : null}
+      </Kartlar>
+    </Duzen>
   );
 }
 
@@ -71,12 +133,18 @@ function Icerik({ gorunum }: { gorunum: BugunGorunumu }) {
     case 'yonetim':
       return <YonetimIcerigi gorunum={gorunum} />;
     case 'bordroYok':
-      return <BosDurum baslik={gorunum.baslik} aciklama={gorunum.aciklama} />;
+      return (
+        <Duzen olaylar={gorunum.olaylar}>
+          <BosDurum baslik={gorunum.baslik} aciklama={gorunum.aciklama} />
+          {gorunum.ag ? <AgKarti bolum={gorunum.ag} /> : null}
+        </Duzen>
+      );
   }
 }
 
 /**
  * "Bugün" ekranının masaüstü görünümü. Yalnız masaüstü kabuğunda yüklenir.
+ * Her rol aynı ekranı açar. Rol yalnız izin verilen bölüm, blok ve alanları görür.
  * Solda pano ızgarası, sağda son olaylar zaman çizelgesi durur.
  */
 export default function BugunMasaustu({ adresKimligi }: { adresKimligi: string }) {

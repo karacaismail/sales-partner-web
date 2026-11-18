@@ -1,10 +1,10 @@
 import { useId } from 'react';
-import type { OrtakGorunumu } from '../useBugun';
+import type { RakamBolumu } from '../useBugun';
 import { RakamKarti } from './RakamKarti';
 import stiller from './RakamListesi.module.css';
 
 /** Bu ayın ana rakamları. Her rakam kendi kartındadır. Kartın altında düz bir cümle durur. */
-export function RakamListesi({ bolum }: { bolum: OrtakGorunumu['rakamlar'] }) {
+export function RakamListesi({ bolum }: { bolum: RakamBolumu }) {
   const baslikKimligi = useId();
   if (bolum.ogeler.length === 0) return null;
   return (
@@ -17,6 +17,7 @@ export function RakamListesi({ bolum }: { bolum: OrtakGorunumu['rakamlar'] }) {
           <li key={rakam.anahtar} className={stiller.oge}>
             <RakamKarti baslik={rakam.baslik} deger={rakam.deger}>
               <p>{rakam.cumle}</p>
+              {rakam.aciklama ? <p className={stiller.aciklama}>{rakam.aciklama}</p> : null}
             </RakamKarti>
           </li>
         ))}

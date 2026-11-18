@@ -1,10 +1,10 @@
 import { Link } from '@tanstack/react-router';
 import { useId } from 'react';
-import type { OrtakGorunumu } from '../useBugun';
+import type { YapilacakBolumu } from '../useBugun';
 import stiller from './YapilacakListesi.module.css';
 
 /** Ortağın işleri. Sıra sunucudan geldiği gibidir. Adresi olan iş bağlantıdır. */
-export function YapilacakListesi({ bolum }: { bolum: OrtakGorunumu['yapilacaklar'] }) {
+export function YapilacakListesi({ bolum }: { bolum: YapilacakBolumu }) {
   const baslikKimligi = useId();
   return (
     <section className={stiller.kok} data-bolum="yapilacaklar" aria-labelledby={baslikKimligi}>

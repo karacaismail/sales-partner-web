@@ -5,7 +5,7 @@ import { api, sorguAnahtari } from '@/baglanti/api';
  * Bugün ekranının model katmanı.
  *
  * Özet sunucudan rolüne göre gelir. Ortak kendi ayını, yönetim ekibi şirketin ayını alır.
- * Bu kanca hesap yapmaz.
+ * Sunucu rolün görmediği alanları göndermez. Bu kanca hesap yapmaz.
  */
 export function useOzetSorgusu() {
   return useQuery({
@@ -15,6 +15,19 @@ export function useOzetSorgusu() {
       if (!data) throw new Error('Özet boş geldi.');
       return data;
     },
+  });
+}
+
+/** `GET /yonetim/kararlar`. Yalnız izin varsa ve özet yönetim özetiyse istenir. */
+export function useKararlarSorgusu(etkin: boolean) {
+  return useQuery({
+    queryKey: sorguAnahtari.kararlar(),
+    queryFn: async () => {
+      const { data } = await api.GET('/yonetim/kararlar');
+      if (!data) throw new Error('Karar listesi boş geldi.');
+      return data;
+    },
+    enabled: etkin,
   });
 }
 

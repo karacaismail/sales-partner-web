@@ -24,6 +24,11 @@
   list-style: none;
 }
 
+/* Terimin kısa açıklaması ikincil renktedir. */
+.aciklama {
+  color: var(--sp-renk-metin-ikincil);
+}
+
 .oge {
   display: flex;
   min-inline-size: 0;

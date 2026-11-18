@@ -4,13 +4,14 @@
  * Kadrolu uzman maaşını, kotasını ve primini görür.
  * Mevcut müşteri yalnız ücretsiz kullanım ayını görür. Ona hiçbir tutar gösterilmez.
  * Yönetim ekibi ortaklara ödenecek tutarı, şirkete kalan payı ve bekleyen kararları görür.
+ * Her rol yalnız izni olan bölüm, blok ve alanları görür. Sunucu izinsiz alanı göndermez.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import type { ReactNode } from 'react';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
-import type { Sema } from '@/baglanti/api';
+import { api, type Sema } from '@/baglanti/api';
 import { ORNEK_ORTAK_ANAHTARI } from '@/baglanti/api/mock/hakedis';
 import { ortakOzeti } from '@/baglanti/api/mock/ozet';
 import { oturumDurumunuSifirla } from '@/baglanti/api/mock/oturumDurumu';
@@ -86,17 +87,17 @@ describe('useBugun', () => {
       'Oranınız %30 oldu.',
       'En üst seviyedesiniz.',
     ]);
-    expect(g.yapilacaklar.isler.map((i) => i.no)).toEqual(
-      [...g.yapilacaklar.isler.map((i) => i.no)].sort((a, b) => a - b),
+    expect(g.yapilacaklar?.isler.map((i) => i.no)).toEqual(
+      [...(g.yapilacaklar?.isler.map((i) => i.no) ?? [])].sort((a, b) => a - b),
     );
-    expect(g.yapilacaklar.isler.at(-1)).toEqual({
-      no: g.yapilacaklar.isler.length,
+    expect(g.yapilacaklar?.isler.at(-1)).toEqual({
+      no: g.yapilacaklar?.isler.length,
       metin: 'Profil bilgilerinizi kontrol edin.',
       adres: '/profil',
     });
-    expect(g.hareketler.satirlar).toHaveLength(3);
-    expect(g.hareketler.hepsi).toEqual({ metin: 'Hepsini görün', adres: '/hakedis' });
-    for (const s of g.hareketler.satirlar) {
+    expect(g.hareketler?.satirlar).toHaveLength(3);
+    expect(g.hareketler?.hepsi).toEqual({ metin: 'Hepsini görün', adres: '/hakedis' });
+    for (const s of g.hareketler?.satirlar ?? []) {
       expect(s.adres).toMatch(/^\/hakedis\/\d{4}-\d{2}\/satir\/\d+$/);
       expect(s.tarih).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
@@ -106,7 +107,7 @@ describe('useBugun', () => {
     ortakOl();
     const g = await hazirGorunum();
     if (g.tur !== 'ortak') throw new Error('ortak görünümü beklenirdi');
-    const geri = g.hareketler.satirlar[0];
+    const geri = g.hareketler?.satirlar[0];
     expect(geri?.adres).toBe('/hakedis/2026-11/satir/15');
     expect(geri?.etiket).toEqual({ tur: 'geri_alma', metin: 'Geri alma' });
     const cumleler = metinler(geri?.cumleler ?? []);
@@ -136,7 +137,7 @@ describe('useBugun', () => {
     }));
     const g = await hazirGorunum();
     if (g.tur !== 'ortak') throw new Error('ortak görünümü beklenirdi');
-    const satir = g.hareketler.satirlar[0];
+    const satir = g.hareketler?.satirlar[0];
     expect(satir?.etiket).toEqual({ tur: 'duzeltme', metin: 'Düzeltme' });
     expect(satir?.baslik).toBe('Adı gizli müşteri');
     expect(satir?.katki).toBe('Müşteriyi siz tanıştırdınız.');
@@ -194,13 +195,13 @@ describe('useBugun', () => {
       'Bu ay 20.973,64 ₺ prim kazandınız.',
       'Priminiz maaşınızla birlikte ödenir.',
     ]);
-    expect(g.hareketler.satirlar.map((s) => s.adres)).toEqual([
+    expect(g.hareketler?.satirlar.map((s) => s.adres)).toEqual([
       '/hakedis/2026-11',
       '/hakedis/2026-10',
       '/hakedis/2026-09',
     ]);
-    expect(g.hareketler.satirlar[0]?.baslik).toBe('Kasım 2026');
-    expect(metinler(g.hareketler.satirlar[0]?.cumleler ?? [])).toEqual([
+    expect(g.hareketler?.satirlar[0]?.baslik).toBe('Kasım 2026');
+    expect(metinler(g.hareketler?.satirlar[0]?.cumleler ?? [])).toEqual([
       'Maaşınız 50.000 ₺.',
       'Priminiz 20.973,64 ₺.',
     ]);
@@ -236,8 +237,8 @@ describe('useBugun', () => {
       'Ücretsiz kullanım, ürünü para ödemeden kullandığınız aydır.',
     );
     expect(metinler(g.ikinci?.cumleler ?? [])).toEqual(['Sonucu beklenen tavsiyeniz yok.']);
-    expect(g.hareketler.satirlar[0]?.baslik).toBe('Ünal Hırdavat');
-    expect(metinler(g.hareketler.satirlar[0]?.cumleler ?? [])).toEqual([
+    expect(g.hareketler?.satirlar[0]?.baslik).toBe('Ünal Hırdavat');
+    expect(metinler(g.hareketler?.satirlar[0]?.cumleler ?? [])).toEqual([
       'Ünal Hırdavat müşterimiz oldu.',
       'Siz 2 ay ücretsiz kullanım kazandınız.',
     ]);
@@ -280,7 +281,7 @@ describe('useBugun', () => {
     if (g.tur !== 'ortak') throw new Error('ortak görünümü beklenirdi');
     expect(metinler(g.cevap)[1]).toBe('Bu ay 3 ay ücretsiz kullanım kazandınız.');
     expect(metinler(g.ikinci?.cumleler ?? [])).toEqual(['2 tavsiyenizin sonucu bekleniyor.']);
-    const [a, b, c] = g.hareketler.satirlar.map((s) => metinler(s.cumleler));
+    const [a, b, c] = (g.hareketler?.satirlar ?? []).map((s) => metinler(s.cumleler));
     expect(a).toEqual(['A için sonuç bekleniyor.']);
     expect(b).toEqual([
       'B için ödül şartları tamamlanmadı.',
@@ -293,7 +294,7 @@ describe('useBugun', () => {
     ]);
   });
 
-  it('yönetim ekibi ortaklara ödenecek tutarı, şirket payını ve kararları görür', async () => {
+  it('sahip ortaklara ödenecek tutarı, şirket payını ve kararları görür', async () => {
     ornekRolSec('sahip');
     const g = await hazirGorunum();
     expect(g.tur).toBe('yonetim');
@@ -302,7 +303,44 @@ describe('useBugun', () => {
     expect(odenecek).toMatch(/^Bu ay ortaklara [\d.,]+ ₺ ödeyeceksiniz\.$/);
     expect(kalan).toMatch(/^Ortaklara ödemeden sonra şirkete [\d.,]+ ₺ kalır\.$/);
     expect(karar).toMatch(/^\d+ karar sizi bekliyor\.$|^Sizi bekleyen karar yok\.$/);
-    expect(g.baglanti).toEqual({ metin: 'Yönetim özetini görün', adres: '/yonetim' });
+    expect(g.anaEylem).toEqual({ metin: 'Kararları görün', adres: '/yonetim/kararlar' });
+    expect(g.rakamlar?.ogeler.map((r) => r.anahtar)).toEqual([
+      'sirketTahsilati',
+      'ortakOdemesi',
+      'katkiPayi',
+      'bekleyenKarar',
+    ]);
+    expect(g.odemeDagilimi).not.toBeNull();
+    expect(g.kapanis).not.toBeNull();
+    expect(g.olaylar).toBe(true);
+  });
+
+  it('muhasebe para bloklarını görür, karar listesini ve son olayları görmez', async () => {
+    ornekRolSec('muhasebe');
+    const g = await hazirGorunum();
+    if (g.tur !== 'yonetim') throw new Error('yönetim görünümü beklenirdi');
+    expect(g.rakamlar?.ogeler.map((r) => r.anahtar)).toEqual([
+      'sirketTahsilati',
+      'ortakOdemesi',
+      'katkiPayi',
+    ]);
+    expect(g.kararlar).toBeNull();
+    expect(g.yapilacaklar).toBeNull();
+    expect(g.olaylar).toBe(false);
+    expect(g.anaEylem?.metin).toBe('Ay kapanışını görün');
+    expect(g.kapanis?.baglanti).toBeNull();
+  });
+
+  it('operasyon katkı payını ve tutarları görmez, sunucu da göndermez', async () => {
+    ornekRolSec('operasyon');
+    const g = await hazirGorunum();
+    if (g.tur !== 'yonetim') throw new Error('yönetim görünümü beklenirdi');
+    expect(metinler(g.cevap).some((m) => m.includes('₺'))).toBe(false);
+    expect(g.rakamlar?.ogeler.map((r) => r.anahtar)).toEqual(['bekleyenKarar']);
+    expect(g.odemeDagilimi).toBeNull();
+    expect(g.odemeGunleri).toBeNull();
+    const { data } = await api.GET('/ozet');
+    expect(data && 'sirkete_kalan' in data).toBe(false);
   });
 
   it('sunucu hata verirse hata durumuna geçer ve yeniden dener', async () => {

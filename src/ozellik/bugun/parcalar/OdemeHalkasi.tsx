@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Grafik, type GrafikSecenegi } from '@/katalog/Grafik';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { tutar } from '@/uygulama/bicim';
-import type { OdemeTuru, OzetGorunumu } from '../useYonetimOzeti';
-import stiller from './OdemeHalkasiMasaustu.module.css';
+import type { OdemeDagilimi, OdemeTuru } from '../useBugun';
+import stiller from './OdemeHalkasi.module.css';
 
 /** TutarCumlesi kalıbı için yer tutucu. */
 const TUTAR_YERI = '{{tutar}}';
@@ -28,7 +28,7 @@ function halkaSecenegi(turler: OdemeTuru[]): GrafikSecenegi {
     series: [
       {
         type: 'pie',
-        radius: ['55%', '85%'],
+        radius: ['52%', '82%'],
         center: ['50%', '50%'],
         avoidLabelOverlap: true,
         label: { show: false },
@@ -41,36 +41,29 @@ function halkaSecenegi(turler: OdemeTuru[]): GrafikSecenegi {
 }
 
 /**
- * Bu ay ortaklara ödenecek tutarın türlere dağılımı. Masaüstünde cevap bölümünün yanında durur.
+ * Bu ay ortaklara ödenecek tutarın türlere dağılımı.
  * Halka görsel yardımdır. Her türün tutarı altında düz cümleyle yazılır.
+ * Grafik kendi kartında durur. Bu yüzden bölümün kendisi kart değildir.
  */
-export function OdemeHalkasiMasaustu({ ozet }: { ozet: OzetGorunumu }) {
+export function OdemeHalkasi({ bolum, yukseklik }: { bolum: OdemeDagilimi; yukseklik: number }) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
-  const turler = ozet.odemeTurleri;
-  const secenek = useMemo(() => halkaSecenegi(turler), [turler]);
-  const enBuyuk = turler[0];
-  if (!enBuyuk) return null;
-  const ozetCumlesi = t('yonetim-ozet:masaustu.halka.ozet', {
-    ay: ozet.ayAdi,
-    tur: enBuyuk.turAdi,
-    sayi: turler.length,
-  });
+  const secenek = useMemo(() => halkaSecenegi(bolum.turler), [bolum.turler]);
   return (
-    <section className={stiller.kok} aria-labelledby={baslikKimligi}>
+    <section className={stiller.kok} data-bolum="odeme-dagilimi" aria-labelledby={baslikKimligi}>
       <h2 id={baslikKimligi} className={stiller.baslik}>
-        {t('yonetim-ozet:masaustu.halka.baslik')}
+        {bolum.baslik}
       </h2>
-      <Grafik ozet={ozetCumlesi} secenek={secenek} yukseklik={320}>
+      <Grafik ozet={bolum.ozet} secenek={secenek} yukseklik={yukseklik}>
         <ul className={stiller.liste} role="list">
-          {turler.map((tur, sira) => (
+          {bolum.turler.map((tur, sira) => (
             <li key={tur.tur} className={stiller.oge}>
               <span className={stiller.isaret} data-sira={sira} aria-hidden="true" />
               <span className={stiller.metin}>
                 <span className={stiller.turAdi}>{tur.turAdi}</span>
                 <TutarCumlesi
                   deger={tur.tutar}
-                  kalip={t('yonetim-ozet:masaustu.halka.tur', { tutar: TUTAR_YERI })}
+                  kalip={t('bugun:halka.tur', { tutar: TUTAR_YERI })}
                 />
               </span>
             </li>

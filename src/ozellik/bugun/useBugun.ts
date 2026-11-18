@@ -2,13 +2,16 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { Sema } from '@/baglanti/api';
 import { ay, sayi, tarihGunu, tutar, yuzde } from '@/uygulama/bicim';
-import { useOzetSorgusu } from './model';
+import { useYetkiler, yetkiliMi } from '@/uygulama/hooks/useYetkiler';
+import { useKararlarSorgusu, useOzetSorgusu } from './model';
 
 /**
  * "Bugün" ekranının görünüm modeli.
  *
  * Sunucunun özetini ekran cümlelerine çevirir. Hesap yapmaz.
  * Tutarlar yalnız biçimlenir. Sıra sunucudan geldiği gibi kalır.
+ * Her bölüm, blok ve alan izne bağlıdır. İzinler sunucudan gelir.
+ * İzin yoksa ya da sunucu veriyi göndermediyse o parça görünmez.
  */
 
 const TUTAR_YERI = '{{tutar}}';
@@ -45,6 +48,8 @@ export interface Rakam {
   /** Biçimlenmiş değer. Örneğin "12.450 ₺" ya da "%30". */
   deger: string;
   cumle: string;
+  /** Terimin kısa açıklaması. Örneğin katkı payının ne olduğu. */
+  aciklama?: string;
 }
 
 export interface IkinciBolum {
@@ -54,34 +59,134 @@ export interface IkinciBolum {
   cumleler: Cumle[];
 }
 
-export interface OrtakGorunumu {
+/** Bir bağlantının metni ve adresi. */
+export interface Eylem {
+  metin: string;
+  adres: string;
+}
+
+export interface RakamBolumu {
+  baslik: string;
+  ogeler: Rakam[];
+}
+
+export interface YapilacakBolumu {
+  baslik: string;
+  bos: string;
+  isler: Yapilacak[];
+}
+
+export interface HareketBolumu {
+  baslik: string;
+  bos: string;
+  satirlar: HareketSatiri[];
+  hepsi: Eylem;
+}
+
+export interface AgBolumu {
+  baslik: string;
+  cumle: string;
+  baglanti: Eylem;
+}
+
+/** Bir ortak türüne bu ay ödenecek tutar. Sunucudan gelir. */
+export interface OdemeTuru {
+  tur: string;
+  turAdi: string;
+  tutar: number;
+}
+
+export interface OdemeDagilimi {
+  baslik: string;
+  /** Halkanın söylediği şeyin düz cümlesi. */
+  ozet: string;
+  /** Büyük tutar öncedir. Sıra sunucudan gelir. */
+  turler: OdemeTuru[];
+}
+
+export interface OdemeGunleriBolumu {
+  baslik: string;
+  cumleler: string[];
+}
+
+export type KapanisDurumu = Sema<'AyKapanisiDurumu'>;
+
+export interface KapanisBolumu {
+  baslik: string;
+  ayEtiketi: string;
+  ayAdi: string;
+  durumEtiketi: string;
+  durum: KapanisDurumu;
+  cumle: string;
+  /** Ana düğme aynı yere gidiyorsa bağlantı yoktur. */
+  baglanti: Eylem | null;
+}
+
+/** Bir uygulama içi adresin yolu ve arama değerleri. */
+export interface AdresHedefi {
+  yol: string;
+  arama: Record<string, string>;
+}
+
+export interface BekleyenKarar {
+  no: string;
+  baslik: string;
+  hedef: AdresHedefi;
+}
+
+export interface KararBolumu {
+  baslik: string;
+  giris: string;
+  kararlar: BekleyenKarar[];
+  /** Liste yüklenemediyse düz bir cümle. */
+  hata: string | null;
+}
+
+export interface BaglantiBolumu {
+  baslik: string;
+  ogeler: Eylem[];
+}
+
+/** Her görünümde bulunan, izne bağlı ortak parçalar. */
+export interface OrtakParcalar {
+  /** Ekranın tek ana düğmesi. İzin yoksa düğme yoktur. */
+  anaEylem: Eylem | null;
+  /** Son olaylar zaman çizelgesi görünür mü? */
+  olaylar: boolean;
+  ag: AgBolumu | null;
+}
+
+export interface OrtakGorunumu extends OrtakParcalar {
   tur: 'ortak';
   bicim: Sema<'OdemeBicimi'>;
   cevapBasligi: string;
+  /** Koyu cevap bölümünün cümleleri. Boşsa koyu bölüm çizilmez. */
   cevap: Cumle[];
   /** Bu ayın ana rakamları. Kartlarla gösterilir. */
-  rakamlar: { baslik: string; ogeler: Rakam[] };
+  rakamlar: RakamBolumu | null;
   ikinci: IkinciBolum | null;
-  yapilacaklar: { baslik: string; bos: string; isler: Yapilacak[] };
-  hareketler: {
-    baslik: string;
-    bos: string;
-    satirlar: HareketSatiri[];
-    hepsi: { metin: string; adres: string };
-  };
+  yapilacaklar: YapilacakBolumu | null;
+  hareketler: HareketBolumu | null;
 }
 
-export interface BordroYokGorunumu {
+export interface BordroYokGorunumu extends OrtakParcalar {
   tur: 'bordroYok';
   baslik: string;
   aciklama: string;
 }
 
-export interface YonetimGorunumu {
+export interface YonetimGorunumu extends OrtakParcalar {
   tur: 'yonetim';
   cevapBasligi: string;
+  /** Koyu cevap bölümünün cümleleri. Boşsa koyu bölüm çizilmez. */
   cevap: Cumle[];
-  baglanti: { metin: string; adres: string };
+  rakamlar: RakamBolumu | null;
+  odemeDagilimi: OdemeDagilimi | null;
+  odemeGunleri: OdemeGunleriBolumu | null;
+  yapilacaklar: YapilacakBolumu | null;
+  kararlar: KararBolumu | null;
+  kapanis: KapanisBolumu | null;
+  baglantilar: BaglantiBolumu | null;
 }
 
 export type BugunGorunumu = OrtakGorunumu | BordroYokGorunumu | YonetimGorunumu;
@@ -90,6 +195,20 @@ export type BugunDurumu =
   | { durum: 'yukleniyor' }
   | { durum: 'hata'; tekrarDene: () => void }
   | { durum: 'hazir'; gorunum: BugunGorunumu };
+
+/** İzin denetimi. Anahtar ve üst anahtarları verildiyse doğrudur. */
+export type Izin = (anahtar: string) => boolean;
+
+/** İzinler uygulanmadan önceki ortak görünümü. Bütün bloklar doludur. */
+type OrtakHam = Omit<
+  OrtakGorunumu,
+  keyof OrtakParcalar | 'rakamlar' | 'yapilacaklar' | 'hareketler'
+> & {
+  ay: string;
+  rakamlar: RakamBolumu;
+  yapilacaklar: YapilacakBolumu;
+  hareketler: HareketBolumu;
+};
 
 /** Cümlenin düz metni. Testler ve ekran okuyucu metni kullanır. */
 export function cumleMetni(cumle: Cumle): string {
@@ -107,7 +226,7 @@ function tutarli(kalip: string, deger: number): Cumle {
 /** Çeviri tutarın yerini `{{tutar}}` olarak bırakır. Tutarı TutarCumlesi yazar. */
 const YER = { tutar: TUTAR_YERI };
 
-function yapilacaklar(t: TFunction, o: Sema<'OrtakOzeti'>): OrtakGorunumu['yapilacaklar'] {
+function yapilacaklar(t: TFunction, o: Sema<'OrtakOzeti'>): YapilacakBolumu {
   return {
     baslik: t('bugun:yapilacaklar.baslik'),
     bos: t('bugun:yapilacaklar.bos'),
@@ -143,7 +262,7 @@ function hareketBolumu(
   satirlar: HareketSatiri[],
   baslik: string,
   bos: string,
-): OrtakGorunumu['hareketler'] {
+): HareketBolumu {
   return {
     baslik,
     bos,
@@ -152,7 +271,7 @@ function hareketBolumu(
   };
 }
 
-function rakamBolumu(t: TFunction, ogeler: Rakam[]): OrtakGorunumu['rakamlar'] {
+function rakamBolumu(t: TFunction, ogeler: Rakam[]): RakamBolumu {
   return { baslik: t('bugun:rakamlar.baslik'), ogeler };
 }
 
@@ -253,7 +372,7 @@ function ucretsizRakamlari(t: TFunction, u: Sema<'UcretsizKullanimOzeti'>): Raka
   ];
 }
 
-function nakitGorunumu(t: TFunction, o: Sema<'OrtakOzeti'>): OrtakGorunumu {
+function nakitGorunumu(t: TFunction, o: Sema<'OrtakOzeti'>): OrtakHam {
   const seviye: Cumle[] = [tutarli(t('bugun:seviye.tahsilat', YER), o.tahsilat)];
   const oranVar = o.oran !== null;
   if (o.oran !== null) seviye.push(metin(t('bugun:seviye.oran', { oran: yuzde(o.oran) })));
@@ -276,6 +395,7 @@ function nakitGorunumu(t: TFunction, o: Sema<'OrtakOzeti'>): OrtakGorunumu {
   }));
   return {
     tur: 'ortak',
+    ay: o.ay,
     bicim: o.odeme_bicimi,
     cevapBasligi: ay(o.ay),
     cevap: [
@@ -295,11 +415,7 @@ function nakitGorunumu(t: TFunction, o: Sema<'OrtakOzeti'>): OrtakGorunumu {
   };
 }
 
-function bordroGorunumu(
-  t: TFunction,
-  o: Sema<'OrtakOzeti'>,
-  b: Sema<'BordroOzeti'>,
-): OrtakGorunumu {
+function bordroGorunumu(t: TFunction, o: Sema<'OrtakOzeti'>, b: Sema<'BordroOzeti'>): OrtakHam {
   const kota: Cumle[] = [
     tutarli(t('bugun:bordro.ciro', YER), b.ciro),
     tutarli(t('bugun:bordro.kota', YER), b.kota),
@@ -330,6 +446,7 @@ function bordroGorunumu(
   }));
   return {
     tur: 'ortak',
+    ay: o.ay,
     bicim: o.odeme_bicimi,
     cevapBasligi: ay(o.ay),
     cevap: [
@@ -388,7 +505,7 @@ function ucretsizGorunumu(
   t: TFunction,
   o: Sema<'OrtakOzeti'>,
   u: Sema<'UcretsizKullanimOzeti'>,
-): OrtakGorunumu {
+): OrtakHam {
   const satirlar = u.son_oduller.map((odul): HareketSatiri => ({
     anahtar: `${odul.musteri_kodu}-${odul.tarih}`,
     baslik: odul.musteri_adi,
@@ -400,6 +517,7 @@ function ucretsizGorunumu(
   }));
   return {
     tur: 'ortak',
+    ay: o.ay,
     bicim: o.odeme_bicimi,
     cevapBasligi: ay(o.ay),
     cevap: [
@@ -427,46 +545,309 @@ function ucretsizGorunumu(
   };
 }
 
-function yonetimGorunumu(t: TFunction, o: Sema<'YonetimOzeti'>): YonetimGorunumu {
-  return {
-    tur: 'yonetim',
-    cevapBasligi: ay(o.ay),
-    cevap: [
-      tutarli(t('bugun:yonetim.odenecek', YER), o.ortaklara_odenecek),
-      tutarli(t('bugun:yonetim.sirketeKalan', YER), o.sirkete_kalan),
+/** Ekranda en çok bu kadar bekleyen karar listelenir. */
+const LISTELENEN_KARAR = 3;
+
+/** Sunucunun verdiği adresi (`/yol?ay=2026-10`) yol ve arama değerlerine ayırır. */
+export function adresiAyir(adres: string): AdresHedefi {
+  const [yol = adres, sorgu = ''] = adres.split('?');
+  return { yol, arama: Object.fromEntries(new URLSearchParams(sorgu)) };
+}
+
+/** Çeviri anahtarları düz yazılır. Böylece çeviri denetimi her anahtarı görür. */
+function kapanisCumlesi(t: TFunction, durum: KapanisDurumu, ayAdi: string): string {
+  switch (durum) {
+    case 'acik':
+      return t('bugun:kapanis.acik', { ay: ayAdi });
+    case 'on_kapanis':
+      return t('bugun:kapanis.onKapanis', { ay: ayAdi });
+    case 'onayli':
+      return t('bugun:kapanis.onayli', { ay: ayAdi });
+    case 'odeme_talebi_acildi':
+      return t('bugun:kapanis.talepAcildi', { ay: ayAdi });
+  }
+}
+
+function sirketCevabi(t: TFunction, o: Sema<'YonetimOzeti'>, izin: Izin): Cumle[] {
+  const cevap: Cumle[] = [];
+  if (izin('bugun.cevap.sirket.odenecek') && o.ortaklara_odenecek !== undefined) {
+    cevap.push(tutarli(t('bugun:yonetim.odenecek', YER), o.ortaklara_odenecek));
+  }
+  if (izin('bugun.cevap.sirket.katki-payi') && o.sirkete_kalan !== undefined) {
+    cevap.push(tutarli(t('bugun:yonetim.sirketeKalan', YER), o.sirkete_kalan));
+  }
+  if (izin('bugun.cevap.sirket.kararlar') && o.bekleyen_karar_sayisi !== undefined) {
+    cevap.push(
       metin(
         o.bekleyen_karar_sayisi > 0
           ? t('bugun:yonetim.kararlar', { sayi: o.bekleyen_karar_sayisi })
           : t('bugun:yonetim.kararYok'),
       ),
-    ],
-    baglanti: { metin: t('bugun:yonetim.baglanti'), adres: '/yonetim' },
+    );
+  }
+  if (izin('bugun.cevap.sirket.kapanis') && o.ay_kapanisi_durumu !== undefined) {
+    cevap.push(metin(kapanisCumlesi(t, o.ay_kapanisi_durumu, ay(o.ay))));
+  }
+  return cevap;
+}
+
+function sirketRakamlari(t: TFunction, o: Sema<'YonetimOzeti'>, izin: Izin): Rakam[] {
+  const ogeler: Rakam[] = [];
+  const ayAdi = ay(o.ay);
+  if (izin('bugun.rakamlar.sirket.tahsilat') && o.tahsilat !== undefined) {
+    ogeler.push({
+      anahtar: 'sirketTahsilati',
+      baslik: t('bugun:sirket.tahsilatEtiketi'),
+      deger: tutar(o.tahsilat),
+      cumle: t('bugun:sirket.tahsilat', { ay: ayAdi }),
+    });
+  }
+  if (izin('bugun.rakamlar.sirket.ortak-odemesi') && o.ortaklara_odenecek !== undefined) {
+    ogeler.push({
+      anahtar: 'ortakOdemesi',
+      baslik: t('bugun:sirket.ortakOdemesiEtiketi'),
+      deger: tutar(o.ortaklara_odenecek),
+      cumle: t('bugun:sirket.ortakOdemesi'),
+    });
+  }
+  if (izin('bugun.rakamlar.sirket.katki-payi') && o.sirkete_kalan !== undefined) {
+    ogeler.push({
+      anahtar: 'katkiPayi',
+      baslik: t('bugun:sirket.katkiPayiEtiketi'),
+      deger: tutar(o.sirkete_kalan),
+      cumle: t('bugun:sirket.katkiPayiKalan'),
+      aciklama: t('bugun:sirket.katkiPayi'),
+    });
+  }
+  if (izin('bugun.rakamlar.sirket.kararlar') && o.bekleyen_karar_sayisi !== undefined) {
+    ogeler.push({
+      anahtar: 'bekleyenKarar',
+      baslik: t('bugun:sirket.bekleyenKararEtiketi'),
+      deger: sayi(o.bekleyen_karar_sayisi),
+      cumle:
+        o.bekleyen_karar_sayisi > 0
+          ? t('bugun:sirket.bekleyenKarar')
+          : t('bugun:sirket.bekleyenKararYok'),
+    });
+  }
+  return ogeler;
+}
+
+function odemeDagilimi(t: TFunction, o: Sema<'YonetimOzeti'>): OdemeDagilimi | null {
+  const turler = (o.ortak_odemesi_turleri ?? []).map((d) => ({
+    tur: d.tur,
+    turAdi: d.tur_adi,
+    tutar: d.tutar,
+  }));
+  const enBuyuk = turler[0];
+  if (!enBuyuk) return null;
+  return {
+    baslik: t('bugun:halka.baslik'),
+    ozet: t('bugun:halka.ozet', { ay: ay(o.ay), tur: enBuyuk.turAdi, sayi: turler.length }),
+    turler,
   };
 }
 
-/** Özeti role ve ödeme biçimine göre ekran görünümüne çevirir. */
-export function bugunGorunumu(t: TFunction, ozet: Sema<'Ozet'>): BugunGorunumu {
-  if (ozet.tur === 'yonetim') return yonetimGorunumu(t, ozet);
+function odemeGunleri(t: TFunction, o: Sema<'YonetimOzeti'>): OdemeGunleriBolumu | null {
+  const gunler = o.odeme_gunleri ?? [];
+  if (gunler.length === 0) return null;
+  return {
+    baslik: t('bugun:odemeGunleri.baslik'),
+    cumleler: gunler.map((g) =>
+      t('bugun:odemeGunleri.gun', { ay: ay(g.ay), tarih: tarihGunu(g.tarih) }),
+    ),
+  };
+}
+
+function kararBolumu(
+  t: TFunction,
+  kararlar: Sema<'KararListesi'> | undefined,
+  hatali: boolean,
+): KararBolumu | null {
+  if (hatali) {
+    return {
+      baslik: t('bugun:kararlar.baslik'),
+      giris: '',
+      kararlar: [],
+      hata: t('bugun:kararlar.yuklenemedi'),
+    };
+  }
+  const bekleyen = (kararlar?.kararlar ?? [])
+    .filter((k) => k.durum === 'bekliyor')
+    .slice(0, LISTELENEN_KARAR)
+    .map((k) => ({ no: k.no, baslik: k.baslik, hedef: adresiAyir(k.adres) }));
+  if (bekleyen.length === 0) return null;
+  return {
+    baslik: t('bugun:kararlar.baslik'),
+    giris: t('bugun:kararlar.giris'),
+    kararlar: bekleyen,
+    hata: null,
+  };
+}
+
+function baglantiBolumu(t: TFunction, izin: Izin): BaglantiBolumu | null {
+  const ogeler: Eylem[] = [];
+  if (izin('bugun.baglantilar.yonetim.odemeler')) {
+    ogeler.push({ metin: t('bugun:baglantilar.odemeler'), adres: '/yonetim/odemeler' });
+  }
+  if (izin('bugun.baglantilar.yonetim.vergi')) {
+    ogeler.push({ metin: t('bugun:baglantilar.vergi'), adres: '/yonetim/vergi' });
+  }
+  if (izin('bugun.baglantilar.yonetim.ortaklar')) {
+    ogeler.push({ metin: t('bugun:baglantilar.ortaklar'), adres: '/yonetim/ortaklar' });
+  }
+  return ogeler.length > 0 ? { baslik: t('bugun:baglantilar.baslik'), ogeler } : null;
+}
+
+function agBolumu(t: TFunction, izin: Izin, yonetim: boolean): AgBolumu | null {
+  if (!izin('bugun.ag.kendi')) return null;
+  return {
+    baslik: yonetim ? t('bugun:ag.baslikYonetim') : t('bugun:ag.baslik'),
+    cumle: yonetim ? t('bugun:ag.cumleYonetim') : t('bugun:ag.cumle'),
+    baglanti: {
+      metin: yonetim ? t('bugun:ag.baglantiYonetim') : t('bugun:ag.baglanti'),
+      adres: '/ag',
+    },
+  };
+}
+
+/** Yönetim özetinden ekran görünümü kurar. Yalnız izin verilen ve gelen veri görünür. */
+function yonetimGorunumu(
+  t: TFunction,
+  o: Sema<'YonetimOzeti'>,
+  izin: Izin,
+  kararlar: Sema<'KararListesi'> | undefined,
+  kararlarHatali: boolean,
+): YonetimGorunumu {
+  const ayAdi = ay(o.ay);
+  const kapanisAdresi = `/yonetim/ay-kapanisi/${o.ay}`;
+  const kapanisVar = izin('bugun.kapanis.durum') && o.ay_kapanisi_durumu !== undefined;
+
+  // Tek ana düğme. Önce kararlar, yoksa ay kapanışı.
+  let anaEylem: Eylem | null = null;
+  if (izin('bugun.kararlar.liste.eylem')) {
+    anaEylem = { metin: t('bugun:eylem.kararlar'), adres: '/yonetim/kararlar' };
+  } else if (kapanisVar) {
+    anaEylem = { metin: t('bugun:eylem.kapanis'), adres: kapanisAdresi };
+  }
+
+  const rakamlar = sirketRakamlari(t, o, izin);
+  const isler = o.yapilacaklar ?? null;
+  return {
+    tur: 'yonetim',
+    cevapBasligi: ayAdi,
+    cevap: izin('bugun.cevap.sirket') ? sirketCevabi(t, o, izin) : [],
+    anaEylem,
+    rakamlar:
+      izin('bugun.rakamlar.sirket') && rakamlar.length > 0 ? rakamBolumu(t, rakamlar) : null,
+    odemeDagilimi: izin('bugun.rakamlar.odeme-dagilimi') ? odemeDagilimi(t, o) : null,
+    odemeGunleri: izin('bugun.rakamlar.odeme-gunleri') ? odemeGunleri(t, o) : null,
+    yapilacaklar:
+      izin('bugun.yapilacaklar.liste') && isler !== null
+        ? {
+            baslik: t('bugun:yapilacaklar.baslik'),
+            bos: t('bugun:yapilacaklar.bos'),
+            isler: isler.map((y) => ({ no: y.no, metin: y.metin, adres: y.adres })),
+          }
+        : null,
+    kararlar: izin('bugun.kararlar.liste') ? kararBolumu(t, kararlar, kararlarHatali) : null,
+    kapanis:
+      kapanisVar && o.ay_kapanisi_durumu !== undefined
+        ? {
+            baslik: t('bugun:kapanis.baslik'),
+            ayEtiketi: t('bugun:kapanis.ayEtiketi'),
+            ayAdi,
+            durumEtiketi: t('bugun:kapanis.durumEtiketi'),
+            durum: o.ay_kapanisi_durumu,
+            cumle: kapanisCumlesi(t, o.ay_kapanisi_durumu, ayAdi),
+            baglanti:
+              anaEylem?.adres === kapanisAdresi
+                ? null
+                : { metin: t('bugun:kapanis.baglanti'), adres: kapanisAdresi },
+          }
+        : null,
+    baglantilar: izin('bugun.baglantilar.yonetim') ? baglantiBolumu(t, izin) : null,
+    olaylar: izin('bugun.olaylar.liste'),
+    ag: agBolumu(t, izin, true),
+  };
+}
+
+/** İzinleri ortağın görünümüne uygular. */
+function ortakGorunumu(t: TFunction, ham: OrtakHam, izin: Izin): OrtakGorunumu {
+  const { ay: buAy, ...g } = ham;
+  const cevapVar = izin('bugun.cevap.kendi');
+  return {
+    ...g,
+    cevap: cevapVar ? g.cevap : [],
+    anaEylem: cevapVar ? { metin: t('bugun:eylem.ay'), adres: `/hakedis/${buAy}` } : null,
+    rakamlar: izin('bugun.rakamlar.kendi') && g.rakamlar.ogeler.length > 0 ? g.rakamlar : null,
+    ikinci: izin('bugun.seviye.durum') ? g.ikinci : null,
+    yapilacaklar: izin('bugun.yapilacaklar.liste') ? g.yapilacaklar : null,
+    hareketler: izin('bugun.hareketler.liste') ? g.hareketler : null,
+    olaylar: izin('bugun.olaylar.liste'),
+    ag: agBolumu(t, izin, false),
+  };
+}
+
+/** Bütün izinleri veren denetim. Testler ve izin gerektirmeyen yerler kullanır. */
+export const HER_IZIN: Izin = () => true;
+
+/**
+ * Özeti role, ödeme biçimine ve izinlere göre ekran görünümüne çevirir.
+ * Karar listesi yalnız izin varsa ve yönetim özetinde gelir.
+ */
+export function bugunGorunumu(
+  t: TFunction,
+  ozet: Sema<'Ozet'>,
+  izin: Izin = HER_IZIN,
+  kararlar?: Sema<'KararListesi'>,
+  kararlarHatali = false,
+): BugunGorunumu {
+  if (ozet.tur === 'yonetim') return yonetimGorunumu(t, ozet, izin, kararlar, kararlarHatali);
   switch (ozet.odeme_bicimi) {
     case 'bordro':
       return ozet.bordro
-        ? bordroGorunumu(t, ozet, ozet.bordro)
+        ? ortakGorunumu(t, bordroGorunumu(t, ozet, ozet.bordro), izin)
         : {
             tur: 'bordroYok',
             baslik: t('bugun:bordro.yokBaslik'),
             aciklama: t('bugun:bordro.yokAciklama'),
+            anaEylem: null,
+            olaylar: izin('bugun.olaylar.liste'),
+            ag: agBolumu(t, izin, false),
           };
     case 'ucretsiz_kullanim':
-      return ucretsizGorunumu(t, ozet, ozet.ucretsiz_kullanim ?? BOS_UCRETSIZ);
+      return ortakGorunumu(
+        t,
+        ucretsizGorunumu(t, ozet, ozet.ucretsiz_kullanim ?? BOS_UCRETSIZ),
+        izin,
+      );
     case 'nakit':
-      return nakitGorunumu(t, ozet);
+      return ortakGorunumu(t, nakitGorunumu(t, ozet), izin);
   }
 }
 
+/**
+ * Ekranın durumu. İzinler, özet ve gerekiyorsa karar listesi birlikte beklenir.
+ * Böylece iskelet bir kez görünür. Gizli içerik bir an bile görünmez.
+ */
 export function useBugun(): BugunDurumu {
   const { t } = useTranslation();
-  const sorgu = useOzetSorgusu();
-  if (sorgu.isPending) return { durum: 'yukleniyor' };
-  if (sorgu.isError) return { durum: 'hata', tekrarDene: () => void sorgu.refetch() };
-  return { durum: 'hazir', gorunum: bugunGorunumu(t, sorgu.data) };
+  const yetkiler = useYetkiler('bugun');
+  const ozet = useOzetSorgusu();
+  const izinler = yetkiler.durum === 'hazir' ? yetkiler.izinler : null;
+  const kararGerekli =
+    izinler !== null && yetkiliMi(izinler, 'bugun.kararlar.liste') && ozet.data?.tur === 'yonetim';
+  const kararlar = useKararlarSorgusu(kararGerekli);
+
+  if (yetkiler.durum === 'hata') return { durum: 'hata', tekrarDene: yetkiler.tekrarDene };
+  if (ozet.isError) return { durum: 'hata', tekrarDene: () => void ozet.refetch() };
+  if (izinler === null || ozet.isPending || (kararGerekli && kararlar.isPending)) {
+    return { durum: 'yukleniyor' };
+  }
+  const izin: Izin = (anahtar) => yetkiliMi(izinler, anahtar);
+  return {
+    durum: 'hazir',
+    gorunum: bugunGorunumu(t, ozet.data, izin, kararlar.data, kararGerekli && kararlar.isError),
+  };
 }

@@ -151,10 +151,11 @@ for (const genislik of GENISLIKLER) {
       await ac(page, ROLLER.sahip, genislik);
       await expect(page.getByText(/^Bu ay ortaklara .+ ₺ ödeyeceksiniz\.$/)).toBeVisible();
       await expect(page.getByText(/^Ortaklara ödemeden sonra şirkete .+ ₺ kalır\.$/)).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Yönetim özetini görün' })).toHaveAttribute(
-        'href',
-        '/yonetim',
-      );
+      // Özet artık bu ekrandadır. Tek ana düğme kararlara götürür.
+      await expect(page.getByRole('button', { name: 'Kararları görün' })).toBeVisible();
+      await expect(page.locator('main [data-katalog="ana-dugme"]')).toHaveCount(1);
+      await expect(page.locator('main [data-bolum="odeme-dagilimi"]')).toHaveCount(1);
+      await expect(page.locator('main [data-bolum="kapanis"]')).toHaveCount(1);
       await expect(page.locator('main [data-bolum="hareketler"]')).toHaveCount(0);
       await ortakDenetimleri(page);
     });

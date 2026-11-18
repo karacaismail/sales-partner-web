@@ -1,79 +1,32 @@
-/* Önce 320 piksel: kartlar alt alta durur. Ayrım boşluk, yüzey ve gölgeyle yapılır. */
-.kok {
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-bosluk-b6);
-  min-inline-size: 0;
-}
-
-.baslik {
-  margin: 0;
-  font-size: var(--sp-yazi-baslik2);
-  font-weight: var(--sp-agirlik-kalin);
-  line-height: var(--sp-satir-baslik);
-  color: var(--sp-renk-baslik);
-}
-
-.grup {
+/*
+ * Bugün ekranının bilgi kartları: ay kapanışı, kararlar, ödeme günleri, ağ ve diğer ekranlar.
+ * Beyaz yüzey, büyük köşe, yumuşak gölge. Kenarlık ve renkli kenar çizgisi yoktur.
+ * Kartın içinde ikinci bir kutu yoktur. İçerik boşluk ve yazıyla ayrılır.
+ * Önce 320 piksel. Bütün değerler merkezi tokenlardan gelir.
+ */
+.kart {
   display: flex;
   flex-direction: column;
   gap: var(--sp-bosluk-b3);
   min-inline-size: 0;
+  padding: var(--sp-bosluk-b5) var(--sp-bosluk-b4);
+  background: var(--sp-renk-yuzey);
+  border-radius: var(--sp-yaricap-buyuk);
+  box-shadow: var(--sp-golge-yuzey);
 }
 
-.altBaslik {
+@media (min-width: 768px) {
+  .kart {
+    padding: var(--sp-bosluk-b5);
+  }
+}
+
+.baslik {
   margin: 0;
   font-size: var(--sp-yazi-baslik3);
   font-weight: var(--sp-agirlik-kalin);
   line-height: var(--sp-satir-baslik);
   color: var(--sp-renk-baslik);
-}
-
-/* Rakam kartları. Sıra her genişlikte aynıdır. */
-.rakamlar {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-oge-arasi);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.rakam {
-  display: flex;
-  min-inline-size: 0;
-}
-
-.rakam > * {
-  flex: 1 1 auto;
-}
-
-/* Kapanış ve kararlar kartları. */
-.ikili {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-oge-arasi);
-  align-items: start;
-  min-inline-size: 0;
-}
-
-@container (min-width: 520px) {
-  .rakamlar {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container (min-width: 760px) {
-  .ikili {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@container (min-width: 1080px) {
-  .rakamlar {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 .metin {
@@ -82,10 +35,6 @@
   line-height: var(--sp-satir-govde);
   color: var(--sp-renk-metin);
   overflow-wrap: break-word;
-}
-
-.ikincil {
-  color: var(--sp-renk-metin-ikincil);
 }
 
 /* Ay ve durum satırları. Etiket solda, değer sağda durur. */
@@ -132,5 +81,8 @@
   min-block-size: var(--sp-dokunma-alani);
   font-size: var(--sp-yazi-govde);
   line-height: var(--sp-satir-govde);
+  color: var(--sp-renk-baglanti);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
   overflow-wrap: break-word;
 }

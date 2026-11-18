@@ -60,13 +60,26 @@
   color: var(--sp-renk-metin-ikincil);
 }
 
-/* Koyu bölümdeki bağlantı. Renk koyu bölümün değişkeninden gelir. */
-.koyuBaglanti {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--sp-dokunma-alani);
-  color: var(--sp-renk-baglanti);
-  font-weight: var(--sp-agirlik-orta);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
+/*
+ * İlk ekran: başlık, koyu cevap bölümü ve tek ana düğme.
+ * Blok içeriği kadar yüksektir. Diğer bölümler bir bölüm boşluğundan sonra gelir.
+ */
+.ilkEkran {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-oge-arasi);
+  min-width: 0;
+}
+
+/*
+ * Ana düğme ilk ekranda görünür kalır. Ekran kısaysa düğme görünen alanın altına yapışır.
+ * Düğme alt sekmelerin üstünde durur. Yapışma yalnız ilk ekran bloğunun içindedir.
+ */
+.eylem {
+  position: sticky;
+  inset-block-end: calc(
+    var(--kabuk-alt-sekme, 0px) + env(safe-area-inset-bottom) + var(--sp-bosluk-b2)
+  );
+  z-index: 1;
+  display: flex;
 }

@@ -1,31 +1,6 @@
-import { lazy, Suspense } from 'react';
-import { useTranslation } from 'react-i18next';
-import { SayfaBasligi } from '@/katalog/SayfaBasligi';
-
 /**
- * "Bugün" ekranının giriş noktası. Adres tablosu bu dosyayı yükler.
- * Ekranın ağır parçaları ayrı iner. Başlık ve soru bu sırada hemen görünür.
+ * "Bugün" ekranının ortak giriş dosyası.
+ * Yükleyici önce `telefon.tsx` ya da `masaustu.tsx` dosyasını seçer.
+ * Bu dosya yalnız yedektir. Yerleşim bilinmezse önce telefon görünümü kullanılır.
  */
-const BugunSayfasi = lazy(() =>
-  import('./BugunSayfasi').then((m) => ({ default: m.BugunSayfasi })),
-);
-
-function Bekleme() {
-  const { t } = useTranslation();
-  return (
-    <>
-      <SayfaBasligi
-        baslik={t('bugun:rotalar.bugun.baslik')}
-        aciklama={t('bugun:rotalar.bugun.soru')}
-      />
-    </>
-  );
-}
-
-export default function BugunGirisi({ adresKimligi }: { adresKimligi: string }) {
-  return (
-    <Suspense fallback={<Bekleme />}>
-      <BugunSayfasi adresKimligi={adresKimligi} />
-    </Suspense>
-  );
-}
+export { default } from './telefon';

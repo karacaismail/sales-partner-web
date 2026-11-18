@@ -3,7 +3,7 @@
     "bugun": {
       "baslik": "Bugün",
       "soru": "Bu ay ne kadar kazandım? Ne zaman ödenecek?",
-      "soruPersonel": "Bu ay ortaklar ne kazandı? Ödemeler ne zaman?"
+      "soruPersonel": "Bu ay ne ödeyeceğim? Benden ne bekleniyor?"
     }
   },
   "yukleniyor": "Bu ayın bilgileri yükleniyor.",
@@ -91,8 +91,7 @@
     "odenecek": "Bu ay ortaklara {{tutar}} ödeyeceksiniz.",
     "sirketeKalan": "Ortaklara ödemeden sonra şirkete {{tutar}} kalır.",
     "kararlar": "{{sayi}} karar sizi bekliyor.",
-    "kararYok": "Sizi bekleyen karar yok.",
-    "baglanti": "Yönetim özetini görün"
+    "kararYok": "Sizi bekleyen karar yok."
   },
   "yapilacaklar": {
     "baslik": "Yapılacaklar",
@@ -138,5 +137,61 @@
   },
   "masaustu": {
     "yanSutun": "Son olaylar"
+  },
+  "eylem": {
+    "kararlar": "Kararları görün",
+    "kapanis": "Ay kapanışını görün",
+    "ay": "Bu ayın ayrıntısını görün"
+  },
+  "sirket": {
+    "tahsilatEtiketi": "Tahsilat",
+    "tahsilat": "{{ay}} ayında müşterilerden bu kadar tahsilat yapıldı.",
+    "ortakOdemesiEtiketi": "Ortak ödemesi",
+    "ortakOdemesi": "Bu ay ortaklara bu kadar ödeme yapacaksınız.",
+    "katkiPayiEtiketi": "Katkı payı",
+    "katkiPayiKalan": "Ortaklara ödemeden sonra şirkete bu kadar kalır.",
+    "katkiPayi": "Katkı payı, tahsilattan ortak ödemeleri çıkınca şirkete kalan paradır.",
+    "bekleyenKararEtiketi": "Bekleyen karar",
+    "bekleyenKarar": "Bu kadar karar onayınızı bekliyor.",
+    "bekleyenKararYok": "Şimdi onayınızı bekleyen karar yok."
+  },
+  "halka": {
+    "baslik": "Ortak ödemesi türlere göre",
+    "ozet": "Halka {{ay}} ayında ortaklara ödenecek tutarı {{sayi}} türe böler. En büyük payı {{tur}} türü alır.",
+    "tur": "Bu türe {{tutar}} ödenecek."
+  },
+  "odemeGunleri": {
+    "baslik": "Ödeme günleri",
+    "gun": "{{ay}} kazancını ortaklara {{tarih}} günü ödeyeceksiniz."
+  },
+  "kapanis": {
+    "baslik": "Ay kapanışı",
+    "ayEtiketi": "Ay",
+    "durumEtiketi": "Durum",
+    "acik": "{{ay}} ayı açık. Kapanış henüz başlamadı.",
+    "onKapanis": "{{ay}} ayının ön kapanışı başladı. Ay henüz kapanmadı.",
+    "onayli": "{{ay}} ayı kapandı. Ödeme talepleri henüz açılmadı.",
+    "talepAcildi": "{{ay}} ayı kapandı. Ödeme talepleri açıldı.",
+    "etiketOnKapanis": "Ön kapanış",
+    "baglanti": "Kapanışı görün"
+  },
+  "kararlar": {
+    "baslik": "Sizi bekleyen kararlar",
+    "giris": "Sizi bekleyen ilk kararlar şunlardır.",
+    "yuklenemedi": "Karar listesi şimdi yüklenemedi. Kararlar ekranından bakabilirsiniz."
+  },
+  "ag": {
+    "baslik": "Ağınız",
+    "cumle": "Altınızdaki ortakları ve kazançlarını Ağım ekranında görürsünüz.",
+    "baglanti": "Ağınızı görün",
+    "baslikYonetim": "Ortak ağı",
+    "cumleYonetim": "Ortakların kimin altında çalıştığını Ağ ekranında görürsünüz.",
+    "baglantiYonetim": "Ağı görün"
+  },
+  "baglantilar": {
+    "baslik": "Diğer ekranlar",
+    "odemeler": "Ödeme taleplerini görün",
+    "vergi": "Vergi profillerini görün",
+    "ortaklar": "Ortakları görün"
   }
 }

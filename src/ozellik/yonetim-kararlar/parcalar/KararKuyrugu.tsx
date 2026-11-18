@@ -6,7 +6,7 @@ import { useKararListesi } from '../model';
 import stiller from './KararKuyrugu.module.css';
 
 /** Kuyruğun gizlendiği ekranlar. Bu ekranlar kararları zaten gösterir. */
-const GIZLI_EKRANLAR = new Set(['yonetim-ozet', 'yonetim-kararlar']);
+const GIZLI_EKRANLAR = new Set(['bugun', 'yonetim-kararlar']);
 
 /**
  * Masaüstü kabuğunda her ekranın üstündeki açık şerit.

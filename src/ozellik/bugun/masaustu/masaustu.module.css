@@ -26,16 +26,49 @@
   min-inline-size: 0;
 }
 
-/* Seviye ve yapılacaklar yan yana durur. Okuma sırası değişmez. */
-.ikili {
+/* Son olayları görme izni yoksa pano bütün genişliği alır. */
+.duzen[data-yan-sutun='yok'] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Cevap ve ödeme halkası yan yana durur. Halka yoksa cevap bütün genişliği alır. */
+.ust {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-oge-arasi);
+  align-items: start;
+  min-inline-size: 0;
+}
+
+.ust[data-halka='var'] {
+  grid-template-columns: minmax(0, 3fr) minmax(18rem, 2fr);
+}
+
+.cevap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-oge-arasi);
+  min-inline-size: 0;
+}
+
+.eylem {
+  display: flex;
+}
+
+/* Bilgi kartları iki sütunda durur. Okuma sırası değişmez. */
+.kartlar {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--sp-oge-arasi);
   align-items: stretch;
   min-inline-size: 0;
 }
 
-.ikili > * {
+.kartlar:empty {
+  display: none;
+}
+
+.kartlar > * {
   min-inline-size: 0;
 }
 
@@ -83,24 +116,14 @@
   color: var(--sp-renk-metin-ikincil);
 }
 
-/* Koyu bölümdeki bağlantı. Renk koyu bölümün değişkeninden gelir. */
-.koyuBaglanti {
-  display: inline-flex;
-  align-items: center;
-  min-block-size: var(--sp-dokunma-alani);
-  color: var(--sp-renk-baglanti);
-  font-weight: var(--sp-agirlik-orta);
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-}
-
 /* 1024 ile 1279 px arasında yan sütun dar kalır. Pano geniş durur. */
 @media (max-width: 1279px) {
   .duzen {
     grid-template-columns: minmax(0, 1fr) 17rem;
   }
 
-  .ikili {
+  .kartlar,
+  .ust[data-halka='var'] {
     grid-template-columns: minmax(0, 1fr);
   }
 }

@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useId } from 'react';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { TarihMetni } from '@/katalog/TarihMetni';
-import type { HareketSatiri, OrtakGorunumu } from '../useBugun';
+import type { HareketBolumu, HareketSatiri } from '../useBugun';
 import { Cumleler } from './Cumleler';
 import stiller from './HareketListesi.module.css';
 
@@ -53,7 +53,7 @@ function Satir({ satir }: { satir: HareketSatiri }) {
 /**
  * Son hareketler. Her ekranda satır listesidir. En çok üç satır vardır.
  */
-export function HareketListesi({ bolum }: { bolum: OrtakGorunumu['hareketler'] }) {
+export function HareketListesi({ bolum }: { bolum: HareketBolumu }) {
   const baslikKimligi = useId();
   return (
     <section className={stiller.kok} data-bolum="hareketler" aria-labelledby={baslikKimligi}>

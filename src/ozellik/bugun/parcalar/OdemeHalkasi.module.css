@@ -1,10 +1,12 @@
 /*
- * Ortak ödemesinin türlere dağılımı.
+ * Ortak ödemesinin türlere dağılımı. Telefonda ve masaüstünde aynı parçadır.
+ * Dar alanda türler alt alta, geniş alanda iki sütunda durur.
  * Her satırın başındaki küçük daire halkadaki dilimin rengini gösterir.
  * Renkler grafik paletiyle aynı sıradadır. Bütün değerler tokenlardan gelir.
  */
 
 .kok {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: var(--sp-oge-arasi);
@@ -26,6 +28,14 @@
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+@container (min-width: 520px) {
+  .liste {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--sp-bosluk-b4);
+  }
 }
 
 .oge {
