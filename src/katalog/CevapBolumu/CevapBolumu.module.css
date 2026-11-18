@@ -8,10 +8,18 @@
 .ic {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-bosluk-b3);
-  padding: var(--sp-bosluk-b5) var(--sp-sayfa-kenari);
+  gap: var(--sp-bosluk-b2);
+  padding: var(--sp-bosluk-b4) var(--sp-sayfa-kenari);
   background: var(--sp-renk-zemin);
   color: var(--sp-renk-metin);
+}
+
+/* Telefonda dolgu küçüktür. Böylece ana düğme ilk görünümde kalır. Yazı küçülmez. */
+@media (min-width: 48em) {
+  .ic {
+    gap: var(--sp-bosluk-b3);
+    padding-block: var(--sp-bosluk-b5);
+  }
 }
 
 .baslik {
