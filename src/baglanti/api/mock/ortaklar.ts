@@ -13,6 +13,7 @@ import {
   projeOrtaklari,
 } from './veri';
 import { ayMetni, haftaGunluTarih, kurus, kurussuzTutarMetni } from './bicim';
+import { gorunenTalepler, vergiDokumu } from './odemeler';
 import { API, BU_AY, HATALAR, personelBaglami, yanit } from './yardimci';
 
 type OrtakMusterisi = Sema<'OrtakAyrintisi'>['musteriler'][number];
@@ -214,5 +215,16 @@ export const ortaklarIsleyicileri: HttpHandler[] = [
         .map((a) => ({ ay: a.ay, hakedis: a.toplam_hakedis }))
         .sort((x, y) => y.ay.localeCompare(x.ay)),
     } satisfies Sema<'OrtakAyrintisi'>);
+  }),
+
+  http.get(`${API}/ortaklar/:kod/odemeler`, ({ params }) => {
+    const b = personelBaglami();
+    if (b instanceof HttpResponse) return b;
+    const ortak = ortakHaritasi.get(String(params.kod));
+    if (!ortak || ortak.proje !== b.proje) return HATALAR.kayitYok();
+    const talepler = gorunenTalepler(b)
+      .filter((t) => t.ortak_kodu === ortak.kod)
+      .map((t) => ({ ...t, dokum: vergiDokumu(t) }));
+    return yanit({ odeme_talepleri: talepler } satisfies Sema<'OdemeTalebiListesi'>);
   }),
 ];

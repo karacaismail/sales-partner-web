@@ -87,5 +87,63 @@
     "yasakBaslik": "Bu sayfayı göremezsiniz.",
     "bulunamadiBaslik": "Bu ortak bulunamadı.",
     "bulunamadiAciklama": "Ortağın kodu yanlış olabilir. Ortaklar listesinden yeniden seçin."
+  },
+  "telefon": {
+    "hepsi": "Hepsi",
+    "buAyKart": "Bu ay {{tutar}} kazandı.",
+    "buAyYok": "Bu ay henüz hakediş kazanmadı.",
+    "toplamKart": "Bugüne kadar toplam {{tutar}} kazandı.",
+    "sayilarBasligi": "Ortağın sayıları",
+    "toplamAciklama": "{{ad}} bugüne kadar bu tutarı kazandı.",
+    "buAyAciklama": "Ortak bu ay şimdiye kadar bu tutarı kazandı.",
+    "musteriSayisi": "Müşteri",
+    "musteriAciklama": "Ortak {{sayi}} müşteriyi tanıştırdı ya da satışını kapattı.",
+    "aktifMusteri": "Aktif müşteri",
+    "aktifAciklama": "Bu müşterilerden {{sayi}} tanesi şu an aktif.",
+    "satisCumlesi": "Satış {{tarih}} kapandı.",
+    "musteriHakedisi": "Ortak bu müşteriden {{tutar}} hakediş kazandı.",
+    "musteriHakedisiYok": "Ortak bu müşteriden henüz hakediş kazanmadı.",
+    "musteriyiAc": "Müşterinin sayfasını açın",
+    "sekme": {
+      "ozet": "Özet",
+      "musteriler": "Müşteriler",
+      "odemeler": "Ödemeler",
+      "kurallar": "Kurallar"
+    },
+    "odeme": {
+      "sayi": "Bu ortağın {{sayi}} ödeme talebi var.",
+      "bekleyen": "{{sayi}} talep onay ya da ödeme bekliyor.",
+      "bekleyenYok": "Bekleyen ödeme talebi yok.",
+      "bos": "{{ad}} için henüz ödeme talebi açılmadı.",
+      "tutar": "{{ay}} için {{tutar}} ödeme talebi açıldı.",
+      "odenecek": "KDV ve stopajdan sonra hesaba {{tutar}} yatar.",
+      "odendiGun": "Ödeme {{tarih}} yapıldı.",
+      "odenecekGun": "Ödeme {{tarih}} yapılacak.",
+      "durum": {
+        "bekliyor": "Bekliyor",
+        "onaylandi": "Onaylandı",
+        "odendi": "Ödendi"
+      },
+      "bicim": {
+        "nakit": "Ödeme hesaba para olarak yatar.",
+        "ucretsiz_kullanim": "Ödeme ücretsiz kullanım olarak verilir.",
+        "bordro": "Ödeme maaş bordrosuyla yapılır."
+      },
+      "belge": {
+        "bekleniyor": "Ortağın faturası ya da belgesi bekleniyor.",
+        "geldi": "Ortağın belgesi geldi.",
+        "gerekmiyor": "Bu ödeme için belge gerekmiyor."
+      }
+    },
+    "kural": {
+      "yok": "Bu türde yürürlükte kural yok.",
+      "yokAciklama": "Yönetim bir kural sürümünü yayınlayınca burada görünür.",
+      "surum": "{{tur}} türünde {{surum}}. sürüm yürürlükte.",
+      "yururluk": "Bu sürüm {{tarih}} başladı.",
+      "ac": "Kural sürümünü açın",
+      "bloklarBasligi": "Kural adımları",
+      "bloklarSayi": "Hakediş bu {{sayi}} adımla hesaplanır. Bir adıma dokunursanız açıklaması açılır.",
+      "blok": "{{sira}}. {{ad}}"
+    }
   }
 }

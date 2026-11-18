@@ -115,3 +115,34 @@ MusteriOdemeListesi:
       type: array
       items:
         $ref: '../openapi.yaml#/components/schemas/MusteriOdemesi'
+MusteriOrtagi:
+  type: object
+  description: Müşteriyi getiren ya da satışını kapatan ortak.
+  required: [kod, ad, tur_adi, siz]
+  properties:
+    kod:
+      type: string
+      description: Ortağın kodu.
+    ad:
+      type: [string, 'null']
+      description: Ortağın adı. Kullanıcı bu ortağın adını göremiyorsa boştur.
+    tur_adi:
+      type: [string, 'null']
+      description: Ortağın türünün adı. Kullanıcı göremiyorsa boştur.
+    siz:
+      type: boolean
+      description: Bu ortak oturumdaki kullanıcının kendisiyse doğrudur.
+MusteriAyrintisi:
+  type: object
+  description: Bir müşteri ve onu getiren ortaklar.
+  required: [musteri, kapatan, tanistiran]
+  properties:
+    musteri:
+      $ref: '../openapi.yaml#/components/schemas/Musteri'
+    kapatan:
+      $ref: '../openapi.yaml#/components/schemas/MusteriOrtagi'
+    tanistiran:
+      oneOf:
+        - $ref: '../openapi.yaml#/components/schemas/MusteriOrtagi'
+        - type: 'null'
+      description: Müşteriyi tanıştıran ortak. Tanıştıran yoksa boştur.

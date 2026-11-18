@@ -235,6 +235,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/musteriler/{kod}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Bir müşteriyi getirir.
+     * @description Müşterinin bilgilerini, satışı kapatan ortağı ve tanıştıran ortağı döner. Ortak yalnız kendi müşterisini alır. Ortak başka ortağın adını göremez.
+     */
+    get: operations['musteriGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/musteriler/{kod}/odemeler': {
     parameters: {
       query?: never;
@@ -552,6 +572,26 @@ export interface paths {
      * @description Ortağın bilgilerini ve aylık toplamlarını döner.
      */
     get: operations['ortakGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/ortaklar/{kod}/odemeler': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Bir ortağın ödeme taleplerini getirir.
+     * @description Ortağın bütün ödeme taleplerini döner. Yeni ay öncedir. Ortak ve ağ lideri 403 alır.
+     */
+    get: operations['ortakOdemeleriGetir'];
     put?: never;
     post?: never;
     delete?: never;
@@ -1363,6 +1403,24 @@ export interface components {
     /** @description Bir müşterinin ödemeleri. */
     MusteriOdemeListesi: {
       odemeler: components['schemas']['MusteriOdemesi'][];
+    };
+    /** @description Müşteriyi getiren ya da satışını kapatan ortak. */
+    MusteriOrtagi: {
+      /** @description Ortağın kodu. */
+      kod: string;
+      /** @description Ortağın adı. Kullanıcı bu ortağın adını göremiyorsa boştur. */
+      ad: string | null;
+      /** @description Ortağın türünün adı. Kullanıcı göremiyorsa boştur. */
+      tur_adi: string | null;
+      /** @description Bu ortak oturumdaki kullanıcının kendisiyse doğrudur. */
+      siz: boolean;
+    };
+    /** @description Bir müşteri ve onu getiren ortaklar. */
+    MusteriAyrintisi: {
+      musteri: components['schemas']['Musteri'];
+      kapatan: components['schemas']['MusteriOrtagi'];
+      /** @description Müşteriyi tanıştıran ortak. Tanıştıran yoksa boştur. */
+      tanistiran: components['schemas']['MusteriOrtagi'] | null;
     };
     /** @description Ortağın paylaştığı takip bağlantısı. */
     Baglanti: {
@@ -2912,6 +2970,34 @@ export interface operations {
       404: components['responses']['Bulunamadi'];
     };
   };
+  musteriGetir: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Müşterinin kodu. */
+        kod: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['MusteriAyrintisi'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
   musteriOdemeleriGetir: {
     parameters: {
       query?: never;
@@ -3469,6 +3555,34 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['OrtakAyrintisi'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  ortakOdemeleriGetir: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Ortağın kodu. */
+        kod: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OdemeTalebiListesi'];
         };
       };
       400: components['responses']['GecersizIstek'];
