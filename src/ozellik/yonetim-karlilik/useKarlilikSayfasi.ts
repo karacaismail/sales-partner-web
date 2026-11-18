@@ -31,6 +31,14 @@ export interface GrafikCubugu {
   oran: number;
 }
 
+/** Çizgi grafiğindeki tek ay. Bütün tutarlar sunucudan gelir. */
+export interface AylikCizgiNoktasi {
+  ay: string;
+  ciro: number;
+  ortakMaliyeti: number;
+  sirketeKalan: number;
+}
+
 export interface KarlilikOzeti {
   projeAdi: string;
   donemBaslangic: string;
@@ -49,6 +57,8 @@ export interface KarlilikGorunumu {
   ortakSayisi: number;
   dahaFazlaOrtakVar: boolean;
   aylikCubuklar: GrafikCubugu[];
+  /** Son 12 ayın tahsilatı ve ortaklara ödenen tutarı. Eski ay öncedir. */
+  aylikCizgi: AylikCizgiNoktasi[];
   turCubuklari: GrafikCubugu[];
 }
 
@@ -110,6 +120,12 @@ function gorunumKur(veri: Karlilik, seciliTur: string | null, hepsi: boolean): K
         .slice(-GRAFIK_AY_SAYISI)
         .map((a) => ({ anahtar: a.ay, etiket: '', deger: a.sirkete_kalan })),
     ),
+    aylikCizgi: veri.aylar.slice(-GRAFIK_AY_SAYISI).map((a) => ({
+      ay: a.ay,
+      ciro: a.ciro,
+      ortakMaliyeti: a.ortak_maliyeti,
+      sirketeKalan: a.sirkete_kalan,
+    })),
     turCubuklari: cubuklar(
       veri.satirlar.map((s) => ({ anahtar: s.tur, etiket: s.tur_adi, deger: s.sirkete_kalan })),
     ),

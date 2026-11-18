@@ -62,5 +62,29 @@
     "yasakBaslik": "Bu ekranı göremezsiniz.",
     "bulunamadiBaslik": "Karlılık bilgisi bulunamadı.",
     "baslik": "Karlılık bilgisi şu an açılmadı."
+  },
+  "telefon": {
+    "grafik": {
+      "baslik": "Aylara göre tahsilat ve ödeme",
+      "ozet": "Çizgiler son {{sayi}} ayı gösterir. Düz çizgi müşterilerin ödediği tutardır. Kesik çizgi ortaklara ödenen tutardır.",
+      "ciroAdi": "Tahsilat",
+      "maliyetAdi": "Ortaklara ödenen",
+      "rakamlariGorun": "Ayların rakamlarını görün",
+      "ayCiro": "Müşteriler {{tutar}} ödedi.",
+      "ayMaliyet": "Ortaklara {{tutar}} ödendi."
+    },
+    "dagilim": {
+      "baslik": "Katkı payı nereden geldi?",
+      "aciklama": "Türleri ya da ortakları seçin. Her kartta katkı payı en üstte durur."
+    },
+    "kart": {
+      "katkiPayi": "Şirkete kalan katkı payı",
+      "turMusteri": "Bu tür {{sayi}} müşteri getirdi.",
+      "ortakMusteri": "Bu ortak {{sayi}} müşteri getirdi.",
+      "ciro": "Bu müşteriler {{tutar}} ödedi.",
+      "turMaliyet": "Bu türün ortaklarına {{tutar}} ödendi.",
+      "ortakMaliyet": "Bu ortağa {{tutar}} ödendi.",
+      "eksi": "Katkı payı eksi. Ortaklara ödenen tutar tahsilattan fazla oldu."
+    }
   }
 }

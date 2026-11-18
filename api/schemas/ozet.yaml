@@ -135,6 +135,7 @@ YonetimOzeti:
       tahsilat,
       bekleyen_karar_sayisi,
       ay_kapanisi_durumu,
+      ortak_odemesi_turleri,
     ]
   properties:
     tur:
@@ -155,6 +156,26 @@ YonetimOzeti:
       description: Onay bekleyen karar sayısı.
     ay_kapanisi_durumu:
       $ref: '../openapi.yaml#/components/schemas/AyKapanisiDurumu'
+    ortak_odemesi_turleri:
+      type: array
+      description: >-
+        Bu ay ortaklara ödenecek tutarın ortak türlerine dağılımı. Büyük tutar öncedir.
+        Tutarların toplamı ortaklara ödenecek tutara eşittir. Tutarı olmayan tür listede yoktur.
+      items:
+        $ref: '../openapi.yaml#/components/schemas/OrtakOdemesiTuru'
+OrtakOdemesiTuru:
+  type: object
+  description: Bir ortak türüne bu ay ödenecek tutar.
+  required: [tur, tur_adi, tutar]
+  properties:
+    tur:
+      type: string
+      description: Ortak türünün kısa adı.
+    tur_adi:
+      type: string
+      description: Ortak türünün adı.
+    tutar:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
 Yapilacak:
   type: object
   description: Ortağın yapacağı tek iş.

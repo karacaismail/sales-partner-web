@@ -955,6 +955,16 @@ export interface components {
       /** @description Onay bekleyen karar sayısı. */
       bekleyen_karar_sayisi: number;
       ay_kapanisi_durumu: components['schemas']['AyKapanisiDurumu'];
+      /** @description Bu ay ortaklara ödenecek tutarın ortak türlerine dağılımı. Büyük tutar öncedir. Tutarların toplamı ortaklara ödenecek tutara eşittir. Tutarı olmayan tür listede yoktur. */
+      ortak_odemesi_turleri: components['schemas']['OrtakOdemesiTuru'][];
+    };
+    /** @description Bir ortak türüne bu ay ödenecek tutar. */
+    OrtakOdemesiTuru: {
+      /** @description Ortak türünün kısa adı. */
+      tur: string;
+      /** @description Ortak türünün adı. */
+      tur_adi: string;
+      tutar: components['schemas']['Tutar'];
     };
     /** @description Ortağın yapacağı tek iş. */
     Yapilacak: {

@@ -41,5 +41,12 @@
     "digerBasligi": "Diğer ekranlar",
     "odemeTalepleriniGorun": "Ödeme taleplerini görün",
     "vergiProfilleriniGorun": "Vergi profillerini görün"
+  },
+  "telefon": {
+    "halka": {
+      "baslik": "Ortak ödemesi türlere göre",
+      "ozet": "Halka {{ay}} ayında ortaklara ödenecek tutarı {{sayi}} türe böler. En büyük payı {{tur}} türü alır.",
+      "tur": "Bu türe {{tutar}} ödenecek."
+    }
   }
 }
