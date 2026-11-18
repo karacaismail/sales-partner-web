@@ -43,16 +43,40 @@
 
 .numaraMetni {
   font-family: var(--sp-yazi-aile);
-  font-size: var(--sp-yazi-taban);
+  font-size: var(--sp-yazi-buyuk);
   font-weight: var(--sp-agirlik-kalin);
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
 
-/* Son adım sonucu verir. Koyu daire ve kalın cümleyle öne çıkar. */
+/* Son adım sonucu verir. Koyu daire ve vurgulu kartla öne çıkar. */
 .liste .sonuc .numara {
   background: var(--sp-renk-birincil);
   color: var(--sp-renk-birincil-ustu-metin);
+}
+
+/*
+ * Sonuç kartı marka vurgusunun dolgusunu kullanır. Kenarlık ve renkli kenar çizgisi yoktur.
+ * Kartın içindeki bütün metin vurgu üstü metin rengindedir. Kontrast tokenla korunur.
+ */
+.sonucKarti {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b1);
+  min-width: 0;
+  padding: var(--sp-bosluk-b3) var(--sp-bosluk-b4);
+  border-radius: var(--sp-yaricap-orta);
+  background: var(--sp-renk-vurgu-dolgu);
+  color: var(--sp-renk-vurgu-ustu-metin);
+  box-shadow: var(--sp-golge-yuzey);
+}
+
+.sonucEtiketi {
+  margin: 0;
+  font-size: var(--sp-yazi-taban);
+  font-weight: var(--sp-agirlik-kalin);
+  line-height: var(--sp-satir-govde);
+  color: var(--sp-renk-vurgu-ustu-metin);
 }
 
 .liste .icerik {
@@ -81,7 +105,12 @@
 .sonuc .cumle {
   font-size: var(--sp-yazi-buyuk);
   font-weight: var(--sp-agirlik-orta);
-  color: var(--sp-renk-baslik);
+  color: var(--sp-renk-vurgu-ustu-metin);
+}
+
+.sonuc .tutar,
+.sonuc .meta {
+  color: var(--sp-renk-vurgu-ustu-metin);
 }
 
 .meta {

@@ -10,7 +10,7 @@ export const tanim: KatalogTanimi = {
     seviye: 'Başlık seviyesi, 2 ya da 3.',
   },
   telefon:
-    'Adımlar zaman çizgisi gibi alt alta durur. Numara soldaki dairede yazar. Tutarlar kalın yazılır.',
+    'Adımlar zaman çizgisi gibi alt alta durur. Numara soldaki büyük dairede yazar. Tutarlar kalın yazılır. Son adım vurgulu bir sonuç kartında durur.',
   masaustu: 'Aynı numaralı liste kullanılır.',
   erisilebilirlik: [
     'Adımlar ol öğesidir. Ekran okuyucu sırayı okur.',
