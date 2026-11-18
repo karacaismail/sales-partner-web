@@ -1,37 +1,51 @@
-import { useNavigate } from '@tanstack/react-router';
-import { useTranslation } from 'react-i18next';
-import { IkincilDugme } from '@/katalog/IkincilDugme';
+import {
+  CompassOutlined,
+  DisconnectOutlined,
+  ExclamationCircleOutlined,
+  LockOutlined,
+} from '@ant-design/icons';
+import type { ReactNode } from 'react';
+import { AnaDugme } from '@/katalog/AnaDugme';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
-import { adresBul } from '@/uygulama/adresler';
+import { UyariKutusu } from '@/katalog/UyariKutusu';
+import type { HataTuru } from './hataModeli';
 import stiller from './HataSayfasi.module.css';
+import { useHataModeli } from './useHataModeli';
 
-/** Yetki yok (403), bulunamadı (404) ve sorun (500) ekranları. */
+const IKONLAR: Record<HataTuru, ReactNode> = {
+  'yetki-yok': <LockOutlined />,
+  bulunamadi: <CompassOutlined />,
+  sorun: <ExclamationCircleOutlined />,
+  cevrimdisi: <DisconnectOutlined />,
+};
+
+/**
+ * Hata ekranları: yetki yok (403), bulunamadı (404), sorun (500) ve çevrimdışı.
+ * Her ekran ne olduğunu ve ne yapılacağını yalın Türkçeyle söyler. Her ekranda tek eylem vardır.
+ */
 export default function HataSayfasi({ adresKimligi }: { adresKimligi: string }) {
-  const { t } = useTranslation();
-  const navigate = useNavigate();
-
-  function aciklama(): string {
-    switch (adresKimligi) {
-      case 'hata-403':
-        return t('hata:aciklama.yetkiYok');
-      case 'hata-500':
-        return t('hata:aciklama.sorun');
-      default:
-        return t('hata:aciklama.bulunamadi');
-    }
-  }
-
+  const m = useHataModeli(adresKimligi);
   return (
-    <div className={stiller.kok}>
+    <div className={stiller.kok} data-hata-turu={m.tur}>
       <SayfaBasligi
-        baslik={t(`hata:rotalar.${adresKimligi}.baslik`)}
-        aciklama={t(`hata:rotalar.${adresKimligi}.soru`)}
+        ust={
+          <span className={stiller.ikon} data-tur={m.tur} aria-hidden="true">
+            {IKONLAR[m.tur]}
+          </span>
+        }
+        baslik={m.baslik}
+        aciklama={m.soru}
       />
-      <p className={stiller.metin}>{aciklama()}</p>
-      <div>
-        <IkincilDugme onClick={() => void navigate({ to: adresBul('bugun')?.yol ?? '/' })}>
-          {t('hata:anaSayfayaDonun')}
-        </IkincilDugme>
+      {m.aciklama.map((cumle) => (
+        <p key={cumle} className={stiller.metin}>
+          {cumle}
+        </p>
+      ))}
+      {m.durumMesaji ? <UyariKutusu>{m.durumMesaji}</UyariKutusu> : null}
+      <div className={stiller.eylem}>
+        <AnaDugme block onClick={m.eylem}>
+          {m.eylemEtiketi}
+        </AnaDugme>
       </div>
     </div>
   );

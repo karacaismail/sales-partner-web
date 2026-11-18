@@ -5,7 +5,8 @@
  * `DELETE /oturum` oturumu kapatır, `POST /oturum` yeniden açar.
  * Durum bellekte tutulur. Sayfa yenilenince oturum yeniden açık başlar.
  */
-import { ornekRolSec, seciliOrnekOrtak, seciliOrnekRol } from './oturumSecimi';
+import { seciliOrnekOrtak } from './oturumOrtakSecimi';
+import { ornekRolSec, seciliOrnekRol } from './oturumSecimi';
 import type { Proje, Rol, Sema } from './tipler';
 import { ortakHaritasi } from './veri';
 

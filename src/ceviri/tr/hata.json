@@ -11,12 +11,27 @@
     "hata-500": {
       "baslik": "Bir sorun oldu",
       "soru": "Şimdi ne yapmalıyım?"
+    },
+    "hata-cevrimdisi": {
+      "baslik": "İnternet bağlantınız yok",
+      "soru": "Şimdi ne yapmalıyım?"
     }
   },
   "aciklama": {
-    "yetkiYok": "Bu sayfayı görme yetkiniz yok. Yetki için yöneticinize yazın.",
-    "bulunamadi": "Bu adreste bir sayfa yok. Adresi kontrol edin.",
-    "sorun": "Sistemde bir sorun oldu. Biraz sonra yeniden deneyin."
+    "yetkiYok": "Bu sayfayı görme izniniz yok.",
+    "yetkiYokNeYapmali": "İzin gerekiyorsa yöneticinize yazın.",
+    "bulunamadi": "Bu adreste bir sayfa yok.",
+    "bulunamadiNeYapmali": "Adresi kontrol edin ya da ana sayfaya dönün.",
+    "sorun": "Sistemde bir sorun oldu. Sorun sizden kaynaklanmıyor.",
+    "sorunNeYapmali": "Biraz bekleyin. Sonra yeniden deneyin.",
+    "cevrimdisi": "Cihazınız internete bağlı değil.",
+    "cevrimdisiNeYapmali": "Wi-Fi ya da mobil veriyi açın. Sonra yeniden deneyin."
   },
-  "anaSayfayaDonun": "Ana sayfaya dönün"
+  "eylem": {
+    "anaSayfayaDonun": "Ana sayfaya dönün",
+    "yenidenDeneyin": "Yeniden deneyin"
+  },
+  "durum": {
+    "halaCevrimdisi": "İnternet bağlantınız hâlâ yok. Bağlantıyı açın. Sonra yeniden deneyin."
+  }
 }

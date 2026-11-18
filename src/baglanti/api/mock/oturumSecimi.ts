@@ -5,9 +5,7 @@
  * `sp-ornek-rol` anahtarında saklanır. Seçim yoksa Sahip rolü kullanılır.
  * Tarayıcı deposu yoksa seçim bellekte tutulur.
  *
- * Ortak rolünün hangi ortak olacağı `sp-ornek-ortak` anahtarından okunur.
- * Örneğin `istoc-kadrolu-01` kadrolu uzmanı, `istoc-elci-01` marka elçisini seçer.
- * Bu anahtar yalnız örnek API içindir. Gerçek sunucuda kapsamı sunucu belirler.
+ * Ortak rolünün hangi ortak olacağı `oturumOrtakSecimi.ts` dosyasında seçilir.
  */
 import type { Rol } from './tipler';
 
@@ -20,7 +18,6 @@ export const ORNEK_ROLLER: readonly Rol[] = [
 ];
 
 export const ORNEK_ROL_ANAHTARI = 'sp-ornek-rol';
-export const ORNEK_ORTAK_ANAHTARI = 'sp-ornek-ortak';
 const VARSAYILAN_ROL: Rol = 'sahip';
 
 let bellektekiRol: Rol | null = null;
@@ -56,14 +53,5 @@ export function ornekRolSec(rol: Rol): void {
     depo()?.setItem(ORNEK_ROL_ANAHTARI, rol);
   } catch {
     // Depo kapalıysa seçim yalnız bellekte kalır.
-  }
-}
-
-/** Ortak rolü için seçilen ortak kodunu verir. Seçim yoksa ya da depo okunamazsa `null` verir. */
-export function seciliOrnekOrtak(): string | null {
-  try {
-    return depo()?.getItem(ORNEK_ORTAK_ANAHTARI) ?? null;
-  } catch {
-    return null;
   }
 }

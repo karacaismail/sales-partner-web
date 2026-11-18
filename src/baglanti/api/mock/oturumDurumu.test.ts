@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest';
 import { ornekOturum } from './oturumDurumu';
-import { ORNEK_ORTAK_ANAHTARI, ORNEK_ROL_ANAHTARI } from './oturumSecimi';
+import { ORNEK_ORTAK_ANAHTARI } from './oturumOrtakSecimi';
+import { ORNEK_ROL_ANAHTARI } from './oturumSecimi';
 
 afterEach(() => {
   window.localStorage.clear();
