@@ -12,7 +12,7 @@ Paketler şu sırayla birleştirilir:
 4. P6 paketi birleştirildi. Kapılar geçti.
 5. P4 paketi birleştirildi. Kapılar geçti.
 6. P5 paketi birleştirildi. Kapılar geçti.
-7. P1 paketi sırada bekliyor.
+7. P1 paketi birleştirildi. Kapılar geçti. Son doğrulama sürüyor.
 8. Son doğrulama en sonda yapılır.
 
 ## Kurallar
