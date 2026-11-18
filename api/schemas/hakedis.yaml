@@ -65,8 +65,10 @@ Ay:
     odeme_bicimi:
       $ref: '../openapi.yaml#/components/schemas/OdemeBicimi'
     tahsilat:
-      type: [number, 'null']
       description: Ortağın bu ayki toplam tahsilatı. Türk lirasıdır. Yönetim ve bordrolu türde boştur.
+      oneOf:
+        - $ref: '../openapi.yaml#/components/schemas/Tutar'
+        - type: 'null'
     kota_seviyesi:
       type: [integer, 'null']
       description: Bu ay ulaşılan seviye. 0 ilk seviyedir. Seviyesi olmayan türde boştur.
@@ -74,8 +76,10 @@ Ay:
       type: [number, 'null']
       description: Bu ay ulaşılan seviyenin oranı. Seviyesi olmayan türde boştur.
     maas:
-      type: [number, 'null']
       description: Bordrolu türde aylık maaş. Diğer türlerde boştur.
+      oneOf:
+        - $ref: '../openapi.yaml#/components/schemas/Tutar'
+        - type: 'null'
     ucretsiz_ay:
       type: [integer, 'null']
       description: Ücretsiz kullanım türünde bu ay kazanılan ücretsiz ay sayısı. Diğer türlerde boştur.

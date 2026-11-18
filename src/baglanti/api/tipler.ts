@@ -905,7 +905,7 @@ export interface components {
       /** @description Ulaşılan seviye. 0 ilk seviyedir. Seviyesi olmayan türde boştur. */
       kota_seviyesi: number | null;
       /** @description Sonraki seviyeye kalan tahsilat tutarı. En üst seviyede boştur. */
-      sonraki_seviye_kalan: number | null;
+      sonraki_seviye_kalan: components['schemas']['Tutar'] | null;
       /** @description Sonraki seviyenin oranı. En üst seviyede boştur. */
       sonraki_oran: number | null;
       /** @description Ortağın yapması gereken işler, sırasıyla. */
@@ -977,13 +977,13 @@ export interface components {
       durum: components['schemas']['AyDurumu'];
       odeme_bicimi: components['schemas']['OdemeBicimi'];
       /** @description Ortağın bu ayki toplam tahsilatı. Türk lirasıdır. Yönetim ve bordrolu türde boştur. */
-      tahsilat: number | null;
+      tahsilat: components['schemas']['Tutar'] | null;
       /** @description Bu ay ulaşılan seviye. 0 ilk seviyedir. Seviyesi olmayan türde boştur. */
       kota_seviyesi: number | null;
       /** @description Bu ay ulaşılan seviyenin oranı. Seviyesi olmayan türde boştur. */
       oran: number | null;
       /** @description Bordrolu türde aylık maaş. Diğer türlerde boştur. */
-      maas: number | null;
+      maas: components['schemas']['Tutar'] | null;
       /** @description Ücretsiz kullanım türünde bu ay kazanılan ücretsiz ay sayısı. Diğer türlerde boştur. */
       ucretsiz_ay: number | null;
     };

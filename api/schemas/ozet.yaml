@@ -48,8 +48,10 @@ OrtakOzeti:
       type: [integer, 'null']
       description: Ulaşılan seviye. 0 ilk seviyedir. Seviyesi olmayan türde boştur.
     sonraki_seviye_kalan:
-      type: [number, 'null']
       description: Sonraki seviyeye kalan tahsilat tutarı. En üst seviyede boştur.
+      oneOf:
+        - $ref: '../openapi.yaml#/components/schemas/Tutar'
+        - type: 'null'
     sonraki_oran:
       type: [number, 'null']
       description: Sonraki seviyenin oranı. En üst seviyede boştur.
