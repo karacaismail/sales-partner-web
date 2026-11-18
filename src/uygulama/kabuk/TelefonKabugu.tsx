@@ -14,6 +14,7 @@ import { yerlesim } from '@/tasarim/tokenlar';
 import type { GezinmeOgesi } from './gezinme';
 import { MENU_IKONLARI, tamEslesmeMi } from './menuIkonlari';
 import stiller from './TelefonKabugu.module.css';
+import { AiKatmani } from './AiKatmani';
 import { useKabukModeli } from './useKabukModeli';
 import { IntentSurfaceSlot, RunStripSlot } from './Yuvalar';
 
@@ -155,6 +156,8 @@ export function TelefonKabugu({ children }: { children: ReactNode }) {
           </div>
         </nav>
       </Drawer>
+      {/* AI katmanı: bütün katalog parçaları AI eylemlerini buradan kalıtır. */}
+      <AiKatmani />
     </div>
   );
 }

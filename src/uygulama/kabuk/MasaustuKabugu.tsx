@@ -11,6 +11,7 @@ import { useYuva } from '@/uygulama/yuvalar';
 import type { GezinmeOgesi } from './gezinme';
 import { MENU_IKONLARI, tamEslesmeMi } from './menuIkonlari';
 import stiller from './MasaustuKabugu.module.css';
+import { AiKatmani } from './AiKatmani';
 import { useKabukModeli } from './useKabukModeli';
 import { InspectorSlot, IntentSurfaceSlot, KararKuyruguSlot, RunStripSlot } from './Yuvalar';
 
@@ -137,6 +138,8 @@ export function MasaustuKabugu({ children }: { children: ReactNode }) {
           <InspectorSlot />
         </aside>
       ) : null}
+      {/* AI katmanı: bütün katalog parçaları AI eylemlerini buradan kalıtır. */}
+      <AiKatmani />
     </div>
   );
 }

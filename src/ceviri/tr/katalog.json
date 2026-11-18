@@ -45,5 +45,12 @@
     "geriAlma": "Süzgeci geri almak için tarayıcının geri düğmesine basın.",
     "anlasilmayan": "Şu parçaları anlamadık: {{parcalar}}. Bu parçalar süzgece girmedi.",
     "atilan": "Bu ekran şu değerleri kullanamaz: {{parcalar}}."
+  },
+  "aiEylemCubugu": {
+    "baslik": "Bu kayıt için yapay zekâ eylemleri",
+    "acikla": "Açıklayın",
+    "sor": "Asistana sorun",
+    "taslak": "Taslak hazırlayın",
+    "ozetle": "Özetleyin"
   }
 }

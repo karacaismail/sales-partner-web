@@ -1,3 +1,5 @@
+import type { AiTanimi } from './ai/tipler';
+
 /**
  * Bileşen kataloğu kaydı.
  *
@@ -23,6 +25,11 @@ export interface KatalogTanimi {
   masaustu: string;
   /** Erişilebilirlik notları. */
   erisilebilirlik: string[];
+  /**
+   * AI genetiği. Her parça zorunlu olarak taşır.
+   * Asistan için anlamı, sunduğu AI eylemleri, asistanın çizip çizemeyeceği ve veri şeması.
+   */
+  ai: AiTanimi;
 }
 
 const tanimlar = import.meta.glob<KatalogTanimi>('./**/tanim.ts', {

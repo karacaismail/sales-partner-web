@@ -85,6 +85,13 @@ glance, and the owner must grasp the first viewport in 5 seconds.
   surface (card, tile, chart card) never sits inside another such surface. Inside a card, separate
   content with spacing, headings, hairlines and typography. The catalog `Grafik` takes
   `yuzey="yok"` when it is inside a card.
+- **AI-first genetics and master inheritance** (owner decision, 19 November 2026). Every catalog part
+  carries the AI contract (`src/katalog/ai/`): its definition has an `ai` section (meaning, default AI
+  actions, whether the assistant may render it, data schema, streaming) and its root spreads
+  `aiOznitelikleri(...)` from an optional `ai` prop (record, topic, producer, data time, allowed actions).
+  The shell `AiKatmani` gives every such part the same AI behaviour (explain, ask, summarise, draft).
+  Use Ant Design X 2 first. Where it is not enough, write a TypeScript component, but always as a
+  master part in `src/katalog/` that features inherit; features never style or rebuild these parts.
 - **Concentric radii** (owner decision, 19 November 2026, Apple style). Nested rounded elements
   share a centre: inner radius = outer radius − the padding between them, minimum
   `--sp-yaricap-kucuk`. A container holding circles or pills is a pill itself (radius = inner
