@@ -806,8 +806,13 @@ export interface components {
       sonraki_oran: number | null;
       /** @description Ortağın yapması gereken işler, sırasıyla. */
       yapilacaklar: components['schemas']['Yapilacak'][];
-      /** @description En yeni üç hakediş satırı. */
+      /** @description En yeni üç hakediş satırı. Bordrolu ve ücretsiz kullanım türünde boştur. */
       son_hareketler: components['schemas']['HakedisHareketi'][];
+      odeme_bicimi: components['schemas']['OdemeBicimi'];
+      /** @description Kadrolu uzmanın maaş, kota ve prim bilgisi. Diğer türlerde boştur. */
+      bordro: components['schemas']['BordroOzeti'] | null;
+      /** @description Mevcut müşterinin ücretsiz kullanım bilgisi. Diğer türlerde boştur. */
+      ucretsiz_kullanim: components['schemas']['UcretsizKullanimOzeti'] | null;
     };
     /** @description Murat Bey ve yönetim ekibi için özet. */
     YonetimOzeti: {
@@ -837,6 +842,10 @@ export interface components {
     HakedisHareketi: {
       /** @description Hakediş satırının kimliği. */
       id: string;
+      ay: components['schemas']['AyKodu'];
+      /** @description Satırın kendi ayındaki sıra numarası. Açıklama adresinde kullanılır. */
+      no: number;
+      satir_turu: components['schemas']['SatirTuru'];
       tarih: components['schemas']['Tarih'];
       /** @description Müşterinin adı. Politika gizlerse boştur. */
       musteri_adi: string | null;
@@ -844,10 +853,10 @@ export interface components {
       hakedis: components['schemas']['Tutar'];
     };
     /**
-     * @description Ayın hakediş durumu. `acik` ay sürüyor, `kapandi` ay kapandı, `odendi` ödeme yapıldı.
+     * @description Ayın hakediş durumu. `acik` ay sürüyor. `on_kapanis` ay kapanıyor ve tutarlar denetleniyor. `onayli` tutarlar onaylandı ve ödeme bekleniyor. `odendi` ödeme yapıldı.
      * @enum {string}
      */
-    AyDurumu: 'acik' | 'kapandi' | 'odendi';
+    AyDurumu: 'acik' | 'on_kapanis' | 'onayli' | 'odendi';
     /**
      * @description Müşterinin kaçıncı yılında olduğu. İlk yıl `ilk_12_ay` olarak yazılır.
      * @enum {string}
@@ -856,11 +865,23 @@ export interface components {
     /** @description Bir ayın hakediş özeti. */
     Ay: {
       ay: components['schemas']['AyKodu'];
+      /** @description Ayın toplam kazancı. Nakit ödenen türde hakediştir. Bordrolu türde primdir. Ücretsiz kullanım türünde 0 olur. */
       toplam_hakedis: components['schemas']['Tutar'];
-      /** @description Aydaki hakediş satırı sayısı. */
+      /** @description Aydaki hakediş satırı sayısı. Düzeltme ve geri alma satırları da sayılır. */
       satir_sayisi: number;
       odeme_tarihi: components['schemas']['Tarih'];
       durum: components['schemas']['AyDurumu'];
+      odeme_bicimi: components['schemas']['OdemeBicimi'];
+      /** @description Ortağın bu ayki toplam tahsilatı. Yönetim ve bordrolu türde boştur. */
+      tahsilat: number | null;
+      /** @description Bu ay ulaşılan seviye. 0 ilk seviyedir. Seviyesi olmayan türde boştur. */
+      kota_seviyesi: number | null;
+      /** @description Bu ay ulaşılan seviyenin oranı. Seviyesi olmayan türde boştur. */
+      oran: number | null;
+      /** @description Bordrolu türde aylık maaş. Diğer türlerde boştur. */
+      maas: number | null;
+      /** @description Ücretsiz kullanım türünde bu ay kazanılan ücretsiz ay sayısı. Diğer türlerde boştur. */
+      ucretsiz_ay: number | null;
     };
     /** @description Kullanıcının görebildiği aylar. En yeni ay öncedir. */
     AyListesi: {
@@ -912,6 +933,11 @@ export interface components {
        * @example HS-000004
        */
       id: string;
+      /** @description Satırın kendi ayındaki sıra numarası. Adreste kullanılır. */
+      no: number;
+      satir_turu: components['schemas']['SatirTuru'];
+      /** @description Düzeltme ya da geri alma satırının bağlı olduğu eski satır. Normal satırda boştur. */
+      ilgili_satir: components['schemas']['IlgiliSatir'] | null;
       /** @description Hakedişi kazanan ortağın kodu. */
       ortak_kodu: string;
       /** @description Hakedişi kazanan ortağın adı. */
@@ -1577,6 +1603,43 @@ export interface components {
       /** @description Şemanın ait olduğu tür. */
       tur: string;
       sema: components['schemas']['JsonSemasi'];
+    };
+    /**
+     * @description Satırın türü. `hakedis` normal kazançtır. `duzeltme` eski bir satırı düzeltir. `geri_alma` eski bir satırı ters kayıtla geri alır. Defter silinmez.
+     * @enum {string}
+     */
+    SatirTuru: 'hakedis' | 'duzeltme' | 'geri_alma';
+    /** @description Kadrolu uzmanın bu ayki maaş, kota ve prim bilgisi. Prim bordroya eklenir. */
+    BordroOzeti: {
+      maas: components['schemas']['Tutar'];
+      kota: components['schemas']['Tutar'];
+      ciro: components['schemas']['Tutar'];
+      /** @description Uzman bu ay kotayı doldurduysa doğrudur. */
+      kota_tamam: boolean;
+      prim: components['schemas']['Tutar'];
+      /** @description Kotanın dolması için kalan satış tutarı. Kota dolduysa boştur. */
+      kotaya_kalan: number | null;
+      /** @description En yeni üç ayın maaş ve prim bilgisi. Yeni ay öncedir. */
+      son_aylar: components['schemas']['KadroluAyi'][];
+    };
+    /** @description Mevcut müşterinin ücretsiz kullanım bilgisi. Ödül nakit değildir. */
+    UcretsizKullanimOzeti: {
+      /** @description Bu ay kazanılan ücretsiz ay sayısı. */
+      bu_ay_ucretsiz_ay: number;
+      /** @description Bugüne kadar kazanılan toplam ücretsiz ay sayısı. */
+      toplam_ucretsiz_ay: number;
+      /** @description Sonucu henüz belli olmayan tavsiye sayısı. */
+      bekleyen_tavsiye: number;
+      /** @description En yeni üç tavsiye ödülü. Yeni ödül öncedir. */
+      son_oduller: components['schemas']['UcretsizKullanimOdulu'][];
+    };
+    /** @description Düzeltme ya da geri alma satırının bağlı olduğu eski satır. */
+    IlgiliSatir: {
+      /** @description Eski satırın kimliği. */
+      id: string;
+      ay: components['schemas']['AyKodu'];
+      /** @description Eski satırın kendi ayındaki sıra numarası. */
+      no: number;
     };
   };
   responses: {

@@ -13,7 +13,44 @@
       "soru": "Bu tutar neden bu kadar?"
     }
   },
-  "yerTutucu": {
-    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
-  }
+  "ortak": {
+    "durum": {
+      "acik": "Açık",
+      "onKapanis": "Ön kapanış",
+      "onayli": "Onaylı",
+      "odendi": "Ödendi"
+    },
+    "durumCumlesi": {
+      "acik": "Bu ay sürüyor. Tutar ay sonuna kadar değişebilir.",
+      "onKapanis": "Ay kapanıyor. Ekibimiz tutarları denetliyor.",
+      "onayli": "Tutar onaylandı. Ödeme günü bekleniyor.",
+      "odendi": "Bu ayın ödemesi yapıldı."
+    },
+    "katki": {
+      "tanistir": "Tanıştırma",
+      "kapatir": "Satışı kapatma"
+    },
+    "katkiCumlesi": {
+      "tanistir": "Bu müşteriyi siz tanıştırdınız.",
+      "kapatir": "Bu satışı siz kapattınız."
+    },
+    "donem": {
+      "ilk_12_ay": "İlk 12 ay",
+      "2_yil": "2. yıl",
+      "3_yil": "3. yıl",
+      "4_yil": "4. yıl"
+    },
+    "satirTuru": {
+      "hakedis": "Hakediş",
+      "duzeltme": "Düzeltme",
+      "geri_alma": "Geri alma"
+    },
+    "hakedisTerimi": "Hakediş, ortak olarak kazandığınız paradır.",
+    "yukleniyor": "Hakediş bilgileriniz geliyor.",
+    "hataBaslik": "Hakediş bilgileriniz gelmedi.",
+    "hataAciklama": "Bağlantınızı kontrol edin. Sonra yeniden deneyin."
+  },
+  "aylar": {},
+  "ay": {},
+  "satir": {}
 }

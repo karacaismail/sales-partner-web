@@ -86,7 +86,7 @@ export function aySorgusu(adres: URL): string | null {
 
 export function ayDurumu(ay: string): Sema<'AyDurumu'> {
   if (ay >= BU_AY) return 'acik';
-  if (ay === ONCEKI_AY) return 'kapandi';
+  if (ay === ONCEKI_AY) return 'onayli';
   return 'odendi';
 }
 
