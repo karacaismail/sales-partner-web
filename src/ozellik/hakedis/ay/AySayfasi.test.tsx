@@ -12,7 +12,7 @@ import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { oturumDurumunuSifirla } from '@/baglanti/api/mock/oturumDurumu';
 import { sunucu } from '@/baglanti/api/mock/sunucu';
-import { adresteCiz } from './testOrtami';
+import { adresteCiz } from './test/ortam';
 
 beforeAll(() => sunucu.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {

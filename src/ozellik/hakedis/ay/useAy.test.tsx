@@ -14,7 +14,7 @@ import { ORNEK_ORTAK_ANAHTARI } from '@/baglanti/api/mock/hakedis';
 import { oturumDurumunuSifirla } from '@/baglanti/api/mock/oturumDurumu';
 import { sunucu } from '@/baglanti/api/mock/sunucu';
 import type { Rol } from '@/baglanti/oturum';
-import { rolSarmalayicisi } from './testOrtami';
+import { rolSarmalayicisi } from './test/ortam';
 import { ayParametresi, geriAdresi, ortakParametresi, useAy, type AyModeli } from './useAy';
 
 beforeAll(() => sunucu.listen({ onUnhandledFrame: 'error' }));

@@ -10,7 +10,7 @@ import { ornekRolSec } from '@/baglanti/api/mock/oturumSecimi';
 import { oturumDurumunuSifirla } from '@/baglanti/api/mock/oturumDurumu';
 import { sunucu } from '@/baglanti/api/mock/sunucu';
 import { AylarSayfasi } from './AylarSayfasi';
-import { adresteCiz, genislikSabitle } from './testOrtami';
+import { adresteCiz, genislikSabitle } from './test/ortam';
 
 beforeAll(() => sunucu.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {

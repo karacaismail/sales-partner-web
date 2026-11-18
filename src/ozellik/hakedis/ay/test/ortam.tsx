@@ -1,4 +1,3 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   RouterProvider,
   createMemoryHistory,
@@ -7,48 +6,20 @@ import {
   createRouter,
 } from '@tanstack/react-router';
 import { render } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { ornekRolSec } from '@/baglanti/api/mock/oturumSecimi';
-import { OturumPortuSaglayici, type Oturum, type OturumPortu, type Rol } from '@/baglanti/oturum';
-import { AySayfasi } from './AySayfasi';
+import type { Rol } from '@/baglanti/oturum';
+import { sarmalayici } from '@/test/sarmalayici';
+import { AySayfasi } from '../AySayfasi';
 
 /**
  * Bu ekranın testleri için küçük ortam.
- * Özellik klasörü uygulama test yardımcılarını içe aktaramaz. Bu yüzden ortam burada kurulur.
+ * Sahte oturum ve sorgu istemcisi ortak yardımcıdan gelir: `src/test/sarmalayici.tsx`.
  */
-
-function oturum(rol: Rol): Oturum {
-  return {
-    kullanici: { ad: 'Deneme Kişi', eposta: 'deneme@ornek.test' },
-    roller: [rol],
-    aktifRol: rol,
-    ortakKodu: rol === 'ortak' ? 'istoc-cozum-05' : null,
-    proje: 'istoc',
-  };
-}
-
-function sahtePort(rol: Rol): OturumPortu {
-  const mevcut = oturum(rol);
-  return {
-    mevcutOturum: () => Promise.resolve(mevcut),
-    girisYap: () => Promise.resolve(mevcut),
-    cikisYap: () => Promise.resolve(),
-    csrfBelirteci: () => null,
-  };
-}
 
 /** Örnek API'nin rolünü ve oturumun rolünü birlikte seçer. Sarmalayıcı döndürür. */
 export function rolSarmalayicisi(rol: Rol) {
   ornekRolSec(rol);
-  const istemci = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const port = sahtePort(rol);
-  return function Sarmalayici({ children }: { children: ReactNode }) {
-    return (
-      <QueryClientProvider client={istemci}>
-        <OturumPortuSaglayici port={port}>{children}</OturumPortuSaglayici>
-      </QueryClientProvider>
-    );
-  };
+  return sarmalayici(rol);
 }
 
 /**

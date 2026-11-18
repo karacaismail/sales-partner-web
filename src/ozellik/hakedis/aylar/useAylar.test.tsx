@@ -16,7 +16,7 @@ import { oturumDurumunuSifirla } from '@/baglanti/api/mock/oturumDurumu';
 import { sunucu } from '@/baglanti/api/mock/sunucu';
 import type { Rol } from '@/baglanti/oturum';
 import { tutar } from '@/uygulama/bicim';
-import { adresteCiz } from './testOrtami';
+import { adresteCiz } from './test/ortam';
 import { useAylar, yilCoz, type AylarGorunumu } from './useAylar';
 
 beforeAll(() => sunucu.listen({ onUnhandledFrame: 'error' }));
