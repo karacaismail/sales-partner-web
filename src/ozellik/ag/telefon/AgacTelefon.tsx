@@ -5,7 +5,7 @@ import { forwardRef, useId, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import type { AgSatiri } from '../useAgEkrani';
-import { KisiAvatari } from './KisiAvatari';
+import { KisiAvatari } from '../parcalar/KisiAvatari';
 import type { AgacAcikligi } from './useAgacAcikligi';
 import stiller from './AgacTelefon.module.css';
 
