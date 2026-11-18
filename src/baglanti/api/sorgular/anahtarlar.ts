@@ -14,6 +14,7 @@ export const sorguAnahtari = {
   ag: () => ['ag'] as const,
   agOrtagi: (ortakKodu: string) => ['ag', ortakKodu] as const,
   musteriler: (durum?: string) => ['musteriler', durum ?? null] as const,
+  musteri: (kod: string) => ['musteriler', 'kayit', kod] as const,
   musteriOdemeleri: (kod: string) => ['musteriler', kod, 'odemeler'] as const,
   baglantilar: () => ['baglantilar'] as const,
   odemeler: () => ['odemeler'] as const,

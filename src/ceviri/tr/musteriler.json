@@ -3,6 +3,10 @@
     "musteriler": {
       "baslik": "Müşterilerim",
       "soru": "Hangi müşteriler bana kazandırıyor?"
+    },
+    "musteri": {
+      "baslik": "Bir müşteri",
+      "soru": "Bu müşteri ne ödedi, kim getirdi?"
     }
   },
   "ozet": {
@@ -72,5 +76,49 @@
     "yukleniyor": "Müşterileriniz yükleniyor.",
     "hataBaslik": "Müşteriler yüklenemedi.",
     "yetkiYok": "Bu bilgiyi göremezsiniz."
+  },
+  "telefon": {
+    "suzgecBasligi": "Listeyi süzün",
+    "araEtiketi": "Ad ya da kod",
+    "araIpucu": "Örneğin Arslan",
+    "araDugmesi": "Arayın",
+    "temizle": "Süzgeçleri temizleyin",
+    "iadeKisa": "İade",
+    "aramaSonucu": "Adında ya da kodunda “{{ara}}” geçen {{sayi}} müşteri var.",
+    "aramadaYok": "Bu aramaya uyan müşteri yok.",
+    "aramadaYokAciklama": "Süzgeçleri temizlerseniz bütün müşteriler yeniden görünür.",
+    "geri": "Müşterilere dönün",
+    "satisCumlesi": "Satış {{tarih}} kapandı.",
+    "calisanSayisi": "Müşterinin {{sayi}} çalışanı var.",
+    "sayilarBasligi": "Müşterinin sayıları",
+    "toplamOdeme": "Toplam ödeme",
+    "toplamOdemeAciklama": "Müşteri şimdiye kadar bu tutarı ödedi. İade edilen ödemeler buna girmez.",
+    "hakedisProje": "Ortakların hakedişi",
+    "hakedisOrtak": "Sizin hakedişiniz",
+    "hakedisProjeAciklama": "Ortaklar bu müşteriden toplam bu tutarı kazandı.",
+    "hakedisOrtakAciklama": "Bu müşteri size bu tutarı kazandırdı.",
+    "fiyat": "Paket fiyatı",
+    "fiyatAylik": "Müşteri paket için her ay bu tutarı öder.",
+    "fiyatYillik": "Müşteri yıllık öder. Bu tutar paketin aylık fiyatıdır.",
+    "getirenBasligi": "Müşteriyi kim getirdi?",
+    "siz": "Siz",
+    "kodluOrtak": "{{kod}} kodlu ortak",
+    "kapatan": "Satışı kapattı",
+    "tanistiran": "Tanıştırdı",
+    "kapatanCumlesi": "Bu ortak satışı kapattı.",
+    "tanistiranCumlesi": "Bu ortak müşteriyi tanıştırdı.",
+    "tanistiranYok": "Bu müşteriyi kimse tanıştırmadı.",
+    "ortagiAc": "Ortağın sayfasını açın",
+    "odemelerBasligi": "Ödemeleri",
+    "odemeSayisi": "Bu müşterinin {{sayi}} ödemesi var.",
+    "iadeSayisi": "Bunlardan {{sayi}} ödeme iade edildi.",
+    "sonOdemeler": "Son {{sayi}} ödeme görünüyor.",
+    "odemeSatiri": "Müşteri bu gün {{tutar}} ödedi.",
+    "odemeIade": "Bu gün ödenen {{tutar}} iade edildi.",
+    "iadeEtiketi": "İade edildi",
+    "butunOdemeleriGorun": "Bütün ödemeleri görün",
+    "sonOdemeleriGorun": "Son 12 ödemeyi görün",
+    "bulunamadi": "Bu müşteri bulunamadı.",
+    "bulunamadiAciklama": "Müşterinin kodu yanlış olabilir. Müşteriler listesinden yeniden seçin."
   }
 }

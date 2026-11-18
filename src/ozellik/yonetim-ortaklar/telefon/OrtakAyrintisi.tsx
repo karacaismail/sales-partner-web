@@ -1,5 +1,12 @@
 import { ArrowLeftOutlined } from '@ant-design/icons';
-import { useCanGoBack, useNavigate, useParams, useRouter, useSearch } from '@tanstack/react-router';
+import {
+  Link,
+  useCanGoBack,
+  useNavigate,
+  useParams,
+  useRouter,
+  useSearch,
+} from '@tanstack/react-router';
 import { Card, Descriptions, Statistic, Tabs, Tag, Timeline } from 'antd';
 import { lazy, Suspense, useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -321,6 +328,9 @@ function MusteriSatiri({ musteri }: { musteri: OrtakMusterisi }) {
           t('yonetim-ortaklar:telefon.musteriHakedisiYok')
         )}
       </p>
+      <Link to={`/musteriler/${musteri.kod}`} className={stiller.baglanti}>
+        {t('yonetim-ortaklar:telefon.musteriyiAc')}
+      </Link>
     </li>
   );
 }

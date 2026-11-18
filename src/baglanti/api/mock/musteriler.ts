@@ -1,7 +1,14 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
 import type { MusteriKaydi, Sema } from './tipler';
 import { ortaginTakipSuresi, sureEkle } from './baglantilar';
-import { hakedisKayitlari, musteriHaritasi, musteriler, musteriOdemeleri, projesi } from './veri';
+import {
+  hakedisKayitlari,
+  musteriHaritasi,
+  musteriler,
+  musteriOdemeleri,
+  ortakHaritasi,
+  projesi,
+} from './veri';
 import { API, baglamAl, hata, HATALAR, yanit, type Baglam } from './yardimci';
 
 /** Ortak kendi kapattığı ya da tanıştırdığı müşteriyi görür. Personel projenin bütün müşterilerini görür. */
@@ -38,6 +45,30 @@ function tanistirmaBitisi(m: MusteriKaydi): string | null {
   return sureEkle(m.tanistirma_tarihi, ortaginTakipSuresi(m.tanistiran_kodu));
 }
 
+/** Personel ortağın adını görür. Ortak yalnız kendi adını görür. */
+function musteriOrtagi(b: Baglam, kod: string): Sema<'MusteriOrtagi'> {
+  const ortak = ortakHaritasi.get(kod);
+  const siz = !b.personel && b.ortakKodu === kod;
+  const gorur = b.personel || siz;
+  return {
+    kod,
+    ad: gorur ? (ortak?.ad ?? null) : null,
+    tur_adi: gorur ? (ortak?.tur_adi ?? null) : null,
+    siz,
+  };
+}
+
+/** Listedeki toplamlarla aynı müşteri kaydı. */
+function musteriSatiri(b: Baglam, m: MusteriKaydi): Sema<'Musteri'> {
+  const toplamlar = hakedisToplamlari(b);
+  return {
+    ...m,
+    toplam_hakedis: kurus(toplamlar.get(m.kod) ?? 0),
+    toplam_odeme: kurus(odemeToplamlari.get(m.kod) ?? 0),
+    tanistirma_bitis_tarihi: tanistirmaBitisi(m),
+  };
+}
+
 const DURUMLAR = new Set(['aktif', 'ayrildi', 'iade']);
 
 export const musterilerIsleyicileri: HttpHandler[] = [
@@ -58,6 +89,18 @@ export const musterilerIsleyicileri: HttpHandler[] = [
         tanistirma_bitis_tarihi: tanistirmaBitisi(m),
       }));
     return yanit({ musteriler: liste } satisfies Sema<'MusteriListesi'>);
+  }),
+
+  http.get(`${API}/musteriler/:kod`, ({ params }) => {
+    const b = baglamAl();
+    if (b instanceof HttpResponse) return b;
+    const musteri = musteriHaritasi.get(String(params.kod));
+    if (!musteri || !gorebilir(b, musteri)) return HATALAR.kayitYok();
+    return yanit({
+      musteri: musteriSatiri(b, musteri),
+      kapatan: musteriOrtagi(b, musteri.kapatan_kodu),
+      tanistiran: musteri.tanistiran_kodu ? musteriOrtagi(b, musteri.tanistiran_kodu) : null,
+    } satisfies Sema<'MusteriAyrintisi'>);
   }),
 
   http.get(`${API}/musteriler/:kod/odemeler`, ({ params }) => {

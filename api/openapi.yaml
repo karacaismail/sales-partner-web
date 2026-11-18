@@ -90,6 +90,8 @@ paths:
     $ref: ./paths/ag.yaml#/ag_ortak
   /musteriler:
     $ref: ./paths/musteriler.yaml#/musteriler
+  /musteriler/{kod}:
+    $ref: ./paths/musteriler.yaml#/musteri
   /musteriler/{kod}/odemeler:
     $ref: ./paths/musteriler.yaml#/musteri_odemeleri
   /baglantilar:
@@ -279,6 +281,10 @@ components:
       $ref: ./schemas/musteriler.yaml#/MusteriOdemesi
     MusteriOdemeListesi:
       $ref: ./schemas/musteriler.yaml#/MusteriOdemeListesi
+    MusteriOrtagi:
+      $ref: ./schemas/musteriler.yaml#/MusteriOrtagi
+    MusteriAyrintisi:
+      $ref: ./schemas/musteriler.yaml#/MusteriAyrintisi
     Baglanti:
       $ref: ./schemas/baglantilar.yaml#/Baglanti
     BaglantiListesi:

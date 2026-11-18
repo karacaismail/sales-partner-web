@@ -17,3 +17,32 @@ export function useMusterilerSorgusu(durum: MusteriDurumu | null, etkin = true) 
     enabled: etkin,
   });
 }
+
+export type MusteriAyrintisi = Sema<'MusteriAyrintisi'>;
+export type MusteriOrtagi = Sema<'MusteriOrtagi'>;
+export type MusteriOdemesi = Sema<'MusteriOdemesi'>;
+
+/** Bir müşteriyi ve onu getiren ortakları getirir. */
+export function useMusteriSorgusu(kod: string) {
+  return useQuery({
+    queryKey: sorguAnahtari.musteri(kod),
+    queryFn: async (): Promise<MusteriAyrintisi> => {
+      const { data } = await api.GET('/musteriler/{kod}', { params: { path: { kod } } });
+      if (!data) throw new Error('Sunucu boş yanıt döndü.');
+      return data;
+    },
+    enabled: kod.length > 0,
+  });
+}
+
+/** Müşterinin bütün ödemelerini tarih sırasıyla getirir. */
+export function useMusteriOdemeleriSorgusu(kod: string) {
+  return useQuery({
+    queryKey: sorguAnahtari.musteriOdemeleri(kod),
+    queryFn: async (): Promise<MusteriOdemesi[]> => {
+      const { data } = await api.GET('/musteriler/{kod}/odemeler', { params: { path: { kod } } });
+      return data?.odemeler ?? [];
+    },
+    enabled: kod.length > 0,
+  });
+}

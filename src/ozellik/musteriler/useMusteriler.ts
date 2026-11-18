@@ -60,7 +60,7 @@ export function durumCoz(deger: unknown): MusteriDurumu | null {
     : null;
 }
 
-function durumMetni(t: TFunction, durum: MusteriDurumu): string {
+export function durumMetni(t: TFunction, durum: MusteriDurumu): string {
   switch (durum) {
     case 'aktif':
       return t('musteriler:secim.aktif');
@@ -71,7 +71,7 @@ function durumMetni(t: TFunction, durum: MusteriDurumu): string {
   }
 }
 
-function ozetCumleleri(
+export function ozetCumleleri(
   t: TFunction,
   liste: Musteri[],
   durum: MusteriDurumu | null,
@@ -112,7 +112,11 @@ function ozetCumleleri(
   }
 }
 
-function bosBilgisi(t: TFunction, durum: MusteriDurumu | null, personel: boolean): BosBilgisi {
+export function bosBilgisi(
+  t: TFunction,
+  durum: MusteriDurumu | null,
+  personel: boolean,
+): BosBilgisi {
   if (durum === null) {
     return {
       baslik: personel ? t('musteriler:bos.projeHepsi') : t('musteriler:bos.hepsi'),

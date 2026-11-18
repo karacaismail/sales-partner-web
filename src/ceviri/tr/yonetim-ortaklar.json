@@ -103,6 +103,7 @@
     "satisCumlesi": "Satış {{tarih}} kapandı.",
     "musteriHakedisi": "Ortak bu müşteriden {{tutar}} hakediş kazandı.",
     "musteriHakedisiYok": "Ortak bu müşteriden henüz hakediş kazanmadı.",
+    "musteriyiAc": "Müşterinin sayfasını açın",
     "sekme": {
       "ozet": "Özet",
       "musteriler": "Müşteriler",

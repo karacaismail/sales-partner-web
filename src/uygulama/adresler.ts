@@ -82,6 +82,13 @@ export const ADRESLER: readonly AdresTanimi[] = [
     bolum: 'ortak',
     ornekYol: '/musteriler',
   },
+  {
+    kimlik: 'musteri',
+    yol: '/musteriler/$musteriKodu',
+    ozellik: 'musteriler',
+    bolum: 'ortak',
+    ornekYol: '/musteriler/IST-0001',
+  },
   { kimlik: 'ag', yol: '/ag', ozellik: 'ag', bolum: 'ortak', ornekYol: '/ag' },
   {
     kimlik: 'ag-ortak',
