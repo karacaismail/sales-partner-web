@@ -5,10 +5,148 @@
       "soru": "Neyi sormak istiyorsunuz?"
     }
   },
-  "yerTutucu": {
-    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
+  "etiket": {
+    "ornek": "Örnek asistan",
+    "ornekAciklama": "Bu asistan yapay zekâ kullanmaz. Cevaplar örnek veriden sabit kurallarla gelir.",
+    "kural": "Kurallı cevap",
+    "kuralAciklama": "Bu cevap sabit kurallarla üretildi. Yapay zekâ kullanılmadı.",
+    "yapayZeka": "Yapay zekâ cevabı",
+    "yapayZekaAciklama": "Bu cevabı yapay zekâ yazdı. Kaynakları kontrol edin.",
+    "yalnizTaslak": "Asistan yalnız taslak hazırlar. Ödeme yapamaz ve kural yayınlayamaz."
   },
-  "yuva": {
-    "ipucu": "Asistan yakında burada olacak. Şimdilik çalışmıyor."
+  "niyet": {
+    "baslik": "Ne yapmak istiyorsunuz?",
+    "kipEtiketi": "Ne yapacağınızı seçin",
+    "kip": {
+      "ara": "Ara",
+      "sor": "Sor",
+      "taslak": "Taslak hazırla",
+      "islem": "İşlem yap"
+    },
+    "yerTutucu": {
+      "ara": "Sayfa adı yazın. Örneğin ödemeler.",
+      "sor": "Sorunuzu yazın. Örneğin bu ay ne kadar kazandım?",
+      "taslak": "Taslağın konusunu yazın.",
+      "islem": "Başlatmak istediğiniz işi yazın."
+    },
+    "kipAciklamasi": {
+      "ara": "Sayfaları adına göre bulur. Asistana soru gitmez.",
+      "sor": "Asistan veriyi okur ve cevap verir.",
+      "taslak": "Asistan bir taslak önerir. Taslak kaydedilmez.",
+      "islem": "Asistan kayıtlı senaryo sonucunu karşılaştırır. Yeni hesap yapmaz."
+    },
+    "kapsamBasligi": "Kapsam",
+    "kapsamAciklamasi": "Düğmeye basarak kapsamı açın ya da kapatın.",
+    "kapsam": {
+      "sayfa": "Sayfa: {{ad}}",
+      "ay": "Ay: {{ad}}",
+      "ortak": "Ortak: {{ad}}"
+    },
+    "gonder": "Gönderin",
+    "girdiEtiketi": "Sorunuz",
+    "kisayol": "Kısayol: Ctrl ve K tuşları",
+    "acDugmesi": "Asistana sorun",
+    "cekmeceBasligi": "Asistan",
+    "aramaBasligi": "Bulunan sayfalar",
+    "aramaBos": "Bu adla bir sayfa bulunamadı.",
+    "aramaIpucu": "Aradığınız sayfayı açmak için adına dokunun."
+  },
+  "panel": {
+    "onerilerBasligi": "Hazır sorular",
+    "konusmalarBasligi": "Konuşmalar",
+    "yeniKonusma": "Yeni konuşma",
+    "konusmaAdi": "Konuşma {{no}}",
+    "bosBaslik": "Henüz soru sormadınız.",
+    "bosAciklama": "Hazır sorulardan birini seçin ya da kendi sorunuzu yazın.",
+    "siz": "Siz",
+    "asistan": "Asistan",
+    "calisiyor": "Asistan veriyi okuyor.",
+    "hata": "Cevap alınamadı. Lütfen yeniden deneyin.",
+    "cevapBasligi": "Asistanın cevabı",
+    "kaynaklarBasligi": "Kaynaklar",
+    "zaman": "Veri günü: {{tarih}}",
+    "kisayolIpucu": "Bu sayfada Ctrl ve K tuşları soru kutusunu açar."
+  },
+  "arac": {
+    "baslik": "Asistanın çalıştırdığı araçlar",
+    "aciklama": "Asistan yalnız bu araçları çalıştırdı. Her aracın girdisi ve sonucu aşağıdadır.",
+    "girdi": "Girdi",
+    "sonuc": "Sonuç",
+    "durum": {
+      "bitti": "Tamamlandı",
+      "hata": "Hata verdi",
+      "basladi": "Çalışıyor"
+    },
+    "ad": {
+      "ozet_getir": "Özeti getir",
+      "hakedis_acikla": "Hakedişi açıkla",
+      "senaryo_calistir": "Senaryoyu çalıştır",
+      "kural_taslagi_hazirla": "Kural taslağı hazırla",
+      "bilinmeyen": "Bilinmeyen araç"
+    }
+  },
+  "kart": {
+    "kaynak": "Kaynak",
+    "zaman": "Zaman",
+    "gosterilemedi": "Bir kart gösterilemedi. Kart onaylı listede yok ya da verisi eksik.",
+    "hakedis": {
+      "tutar": "Bu satırdan {{tutar}} hakediş kazanıldı.",
+      "izBasligi": "Tutar nasıl oluştu?"
+    },
+    "senaryo": {
+      "eskiKural": "Bugünkü kural",
+      "yeniKural": "Denenen kural",
+      "eskiToplam": "Bugünkü kuralla toplam {{tutar}} ödenir.",
+      "yeniToplam": "Denenen kuralla toplam {{tutar}} ödenir.",
+      "fark": "Fark {{tutar}} olur.",
+      "satirlarBasligi": "En çok etkilenenler",
+      "satir": "{{eski}} yerine {{yeni}} ödenir."
+    },
+    "karar": {
+      "taslak": "Taslak",
+      "taslakNotu": "Bu taslak kaydedilmedi. Kararı siz verirsiniz."
+    },
+    "kaynakListesi": "Bu cevap şu kayıtlara dayanır."
+  },
+  "seridi": {
+    "baslik": "Süren işler",
+    "aciklama": "Uzun işlerin durumu sunucudan gelir. Bir işi açmak için adına dokunun.",
+    "tur": {
+      "ay_kapanisi": "Ay kapanışı",
+      "senaryo": "Senaryo",
+      "aktarim": "Aktarım"
+    },
+    "durum": {
+      "sirada": "Sırada",
+      "calisiyor": "Çalışıyor",
+      "tamamlandi": "Tamamlandı",
+      "hata": "Hata verdi"
+    },
+    "baslangic": "Başladı: {{tarih}}",
+    "bitis": "Bitti: {{tarih}}",
+    "ac": "İşi açın",
+    "hata": "Süren işler alınamadı."
+  },
+  "xYerel": {
+    "yeniKonusma": "Yeni konuşma",
+    "durdur": "Durdurun",
+    "sesKaydi": "Ses kaydı",
+    "begen": "Beğendim",
+    "begenme": "Beğenmedim",
+    "dinle": "Dinleyin",
+    "caliyor": "Ses çalıyor",
+    "sesHatasi": "Ses çalınamadı",
+    "sesYukleniyor": "Ses yükleniyor",
+    "tamam": "Tamam",
+    "vazgec": "Vazgeçin",
+    "yakinlastir": "Yakınlaştırın",
+    "uzaklastir": "Uzaklaştırın",
+    "sifirla": "Sıfırlayın",
+    "indir": "İndirin",
+    "kod": "Kod",
+    "resim": "Resim",
+    "dosyaSec": "Bir dosya seçin",
+    "dosyaHatasi": "Dosya yüklenemedi",
+    "dosyaHizmetiYok": "Dosya hizmeti yok"
   }
 }

@@ -60,3 +60,23 @@ sor:
         $ref: '../openapi.yaml#/components/responses/Yasak'
       '404':
         $ref: '../openapi.yaml#/components/responses/Bulunamadi'
+isler:
+  get:
+    operationId: calismaIsleriniGetir
+    tags: [asistan]
+    summary: Süren işleri getirir.
+    description: |
+      Ay kapanışı, senaryo ve aktarım gibi uzun işleri durumlarıyla döner.
+      Durumu sunucu verir. Ortak rolü için liste boştur.
+    responses:
+      '200':
+        description: Başarılı yanıt.
+        headers:
+          X-Ornek-Veri:
+            $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+        content:
+          application/json:
+            schema:
+              $ref: '../schemas/asistan.yaml#/CalismaIsiListesi'
+      '401':
+        $ref: '../openapi.yaml#/components/responses/Yetkisiz'

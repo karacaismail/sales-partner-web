@@ -1,8 +1,10 @@
 import { yuvaKaydet } from '@/uygulama/yuvalar';
-import { AsistanIpucu } from './AsistanIpucu';
+import { CalismaSeridiYuvasi } from './CalismaSeridiYuvasi';
+import { NiyetCubugu } from './NiyetCubugu';
 
 /**
  * Asistan özelliğinin kabuk yuvaları.
- * Şimdilik niyet yüzeyinde yalnız bir ipucu durur. Asistan henüz çalışmaz.
+ * Niyet yüzeyi ve süren işler şeridi bütün masaüstü sayfalarında görünür.
  */
-yuvaKaydet('niyet-yuzeyi', AsistanIpucu);
+yuvaKaydet('niyet-yuzeyi', NiyetCubugu);
+yuvaKaydet('calisma-seridi', CalismaSeridiYuvasi);

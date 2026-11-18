@@ -13,5 +13,6 @@ Yeni karar yeni bir dosyaya yazılır. Dosya adı sıra numarasıyla başlar.
 | 0005 | Açık sayfa ve koyu bölüm | [0005-acik-sayfa-koyu-bolum.md](0005-acik-sayfa-koyu-bolum.md) |
 | 0006 | Outfit yazı tipi | [0006-yazi-tipi-outfit.md](0006-yazi-tipi-outfit.md) |
 | 0007 | Oturum: Frappe bugün, Keycloak yarın | [0007-keycloak-ve-frappe-oturumu.md](0007-keycloak-ve-frappe-oturumu.md) |
+| 0008 | Asistan bağlantı noktası ve MCP uyarlayıcısı | [0008-asistan-mcp-uyarlayicisi.md](0008-asistan-mcp-uyarlayicisi.md) |
 
 Bir karar değişirse eski dosya silinmez. Yeni dosya eski kararın yerini aldığını yazar.
