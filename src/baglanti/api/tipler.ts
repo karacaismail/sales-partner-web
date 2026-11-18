@@ -1167,6 +1167,8 @@ export interface components {
     /** @description Ağdaki bir ortağın ayrıntısı. */
     AgOrtakAyrintisi: {
       dugum: components['schemas']['AgDugumu'];
+      /** @description Bakan kişiden bu ortağın doğrudan üstüne kadar olan ortaklar. İlk halka en üsttedir. Ortak bakınca ilk halka kendisidir. Yönetim bakınca ilk halka en üstteki ortaktır. Ortak bakan kişinin kendisiyse ya da en üstteyse liste boştur. */
+      ust_zincir: components['schemas']['AgZincirHalkasi'][];
       /** @description Ortağın aylık hakediş toplamları. Yeni ay öncedir. */
       aylar: components['schemas']['AyToplami'][];
       /** @description Ortağın müşteri adları. Politika gizlerse boştur. */
@@ -1176,6 +1178,15 @@ export interface components {
     AyToplami: {
       ay: components['schemas']['AyKodu'];
       hakedis: components['schemas']['Tutar'];
+    };
+    /** @description Üst ortak zincirindeki tek ortak. Politika adı gizlerse ad "Gizli ortak" gelir. */
+    AgZincirHalkasi: {
+      /** @description Ortağın kodu. */
+      ortak_kodu: string;
+      /** @description Ortağın adı ya da "Gizli ortak". */
+      ad: string;
+      /** @description Bu halka bakan kişinin kendisiyse doğrudur. */
+      kendisi: boolean;
     };
     /** @description Bir müşteri. */
     Musteri: {

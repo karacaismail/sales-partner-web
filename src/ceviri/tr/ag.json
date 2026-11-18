@@ -63,5 +63,29 @@
     "yetkiYok": "Bu kişinin bilgilerini göremezsiniz.",
     "bulunamadi": "Bu kodla bir ortak bulunamadı.",
     "yukleniyor": "Kişinin bilgileri yükleniyor"
+  },
+  "agac": {
+    "enUstte": "Bu kişi en üstte. Kimsenin altında değil.",
+    "sizinAltinizda": "Bu kişi doğrudan sizin altınızda.",
+    "gizliAltinda": "Bu kişi adını göremediğiniz bir ortağın altında.",
+    "altinda": "Bu kişi {{ad}} adlı ortağın altında.",
+    "altSayisi": "Altında {{sayi}} kişi",
+    "derin": "Onların altında {{sayi}} kişi daha var.",
+    "seviyede": "{{seviye}}. seviyede {{sayi}} kişi var.",
+    "goster": "Altındakileri gösterin",
+    "gizle": "Altındakileri gizleyin",
+    "seviyelerBaslik": "Seviyelere göre kişiler",
+    "gizliAd": "Adı gizli ortak",
+    "altListe": "{{ad}} adlı ortağın altındaki kişiler",
+    "cizgiAciklamasi": "Çizgiler kimin kimin altında olduğunu gösterir. Bir kişinin altındakileri görmek için düğmeye dokunun.",
+    "gizliAltListe": "Adı gizli ortağın altındaki kişiler"
+  },
+  "ortakTelefon": {
+    "yolBaslik": "Bu kişiye giden yol",
+    "yolAciklama": "Yol en üstteki kişiden başlar. Her kişi bir öncekinin altındadır.",
+    "buSayfa": "Şu an bu kişiye bakıyorsunuz.",
+    "aylarAciklama": "En yeni ay en üsttedir.",
+    "dahaFazlaAy": "Daha eski ayları gösterin",
+    "gosterilenAy": "{{toplam}} aydan {{gorunen}} tanesini görüyorsunuz."
   }
 }

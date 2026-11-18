@@ -125,6 +125,22 @@ export const agIsleyicileri: HttpHandler[] = [
     }
     const kendisi = seviye === 0;
     const toplamGorunur = kendisi || politika.toplam_gorunur;
+    // Üst zincir: ortağın üstünden yukarı çıkılır. Bakan ortağa ya da en üste gelince durulur.
+    const ustZincir: Sema<'AgZincirHalkasi'>[] = [];
+    if (b.personel || !kendisi) {
+      let ust = ortak.ust_ortak_kodu;
+      while (ust) {
+        const ustKendisi = !b.personel && ust === b.ortakKodu;
+        ustZincir.unshift({
+          ortak_kodu: ust,
+          ad:
+            ustKendisi || politika.ad_gorunur ? (ortakHaritasi.get(ust)?.ad ?? ust) : 'Gizli ortak',
+          kendisi: ustKendisi,
+        });
+        if (ustKendisi) break;
+        ust = ortakHaritasi.get(ust)?.ust_ortak_kodu ?? null;
+      }
+    }
     const musteriGorunur = kendisi || politika.musteri_adi_gorunur;
     return yanit({
       dugum: dugum(kod, seviye, politika, 0),
@@ -134,6 +150,7 @@ export const agIsleyicileri: HttpHandler[] = [
             .sort((x, y) => y.ay.localeCompare(x.ay))
         : [],
       musteriler: musteriGorunur ? musterileri(kod).map((m) => m.ad) : null,
+      ust_zincir: ustZincir,
     } satisfies Sema<'AgOrtakAyrintisi'>);
   }),
 ];

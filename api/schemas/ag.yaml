@@ -80,10 +80,18 @@ Ag:
 AgOrtakAyrintisi:
   type: object
   description: Ağdaki bir ortağın ayrıntısı.
-  required: [dugum, aylar, musteriler]
+  required: [dugum, aylar, musteriler, ust_zincir]
   properties:
     dugum:
       $ref: '../openapi.yaml#/components/schemas/AgDugumu'
+    ust_zincir:
+      type: array
+      description: >-
+        Bakan kişiden bu ortağın doğrudan üstüne kadar olan ortaklar. İlk halka en üsttedir.
+        Ortak bakınca ilk halka kendisidir. Yönetim bakınca ilk halka en üstteki ortaktır.
+        Ortak bakan kişinin kendisiyse ya da en üstteyse liste boştur.
+      items:
+        $ref: '../openapi.yaml#/components/schemas/AgZincirHalkasi'
     aylar:
       type: array
       description: Ortağın aylık hakediş toplamları. Yeni ay öncedir.
@@ -103,3 +111,17 @@ AyToplami:
       $ref: '../openapi.yaml#/components/schemas/AyKodu'
     hakedis:
       $ref: '../openapi.yaml#/components/schemas/Tutar'
+AgZincirHalkasi:
+  type: object
+  description: Üst ortak zincirindeki tek ortak. Politika adı gizlerse ad "Gizli ortak" gelir.
+  required: [ortak_kodu, ad, kendisi]
+  properties:
+    ortak_kodu:
+      type: string
+      description: Ortağın kodu.
+    ad:
+      type: string
+      description: Ortağın adı ya da "Gizli ortak".
+    kendisi:
+      type: boolean
+      description: Bu halka bakan kişinin kendisiyse doğrudur.

@@ -269,6 +269,8 @@ components:
       $ref: ./schemas/ag.yaml#/AgOrtakAyrintisi
     AyToplami:
       $ref: ./schemas/ag.yaml#/AyToplami
+    AgZincirHalkasi:
+      $ref: ./schemas/ag.yaml#/AgZincirHalkasi
     Musteri:
       $ref: ./schemas/musteriler.yaml#/Musteri
     MusteriListesi:

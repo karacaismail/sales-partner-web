@@ -3,10 +3,19 @@ import { ApiHatasi } from '@/baglanti/api';
 import { useOturum, yonetimRoluMu } from '@/baglanti/oturum';
 import { ay, sayi } from '@/uygulama/bicim';
 import { useAgOrtagiSorgusu } from './sorgular';
-import type { TutarliCumle } from './useAgEkrani';
+import { basHarfleri, type TutarliCumle } from './useAgEkrani';
 
 export interface AyCumlesi extends TutarliCumle {
   ay: string;
+}
+
+/** Bakan kişiden bu ortağa giden yoldaki tek halka. */
+export interface ZincirHalkasi {
+  kod: string;
+  /** Bakan kişinin kendisiyse "Siz" yazar. */
+  ad: string;
+  basHarfler: string;
+  kendisi: boolean;
 }
 
 export interface AgOrtagiEkrani {
@@ -30,6 +39,17 @@ export interface AgOrtagiEkrani {
   /** Müşteri sayısı cümlesi ya da gizli bilgi cümlesi. */
   musteriMetni: string | null;
   musteriler: string[];
+  /** Avatarda gösterilen baş harfler. */
+  basHarfler: string;
+  /** Türün kısa adı. Etikette gösterilir. */
+  turAdi: string | null;
+  /** "Siz" ya da "2. seviye" gibi kısa söz. Yönetimde boştur. */
+  seviyeEtiketi: string | null;
+  kendisi: boolean;
+  /** En üstten bu kişinin doğrudan üstüne kadar olan halkalar. Sunucudan gelir. */
+  zincir: ZincirHalkasi[];
+  /** Bu kişinin kimin altında olduğunu söyleyen cümle. */
+  ustMetni: string | null;
 }
 
 export function useAgOrtagiEkrani(ortakKodu: string): AgOrtagiEkrani {
@@ -92,7 +112,32 @@ export function useAgOrtagiEkrani(ortakKodu: string): AgOrtagiEkrani {
     }
   }
 
+  const zincir: ZincirHalkasi[] = (veri?.ust_zincir ?? []).map((h) => ({
+    kod: h.ortak_kodu,
+    ad: h.kendisi ? t('ag:liste.siz') : h.ad,
+    basHarfler: basHarfleri(h.ad),
+    kendisi: h.kendisi,
+  }));
+  const dogrudanUst = veri?.ust_zincir.at(-1) ?? null;
+  let ustMetni: string | null = null;
+  if (dugum && !kendisi) {
+    if (!dogrudanUst) ustMetni = t('ag:agac.enUstte');
+    else if (dogrudanUst.kendisi) ustMetni = t('ag:agac.sizinAltinizda');
+    else ustMetni = t('ag:agac.altinda', { ad: dogrudanUst.ad });
+  }
+
   return {
+    basHarfler: dugum ? basHarfleri(dugum.ad) : '',
+    turAdi: dugum?.tur_adi ?? null,
+    seviyeEtiketi:
+      dugum && !personel
+        ? kendisi
+          ? t('ag:liste.siz')
+          : t('ag:liste.seviye', { seviye: dugum.seviye })
+        : null,
+    kendisi,
+    zincir,
+    ustMetni,
     yukleniyor: sorgu.isPending || oturumYukleniyor,
     hata: sorgu.isError && !yetkiYok && !bulunamadi,
     yetkiYok,
