@@ -9,10 +9,12 @@ type Fark = Sema<'AyKapanisiFarki'>;
 export interface FarkGorunumuOzellikleri {
   farklar: Fark[];
   ayAdi: string;
+  /** Görünüm bir kartın içindeyse "yok" verilir. Kutu içinde kutu olmaz. */
+  yuzey?: 'kart' | 'yok';
 }
 
 /** Ön kapanışta sunucunun bulduğu farklar. Telefonda satır, masaüstünde tablo olur. */
-export function FarkGorunumu({ farklar, ayAdi }: FarkGorunumuOzellikleri) {
+export function FarkGorunumu({ farklar, ayAdi, yuzey = 'kart' }: FarkGorunumuOzellikleri) {
   const { t } = useTranslation();
   const model: VeriModeli<Fark> = {
     sutunlar: [
@@ -59,6 +61,7 @@ export function FarkGorunumu({ farklar, ayAdi }: FarkGorunumuOzellikleri) {
       <VeriGorunumu
         model={model}
         baslik={t('yonetim-ay-kapanisi:farklar.tabloBasligi', { ay: ayAdi })}
+        yuzey={yuzey}
       />
     </>
   );

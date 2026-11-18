@@ -14,6 +14,12 @@ export interface GrafikOzellikleri {
   yukseklik?: number;
   /** Grafiğin altında aynı verinin metin hali, örneğin satır listesi. */
   children?: React.ReactNode;
+  /**
+   * "kart": grafik kendi beyaz kartında durur. Varsayılan budur.
+   * "yok": grafik çerçevesiz durur. Grafik zaten bir kartın içindeyse bunu seçin.
+   * Kutu içinde kutu olmaz.
+   */
+  yuzey?: 'kart' | 'yok';
 }
 
 /** Tasarım tokenlarını CSS değişkenlerinden okur. Böylece grafik renkleri tek kaynaktan gelir. */
@@ -57,7 +63,13 @@ function temaSecenegi(): GrafikSecenegi {
  * Grafik. ECharts motoru yalnız bu parça ekrana gelince indirilir.
  * Grafik görsel yardımdır. Asıl bilgi `ozet` cümlesinde ve `children` metninde durur.
  */
-export function Grafik({ ozet, secenek, yukseklik = 240, children }: GrafikOzellikleri) {
+export function Grafik({
+  ozet,
+  secenek,
+  yukseklik = 240,
+  children,
+  yuzey = 'kart',
+}: GrafikOzellikleri) {
   const kap = useRef<HTMLDivElement>(null);
   const [hazir, setHazir] = useState(false);
 
@@ -84,7 +96,7 @@ export function Grafik({ ozet, secenek, yukseklik = 240, children }: GrafikOzell
   }, [secenek]);
 
   return (
-    <figure className={stiller.kok} data-katalog="grafik">
+    <figure className={stiller.kok} data-katalog="grafik" data-yuzey={yuzey}>
       <figcaption className={stiller.ozet}>{ozet}</figcaption>
       <div
         ref={kap}

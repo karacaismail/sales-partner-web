@@ -8,6 +8,12 @@ export interface SatirListesiOzellikleri<T> {
   model: VeriModeli<T>;
   /** Listenin erişilebilir adı. */
   baslik?: string;
+  /**
+   * "kart": Her satır kendi beyaz yüzeyinde durur. Varsayılan budur.
+   * "yok": Satırlar çerçevesiz durur. Liste zaten bir kartın içindeyse bunu seçin.
+   * Kutu içinde kutu olmaz.
+   */
+  yuzey?: 'kart' | 'yok';
 }
 
 /**
@@ -15,12 +21,12 @@ export interface SatirListesiOzellikleri<T> {
  * Her satır beyaz bir yüzeydir. Üstte satırın adı, altta etiket ve değer çiftleri durur.
  * Tutar büyük yazılır. Durum küçük bir rozet olur. Bağlantılı satırın sağında ok vardır.
  */
-export function SatirListesi<T>({ model, baslik }: SatirListesiOzellikleri<T>) {
+export function SatirListesi<T>({ model, baslik, yuzey = 'kart' }: SatirListesiOzellikleri<T>) {
   const birincil = birincilSutun(model.sutunlar);
   const digerleri = model.sutunlar.filter((s) => s !== birincil);
 
   return (
-    <ul className={stiller.liste} aria-label={baslik}>
+    <ul className={stiller.liste} aria-label={baslik} data-yuzey={yuzey}>
       {model.satirlar.map((satir) => {
         const adres = model.satirBaglantisi?.(satir);
         const icerik = (

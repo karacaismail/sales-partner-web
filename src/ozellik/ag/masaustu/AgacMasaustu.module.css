@@ -40,9 +40,7 @@
 }
 
 .toplu {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--sp-bosluk-b2);
+  align-self: flex-start;
 }
 
 .gruplar,
@@ -87,15 +85,33 @@
   row-gap: var(--sp-bosluk-b2);
   padding: var(--agac-ic);
   margin-inline: calc(-1 * var(--agac-ic));
-  border-radius: var(--sp-yaricap-orta);
   font-size: var(--sp-yazi-govde);
   line-height: var(--sp-satir-govde);
   min-inline-size: 0;
-  transition: background-color var(--sp-sure-kisa-acilis) var(--sp-egri);
 }
 
-.kisi[data-secili] {
-  background: var(--sp-renk-yuzey-ikincil);
+/*
+ * Seçili kişi kutuya alınmaz. Kutu içinde kutu olmaz.
+ * Seçimi avatar gösterir: avatar mürekkep dolgulu olur ve sarı halka alır.
+ * Ad kalın ve koyu olur. Geçiş hareket tokenlarıyla yumuşak girer ve çıkar.
+ */
+.kisi :global(.ant-avatar) {
+  transition:
+    background-color var(--sp-sure-orta-kapanis) var(--sp-egri),
+    color var(--sp-sure-orta-kapanis) var(--sp-egri),
+    box-shadow var(--sp-sure-orta-kapanis) var(--sp-egri),
+    transform var(--sp-sure-orta-kapanis) var(--sp-egri);
+}
+
+.kisi[data-secili] > :global(.ant-avatar) {
+  color: var(--sp-renk-birincil-ustu-metin);
+  background: var(--sp-renk-birincil);
+  box-shadow:
+    0 0 0 3px var(--sp-renk-yuzey),
+    0 0 0 5px var(--sp-renk-vurgu-dolgu),
+    var(--sp-golge-mikro);
+  transform: scale(1.08);
+  transition-duration: var(--sp-sure-orta-acilis);
 }
 
 /* Açık kişinin avatarından aşağı inen çizgi. Alt listenin çizgisiyle birleşir. */
@@ -175,9 +191,9 @@
   border: 0;
 }
 
-.kisi[data-secili] .etiket:not([data-kendisi]),
-.kisi[data-secili] .sayiEtiketi {
-  background: var(--sp-renk-yuzey);
+.ad[aria-current] {
+  font-weight: var(--sp-agirlik-kalin);
+  text-decoration: none;
 }
 
 .etiket[data-kendisi] {
@@ -200,13 +216,82 @@
   --agac-avatar: var(--sp-bosluk-b6);
 }
 
-.acKapa {
-  max-inline-size: 100%;
-  block-size: auto;
+/*
+ * Dal tutamağı: yazı yerine görsel bir düğme.
+ * Döndürülen ok, altındaki kişilerin avatarları ve sayısı birlikte durur.
+ * Ok kapalıyken sağa, açıkken aşağı bakar. Dönüş hareket tokenlarıyla olur.
+ */
+.dalTutamagi {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-bosluk-b3);
   min-block-size: var(--sp-dokunma-alani);
-  font-size: var(--sp-yazi-govde);
-  white-space: normal;
-  text-align: start;
+  padding: var(--sp-bosluk-b1) var(--sp-bosluk-b4) var(--sp-bosluk-b1) var(--sp-bosluk-b2);
+  border: 0;
+  border-radius: var(--sp-yaricap-tam);
+  background: var(--sp-renk-yuzey-ikincil);
+  color: var(--sp-renk-metin);
+  font: inherit;
+  font-size: var(--sp-yazi-taban);
+  font-weight: var(--sp-agirlik-kalin);
+  cursor: pointer;
+  box-shadow: var(--sp-golge-mikro);
+  transition:
+    background-color var(--sp-sure-kisa-kapanis) var(--sp-egri),
+    box-shadow var(--sp-sure-kisa-kapanis) var(--sp-egri);
+}
+
+.dalTutamagi:hover {
+  background: var(--sp-renk-zemin);
+  box-shadow: var(--sp-golge-yuzey);
+  transition-duration: var(--sp-sure-kisa-acilis);
+}
+
+.dalTutamagi[aria-expanded='true'] {
+  color: var(--sp-renk-birincil-ustu-metin);
+  background: var(--sp-renk-birincil);
+}
+
+.ok {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sp-bosluk-b6);
+  block-size: var(--sp-bosluk-b6);
+  border-radius: var(--sp-yaricap-tam);
+  background: var(--sp-renk-yuzey);
+  color: var(--sp-renk-metin);
+  box-shadow: var(--sp-golge-mikro);
+  transition: transform var(--sp-sure-orta-kapanis) var(--sp-egri);
+}
+
+.dalTutamagi[aria-expanded='true'] .ok {
+  transform: rotate(90deg);
+  transition-duration: var(--sp-sure-orta-acilis);
+}
+
+.tutamakSayisi {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-bosluk-b1);
+  white-space: nowrap;
+}
+
+/* Alt liste açılıp kapanırken yüksekliği yumuşakça değişir. Saydamlık değişmez. */
+.altKap {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--sp-sure-uzun-kapanis) var(--sp-egri);
+}
+
+.altKap[data-acik] {
+  grid-template-rows: 1fr;
+  transition-duration: var(--sp-sure-uzun-acilis);
+}
+
+.altKap > * {
+  min-block-size: 0;
+  overflow: hidden;
 }
 
 /* Alt liste üst kişinin avatar ortasından başlar. Çizgi bu kenardadır. */

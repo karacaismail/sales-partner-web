@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
-import { Card, Collapse, Statistic, Tabs, Tag } from 'antd';
+import { Card, Collapse, Statistic, Tag } from 'antd';
+import { Sekmeler } from '@/katalog/Sekmeler';
 import { useId, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
@@ -398,7 +399,7 @@ function Dagilim({ vm, gorunum }: { vm: KarlilikSayfasiModeli; gorunum: Karlilik
   return (
     <Bolum baslik={t('yonetim-karlilik:telefon.dagilim.baslik')}>
       <p className={stiller.metin}>{t('yonetim-karlilik:telefon.dagilim.aciklama')}</p>
-      <Tabs
+      <Sekmeler
         activeKey={sekme}
         onChange={(anahtar) => setSekme(anahtar === 'ortaklar' ? 'ortaklar' : 'turler')}
         items={[

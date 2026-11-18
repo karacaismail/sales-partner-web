@@ -170,6 +170,24 @@ export default tseslint.config(
     },
   },
   /*
+   * Sekme ve seçim grupları yalnız katalogdaki ana parçalardan gelir: SekmeGrubu ve Sekmeler.
+   * Böylece bütün sekmeler tek tasarımdan kalıtır. antd Segmented ve Tabs doğrudan kullanılmaz.
+   */
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/katalog/SekmeGrubu/**', 'src/katalog/Sekmeler/**'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "ImportDeclaration[source.value='antd'] > ImportSpecifier[imported.name=/^(Segmented|Tabs)$/]",
+          message: 'Sekme için katalogdaki SekmeGrubu ya da Sekmeler parçasını kullanın.',
+        },
+      ],
+    },
+  },
+  /*
    * Telefon kodu ile masaüstü kodu ayrı parçalardır.
    * Telefon kodu: `src/ozellik/<ad>/telefon.tsx` ve `src/ozellik/<ad>/telefon/`.
    * Masaüstü kodu: `src/ozellik/<ad>/masaustu.tsx` ve `src/ozellik/<ad>/masaustu/`.

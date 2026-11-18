@@ -7,7 +7,8 @@ import {
   useRouter,
   useSearch,
 } from '@tanstack/react-router';
-import { Card, Descriptions, Statistic, Tabs, Tag, Timeline } from 'antd';
+import { Card, Descriptions, Statistic, Tag, Timeline } from 'antd';
+import { Sekmeler } from '@/katalog/Sekmeler';
 import { lazy, Suspense, useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
@@ -390,7 +391,7 @@ function Icerik({
     <>
       <BaslikKarti ayrinti={ayrinti} />
       <Sayilar ayrinti={ayrinti} />
-      <Tabs
+      <Sekmeler
         className={stiller.sekmeler}
         activeKey={adres.sekme}
         onChange={(anahtar) => adresiDegistir({ ...adres, sekme: sekmeOku(anahtar) })}

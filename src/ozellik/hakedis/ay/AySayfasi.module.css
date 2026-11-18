@@ -187,13 +187,42 @@
   color: var(--sp-renk-metin-ikincil);
 }
 
-/* Ortak kartının içinde satırlar kâğıt tonunda durur. Beyaz kart üstünde ayrılırlar. */
-.ortak .satirlar {
-  background: var(--sp-renk-zemin);
+/*
+ * Ortak kartının içinde satırlar ayrı yüzey almaz. Kutu içinde kutu olmaz.
+ * Satırlar yalnız ince ayırıcı çizgiyle ayrılır.
+ */
+.ortak .satirlar,
+.tekilGruplar .satirlar {
+  border-radius: 0;
+  background: none;
 }
 
+.ortak .satir,
+.tekilGruplar .satir {
+  padding-inline: 0;
+}
+
+/*
+ * Ortak kartında müşteri grupları ince ayırıcı çizgiyle ayrılır.
+ * Gruplar arası boşluk, satırlar arası boşluktan büyüktür.
+ * Böylece satırlar kendi müşteri başlığının altında toplanır.
+ */
 .ortak .gruplar {
-  gap: var(--sp-bosluk-b4);
+  gap: var(--sp-bosluk-b5);
+}
+
+.ortak .grup {
+  gap: var(--sp-bosluk-b1);
+}
+
+.ortak .grup:not(:last-child) {
+  padding-block-end: var(--sp-bosluk-b5);
+  box-shadow: 0 1px 0 var(--sp-renk-ayirici);
+}
+
+/* Müşteri başlığı satırlardan daha güçlü görünür. */
+.ortak .grupBasligi {
+  font-size: var(--sp-yazi-baslik3);
 }
 
 /* Tek ortağa bakan kişide her müşteri kendi kartındadır. */
@@ -212,10 +241,6 @@
   border-radius: var(--sp-yaricap-buyuk);
   background: var(--sp-renk-yuzey);
   box-shadow: var(--sp-golge-yuzey);
-}
-
-.tekilGruplar .satirlar {
-  background: var(--sp-renk-zemin);
 }
 
 .ortakBasligi {
@@ -275,6 +300,21 @@
   border-radius: var(--sp-yaricap-orta);
   background: var(--sp-renk-yuzey);
   color: var(--sp-renk-metin);
+}
+
+/*
+ * Düzeltme satırları uyarı bölümünün içindedir. Bu yüzden ayrı yüzey almazlar.
+ * Kutu içinde kutu olmaz. Satırlar ince ayırıcı çizgiyle ayrılır.
+ */
+.duzeltmeSatiri {
+  padding-inline: 0;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+}
+
+.duzeltmeSatiri + .duzeltmeSatiri {
+  border-block-start: 1px solid var(--sp-renk-ayirici);
 }
 
 .satirBilgi {

@@ -174,14 +174,6 @@
   inline-size: 100%;
 }
 
-.secici :global(.ant-segmented-item-label) {
-  min-block-size: var(--sp-dokunma-alani);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: var(--sp-yazi-govde);
-}
-
 /* Açılır bölümün başlığı en az 44 piksel yüksektir. */
 .acilir :global(.ant-collapse-header) {
   min-block-size: var(--sp-dokunma-alani);

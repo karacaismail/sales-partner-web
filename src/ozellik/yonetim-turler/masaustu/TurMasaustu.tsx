@@ -82,7 +82,7 @@ function Icerik({ vm, tur }: { vm: TurSayfasiGorunumu; tur: string }) {
                 ? t('yonetim-turler:tur.taslagiAcin')
                 : t('yonetim-turler:tur.yeniTaslakAcin')}
             </AnaDugme>
-            {vm.islemHatasi ? <UyariKutusu>{vm.islemHatasi}</UyariKutusu> : null}
+            {vm.islemHatasi ? <UyariKutusu yuzey="yok">{vm.islemHatasi}</UyariKutusu> : null}
           </div>
         ) : null}
 

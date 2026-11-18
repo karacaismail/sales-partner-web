@@ -11,6 +11,14 @@
   box-shadow: var(--sp-golge-yuzey);
 }
 
+/* Kartın içindeki grafik çerçevesizdir. Kutu içinde kutu olmaz. */
+.kok[data-yuzey='yok'] {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
 .ozet {
   margin: 0;
   font-size: var(--sp-yazi-govde);

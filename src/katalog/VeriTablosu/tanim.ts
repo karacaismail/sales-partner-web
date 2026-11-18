@@ -7,6 +7,7 @@ export const tanim: KatalogTanimi = {
   ozellikler: {
     model: 'VeriGorunumu ile aynı veri modeli.',
     baslik: 'Kaydırma bölgesinin adı.',
+    yuzey: '"kart" ya da "yok". Tablo bir kartın içindeyse "yok" seçilir. Kutu içinde kutu olmaz.',
   },
   telefon: 'Telefonda kullanılmaz. Telefonda SatirListesi kullanılır.',
   masaustu:

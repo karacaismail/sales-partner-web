@@ -104,7 +104,7 @@ export function KapanisSutunu({ vm, kapanis }: { vm: KapanisGorunumu; kapanis: A
           {vm.sonIslem ? basariSozu(t, vm.sonIslem) : null}
         </p>
         {vm.islemHatasi ? (
-          <UyariKutusu>
+          <UyariKutusu yuzey="yok">
             {vm.islemHatasi.mesaj ?? t('yonetim-ay-kapanisi:eylem.genelHata')}
           </UyariKutusu>
         ) : null}
@@ -126,9 +126,11 @@ export function KapanisSutunu({ vm, kapanis }: { vm: KapanisGorunumu; kapanis: A
             kapandi={pencereKapandi}
           />
         ) : null}
-        {eylem && !eylem.yapabilir ? <BilgiKutusu>{izinSozu(t, eylem.islem)}</BilgiKutusu> : null}
+        {eylem && !eylem.yapabilir ? (
+          <BilgiKutusu yuzey="yok">{izinSozu(t, eylem.islem)}</BilgiKutusu>
+        ) : null}
         {!eylem && kapanis.engeller.length > 0 ? (
-          <BilgiKutusu>{t('yonetim-ay-kapanisi:eylem.beklemede')}</BilgiKutusu>
+          <BilgiKutusu yuzey="yok">{t('yonetim-ay-kapanisi:eylem.beklemede')}</BilgiKutusu>
         ) : null}
         {vm.odemeBaglantisi ? (
           <>
@@ -176,13 +178,13 @@ export function FarkBolumu({ vm, kapanis }: { vm: KapanisGorunumu; kapanis: AyKa
         {t('yonetim-ay-kapanisi:farklar.baslik')}
       </h2>
       {vm.farkGorunumu === 'oncesi' ? (
-        <BilgiKutusu>{t('yonetim-ay-kapanisi:farklar.oncesi')}</BilgiKutusu>
+        <BilgiKutusu yuzey="yok">{t('yonetim-ay-kapanisi:farklar.oncesi')}</BilgiKutusu>
       ) : null}
       {vm.farkGorunumu === 'yok' ? (
         <p className={stiller.cumle}>{t('yonetim-ay-kapanisi:farklar.yok')}</p>
       ) : null}
       {vm.farkGorunumu === 'liste' ? (
-        <FarkGorunumu farklar={kapanis.farklar} ayAdi={ayAdi} />
+        <FarkGorunumu farklar={kapanis.farklar} ayAdi={ayAdi} yuzey="yok" />
       ) : null}
     </section>
   );

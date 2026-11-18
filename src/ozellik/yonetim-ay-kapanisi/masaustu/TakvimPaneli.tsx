@@ -1,5 +1,6 @@
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
-import { Calendar, Empty, Segmented, Skeleton } from 'antd';
+import { Calendar, Empty, Skeleton } from 'antd';
+import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import dayjs, { type Dayjs } from 'dayjs';
 import 'dayjs/locale/tr';
 import { useCallback, useEffect, useId, useMemo, useRef } from 'react';
@@ -190,7 +191,7 @@ export function TakvimPaneli({ ay }: { ay: string }) {
         </div>
         <div className={stiller.suzgecSatiri}>
           <div className={stiller.suzgecKabi}>
-            <Segmented<TakvimSuzgeci>
+            <SekmeGrubu<TakvimSuzgeci>
               className={stiller.suzgec}
               aria-label={t('yonetim-ay-kapanisi:takvim.suzgecAdi')}
               value={vm.suzgec}

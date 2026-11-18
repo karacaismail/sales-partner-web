@@ -150,29 +150,6 @@
   scrollbar-width: none;
 }
 
-.suzgec:global(.ant-segmented) {
-  padding: var(--sp-bosluk-b1);
-  border-radius: var(--sp-yaricap-orta);
-  background: var(--sp-renk-yuzey-ikincil);
-  font-family: var(--sp-yazi-aile);
-}
-
-.suzgec :global(.ant-segmented-item-label) {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-bosluk-b1);
-  min-block-size: var(--sp-dokunma-alani);
-  padding-inline: var(--sp-bosluk-b2);
-  font-size: var(--sp-yazi-taban);
-  line-height: var(--sp-satir-govde);
-  color: var(--sp-renk-metin);
-}
-
-.suzgec :global(.ant-segmented-item-selected .ant-segmented-item-label) {
-  font-weight: var(--sp-agirlik-kalin);
-  color: var(--sp-renk-baslik);
-}
-
 /* Olay kümesinin rengi. Renk tek başına anlam taşımaz. Yanında her zaman ad yazar. */
 [data-kume='odeme'] {
   --kume-ikon: var(--sp-durum-basari-ikon);

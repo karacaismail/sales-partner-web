@@ -1,6 +1,7 @@
 import { CalendarOutlined, WarningOutlined } from '@ant-design/icons';
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { Badge, Segmented, Tag } from 'antd';
+import { Badge, Tag } from 'antd';
+import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
@@ -131,7 +132,7 @@ export function KararlarMasaustu({ adresKimligi }: { adresKimligi: string }) {
       {baslik}
 
       <div className={stiller.cubuk}>
-        <Segmented<KararSekmesi>
+        <SekmeGrubu<KararSekmesi>
           options={secenekler}
           value={sekme}
           onChange={(yeni) => adresiYaz(yeni)}

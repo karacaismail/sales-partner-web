@@ -55,10 +55,11 @@ export function HuniBolumu({ h, yukleniyorMetni }: { h: HuniGorunumu; yukleniyor
         {adimlar}
       </Grafik>
     ) : (
-      <div className={stiller.yuzey}>
+      // Bilgi kutusu kartın dışında durur. Kutu içinde kutu olmaz.
+      <>
         <BilgiKutusu>{h.ozet}</BilgiKutusu>
-        {adimlar}
-      </div>
+        <div className={stiller.yuzey}>{adimlar}</div>
+      </>
     );
   }
 

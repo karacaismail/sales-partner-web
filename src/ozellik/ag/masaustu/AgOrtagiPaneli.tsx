@@ -33,13 +33,14 @@ function Yol({ ekran }: { ekran: AgOrtagiEkrani }) {
           <li key={halka.kod} className={stiller.halka}>
             <KisiAvatari basHarfler={halka.basHarfler} adGizli={false} kendisi={halka.kendisi} />
             {halka.kendisi ? (
-              <Link to="/ag" className={stiller.halkaBaglantisi}>
+              <Link to="/ag" resetScroll={false} className={stiller.halkaBaglantisi}>
                 {halka.ad}
               </Link>
             ) : (
               <Link
                 to="/ag/$ortakKodu"
                 params={{ ortakKodu: halka.kod }}
+                resetScroll={false}
                 className={stiller.halkaBaglantisi}
               >
                 {halka.ad}

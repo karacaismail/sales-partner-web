@@ -9,13 +9,19 @@ export interface BilgiKutusuOzellikleri {
   children: ReactNode;
   /** İsteğe bağlı eylem. Örneğin ikincil bir düğme. Metnin altında durur. */
   eylem?: ReactNode;
+  /**
+   * "kart": kutu kendi renkli zemininde durur. Varsayılan budur.
+   * "yok": kutu zeminsiz durur. İkon, renk ve söz kalır.
+   * Kutu zaten bir kartın içindeyse bunu seçin. Kutu içinde kutu olmaz.
+   */
+  yuzey?: 'kart' | 'yok';
 }
 
 /**
  * Yardımcı bilgiyi gösterir. Uyarı kutusundan ayrı görünür.
  * antd Alert üzerine kurulur. Rol: `note`.
  */
-export function BilgiKutusu({ baslik, children, eylem }: BilgiKutusuOzellikleri) {
+export function BilgiKutusu({ baslik, children, eylem, yuzey = 'kart' }: BilgiKutusuOzellikleri) {
   const { t } = useTranslation();
   return (
     <Alert
@@ -26,6 +32,7 @@ export function BilgiKutusu({ baslik, children, eylem }: BilgiKutusuOzellikleri)
       role="note"
       data-tur="bilgi"
       data-katalog="bilgi-kutusu"
+      data-yuzey={yuzey}
       className={stiller.kok}
       classNames={{
         icon: stiller.ikon,

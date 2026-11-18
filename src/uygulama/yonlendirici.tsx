@@ -90,6 +90,11 @@ export function yonlendiriciOlustur(gecmis?: RouterHistory) {
     defaultErrorComponent: HataSayfasi,
     defaultPendingComponent: YukleniyorDurumu,
     scrollRestoration: true,
+    /*
+     * Kaydırma yeri yola göre saklanır, arama parametrelerine göre değil.
+     * Süzgeç ya da sekme değişince sayfa başa kaymaz. Yeni bir sayfaya geçince başa gider.
+     */
+    getScrollRestorationKey: (konum) => konum.pathname,
   });
 }
 

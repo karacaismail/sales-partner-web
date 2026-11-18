@@ -124,14 +124,16 @@
   line-height: var(--sp-satir-govde);
 }
 
-/* Tutar ve son gün ayrı yüzey tonunda durur. */
+/*
+ * Tutar ve son gün kartın içindedir. Ayrı yüzey almazlar. Kutu içinde kutu olmaz.
+ * Üstteki ince çizgi her satırı bir öncekinden ayırır.
+ */
 .ayrinti {
   display: flex;
   align-items: flex-start;
   gap: var(--sp-bosluk-b2);
-  padding: var(--sp-bosluk-b3);
-  border-radius: var(--sp-yaricap-orta);
-  background: var(--sp-renk-yuzey-ikincil);
+  padding-block-start: var(--sp-bosluk-b3);
+  box-shadow: inset 0 1px 0 var(--sp-renk-ayirici);
   min-inline-size: 0;
 }
 
@@ -156,14 +158,16 @@
   font-weight: var(--sp-agirlik-orta);
 }
 
-/* Geciken kartın son gün alanı. Uyarı tonu, uyarı simgesi ve "Gecikti" sözü birlikte görünür. */
+/*
+ * Geciken kartın son gün alanı. Uyarı simgesi, uyarı rengi ve "Gecikti" sözü birlikte görünür.
+ * Alan kartın içindedir. Ayrı yüzey almaz. Kutu içinde kutu olmaz.
+ */
 .gecikme {
   display: flex;
   align-items: flex-start;
   gap: var(--sp-bosluk-b3);
-  padding: var(--sp-bosluk-b3) var(--sp-bosluk-b4);
-  border-radius: var(--sp-yaricap-orta);
-  background: var(--sp-durum-uyari-zemin);
+  padding-block-start: var(--sp-bosluk-b3);
+  box-shadow: inset 0 1px 0 var(--sp-renk-ayirici);
   color: var(--sp-durum-uyari-metin);
   min-inline-size: 0;
 }

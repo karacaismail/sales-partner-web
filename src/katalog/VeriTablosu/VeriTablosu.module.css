@@ -14,6 +14,13 @@
   box-shadow: var(--sp-golge-yuzey);
 }
 
+/* Kartın içindeki tablo çerçevesizdir. Kutu içinde kutu olmaz. */
+.bolge[data-yuzey='yok'] {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
 .tablo {
   inline-size: 100%;
   font-size: var(--sp-yazi-govde);

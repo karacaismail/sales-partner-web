@@ -8,6 +8,7 @@ import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import type { AgEkrani } from '../useAgEkrani';
 import { AgacMasaustu } from './AgacMasaustu';
+import { PanelGecisi } from './PanelGecisi';
 import { seciliYolu, useAgacAcikligiMasaustu } from './useAgacAcikligiMasaustu';
 import stiller from './AgMasaustu.module.css';
 
@@ -22,7 +23,7 @@ interface AgMasaustuOzellikleri {
 /**
  * Masaüstünde ağ ekranının gövdesi. Yalnız çizer.
  * Üstte özet, solda ağaç, sağda seçili kişinin paneli durur.
- * Bir kişi seçiliyse özet gizlenir. Böylece panel ilk ekranda görünür.
+ * Özet her zaman görünür. Panel yapışıktır, bu yüzden seçim yapınca ekranda kalır.
  */
 export function AgMasaustu({ ekran, seciliKod, panel }: AgMasaustuOzellikleri) {
   const { t } = useTranslation();
@@ -46,7 +47,8 @@ export function AgMasaustu({ ekran, seciliKod, panel }: AgMasaustuOzellikleri) {
 
   return (
     <div className={stiller.kap}>
-      {seciliKod ? null : (
+      {/* Özet her zaman görünür. Seçim değişince düzen kaymaz. */}
+      {
         <div className={stiller.ozet}>
           {ekran.cevap ? (
             <CevapBolumu>
@@ -65,7 +67,7 @@ export function AgMasaustu({ ekran, seciliKod, panel }: AgMasaustuOzellikleri) {
             <BilgiKutusu baslik={t('ag:politika.baslik')}>{ekran.politikaAciklamasi}</BilgiKutusu>
           ) : null}
         </div>
-      )}
+      }
       <div className={stiller.duzen} data-secim={seciliKod ? 'var' : undefined}>
         <div className={stiller.ana}>
           <AgacMasaustu
@@ -86,7 +88,7 @@ export function AgMasaustu({ ekran, seciliKod, panel }: AgMasaustuOzellikleri) {
           ) : null}
         </div>
         <aside className={stiller.yan} aria-label={t('ag:agMasaustu.panelBaslik')}>
-          {panel}
+          <PanelGecisi anahtar={seciliKod ?? 'bos'}>{panel}</PanelGecisi>
         </aside>
       </div>
     </div>

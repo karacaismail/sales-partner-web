@@ -17,6 +17,12 @@ export interface IzAdimlariOzellikleri {
   adimlar: IzAdimi[];
   baslik?: string;
   seviye?: 2 | 3;
+  /**
+   * "kart": sonuç adımı vurgulu bir kartta durur. Varsayılan budur.
+   * "yok": sonuç adımı kartsız durur. Parça zaten bir kartın içindeyse bunu seçin.
+   * Kutu içinde kutu olmaz.
+   */
+  yuzey?: 'kart' | 'yok';
 }
 
 /**
@@ -52,7 +58,7 @@ function tutarlariVurgula(cumle: string): ReactNode[] {
  * Tutarlar ve oranlar kalın yazılır. Son adım sonucu taşır.
  * Birden çok adım varsa son adım vurgulu bir kartta "Sonuç" etiketiyle durur.
  */
-export function IzAdimlari({ adimlar, baslik, seviye = 2 }: IzAdimlariOzellikleri) {
+export function IzAdimlari({ adimlar, baslik, seviye = 2, yuzey = 'kart' }: IzAdimlariOzellikleri) {
   const { t } = useTranslation();
   const Baslik = seviye === 3 ? 'h3' : 'h2';
   const sonSira = adimlar.length - 1;
@@ -77,7 +83,7 @@ export function IzAdimlari({ adimlar, baslik, seviye = 2 }: IzAdimlariOzellikler
   });
 
   return (
-    <section className={stiller.bolum}>
+    <section className={stiller.bolum} data-yuzey={yuzey}>
       <Baslik className={stiller.baslik}>{baslik ?? t('liste:iz.baslik')}</Baslik>
       <ConfigProvider theme={ZAMAN_CIZGISI_TEMASI}>
         <Timeline

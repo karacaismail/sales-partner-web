@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
-import { Card, Segmented } from 'antd';
+import { Card } from 'antd';
+import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { RightOutlined } from '@ant-design/icons';
 import { useId, useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -192,8 +193,7 @@ function AyTablosu({ g }: { g: AylarGorunumu }) {
           {g.listeBasligi}
         </h2>
         {g.yilSecenekleri.length > 1 ? (
-          <Segmented
-            size="large"
+          <SekmeGrubu
             aria-label={g.yilEtiketi}
             options={g.yilSecenekleri}
             value={g.yil === null ? undefined : String(g.yil)}

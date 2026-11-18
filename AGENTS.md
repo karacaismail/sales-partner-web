@@ -81,6 +81,17 @@ glance, and the owner must grasp the first viewport in 5 seconds.
 - **No coloured accent stripe on the edge of a rounded box.** If a straight accent line is used,
   the corners it touches must be square.
 - Do not wrap everything in cards/borders; separate with spacing and surface hierarchy.
+- **No box inside a box** (owner decision, 19 November 2026). A tinted, bordered or rounded+shadowed
+  surface (card, tile, chart card) never sits inside another such surface. Inside a card, separate
+  content with spacing, headings, hairlines and typography. The catalog `Grafik` takes
+  `yuzey="yok"` when it is inside a card.
+- **Concentric radii** (owner decision, 19 November 2026, Apple style). Nested rounded elements
+  share a centre: inner radius = outer radius − the padding between them, minimum
+  `--sp-yaricap-kucuk`. A container holding circles or pills is a pill itself (radius = inner
+  radius + padding). Use `--sp-yaricap-ic` with `--dis-yaricap` and `--dis-dolgu`.
+- **Motion carries the user between states** (owner decision, 19 November 2026). Selecting an item
+  must not feel like a new page: keep scroll position and layout stable, and move the changed part
+  in and out with the token easeInOut curve (slide or clip, not fade). Honour reduced motion.
 - Each content type has its own distinct look: warning ≠ info (different icon, colour and the
   word "Uyarı"/"Bilgi"). Ordered tasks are numbered lists. Phone uses row lists, desktop uses
   tables (contained horizontal scroll, never page overflow, no mid-word breaks in headers/ids).

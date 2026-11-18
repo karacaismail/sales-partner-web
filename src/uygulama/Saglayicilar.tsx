@@ -1,4 +1,10 @@
-import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import {
+  MutationCache,
+  QueryCache,
+  QueryClient,
+  QueryClientProvider,
+  keepPreviousData,
+} from '@tanstack/react-query';
 import { RouterProvider } from '@tanstack/react-router';
 import { useState } from 'react';
 import { I18nextProvider } from 'react-i18next';
@@ -39,6 +45,11 @@ export function sorguIstemcisiOlustur(): QueryClient {
       queries: {
         retry: 1,
         refetchOnWindowFocus: !import.meta.env.DEV,
+        /*
+         * Süzgeç ya da seçim değişince yeni veri gelene kadar eski veri ekranda kalır.
+         * Böylece ekran "Yükleniyor" durumuna düşmez ve sayfa yeniden yüklenmiş gibi görünmez.
+         */
+        placeholderData: keepPreviousData,
       },
     },
   });

@@ -1,5 +1,6 @@
 import { useNavigate, useSearch } from '@tanstack/react-router';
-import { Badge, Segmented } from 'antd';
+import { Badge } from 'antd';
+import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
@@ -131,8 +132,8 @@ export function KararlarTelefon({ adresKimligi }: { adresKimligi: string }) {
       {baslik}
 
       <div className={stiller.suzgec}>
-        <Segmented<KararSekmesi>
-          block
+        <SekmeGrubu<KararSekmesi>
+          blok
           options={secenekler}
           value={sekme}
           onChange={sekmeSec}

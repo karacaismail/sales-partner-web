@@ -71,6 +71,19 @@
   box-shadow: var(--sp-golge-yuzey);
 }
 
+/* Kartın içindeki parçada sonuç adımı kartsız durur. Kutu içinde kutu olmaz. */
+.bolum[data-yuzey='yok'] .sonucKarti {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  color: var(--sp-renk-metin);
+  box-shadow: none;
+}
+
+.bolum[data-yuzey='yok'] .sonucEtiketi {
+  color: var(--sp-renk-baslik);
+}
+
 .sonucEtiketi {
   margin: 0;
   font-size: var(--sp-yazi-taban);

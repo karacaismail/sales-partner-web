@@ -98,17 +98,8 @@
   background: var(--sp-renk-yuzey-ikincil);
 }
 
-.secenekler :global(.ant-segmented-item-label) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-block-size: var(--sp-dokunma-alani);
-  font-size: var(--sp-yazi-govde);
-}
-
 @media (pointer: coarse) {
-  .aramaKutusu,
-  .secenekler :global(.ant-segmented-item-label) {
+  .aramaKutusu {
     min-block-size: 48px;
   }
 }
@@ -292,25 +283,6 @@
 }
 
 /* Sekmeler. Dört sekme 320 pikselde sığar. Yazı 14 pikselin altına inmez. */
-.sekmeler :global(.ant-tabs-nav) {
-  margin-block-end: var(--sp-bosluk-b4);
-}
-
-.sekmeler :global(.ant-tabs-tab) {
-  min-block-size: var(--sp-dokunma-alani);
-  padding-inline: var(--sp-bosluk-b2);
-  font-size: var(--sp-yazi-taban);
-}
-
-.sekmeler :global(.ant-tabs-tab + .ant-tabs-tab) {
-  margin-inline-start: var(--sp-bosluk-b1);
-}
-
-@media (pointer: coarse) {
-  .sekmeler :global(.ant-tabs-tab) {
-    min-block-size: 48px;
-  }
-}
 
 .bilgiler :global(.ant-descriptions-item-label),
 .bilgiler :global(.ant-descriptions-item-content) {

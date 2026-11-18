@@ -75,8 +75,8 @@ function YayinaHazirlik({ vm, onYayinla }: { vm: KuralSurumuGorunumu; onYayinla:
     <section className={stiller.kart} aria-label={t('yonetim-turler:surum.hazirlikBaslik')}>
       <NumaraliAdimlar baslik={t('yonetim-turler:surum.hazirlikBaslik')} adimlar={vm.hazirlik} />
       <p className={stiller.ikincilMetin}>{t('yonetim-turler:surum.senaryoAciklama')}</p>
-      {vm.yayinEngeli ? <UyariKutusu>{vm.yayinEngeli}</UyariKutusu> : null}
-      {vm.yayinHatasi ? <UyariKutusu>{vm.yayinHatasi}</UyariKutusu> : null}
+      {vm.yayinEngeli ? <UyariKutusu yuzey="yok">{vm.yayinEngeli}</UyariKutusu> : null}
+      {vm.yayinHatasi ? <UyariKutusu yuzey="yok">{vm.yayinHatasi}</UyariKutusu> : null}
       <div className={stiller.eylem}>
         {vm.anaEylem === 'senaryo' ? (
           <AnaDugme block loading={vm.yayinIslemde} onClick={() => void vm.senaryoyuCalistir()}>
@@ -189,7 +189,7 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
               <AnaDugme block loading={vm.yayinIslemde} onClick={() => void vm.yeniTaslakAc()}>
                 {t('yonetim-turler:surum.yeniTaslakAcin')}
               </AnaDugme>
-              {vm.yayinHatasi ? <UyariKutusu>{vm.yayinHatasi}</UyariKutusu> : null}
+              {vm.yayinHatasi ? <UyariKutusu yuzey="yok">{vm.yayinHatasi}</UyariKutusu> : null}
             </div>
           ) : null}
 
@@ -232,7 +232,7 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
               {bloklarBasligi}
             </h2>
             <p className={stiller.ikincilMetin}>{t('yonetim-turler:blok.bloklarAciklama')}</p>
-            {vm.blokHatasi ? <UyariKutusu>{vm.blokHatasi}</UyariKutusu> : null}
+            {vm.blokHatasi ? <UyariKutusu yuzey="yok">{vm.blokHatasi}</UyariKutusu> : null}
             {vm.bloklar.length === 0 ? (
               <p className={stiller.metin}>{t('yonetim-turler:blok.blokYok')}</p>
             ) : (

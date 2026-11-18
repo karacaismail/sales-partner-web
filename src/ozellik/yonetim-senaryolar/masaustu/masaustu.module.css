@@ -97,10 +97,9 @@
   gap: var(--sp-bosluk-b4);
 }
 
+/* Sayılar kartın içindedir. Ayrı yüzey almazlar. Kutu içinde kutu olmaz. */
 .sayi {
-  padding: var(--sp-bosluk-b4);
-  border-radius: var(--sp-yaricap-orta);
-  background: var(--sp-renk-yuzey-ikincil);
+  min-inline-size: 0;
 }
 
 .sayi :global(.ant-statistic-title) {
@@ -137,17 +136,13 @@
   box-shadow: var(--sp-golge-yuzey);
 }
 
+/* Sütun başı kartın içindedir. Ayrı yüzey almaz. Altındaki ince çizgi onu hücrelerden ayırır. */
 .sutunBasi {
   display: flex;
   flex-direction: column;
   gap: var(--sp-bosluk-b2);
   padding: var(--sp-bosluk-b4);
-  border-radius: var(--sp-yaricap-orta);
-  background: var(--sp-renk-yuzey-ikincil);
-}
-
-.sutunBasi[data-taraf='taslak'] {
-  background: var(--sp-durum-bilgi-zemin);
+  box-shadow: var(--sp-golge-cizgi);
 }
 
 .hucre {
@@ -253,9 +248,4 @@
   border-radius: var(--sp-yaricap-buyuk);
   background: var(--sp-renk-yuzey);
   box-shadow: var(--sp-golge-yuzey);
-}
-
-.sekmeler :global(.ant-tabs-tab) {
-  min-block-size: var(--sp-dokunma-alani);
-  font-size: var(--sp-yazi-govde);
 }

@@ -108,7 +108,7 @@ function CekmeceIcerigi({
           tabIndex={-1}
           className={stiller.hataKutusu}
         >
-          <UyariKutusu>{hata.metin}</UyariKutusu>
+          <UyariKutusu yuzey="yok">{hata.metin}</UyariKutusu>
         </div>
       ) : null}
     </div>

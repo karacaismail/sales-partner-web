@@ -64,7 +64,7 @@ export function OnayCekmecesi({
     >
       {children}
       {hata !== null ? (
-        <UyariKutusu>{hata || t('yonetim-odemeler:telefon.sonuc.hata')}</UyariKutusu>
+        <UyariKutusu yuzey="yok">{hata || t('yonetim-odemeler:telefon.sonuc.hata')}</UyariKutusu>
       ) : null}
     </Drawer>
   );

@@ -1,6 +1,7 @@
 import { RightOutlined } from '@ant-design/icons';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import { Input, Segmented, Tag } from 'antd';
+import { Input, Tag } from 'antd';
+import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
@@ -78,10 +79,10 @@ function Suzgec({ model }: { model: OrtaklarSayfasiModeli }) {
         <span id={durumKimligi} className={stiller.etiket}>
           {t('yonetim-ortaklar:liste.durumEtiketi')}
         </span>
-        <Segmented<string>
+        <SekmeGrubu<string>
           aria-labelledby={durumKimligi}
           className={stiller.secenekler}
-          block
+          blok
           value={model.suzgec.durum ?? HEPSI}
           onChange={model.durumSec}
           options={[

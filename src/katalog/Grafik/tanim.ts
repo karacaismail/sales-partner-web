@@ -9,6 +9,7 @@ export const tanim: KatalogTanimi = {
     secenek: 'ECharts seçeneği. Renk verilmez, renkler tokenlardan gelir.',
     yukseklik: 'CSS piksel. Varsayılan 240.',
     children: 'Aynı verinin metin hali.',
+    yuzey: '"kart" ya da "yok". Grafik bir kartın içindeyse "yok" seçilir. Kutu içinde kutu olmaz.',
   },
   telefon: 'Tam genişlikte durur. Yükseklik 240 CSS pikseldir. Yazılar en az 14 CSS pikseldir.',
   masaustu: 'Kapsayıcının genişliğini alır.',

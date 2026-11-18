@@ -26,6 +26,12 @@ const TABLO_TEMASI: ThemeConfig = {
 export interface VeriTablosuOzellikleri<T> {
   model: VeriModeli<T>;
   baslik: string;
+  /**
+   * "kart": tablo kendi beyaz bölgesinde durur. Varsayılan budur.
+   * "yok": tablo çerçevesiz durur. Tablo zaten bir kartın içindeyse bunu seçin.
+   * Kutu içinde kutu olmaz.
+   */
+  yuzey?: 'kart' | 'yok';
 }
 
 /**
@@ -33,7 +39,11 @@ export interface VeriTablosuOzellikleri<T> {
  * Bölge beyaz yüzeydir. Köşeleri yuvarlaktır ve yumuşak gölgesi vardır.
  * Sayfa hiçbir zaman yana taşmaz.
  */
-export function VeriTablosu<T extends object>({ model, baslik }: VeriTablosuOzellikleri<T>) {
+export function VeriTablosu<T extends object>({
+  model,
+  baslik,
+  yuzey = 'kart',
+}: VeriTablosuOzellikleri<T>) {
   const { t } = useTranslation();
   const birincil = birincilSutun(model.sutunlar);
 
@@ -63,6 +73,7 @@ export function VeriTablosu<T extends object>({ model, baslik }: VeriTablosuOzel
   return (
     <div
       className={stiller.bolge}
+      data-yuzey={yuzey}
       role="region"
       aria-label={t('liste:veri.tabloBolgesi', { baslik })}
       tabIndex={0}

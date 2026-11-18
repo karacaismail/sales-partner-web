@@ -1,5 +1,6 @@
 import { ArrowDownOutlined, ArrowUpOutlined, MinusOutlined } from '@ant-design/icons';
-import { Statistic, Tabs, Tag } from 'antd';
+import { Statistic, Tag } from 'antd';
+import { Sekmeler } from '@/katalog/Sekmeler';
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -356,6 +357,7 @@ function FarkGrafigi({ satirlar }: { satirlar: TurSatiri[] }) {
         ozet={t('yonetim-senaryolar:telefon.grafik.ozet')}
         secenek={secenek}
         yukseklik={yukseklik}
+        yuzey="yok"
       />
     </section>
   );
@@ -472,7 +474,7 @@ function AyrintiSekmeleri({ g, ayrinti }: { g: Hazir; ayrinti: Ayrinti }) {
           ? t('yonetim-senaryolar:aylar.hepsi')
           : t('yonetim-senaryolar:aylar.sonOnIki')}
       </p>
-      <VeriTablosu model={ayModeli} baslik={t('yonetim-senaryolar:aylar.baslik')} />
+      <VeriTablosu model={ayModeli} baslik={t('yonetim-senaryolar:aylar.baslik')} yuzey="yok" />
       {g.ayDugmesiGorunur ? (
         <div>
           <IkincilDugme
@@ -491,7 +493,7 @@ function AyrintiSekmeleri({ g, ayrinti }: { g: Hazir; ayrinti: Ayrinti }) {
   );
 
   const ortaklar = (
-    <VeriTablosu model={ortakModeli} baslik={t('yonetim-senaryolar:ortaklar.baslik')} />
+    <VeriTablosu model={ortakModeli} baslik={t('yonetim-senaryolar:ortaklar.baslik')} yuzey="yok" />
   );
 
   return (
@@ -499,7 +501,7 @@ function AyrintiSekmeleri({ g, ayrinti }: { g: Hazir; ayrinti: Ayrinti }) {
       <h2 id="senaryo-ayrinti" className={stiller.bolumBasligi}>
         {t('yonetim-senaryolar:telefon.ayrintiBasligi')}
       </h2>
-      <Tabs
+      <Sekmeler
         className={stiller.sekmeler}
         activeKey={ayrinti}
         onChange={(anahtar) =>

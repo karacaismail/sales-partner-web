@@ -9,6 +9,12 @@ export interface UyariKutusuOzellikleri {
   children: ReactNode;
   /** İsteğe bağlı eylem. Örneğin ikincil bir düğme. Metnin altında durur. */
   eylem?: ReactNode;
+  /**
+   * "kart": kutu kendi renkli zemininde durur. Varsayılan budur.
+   * "yok": kutu zeminsiz durur. İkon, renk ve söz kalır.
+   * Kutu zaten bir kartın içindeyse bunu seçin. Kutu içinde kutu olmaz.
+   */
+  yuzey?: 'kart' | 'yok';
 }
 
 /**
@@ -16,7 +22,7 @@ export interface UyariKutusuOzellikleri {
  * antd Alert üzerine kurulur. Rol: `status`.
  * Acil olmayan uyarı ekranı kesmez. Bu yüzden `alert` kullanılmaz.
  */
-export function UyariKutusu({ baslik, children, eylem }: UyariKutusuOzellikleri) {
+export function UyariKutusu({ baslik, children, eylem, yuzey = 'kart' }: UyariKutusuOzellikleri) {
   const { t } = useTranslation();
   return (
     <Alert
@@ -27,6 +33,7 @@ export function UyariKutusu({ baslik, children, eylem }: UyariKutusuOzellikleri)
       role="status"
       data-tur="uyari"
       data-katalog="uyari-kutusu"
+      data-yuzey={yuzey}
       className={stiller.kok}
       classNames={{
         icon: stiller.ikon,

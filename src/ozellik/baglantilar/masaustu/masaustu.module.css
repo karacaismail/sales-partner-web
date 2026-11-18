@@ -308,10 +308,8 @@
   color: var(--sp-renk-metin-ikincil);
 }
 
+/* Paylaşım metni tablonun içindedir. Ayrı yüzey almaz. Kutu içinde kutu olmaz. */
 .paylasimMetni {
-  padding: var(--sp-bosluk-b3) var(--sp-bosluk-b4);
-  border-radius: var(--sp-yaricap-orta);
-  background: var(--sp-renk-yuzey);
   color: var(--sp-renk-metin);
   overflow-wrap: break-word;
   user-select: text;

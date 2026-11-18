@@ -290,7 +290,7 @@ function AylikGrafik({ noktalar }: { noktalar: AylikCizgiNoktasi[] }) {
             {
               key: 'aylar',
               label: t('yonetim-karlilik:masaustu.grafik.rakamlariGorun'),
-              children: <VeriTablosu model={model} baslik={tabloBasligi} />,
+              children: <VeriTablosu model={model} baslik={tabloBasligi} yuzey="yok" />,
             },
           ]}
         />

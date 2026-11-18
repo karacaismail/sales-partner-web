@@ -62,7 +62,7 @@ export function OnayPenceresi({
       <div className={stiller.pencereGovdesi}>
         {children}
         {hata !== null ? (
-          <UyariKutusu>{hata || t('yonetim-odemeler:telefon.sonuc.hata')}</UyariKutusu>
+          <UyariKutusu yuzey="yok">{hata || t('yonetim-odemeler:telefon.sonuc.hata')}</UyariKutusu>
         ) : null}
       </div>
     </Modal>

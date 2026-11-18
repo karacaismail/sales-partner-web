@@ -140,7 +140,10 @@
   font-weight: var(--sp-agirlik-orta);
 }
 
-/* Ay satırları ve müşteriler: satır listesi. Satırlar yüzey tonuyla ayrılır. */
+/*
+ * Ay satırları ve müşteriler: satır listesi. Liste kartın içindedir.
+ * Satırlar ayrı yüzey almaz. Kutu içinde kutu olmaz. Satırlar ince çizgiyle ayrılır.
+ */
 .aylar,
 .musteriler {
   list-style: none;
@@ -148,15 +151,17 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-bosluk-b1);
 }
 
 .ay,
 .musteri {
-  padding: var(--sp-bosluk-b2) var(--sp-bosluk-b3);
-  border-radius: var(--sp-yaricap-orta);
-  background: var(--sp-renk-zemin);
+  padding-block: var(--sp-bosluk-b2);
   overflow-wrap: break-word;
+}
+
+.ay + .ay,
+.musteri + .musteri {
+  box-shadow: inset 0 1px 0 var(--sp-renk-ayirici);
 }
 
 .dahaFazla {

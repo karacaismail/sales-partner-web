@@ -1,6 +1,7 @@
 import { RightOutlined } from '@ant-design/icons';
 import { Link } from '@tanstack/react-router';
-import { Input, Segmented, Tag } from 'antd';
+import { Input, Tag } from 'antd';
+import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
@@ -65,10 +66,10 @@ function Suzgec({ model }: { model: MusteriListesiModeli }) {
         <span id={durumKimligi} className={stiller.etiket}>
           {t('musteriler:secim.etiket')}
         </span>
-        <Segmented<string>
+        <SekmeGrubu<string>
           aria-labelledby={durumKimligi}
           className={stiller.secenekler}
-          block
+          blok
           value={model.secimDegeri}
           onChange={(deger) => model.durumSec(deger as SecimDegeri)}
           options={[

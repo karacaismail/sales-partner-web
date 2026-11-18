@@ -4,11 +4,11 @@ import {
   Descriptions,
   Statistic,
   Table,
-  Tabs,
   Tag,
   Timeline,
   type TableColumnsType,
 } from 'antd';
+import { Sekmeler } from '@/katalog/Sekmeler';
 import { lazy, Suspense, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
@@ -151,6 +151,7 @@ function AylarGrafigi({ aylar, ad }: { aylar: AyToplami[]; ad: string }) {
       ozet={t('yonetim-ortaklar:masaustu.grafikOzeti', { ad, sayi: aylar.length })}
       secenek={secenek}
       yukseklik={320}
+      yuzey="yok"
     />
   );
 }
@@ -391,7 +392,7 @@ export default function OrtakPaneli({
     >
       <BaslikKarti ayrinti={ayrinti} />
       <Sayilar ayrinti={ayrinti} />
-      <Tabs
+      <Sekmeler
         className={stiller.sekmeler}
         activeKey={adres.sekme}
         onChange={(anahtar) => adresiDegistir({ ...adres, sekme: sekmeOku(anahtar) })}

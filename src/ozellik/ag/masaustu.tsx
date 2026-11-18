@@ -1,4 +1,4 @@
-import { Link, useParams } from '@tanstack/react-router';
+import { useParams } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { AgMasaustu, SecimYok } from './masaustu/AgMasaustu';
@@ -24,17 +24,11 @@ export default function AgMasaustuSayfasi({ adresKimligi }: { adresKimligi: stri
 
   return (
     <div className={stiller.sayfa}>
-      <SayfaBasligi
-        baslik={t(`ag:rotalar.${adresKimligi}.baslik`)}
-        aciklama={t(`ag:rotalar.${adresKimligi}.soru`)}
-        ust={
-          ayrinti ? (
-            <Link to="/ag" className={stiller.geri}>
-              {t('ag:ortak.geri')}
-            </Link>
-          ) : undefined
-        }
-      />
+      {/*
+        Başlık iki adreste de aynıdır. Bir kişiyi seçmek yeni sayfa açmaz.
+        Yalnız sağdaki panel değişir. Böylece sayfa sıçramaz.
+      */}
+      <SayfaBasligi baslik={t('ag:rotalar.ag.baslik')} aciklama={t('ag:rotalar.ag.soru')} />
       <AgMasaustu
         ekran={ekran}
         seciliKod={seciliKod}

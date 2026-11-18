@@ -1,5 +1,6 @@
 import { ArrowDownOutlined, ArrowUpOutlined, MinusOutlined } from '@ant-design/icons';
-import { Collapse, Segmented, Tag } from 'antd';
+import { Collapse, Tag } from 'antd';
+import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -213,9 +214,9 @@ function TurlerBolumu({ g, gorunum }: { g: Hazir; gorunum: KarsilastirmaGorunumu
       <h2 id="senaryo-turler" className={stiller.bolumBasligi}>
         {t('yonetim-senaryolar:turler.baslik')}
       </h2>
-      <Segmented
+      <SekmeGrubu
         className={stiller.secici}
-        block
+        blok
         value={gorunum}
         options={secenekler}
         aria-label={t('yonetim-senaryolar:telefon.gorunum.etiket')}

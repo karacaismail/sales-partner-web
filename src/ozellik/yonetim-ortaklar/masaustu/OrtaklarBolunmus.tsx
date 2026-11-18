@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
-import { ConfigProvider, Input, Segmented, Table, Tag, type TableColumnsType } from 'antd';
+import { ConfigProvider, Input, Table, Tag, type TableColumnsType } from 'antd';
+import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { lazy, Suspense, useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
@@ -118,7 +119,7 @@ function Suzgec({ model }: { model: OrtaklarSayfasiModeli }) {
           <span id={durumKimligi} className={stiller.etiket}>
             {t('yonetim-ortaklar:liste.durumEtiketi')}
           </span>
-          <Segmented<string>
+          <SekmeGrubu<string>
             aria-labelledby={durumKimligi}
             className={stiller.secenekler}
             value={model.suzgec.durum ?? HEPSI}

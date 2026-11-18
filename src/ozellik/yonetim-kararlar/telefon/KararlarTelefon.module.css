@@ -19,19 +19,6 @@
   background: var(--sp-renk-yuzey-ikincil);
 }
 
-.sekmeler :global(.ant-segmented-item) {
-  border-radius: var(--sp-yaricap-kucuk);
-}
-
-.sekmeler :global(.ant-segmented-item-label) {
-  min-block-size: var(--sp-dokunma-alani);
-  padding: var(--sp-bosluk-b2) var(--sp-bosluk-b1);
-  overflow: visible;
-  white-space: normal;
-  text-overflow: clip;
-  line-height: var(--sp-satir-baslik);
-}
-
 .secenek {
   display: flex;
   flex-direction: column;

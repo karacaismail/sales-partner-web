@@ -136,21 +136,22 @@ function temaKur(algoritma: Algoritma, renkler: RenkSeti, durumlar: DurumRenkler
       /*
        * Segmented bir düğme grubudur. Grubun zemini belirgin bir yüzeydir.
        * Seçili düğme mürekkep dolgulu bir başparmaktır. Seçim değişince başparmak yeni düğmeye kayar.
-       * Kayma süresi ve eğrisi hareket tokenlarından gelir.
+       * Köşe yalnız grubun başında ve sonunda yuvarlaktır. Ortadaki düğmeler ve başparmak köşesizdir.
+       * Grup taşanı kırpar, bu yüzden uçtaki düğme grubun köşesini alır. Ayrıntı: sekmeler.css.
        */
       Segmented: {
         trackBg: renkler.yuzeyIkincil,
-        trackPadding: 4,
+        trackPadding: 0,
         itemColor: renkler.metin,
         itemHoverColor: renkler.baslik,
-        itemHoverBg: renkler.yuzey,
-        itemActiveBg: renkler.yuzey,
+        itemHoverBg: renkler.ayirici,
+        itemActiveBg: renkler.ayirici,
         itemSelectedBg: renkler.birincil,
         itemSelectedColor: renkler.birincilUstuMetin,
-        borderRadius: yaricap.tam,
-        borderRadiusSM: yaricap.tam,
-        borderRadiusLG: yaricap.tam,
-        borderRadiusXS: yaricap.tam,
+        borderRadius: yaricap.orta,
+        borderRadiusSM: 0,
+        borderRadiusLG: yaricap.orta,
+        borderRadiusXS: 0,
         motionDurationSlow: ms(hareket.sure.ortaAcilis),
         motionEaseInOut: hareket.egri.varsayilan,
       },

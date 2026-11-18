@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
-import { ConfigProvider, Statistic, Table, Tabs, Tag, type TableColumnsType } from 'antd';
+import { ConfigProvider, Statistic, Table, Tag, type TableColumnsType } from 'antd';
+import { Sekmeler } from '@/katalog/Sekmeler';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
@@ -314,7 +315,7 @@ export default function MusteriPaneli({
     >
       <BaslikKarti ayrinti={ayrinti} />
       <Sayilar ayrinti={ayrinti} personel={model.personel} />
-      <Tabs
+      <Sekmeler
         className={stiller.sekmeler}
         activeKey={adres.sekme}
         onChange={(anahtar) =>

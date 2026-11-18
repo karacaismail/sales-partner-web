@@ -1,5 +1,6 @@
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router';
-import { ConfigProvider, Input, Segmented, Table, Tag, type TableColumnsType } from 'antd';
+import { ConfigProvider, Input, Table, Tag, type TableColumnsType } from 'antd';
+import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { lazy, Suspense, useId, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
@@ -121,7 +122,7 @@ function Suzgec({ model }: { model: MusteriListesiModeli }) {
           <span id={durumKimligi} className={stiller.etiket}>
             {t('musteriler:secim.etiket')}
           </span>
-          <Segmented<string>
+          <SekmeGrubu<string>
             aria-labelledby={durumKimligi}
             className={stiller.secenekler}
             value={model.secimDegeri}

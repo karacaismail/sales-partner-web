@@ -126,12 +126,14 @@
   color: var(--sp-renk-metin-ikincil);
 }
 
-/* Tutar ve son gün ayrı bir yüzey tonunda durur. Kenarlık kullanılmaz. */
+/*
+ * Tutar ve son gün kartın içindedir. Ayrı yüzey almazlar. Kutu içinde kutu olmaz.
+ * Üstteki ince çizgi onları açıklamadan ayırır.
+ */
 .ayrinti {
   gap: var(--sp-bosluk-b2);
-  padding: var(--sp-bosluk-b3);
-  border-radius: var(--sp-yaricap-orta);
-  background: var(--sp-renk-yuzey-ikincil);
+  padding-block-start: var(--sp-bosluk-b3);
+  box-shadow: inset 0 1px 0 var(--sp-renk-ayirici);
 }
 
 .ayrintiSatiri {

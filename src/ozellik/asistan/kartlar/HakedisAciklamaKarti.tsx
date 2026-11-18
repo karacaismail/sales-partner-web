@@ -26,6 +26,7 @@ export function HakedisAciklamaKarti({ kart }: { kart: Kart }) {
       <p className={stiller.metin}>{kart.alanlar.ozet_cumlesi}</p>
       <IzAdimlari
         seviye={3}
+        yuzey="yok"
         baslik={t('asistan:kart.hakedis.izBasligi')}
         adimlar={kart.alanlar.iz.map((a) => ({
           blok: a.blok,

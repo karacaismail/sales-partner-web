@@ -1,6 +1,12 @@
-import { DownOutlined, RightOutlined, TeamOutlined } from '@ant-design/icons';
+import {
+  NodeCollapseOutlined,
+  NodeExpandOutlined,
+  RightOutlined,
+  TeamOutlined,
+} from '@ant-design/icons';
 import { Link } from '@tanstack/react-router';
-import { Avatar, Button, Tag } from 'antd';
+import { Avatar, Tag } from 'antd';
+import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { forwardRef, useId, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
@@ -43,6 +49,7 @@ function Dal({ satir, aciklik, seciliKod, baglantiRef }: DalOzellikleri) {
               id={adKimligi}
               to="/ag/$ortakKodu"
               params={{ ortakKodu: satir.baglanti }}
+              resetScroll={false}
               className={stiller.ad}
               aria-current={secili ? 'page' : undefined}
             >
@@ -74,55 +81,54 @@ function Dal({ satir, aciklik, seciliKod, baglantiRef }: DalOzellikleri) {
 
         {altVar ? (
           <div className={stiller.altOzet}>
-            <div className={stiller.altSayisi}>
-              <Tag className={stiller.sayiEtiketi} icon={<TeamOutlined aria-hidden="true" />}>
-                {satir.altSayisiMetni}
-              </Tag>
-              {acik ? null : (
-                <Avatar.Group max={{ count: 3 }} className={stiller.onizleme} aria-hidden="true">
-                  {satir.altlar.map((alt) => (
-                    <KisiAvatari
-                      key={alt.kod}
-                      basHarfler={alt.basHarfler}
-                      adGizli={alt.adGizli}
-                      kendisi={false}
-                    />
-                  ))}
-                </Avatar.Group>
-              )}
-            </div>
-            {satir.derinMetni ? <p className={stiller.ikincil}>{satir.derinMetni}</p> : null}
-            <Button
-              className={stiller.acKapa}
+            <button
+              type="button"
+              className={stiller.dalTutamagi}
               aria-expanded={acik}
               aria-controls={listeKimligi}
+              aria-label={`${acik ? t('ag:agac.gizle') : t('ag:agac.goster')}: ${satir.altSayisiMetni}`}
               aria-describedby={adKimligi}
-              icon={
-                acik ? <DownOutlined aria-hidden="true" /> : <RightOutlined aria-hidden="true" />
-              }
               onClick={() => aciklik.degistir(satir)}
             >
-              {acik ? t('ag:agac.gizle') : t('ag:agac.goster')}
-            </Button>
+              <span className={stiller.ok} aria-hidden="true">
+                <RightOutlined />
+              </span>
+              <Avatar.Group max={{ count: 3 }} className={stiller.onizleme} aria-hidden="true">
+                {satir.altlar.map((alt) => (
+                  <KisiAvatari
+                    key={alt.kod}
+                    basHarfler={alt.basHarfler}
+                    adGizli={alt.adGizli}
+                    kendisi={false}
+                  />
+                ))}
+              </Avatar.Group>
+              <span className={stiller.tutamakSayisi} aria-hidden="true">
+                <TeamOutlined />
+                {satir.altSayisiMetni}
+              </span>
+            </button>
+            {satir.derinMetni ? <p className={stiller.ikincil}>{satir.derinMetni}</p> : null}
           </div>
         ) : null}
       </div>
 
       {altVar ? (
-        <ul
-          id={listeKimligi}
-          hidden={!acik}
-          className={stiller.altlar}
-          aria-label={
-            satir.adGizli ? t('ag:agac.gizliAltListe') : t('ag:agac.altListe', { ad: satir.ad })
-          }
-        >
-          {satir.altlar.map((alt) => (
-            <li key={alt.kod} className={stiller.altOge}>
-              <Dal satir={alt} aciklik={aciklik} seciliKod={seciliKod} />
-            </li>
-          ))}
-        </ul>
+        <div className={stiller.altKap} data-acik={acik || undefined} inert={!acik}>
+          <ul
+            id={listeKimligi}
+            className={stiller.altlar}
+            aria-label={
+              satir.adGizli ? t('ag:agac.gizliAltListe') : t('ag:agac.altListe', { ad: satir.ad })
+            }
+          >
+            {satir.altlar.map((alt) => (
+              <li key={alt.kod} className={stiller.altOge}>
+                <Dal satir={alt} aciklik={aciklik} seciliKod={seciliKod} />
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : null}
     </div>
   );
@@ -154,12 +160,28 @@ export const AgacMasaustu = forwardRef<HTMLAnchorElement, AgacMasaustuOzellikler
             </h2>
             <p className={stiller.ikincil}>{t('ag:agMasaustu.cizgiAciklamasi')}</p>
           </div>
-          <div className={stiller.toplu}>
-            <Button onClick={() => aciklik.hepsiniAc(satirlar)}>
-              {t('ag:agMasaustu.hepsiniAc')}
-            </Button>
-            <Button onClick={aciklik.hepsiniKapat}>{t('ag:agMasaustu.hepsiniKapat')}</Button>
-          </div>
+          {/* Ağacın görünümü: açık dallar ya da kapalı dallar. İkonlar ağacın şeklini gösterir. */}
+          <SekmeGrubu
+            className={stiller.toplu}
+            aria-label={t('ag:agMasaustu.gorunumBaslik')}
+            value={aciklik.toplu ?? ''}
+            onChange={(deger) => {
+              if (deger === 'acik') aciklik.hepsiniAc(satirlar);
+              else aciklik.hepsiniKapat();
+            }}
+            options={[
+              {
+                value: 'acik',
+                label: t('ag:agMasaustu.acikGorunum'),
+                icon: <NodeExpandOutlined aria-hidden="true" />,
+              },
+              {
+                value: 'kapali',
+                label: t('ag:agMasaustu.kapaliGorunum'),
+                icon: <NodeCollapseOutlined aria-hidden="true" />,
+              },
+            ]}
+          />
         </div>
         <ul className={stiller.gruplar} aria-labelledby={baslikKimligi}>
           {satirlar.map((satir, sira) => (

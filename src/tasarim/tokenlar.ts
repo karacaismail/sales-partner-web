@@ -203,6 +203,13 @@ export const yerlesim = {
   masaustuEsigi: 1024,
 } as const;
 
+/**
+ * Yarıçap ölçeği. Kural: iç içe yuvarlak öğeler eş merkezlidir (Apple tarzı).
+ * İçteki yarıçap = dıştaki yarıçap − aradaki dolgu. Sonuç en az "kucuk" olur.
+ * Örnek: 16 px yarıçaplı kartta 8 px dolguyla duran öğenin yarıçapı 8 px olur.
+ * CSS'te bunu `--sp-yaricap-ic` ile yazın: önce `--dis-yaricap` ve `--dis-dolgu` verin.
+ * Daire ya da hap içeren kap da hap olur: yarıçapı içteki dairenin yarıçapı + dolgudur.
+ */
 export const yaricap = {
   kucuk: 6,
   orta: 10,
@@ -250,6 +257,8 @@ export const golge = {
   acilir: '0 12px 32px -8px rgba(20, 23, 28, 0.24), 0 2px 6px rgba(20, 23, 28, 0.08)',
   /* Yalnız ayırıcı çizgi gibi davranan ince gölge. Kenarlık yerine kullanılır. */
   cizgi: '0 1px 0 rgba(20, 23, 28, 0.08)',
+  /* Küçük öğeler için mikro gölge, örneğin avatar ve tutamak. */
+  mikro: '0 1px 2px rgba(20, 23, 28, 0.16), 0 1px 1px rgba(20, 23, 28, 0.06)',
 } as const;
 
 /** Bir markanın vurgu renklerini açık ve koyu setlere uygular. */

@@ -85,7 +85,7 @@ export function KararCekmecesi({
           <p className={stiller.cumle}>{t('yonetim-kararlar:telefon.cekmece.aciklama')}</p>
           <p className={stiller.cumle}>{t('yonetim-kararlar:telefon.cekmece.geriAlinamaz')}</p>
           {hata !== null ? (
-            <UyariKutusu>{hata || t('yonetim-kararlar:sonuc.hata')}</UyariKutusu>
+            <UyariKutusu yuzey="yok">{hata || t('yonetim-kararlar:sonuc.hata')}</UyariKutusu>
           ) : null}
         </>
       ) : null}

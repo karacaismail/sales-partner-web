@@ -631,7 +631,8 @@ html[data-klavye='acik'] .kip:has(input:focus) {
   padding-block: var(--sp-bosluk-b1);
   padding-inline: var(--sp-bosluk-b2);
   border: 1px solid var(--sp-renk-kenar);
-  border-radius: var(--sp-yaricap-buyuk);
+  /* İç içe yarıçap: içteki daire yarıçapı + dolgu. Çubuk bu yüzden hap biçimindedir. */
+  border-radius: calc(var(--sp-kontrol-yuksekligi) / 2 + var(--sp-bosluk-b1));
   background: var(--sp-renk-yuzey);
   box-shadow: var(--sp-golge-yuzey);
   color: var(--sp-renk-metin-ikincil);

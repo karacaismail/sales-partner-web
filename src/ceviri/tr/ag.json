@@ -90,8 +90,6 @@
   },
   "agMasaustu": {
     "cizgiAciklamasi": "Çizgiler kimin kimin altında olduğunu gösterir. Ayrıntıyı görmek için bir adı seçin.",
-    "hepsiniAc": "Bütün dalları açın",
-    "hepsiniKapat": "Bütün dalları kapatın",
     "panelBaslik": "Seçili kişinin ayrıntısı",
     "secimYokBaslik": "Henüz bir kişi seçmediniz.",
     "secimYokAciklama": "Soldaki ağaçtan bir kişinin adını seçin. Kişinin ayrıntısı burada açılır.",
@@ -101,6 +99,9 @@
     "grafikOzet": "Grafikte son {{sayi}} ayın hakedişi var. En eski ay soldadır.",
     "tabloAciklama": "Tabloda her ayın hakedişi yazar. En yeni ay en üsttedir.",
     "sutunAy": "Ay",
-    "sutunHakedis": "Hakediş"
+    "sutunHakedis": "Hakediş",
+    "gorunumBaslik": "Ağacın görünümü",
+    "acikGorunum": "Bütün dallar açık",
+    "kapaliGorunum": "Bütün dallar kapalı"
   }
 }

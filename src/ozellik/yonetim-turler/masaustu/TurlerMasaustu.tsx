@@ -1,4 +1,5 @@
-import { Segmented, Tag } from 'antd';
+import { Tag } from 'antd';
+import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { AnaDugme } from '@/katalog/AnaDugme';
@@ -85,7 +86,7 @@ export default function TurlerMasaustu({ adresKimligi }: { adresKimligi: string 
       ) : (
         <>
           <div className={stiller.ustSerit}>
-            <Segmented
+            <SekmeGrubu
               className={stiller.secici}
               value={gorunum}
               aria-label={t('yonetim-turler:telefon.gorunumEtiketi')}

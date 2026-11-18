@@ -1,5 +1,6 @@
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
-import { Empty, Segmented, Skeleton } from 'antd';
+import { Empty, Skeleton } from 'antd';
+import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { useCallback, useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { HataDurumu } from '@/katalog/HataDurumu';
@@ -126,7 +127,7 @@ export function TakvimBolumu({ ay }: { ay: string }) {
       </div>
 
       <div className={stiller.suzgecKabi}>
-        <Segmented<TakvimSuzgeci>
+        <SekmeGrubu<TakvimSuzgeci>
           className={stiller.suzgec}
           aria-label={t('yonetim-ay-kapanisi:takvim.suzgecAdi')}
           value={vm.suzgec}
