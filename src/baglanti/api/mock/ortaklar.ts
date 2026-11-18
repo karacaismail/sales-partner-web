@@ -12,52 +12,13 @@ import {
   oduller,
   projeOrtaklari,
 } from './veri';
-import { ayMetni } from './bicim';
+import { ayMetni, haftaGunluTarih, kurus, kurussuzTutarMetni } from './bicim';
 import { API, BU_AY, HATALAR, personelBaglami, yanit } from './yardimci';
 
 type OrtakMusterisi = Sema<'OrtakAyrintisi'>['musteriler'][number];
 
 /** Hak kazanma kuralında eşik ayarı yoksa kullanılan K1 eşiği. */
 const VARSAYILAN_K1_ESIGI = 30000;
-
-const AY_ADLARI = [
-  'Ocak',
-  'Şubat',
-  'Mart',
-  'Nisan',
-  'Mayıs',
-  'Haziran',
-  'Temmuz',
-  'Ağustos',
-  'Eylül',
-  'Ekim',
-  'Kasım',
-  'Aralık',
-];
-const GUN_ADLARI = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
-
-function kurus(sayi: number): number {
-  return Math.round((sayi + Number.EPSILON) * 100) / 100;
-}
-
-const tutarBicimi2 = new Intl.NumberFormat('tr-TR', {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-const tutarBicimi0 = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
-
-/** Tam tutarı kuruşsuz yazar: "30.000 ₺". Kuruşlu tutarı iki haneyle yazar: "3.310,30 ₺". */
-function tutar(sayi: number): string {
-  const k = kurus(sayi);
-  return `${Number.isInteger(k) ? tutarBicimi0.format(k) : tutarBicimi2.format(k)} ₺`;
-}
-
-/** "2024-05-08" tarihini "8 Mayıs 2024 Çarşamba" biçiminde yazar. */
-function tarihMetni(iso: string): string {
-  const [yil = 0, ay = 1, gun = 1] = iso.split('-').map(Number);
-  const haftaGunu = new Date(Date.UTC(yil, ay - 1, gun)).getUTCDay();
-  return `${gun} ${AY_ADLARI[ay - 1]} ${yil} ${GUN_ADLARI[haftaGunu]}`;
-}
 
 // ---------------------------------------------------------------------------
 // Dizinler bir kez kurulur. Hakediş dosyası büyüktür.
@@ -158,21 +119,23 @@ function performansCumleleri(
 ): string[] {
   const kadroluMu = ortak.tur === 'kadrolu-uzman';
   const kazanc = kadroluMu ? 'prim' : 'hakediş';
-  const cumleler = [`${ortak.ad} ${tarihMetni(ortak.baslangic_tarihi)} günü başladı.`];
+  const cumleler = [`${ortak.ad} ${haftaGunluTarih(ortak.baslangic_tarihi)} günü başladı.`];
 
   cumleler.push(
     toplam > 0
-      ? `Şimdiye kadar toplam ${tutar(toplam)} ${kazanc} kazandı.`
+      ? `Şimdiye kadar toplam ${kurussuzTutarMetni(toplam)} ${kazanc} kazandı.`
       : `Şimdiye kadar ${kazanc} kazanmadı.`,
   );
   cumleler.push(
-    buAy > 0 ? `Bu ay ${tutar(buAy)} ${kazanc} kazandı.` : `Bu ay henüz ${kazanc} kazanmadı.`,
+    buAy > 0
+      ? `Bu ay ${kurussuzTutarMetni(buAy)} ${kazanc} kazandı.`
+      : `Bu ay henüz ${kazanc} kazanmadı.`,
   );
 
   const enIyi = enIyiAy(ortak.kod);
   if (enIyi) {
     cumleler.push(`En iyi ayı ${ayMetni(enIyi.ay)} oldu.`);
-    cumleler.push(`O ay ${tutar(enIyi.tutar)} kazandı.`);
+    cumleler.push(`O ay ${kurussuzTutarMetni(enIyi.tutar)} kazandı.`);
   }
 
   if (musteriSatirlari.length === 0) {
@@ -188,7 +151,7 @@ function performansCumleleri(
   }
 
   if (ortak.k1_ilk_12_ay !== null) {
-    const esik = tutar(k1Esigi(ortak));
+    const esik = kurussuzTutarMetni(k1Esigi(ortak));
     if (ortak.k1_ilk_12_ay) {
       cumleler.push(`İlk 12 ayında en az bir ay ${esik} tahsilat eşiğini geçti.`);
     } else {

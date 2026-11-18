@@ -28,6 +28,27 @@ export function tutarMetni(sayi: number): string {
   return `${tutarBicimi.format(sayi)} ₺`;
 }
 
+const GUN_ADLARI = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+const tamTutarBicimi = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
+
+/** Tutarı kuruşa yuvarlar. */
+export function kurus(sayi: number): number {
+  return Math.round((sayi + Number.EPSILON) * 100) / 100;
+}
+
+/** Tam tutarı kuruşsuz yazar: "30.000 ₺". Kuruşlu tutarı iki haneyle yazar: "3.310,30 ₺". */
+export function kurussuzTutarMetni(sayi: number): string {
+  const k = kurus(sayi);
+  return Number.isInteger(k) ? `${tamTutarBicimi.format(k)} ₺` : tutarMetni(k);
+}
+
+/** "2024-05-08" tarihini "8 Mayıs 2024 Çarşamba" biçiminde yazar. */
+export function haftaGunluTarih(iso: string): string {
+  const [yil = 0, ay = 1, gun = 1] = iso.split('-').map(Number);
+  const haftaGunu = new Date(Date.UTC(yil, ay - 1, gun)).getUTCDay();
+  return `${gun} ${AY_ADLARI[ay - 1]} ${yil} ${GUN_ADLARI[haftaGunu]}`;
+}
+
 export function ayMetni(ay: string): string {
   const [yil, no] = ay.split('-').map(Number);
   return `${AY_ADLARI[(no ?? 1) - 1]} ${yil}`;
