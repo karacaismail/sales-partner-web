@@ -54,11 +54,12 @@
     "durduruldu": "Cevap durduruldu."
   },
   "panel": {
+    "selam": "Merhaba. Size nasıl yardım edebilirim?",
+    "selamAciklama": "Aşağıdan hazır bir soru seçin ya da kendi sorunuzu yazın.",
     "onerilerBasligi": "Hazır sorular",
     "konusmalarBasligi": "Konuşmalar",
     "yeniKonusma": "Yeni konuşma",
     "konusmaAdi": "Konuşma {{no}}",
-    "bosBaslik": "Henüz soru sormadınız.",
     "bosAciklama": "Hazır sorulardan birini seçin ya da kendi sorunuzu yazın.",
     "siz": "Siz",
     "asistan": "Asistan",

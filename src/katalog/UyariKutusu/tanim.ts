@@ -7,9 +7,10 @@ export const tanim: KatalogTanimi = {
   ozellikler: {
     baslik: 'Kısa uyarı başlığı.',
     children: 'Ne olduğunu ve ne yapılacağını söyleyen metin.',
+    eylem: 'İsteğe bağlı eylem. Örneğin ikincil düğme. Metnin altında durur.',
   },
   telefon: 'Kutu tam genişlikte durur. İkon solda, metin sağda yazar.',
-  masaustu: 'Telefonla aynı görünür.',
+  masaustu: 'Telefonla aynı görünür. Kutu antd Alert bileşeniyle çizilir.',
   erisilebilirlik: [
     'Kutuda "Uyarı" sözü ve uyarı ikonu vardır. Bilgi kutusundan ayrı görünür.',
     'Rolü status olur. Acil olmayan uyarı ekranı kesmez. Bu yüzden alert kullanılmaz.',

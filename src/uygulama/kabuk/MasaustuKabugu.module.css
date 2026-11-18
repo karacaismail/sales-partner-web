@@ -23,28 +23,83 @@
   padding: var(--sp-bosluk-b5) var(--sp-bosluk-b4);
   overflow-y: auto;
   background: var(--sp-renk-yuzey);
+  box-shadow: 1px 0 0 var(--sp-renk-ayirici);
 }
 
+/* Uygulama adının önünde marka sarısı bir işaret durur. İşaret yalnız dolgudur. */
 .uygulamaAdi {
-  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-bosluk-b3);
+  margin: 0 0 var(--sp-bosluk-b3);
   padding-inline: var(--sp-bosluk-b3);
   font-size: var(--sp-yazi-buyuk);
   font-weight: var(--sp-agirlik-kalin);
+  letter-spacing: -0.01em;
   color: var(--sp-renk-baslik);
 }
 
+.uygulamaAdi::before {
+  content: '';
+  flex-shrink: 0;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: var(--sp-yaricap-orta);
+  background:
+    linear-gradient(135deg, transparent 0 50%, rgba(20, 23, 28, 0.18) 50% 100%),
+    var(--sp-renk-vurgu-dolgu);
+}
+
+/*
+ * Her menü kümesi kendi yüzeyindedir. Kümeler arasında geniş boşluk vardır.
+ * Böylece "Sayfalarım", "Yönetim" ve "Diğer" ilk bakışta ayrılır.
+ */
 .menuGrubu {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-bosluk-b2);
+  gap: var(--sp-bosluk-b1);
+  padding: var(--sp-bosluk-b2);
+  border-radius: var(--sp-yaricap-buyuk);
+  background: var(--sp-renk-zemin);
 }
 
+.cikis {
+  margin-block-start: auto;
+  padding-block-start: var(--sp-bosluk-b4);
+}
+
+.menuIkonu {
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: var(--sp-yazi-buyuk);
+  color: var(--sp-renk-metin-ikincil);
+}
+
+.menuEtiketi {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* Küme başlığı: koyu ve kalın yazı, önünde sarı kare. Menü bağlantılarından ayrı görünür. */
 .grupBasligi {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-bosluk-b2);
   margin: 0;
-  padding-inline: var(--sp-bosluk-b3);
+  padding: var(--sp-bosluk-b1) var(--sp-bosluk-b3) var(--sp-bosluk-b2);
   font-size: var(--sp-yazi-taban);
   font-weight: var(--sp-agirlik-kalin);
-  color: var(--sp-renk-metin-ikincil);
+  letter-spacing: 0.02em;
+  color: var(--sp-renk-baslik);
+}
+
+.grupBasligi::before {
+  content: '';
+  flex-shrink: 0;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 2px;
+  background: var(--sp-renk-vurgu-dolgu);
 }
 
 .menuListesi {
@@ -58,6 +113,7 @@
 .menuBaglantisi {
   display: flex;
   align-items: center;
+  gap: var(--sp-bosluk-b3);
   min-block-size: var(--sp-dokunma-alani);
   padding-inline: var(--sp-bosluk-b3);
   border-radius: var(--sp-yaricap-orta);
@@ -68,15 +124,31 @@
 }
 
 .menuBaglantisi:hover {
-  background-color: var(--sp-renk-yuzey-ikincil);
+  background-color: var(--sp-renk-yuzey);
   transition-duration: var(--sp-sure-kisa-acilis);
 }
 
-/* Seçili sayfa: ikinci yüzey tonu ve kalın yazı. Kenar çizgisi kullanılmaz. */
+/*
+ * Seçili sayfa: mürekkep dolgu, beyaz yazı ve sağda sarı nokta.
+ * Kenar çizgisi kullanılmaz. Seçili durum odak göstergesinden ayrıdır.
+ */
+.menuBaglantisi[aria-current='page'] .menuIkonu {
+  color: var(--sp-renk-vurgu-dolgu);
+}
+
 .menuBaglantisi[aria-current='page'] {
-  background-color: var(--sp-renk-yuzey-ikincil);
-  color: var(--sp-renk-baslik);
+  background-color: var(--sp-renk-birincil);
+  color: var(--sp-renk-birincil-ustu-metin);
   font-weight: var(--sp-agirlik-kalin);
+}
+
+.menuBaglantisi[aria-current='page']::after {
+  content: '';
+  flex-shrink: 0;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: var(--sp-yaricap-tam);
+  background: var(--sp-renk-vurgu-dolgu);
 }
 
 .ustCubuk {
@@ -89,7 +161,7 @@
   gap: var(--sp-oge-arasi);
   padding: var(--sp-bosluk-b3) var(--sp-sayfa-kenari);
   background: var(--sp-renk-yuzey);
-  box-shadow: var(--sp-golge-yuzey);
+  box-shadow: var(--sp-golge-cizgi);
 }
 
 .kimlik {
@@ -138,7 +210,11 @@
   flex-direction: column;
   gap: var(--sp-oge-arasi);
   min-inline-size: 0;
+  inline-size: 100%;
+  max-inline-size: 1200px;
+  margin-inline: auto;
   padding: var(--sp-sayfa-kenari);
+  padding-block-start: var(--sp-bosluk-b6);
 }
 
 .yuva {

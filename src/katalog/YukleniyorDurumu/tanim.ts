@@ -7,11 +7,12 @@ export const tanim: KatalogTanimi = {
   ozellikler: {
     metin: 'Görünür metin. Verilmezse "Yükleniyor" yazar.',
   },
-  telefon: 'Dönen ikon ve yazı yan yana durur.',
+  telefon: 'Yazı üstte durur. Altında içeriğe benzeyen iskelet satırları vardır.',
   masaustu: 'Telefonla aynı görünür.',
   erisilebilirlik: [
     'Rolü status olur ve aria-busy taşır.',
-    'Dönen ikonun yanında her zaman yazı vardır.',
-    'Hareket azaltma tercihinde ikon durur.',
+    'İskeletin üstünde her zaman yazı vardır.',
+    'İskelet süstür ve ekran okuyucudan gizlenir.',
+    'Hareket azaltma tercihinde iskelet parıltısı durur.',
   ],
 };

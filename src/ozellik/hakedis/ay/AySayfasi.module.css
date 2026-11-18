@@ -129,20 +129,98 @@
   min-width: 0;
 }
 
-.ortak {
-  gap: var(--sp-bosluk-b4);
+/*
+ * Her ortak kendi beyaz kartındadır. Kartlar arasında geniş boşluk vardır.
+ * Böylece bir ortağın bittiği ve diğerinin başladığı yer ilk bakışta görünür.
+ */
+.ortaklar {
+  gap: var(--sp-bosluk-b6);
 }
 
+.ortak {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b4);
+  min-width: 0;
+  padding: var(--sp-bosluk-b4);
+  border-radius: var(--sp-yaricap-buyuk);
+  background: var(--sp-renk-yuzey);
+  box-shadow: var(--sp-golge-yuzey);
+}
+
+@container (min-width: 40rem) {
+  .ortak {
+    padding: var(--sp-bosluk-b5);
+  }
+}
+
+/* Kartın başı: baş harf işareti, ad, kısa özet ve bağlantı. Altında ince ayırıcı vardır. */
 .ortakBasi {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--sp-bosluk-b1) var(--sp-bosluk-b4);
+  gap: var(--sp-bosluk-b2) var(--sp-bosluk-b4);
+  padding-block-end: var(--sp-bosluk-b4);
+  box-shadow: 0 1px 0 var(--sp-renk-ayirici);
+}
+
+.ortakIsareti {
+  flex-shrink: 0;
+  background: var(--sp-renk-vurgu-dolgu);
+  color: var(--sp-renk-vurgu-ustu-metin);
+  font-size: var(--sp-yazi-buyuk);
+  font-weight: var(--sp-agirlik-kalin);
+}
+
+.ortakKimligi {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.ortakOzeti {
+  margin: 0;
+  font-size: var(--sp-yazi-taban);
+  line-height: var(--sp-satir-govde);
+  color: var(--sp-renk-metin-ikincil);
+}
+
+/* Ortak kartının içinde satırlar kâğıt tonunda durur. Beyaz kart üstünde ayrılırlar. */
+.ortak .satirlar {
+  background: var(--sp-renk-zemin);
+}
+
+.ortak .gruplar {
+  gap: var(--sp-bosluk-b4);
+}
+
+/* Tek ortağa bakan kişide her müşteri kendi kartındadır. */
+.tekilGruplar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b4);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tekilGruplar > .grup {
+  padding: var(--sp-bosluk-b4);
+  border-radius: var(--sp-yaricap-buyuk);
+  background: var(--sp-renk-yuzey);
+  box-shadow: var(--sp-golge-yuzey);
+}
+
+.tekilGruplar .satirlar {
+  background: var(--sp-renk-zemin);
 }
 
 .ortakBasligi {
   margin: 0;
-  font-size: var(--sp-yazi-baslik3);
+  font-size: var(--sp-yazi-baslik2);
   font-weight: var(--sp-agirlik-kalin);
   line-height: var(--sp-satir-baslik);
   color: var(--sp-renk-baslik);

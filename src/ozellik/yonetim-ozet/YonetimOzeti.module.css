@@ -7,20 +7,17 @@
 
 /*
  * İlk ekran: başlık, üç cümle ve tek ana düğme.
- * Blok en az görünen alan kadar yüksektir. Böylece ayrıntılar her genişlikte
- * katlamanın altından başlar. Blok kabuğun üst çubuğunun altında başladığı için
- * alt kenarı her zaman görünen alanın dışındadır.
+ * Blok içeriği kadar yüksektir. Ayrıntılar bir bölüm boşluğundan sonra gelir.
  */
 .ilkEkran {
   display: flex;
   flex-direction: column;
   gap: var(--sp-oge-arasi);
   min-inline-size: 0;
-  min-block-size: 100svh;
 }
 
 /*
- * Ana düğme ilk ekranda her zaman görünür. Ekran kısaysa düğme görünen alanın altına
+ * Ana düğme ilk ekranda görünür kalır. Ekran kısaysa düğme görünen alanın altına
  * yapışır. Telefonda alt sekmelerin üstünde durur. Yapışma yalnız ilk ekran bloğunun içindedir.
  */
 .eylem {

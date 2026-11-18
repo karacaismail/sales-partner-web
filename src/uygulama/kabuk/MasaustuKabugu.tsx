@@ -9,6 +9,7 @@ import { ay as ayMetni } from '@/uygulama/bicim';
 import { useKapsam } from '@/uygulama/hooks/useKapsam';
 import { useYuva } from '@/uygulama/yuvalar';
 import type { GezinmeOgesi } from './gezinme';
+import { MENU_IKONLARI, tamEslesmeMi } from './menuIkonlari';
 import stiller from './MasaustuKabugu.module.css';
 import { useKabukModeli } from './useKabukModeli';
 import { InspectorSlot, IntentSurfaceSlot, KararKuyruguSlot, RunStripSlot } from './Yuvalar';
@@ -18,7 +19,7 @@ const olcuDegiskenleri = {
   '--kabuk-denetci': `${yerlesim.denetciGenisligi}px`,
 } as CSSProperties;
 
-function MenuListesi({ ogeler }: { ogeler: GezinmeOgesi[] }) {
+function MenuListesi({ ogeler, tumYollar }: { ogeler: GezinmeOgesi[]; tumYollar: string[] }) {
   return (
     <ul className={stiller.menuListesi}>
       {ogeler.map((oge) => (
@@ -26,9 +27,10 @@ function MenuListesi({ ogeler }: { ogeler: GezinmeOgesi[] }) {
           <Link
             to={oge.yol}
             className={stiller.menuBaglantisi}
-            activeOptions={{ exact: oge.yol === '/' }}
+            activeOptions={{ exact: tamEslesmeMi(oge.yol, tumYollar) }}
           >
-            {oge.etiket}
+            <span className={stiller.menuIkonu}>{MENU_IKONLARI[oge.kimlik]}</span>
+            <span className={stiller.menuEtiketi}>{oge.etiket}</span>
           </Link>
         </li>
       ))}
@@ -47,6 +49,9 @@ export function MasaustuKabugu({ children }: { children: ReactNode }) {
   const { ay, aylar, aySec } = useKapsam();
   const denetciVar = useYuva('denetci') !== null;
   const aySecimKimligi = useId();
+  const tumYollar = [...gezinme.masaustuAna, ...gezinme.yonetim, ...gezinme.genel].map(
+    (o) => o.yol,
+  );
   const ortam = import.meta.env.DEV
     ? t('ortak:kabuk.ortamGelistirme')
     : t('ortak:kabuk.ortamYayin');
@@ -55,22 +60,27 @@ export function MasaustuKabugu({ children }: { children: ReactNode }) {
     <div className={stiller.kok} data-denetci={denetciVar ? 'var' : 'yok'} style={olcuDegiskenleri}>
       <nav aria-label={t('ortak:kabuk.anaMenu')} className={stiller.solMenu}>
         <p className={stiller.uygulamaAdi}>{t('ortak:uygulama.ad')}</p>
-        <MenuListesi ogeler={gezinme.masaustuAna} />
+        <section aria-labelledby="menu-ana" className={stiller.menuGrubu}>
+          <h2 id="menu-ana" className={stiller.grupBasligi}>
+            {t('ortak:kabuk.anaGrup')}
+          </h2>
+          <MenuListesi ogeler={gezinme.masaustuAna} tumYollar={tumYollar} />
+        </section>
         {gezinme.yonetim.length > 0 ? (
           <section aria-labelledby="menu-yonetim" className={stiller.menuGrubu}>
             <h2 id="menu-yonetim" className={stiller.grupBasligi}>
               {t('ortak:kabuk.yonetimGrubu')}
             </h2>
-            <MenuListesi ogeler={gezinme.yonetim} />
+            <MenuListesi ogeler={gezinme.yonetim} tumYollar={tumYollar} />
           </section>
         ) : null}
         <section aria-labelledby="menu-genel" className={stiller.menuGrubu}>
           <h2 id="menu-genel" className={stiller.grupBasligi}>
             {t('ortak:kabuk.genelGrup')}
           </h2>
-          <MenuListesi ogeler={gezinme.genel} />
+          <MenuListesi ogeler={gezinme.genel} tumYollar={tumYollar} />
         </section>
-        <div className={stiller.menuGrubu}>
+        <div className={stiller.cikis}>
           <CikisDugmesi block />
         </div>
       </nav>
@@ -113,11 +123,12 @@ export function MasaustuKabugu({ children }: { children: ReactNode }) {
 
       <div className={stiller.orta}>
         <IntentSurfaceSlot className={stiller.yuva} />
-        <RunStripSlot className={stiller.yuva} />
         <KararKuyruguSlot className={stiller.yuva} />
         <main id="ana-icerik" tabIndex={-1} className={stiller.icerik}>
           {children}
         </main>
+        {/* Süren işler sayfa içeriğinden sonra gelir. Böylece sayfa başlığı ilk görünür. */}
+        <RunStripSlot className={stiller.yuva} />
       </div>
 
       {denetciVar ? (

@@ -1,19 +1,25 @@
+/*
+ * Örnek veri şeridi. Sayfanın en üstünde ince bir bilgi bandıdır.
+ * Bant tam genişliktedir ve köşesi düzdür. Alt çizgi bandı içerikten ayırır.
+ */
 .kok {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-bosluk-b2) var(--sp-bosluk-b4);
-  padding-block: var(--sp-bosluk-b2);
+  padding-block: max(var(--sp-bosluk-b2), env(safe-area-inset-top)) var(--sp-bosluk-b2);
   padding-inline: max(var(--sp-sayfa-kenari), env(safe-area-inset-left))
     max(var(--sp-sayfa-kenari), env(safe-area-inset-right));
-  padding-block-start: max(var(--sp-bosluk-b2), env(safe-area-inset-top));
   background: var(--sp-durum-bilgi-zemin);
   color: var(--sp-durum-bilgi-metin);
+  box-shadow: var(--sp-golge-cizgi);
+}
+
+.ic {
+  row-gap: var(--sp-bosluk-b2);
+  column-gap: var(--sp-bosluk-b4);
+  min-inline-size: 0;
 }
 
 /* Metin düz akar. Böylece "Bilgi:" ve cümle aynı satırı paylaşır ve şerit kısa kalır. */
 .metin {
+  flex: 1 1 auto;
   margin: 0;
   min-inline-size: 0;
   font-size: var(--sp-yazi-taban);
@@ -21,18 +27,29 @@
 }
 
 .ikon {
-  margin-inline-end: var(--sp-bosluk-b1);
+  margin-inline-end: var(--sp-bosluk-b2);
+  font-size: var(--sp-yazi-govde);
   color: var(--sp-durum-bilgi-ikon);
 }
 
-.rolSecimi {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-bosluk-b2);
+.etiket {
+  font-weight: var(--sp-agirlik-kalin);
 }
 
-.etiket {
+/* Rol seçimi tek satırda durur. Etiket solda, seçim kutusu sağdadır. */
+.rolSecimi {
+  flex: none;
+  min-inline-size: 0;
+}
+
+.rolSecimi > * {
+  flex-direction: row;
+  align-items: center;
+}
+
+.rolSecimi label {
   font-size: var(--sp-yazi-taban);
+  white-space: nowrap;
 }
 
 .secim {

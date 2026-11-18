@@ -8,7 +8,7 @@ export const tanim: KatalogTanimi = {
     durum: 'bekliyor, odendi, iptal, taslak, onayli, on-kapanis, acik, kapandi ya da uyari.',
     metin: 'Varsayılan söz yerine kullanılır.',
   },
-  telefon: 'Satırın içinde durur. Uzun söz alt satıra geçer.',
+  telefon: 'Hap biçiminde satırın içinde durur. Uzun söz alt satıra geçer.',
   masaustu: 'Tablo hücresinde durur.',
   erisilebilirlik: [
     'Durum ikon ve sözle gösterilir. Yalnız renge dayanmaz.',

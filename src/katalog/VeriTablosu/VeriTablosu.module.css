@@ -1,33 +1,50 @@
-/* Kaydırma yalnız bu bölgede olur. Sayfa yana taşmaz. */
+/*
+ * Masaüstü tablosu. Bütün değerler merkezi tokenlardan gelir.
+ * Tablo asistan iş kartlarıyla aynı yüzeyde durur: beyaz, yuvarlak köşe, yumuşak gölge.
+ * Kaydırma yalnız bu bölgede olur. Sayfa yana taşmaz.
+ */
 .bolge {
-  max-width: 100%;
-  min-width: 0;
+  max-inline-size: 100%;
+  min-inline-size: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   -webkit-overflow-scrolling: touch;
+  border-radius: var(--sp-yaricap-orta);
+  background: var(--sp-renk-yuzey);
+  box-shadow: var(--sp-golge-yuzey);
 }
 
 .tablo {
-  width: 100%;
+  inline-size: 100%;
   font-size: var(--sp-yazi-govde);
   line-height: var(--sp-satir-govde);
   color: var(--sp-renk-metin);
 }
 
-.tablo :global(.ant-table) {
+/* Köşeleri dış bölge yuvarlar. İç tablo kendi köşesini çizmez. */
+.bolge .tablo :global(.ant-table),
+.bolge .tablo :global(.ant-table-container) {
+  border-radius: 0;
   background: transparent;
   font-size: var(--sp-yazi-govde);
   color: var(--sp-renk-metin);
 }
 
-.tablo :global(.ant-table-thead > tr > th),
-.tablo :global(.ant-table-tbody > tr > td) {
+.bolge .tablo :global(.ant-table-thead > tr > th),
+.bolge .tablo :global(.ant-table-tbody > tr > td) {
   padding: var(--sp-tablo-dolgu);
   vertical-align: top;
   /* Kelimeler yalnız aralarından sarılır. Kelime ortasından bölünmez. */
   word-break: normal;
   overflow-wrap: normal;
   hyphens: manual;
+}
+
+/* Başlık satırı ayrı bir yüzey tonundadır. Başlık köşeleri düzdür. */
+.bolge .tablo :global(.ant-table-thead > tr > th) {
+  background: var(--sp-renk-yuzey-ikincil);
+  border-bottom: 0;
+  border-radius: 0;
 }
 
 .baslikHucresi {
@@ -37,34 +54,52 @@
   color: var(--sp-renk-baslik);
 }
 
-.tablo :global(.ant-table-thead > tr > th) {
-  background: var(--sp-renk-yuzey-ikincil);
+.bolge .tablo :global(.ant-table-tbody > tr > td) {
+  background: var(--sp-renk-yuzey);
   border-bottom: 1px solid var(--sp-renk-ayirici);
+  transition: background-color var(--sp-sure-kisa-kapanis) var(--sp-egri);
 }
 
-.tablo :global(.ant-table-tbody > tr > td) {
-  border-bottom: 1px solid var(--sp-renk-ayirici);
+.bolge .tablo :global(.ant-table-tbody > tr:last-child > td) {
+  border-bottom: 0;
 }
 
-.tablo :global(td[data-tur='tarih']),
-.tablo :global(td[data-tur='tutar']),
-.tablo :global(td[data-tur='durum']) {
+/* Fare satırın üstüne gelince satır hafif bir tona geçer. */
+@media (hover: hover) {
+  .bolge .tablo :global(.ant-table-tbody > tr.ant-table-row:hover > td),
+  .bolge .tablo :global(.ant-table-tbody > tr.ant-table-row > td.ant-table-cell-row-hover) {
+    background: var(--sp-renk-zemin);
+    transition-duration: var(--sp-sure-kisa-acilis);
+  }
+}
+
+.bolge .tablo :global(td[data-tur='tarih']),
+.bolge .tablo :global(td[data-tur='tutar']),
+.bolge .tablo :global(td[data-tur='durum']) {
   white-space: nowrap;
 }
 
-.tablo :global(td[data-tur='tutar']) {
+.bolge .tablo :global(td[data-tur='tutar']) {
+  color: var(--sp-renk-baslik);
+  font-weight: var(--sp-agirlik-kalin);
   font-variant-numeric: tabular-nums;
 }
 
-.tablo :global(td[data-tur='aciklama']) {
-  width: 100%;
+.bolge .tablo :global(td[data-tur='kimlik']) {
+  font-weight: var(--sp-agirlik-orta);
+}
+
+.bolge .tablo :global(td[data-tur='aciklama']) {
+  inline-size: 100%;
+  color: var(--sp-renk-metin-ikincil);
 }
 
 .baglanti {
   display: inline-flex;
   align-items: center;
-  min-height: var(--sp-dokunma-alani);
+  min-block-size: var(--sp-dokunma-alani);
   color: var(--sp-renk-baglanti);
+  font-weight: var(--sp-agirlik-orta);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }

@@ -81,56 +81,59 @@ export const markalar: Record<MarkaKimligi, MarkaPaketi> = {
     kimlik: 'istoc',
     ad: 'iStoc',
     vurguDolgu: '#FFC20E',
-    vurguUstuMetin: '#161616',
+    vurguUstuMetin: '#14171C',
     koyuVurguMetin: '#FFD45C',
   },
   segika: {
     kimlik: 'segika',
     ad: 'Segika',
     vurguDolgu: '#5FD3C6',
-    vurguUstuMetin: '#161616',
+    vurguUstuMetin: '#14171C',
     koyuVurguMetin: '#7FE3D8',
   },
 };
 
 export const acikRenkler: RenkSeti = {
-  zemin: '#F6F5F2',
+  /* Sıcak kâğıt tonu. Göz yormaz, beyaz yüzeyler üstünde net ayrılır. */
+  zemin: '#F4F2EC',
   yuzey: '#FFFFFF',
-  yuzeyIkincil: '#ECEAE4',
-  metin: '#161616',
-  metinIkincil: '#383838',
-  baslik: '#0F0F0F',
-  kenar: '#6B6B6B',
-  ayirici: '#D9D6CE',
-  birincil: '#161616',
+  yuzeyIkincil: '#EAE6DC',
+  /* Mürekkep: mavimsi siyah. Düz griden daha sıcak ve daha derin görünür. */
+  metin: '#14171C',
+  metinIkincil: '#3A3F47',
+  baslik: '#0B0D11',
+  kenar: '#76726A',
+  ayirici: '#DDD8CC',
+  birincil: '#14171C',
   birincilUstuMetin: '#FFFFFF',
-  birincilUzerinde: '#333333',
-  baglanti: '#0A4A8F',
+  birincilUzerinde: '#2A3038',
+  baglanti: '#0B4A8C',
   vurguDolgu: markalar.istoc.vurguDolgu,
   vurguUstuMetin: markalar.istoc.vurguUstuMetin,
-  vurguMetin: '#161616',
-  odakGosterge: '#0A4A8F',
-  devreDisiMetin: '#5E5E5E',
+  vurguMetin: '#14171C',
+  odakGosterge: '#0B4A8C',
+  devreDisiMetin: '#5E5B55',
 };
 
 export const koyuRenkler: RenkSeti = {
-  zemin: '#151515',
-  yuzey: '#202020',
-  yuzeyIkincil: '#2B2B2B',
-  metin: '#F5F5F3',
-  metinIkincil: '#D2D2CE',
+  /* Koyu bölüm: derin mürekkep mavisi. Marka sarısı bu zeminde parlar. */
+  zemin: '#12161D',
+  yuzey: '#1B2029',
+  yuzeyIkincil: '#262C37',
+  metin: '#F4F2EC',
+  metinIkincil: '#CFCBC2',
   baslik: '#FFFFFF',
-  kenar: '#9A9A96',
-  ayirici: '#3A3A3A',
+  kenar: '#8F96A3',
+  ayirici: '#323946',
   birincil: markalar.istoc.vurguDolgu,
-  birincilUstuMetin: '#161616',
+  birincilUstuMetin: '#14171C',
   birincilUzerinde: '#FFD45C',
-  baglanti: '#9CC8FF',
+  baglanti: '#A9CCFF',
   vurguDolgu: markalar.istoc.vurguDolgu,
   vurguUstuMetin: markalar.istoc.vurguUstuMetin,
   vurguMetin: markalar.istoc.koyuVurguMetin,
   odakGosterge: markalar.istoc.koyuVurguMetin,
-  devreDisiMetin: '#A8A8A4',
+  devreDisiMetin: '#A5A9B0',
 };
 
 /** Durum renkleri açık sayfa için. Uyarı ve bilgi hem renkte hem ikonda ayrıdır. */
@@ -159,8 +162,8 @@ export const yazi = {
     buyuk: 18,
     baslik3: 20,
     baslik2: 24,
-    baslik1: 28,
-    cevap: 32,
+    baslik1: 32,
+    cevap: 36,
   },
   satirYuksekligi: {
     govde: 1.5,
@@ -201,9 +204,9 @@ export const yerlesim = {
 } as const;
 
 export const yaricap = {
-  kucuk: 4,
-  orta: 8,
-  buyuk: 12,
+  kucuk: 6,
+  orta: 10,
+  buyuk: 16,
   tam: 999,
 } as const;
 
@@ -242,8 +245,11 @@ export const odak = {
 } as const;
 
 export const golge = {
-  yuzey: '0 1px 2px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.06)',
-  acilir: '0 6px 24px rgba(0, 0, 0, 0.16)',
+  /* Katmanlı ve mürekkep tonlu gölge. Yüzey kâğıttan hafifçe kalkar. */
+  yuzey: '0 1px 2px rgba(20, 23, 28, 0.05), 0 8px 24px -12px rgba(20, 23, 28, 0.14)',
+  acilir: '0 12px 32px -8px rgba(20, 23, 28, 0.24), 0 2px 6px rgba(20, 23, 28, 0.08)',
+  /* Yalnız ayırıcı çizgi gibi davranan ince gölge. Kenarlık yerine kullanılır. */
+  cizgi: '0 1px 0 rgba(20, 23, 28, 0.08)',
 } as const;
 
 /** Bir markanın vurgu renklerini açık ve koyu setlere uygular. */

@@ -1,9 +1,16 @@
-import { Bubble, Conversations, Prompts, type BubbleItemType } from '@ant-design/x';
+import {
+  EditOutlined,
+  QuestionCircleOutlined,
+  RobotOutlined,
+  SearchOutlined,
+  ThunderboltOutlined,
+  UserOutlined,
+} from '@ant-design/icons';
+import { Bubble, Conversations, Prompts, Welcome, type BubbleItemType } from '@ant-design/x';
 import type { SenderRef } from './parcalar/senderRef';
-import { useEffect, useId, useRef, type RefObject } from 'react';
+import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BosDurum } from '@/katalog/BosDurum';
-import type { Mesaj } from './model/konusmaDeposu';
+import type { Mesaj, NiyetKipi } from './model/konusmaDeposu';
 import { useNiyetYuzeyi } from './model/useNiyetYuzeyi';
 import { NiyetYuzeyi } from './NiyetYuzeyi';
 import { AsistanMesaji } from './parcalar/AsistanMesaji';
@@ -11,8 +18,16 @@ import { OrnekAsistanEtiketi } from './parcalar/OrnekAsistanEtiketi';
 import { XSaglayici } from './parcalar/XSaglayici';
 import stiller from './parcalar/parcalar.module.css';
 
+/** Hazır sorunun ikonu kipine göre seçilir. Kipi olmayan soru "Sor" kipindedir. */
+const KIP_IKONU: Record<NiyetKipi, ReactNode> = {
+  ara: <SearchOutlined aria-hidden />,
+  sor: <QuestionCircleOutlined aria-hidden />,
+  taslak: <EditOutlined aria-hidden />,
+  islem: <ThunderboltOutlined aria-hidden />,
+};
+
 /**
- * Asistan paneli: örnek etiketi, niyet yüzeyi, hazır sorular, konuşmalar ve mesajlar.
+ * Asistan paneli: örnek etiketi, karşılama, niyet yüzeyi, hazır sorular, konuşmalar ve mesajlar.
  * Panel hem "Asistan" sayfasında hem masaüstü çekmecesinde aynı görünüm modelini kullanır.
  */
 export function AsistanPaneli({
@@ -43,7 +58,15 @@ export function AsistanPaneli({
           role: 'user',
           placement: 'end',
           content: m.metin,
-          header: <span className={stiller.konusan}>{t('asistan:panel.siz')}</span>,
+          variant: 'filled',
+          shape: 'corner',
+          header: (
+            <span className={stiller.konusan}>
+              <UserOutlined aria-hidden />
+              <span>{t('asistan:panel.siz')}</span>
+            </span>
+          ),
+          classNames: { content: stiller.kullaniciIcerik },
         }
       : {
           key: m.kimlik,
@@ -51,7 +74,13 @@ export function AsistanPaneli({
           placement: 'start',
           content: m.kimlik,
           contentRender: () => <AsistanMesaji mesaj={m} son={m.kimlik === sonAsistan} />,
-          header: <span className={stiller.konusan}>{t('asistan:panel.asistan')}</span>,
+          variant: 'borderless',
+          header: (
+            <span className={stiller.konusan}>
+              <RobotOutlined aria-hidden />
+              <span>{t('asistan:panel.asistan')}</span>
+            </span>
+          ),
           rootClassName: stiller.aiKok,
           classNames: { body: stiller.aiGovde, content: stiller.aiIcerik },
         },
@@ -65,14 +94,18 @@ export function AsistanPaneli({
           {t('asistan:panel.onerilerBasligi')}
         </h2>
         <Prompts
-          items={vm.oneriler.map((o) => ({ key: o.kimlik, label: o.metin }))}
+          items={vm.oneriler.map((o) => ({
+            key: o.kimlik,
+            label: o.metin,
+            icon: KIP_IKONU[o.kip ?? 'sor'],
+          }))}
           onItemClick={({ data }) => {
             const oneri = vm.oneriler.find((o) => o.kimlik === data.key);
             if (oneri && !vm.yukleniyor) void vm.oneriSec(oneri);
           }}
           wrap
           rootClassName={stiller.oneriler}
-          classNames={{ item: stiller.oneri }}
+          classNames={{ item: stiller.oneri, list: stiller.oneriListesi }}
         />
       </section>
     ) : null;
@@ -81,15 +114,30 @@ export function AsistanPaneli({
     <XSaglayici>
       <div className={stiller.panel}>
         <OrnekAsistanEtiketi ornekVeri={vm.ornekVeri} />
+        {vm.mesajlar.length === 0 ? (
+          <Welcome
+            variant="borderless"
+            icon={<RobotOutlined aria-hidden />}
+            // Başlık alanı h4 çizer. Sayfada h1'den sonra h2 gelir. Bu yüzden selam düz metindir.
+            description={
+              <>
+                <span className={stiller.selam}>{t('asistan:panel.selam')}</span>
+                <span className={stiller.selamAciklama}>{t('asistan:panel.selamAciklama')}</span>
+              </>
+            }
+            rootClassName={stiller.karsilama}
+            classNames={{ icon: stiller.karsilamaIkonu, description: stiller.karsilamaMetni }}
+          />
+        ) : null}
         <NiyetYuzeyi vm={vm} girdiRef={ref} aramaSecildi={aramaSecildi} />
 
         {vm.mesajlar.length === 0 ? oneriBolumu : null}
 
-        <section aria-labelledby={konusmaBasligi} className={stiller.bolum}>
-          <h2 id={konusmaBasligi} className={stiller.bolumBasligi}>
-            {t('asistan:panel.konusmalarBasligi')}
-          </h2>
-          {vm.konusmalar.length > 1 || vm.mesajlar.length > 0 ? (
+        {vm.konusmalar.length > 1 || vm.mesajlar.length > 0 ? (
+          <section aria-labelledby={konusmaBasligi} className={stiller.bolum}>
+            <h2 id={konusmaBasligi} className={stiller.bolumBasligi}>
+              {t('asistan:panel.konusmalarBasligi')}
+            </h2>
             <Conversations
               items={vm.konusmalar.map((k) => ({
                 key: k.kimlik,
@@ -111,16 +159,13 @@ export function AsistanPaneli({
               rootClassName={stiller.konusmalar}
               classNames={{ item: stiller.konusma, creation: stiller.yeniKonusma }}
             />
-          ) : null}
-          {vm.mesajlar.length === 0 ? (
-            <BosDurum
-              baslik={t('asistan:panel.bosBaslik')}
-              aciklama={t('asistan:panel.bosAciklama')}
-            />
-          ) : (
-            <Bubble.List items={ogeler} autoScroll={false} rootClassName={stiller.mesajlar} />
-          )}
-        </section>
+            {vm.mesajlar.length === 0 ? (
+              <p className={stiller.aciklama}>{t('asistan:panel.bosAciklama')}</p>
+            ) : (
+              <Bubble.List items={ogeler} autoScroll={false} rootClassName={stiller.mesajlar} />
+            )}
+          </section>
+        ) : null}
 
         {vm.mesajlar.length > 0 ? oneriBolumu : null}
       </div>

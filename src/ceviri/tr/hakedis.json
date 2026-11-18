@@ -123,6 +123,8 @@
       "personelAciklama": "Satırlar önce ortağa, sonra müşteriye göre gruplandı.",
       "tutar": "Bu ödemeden {{tutar}} kazandınız.",
       "personelTutar": "{{ortak}} bu ödemeden {{tutar}} kazandı.",
+      "ortakIciTutar": "Bu ödemeden {{tutar}} hakediş yazıldı.",
+      "ortakOzeti": "Bu ay {{musteri}} müşteriden {{satir}} satır var.",
       "neden": "Hesabını görün"
     },
     "duzeltmeler": {

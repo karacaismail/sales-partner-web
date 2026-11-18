@@ -1,7 +1,7 @@
 .kok {
   display: flex;
-  align-items: center;
-  gap: var(--sp-bosluk-b3);
+  flex-direction: column;
+  gap: var(--sp-bosluk-b4);
   min-width: 0;
   padding-block: var(--sp-bosluk-b5);
   font-size: var(--sp-yazi-govde);
@@ -10,12 +10,19 @@
 }
 
 .metin {
+  color: var(--sp-renk-metin-ikincil);
   overflow-wrap: break-word;
 }
 
-/* Hareket azaltma tercihinde dönen ikon durur. Yazı görünür kalır. */
+.iskelet {
+  min-width: 0;
+}
+
+/* Hareket azaltma tercihinde iskelet parıltısı durur. Yazı görünür kalır. */
 @media (prefers-reduced-motion: reduce) {
-  .donen :global(*) {
+  .iskelet :global(*),
+  .iskelet :global(*)::before,
+  .iskelet :global(*)::after {
     animation: none;
   }
 }

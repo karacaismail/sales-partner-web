@@ -1,0 +1,20 @@
+import type { KatalogTanimi } from '@/katalog/katalog';
+
+export const tanim: KatalogTanimi = {
+  kimlik: 'grafik',
+  ad: 'Grafik',
+  amac: 'Sunucu verisini çubuk, çizgi, halka ya da huni grafiği olarak gösterir.',
+  ozellikler: {
+    ozet: 'Grafiğin söylediği şeyin düz cümlesi. Zorunludur.',
+    secenek: 'ECharts seçeneği. Renk verilmez, renkler tokenlardan gelir.',
+    yukseklik: 'CSS piksel. Varsayılan 240.',
+    children: 'Aynı verinin metin hali.',
+  },
+  telefon: 'Tam genişlikte durur. Yükseklik 240 CSS pikseldir. Yazılar en az 14 CSS pikseldir.',
+  masaustu: 'Kapsayıcının genişliğini alır.',
+  erisilebilirlik: [
+    'Grafik çizimi ekran okuyucudan gizlidir. Bilgi özet cümlesinde ve metin halindedir.',
+    'ECharts motoru yalnız grafik ekrana gelince indirilir.',
+    'Renk tek başına anlam taşımaz. Her değerin yazılı karşılığı vardır.',
+  ],
+};

@@ -9,6 +9,7 @@ import {
   SafetyCertificateOutlined,
   WarningOutlined,
 } from '@ant-design/icons';
+import { Tag } from 'antd';
 import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
@@ -35,7 +36,7 @@ type Ton = 'uyari' | 'bilgi' | 'basari' | 'hata' | 'notr';
 
 const DURUMLAR: Record<
   EtiketDurumu,
-  { ikon: ComponentType<{ 'aria-hidden'?: boolean | 'true' }>; ton: Ton }
+  { ikon: ComponentType<{ 'aria-hidden'?: boolean | 'true'; className?: string }>; ton: Ton }
 > = {
   bekliyor: { ikon: ClockCircleOutlined, ton: 'uyari' },
   odendi: { ikon: CheckCircleOutlined, ton: 'basari' },
@@ -73,16 +74,23 @@ function durumSozu(t: TFunction, durum: EtiketDurumu): string {
 }
 
 /**
- * Durumu ikon ve sözle gösterir. Yalnız renge dayanmaz.
+ * Durumu antd Tag ile hap biçiminde gösterir. İkon ve söz birlikte durur. Yalnız renge dayanmaz.
  * Koyu bölümde ayrı ayar gerekmez. Renkler `--sp-durum-*` tokenlarıdır ve koyu bölümde koyu değeri alır.
  */
 export function DurumEtiketi({ durum, metin }: DurumEtiketiOzellikleri) {
   const { t } = useTranslation();
   const { ikon: Ikon, ton } = DURUMLAR[durum];
   return (
-    <span className={stiller.etiket} data-durum={durum} data-ton={ton} data-katalog="durum-etiketi">
-      <Ikon aria-hidden="true" />
-      <span>{metin ?? durumSozu(t, durum)}</span>
-    </span>
+    <Tag
+      variant="filled"
+      className={stiller.etiket}
+      classNames={{ content: stiller.icerik }}
+      icon={<Ikon aria-hidden="true" className={stiller.ikon} />}
+      data-durum={durum}
+      data-ton={ton}
+      data-katalog="durum-etiketi"
+    >
+      {metin ?? durumSozu(t, durum)}
+    </Tag>
   );
 }

@@ -12,6 +12,7 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { yerlesim } from '@/tasarim/tokenlar';
 import type { GezinmeOgesi } from './gezinme';
+import { MENU_IKONLARI, tamEslesmeMi } from './menuIkonlari';
 import stiller from './TelefonKabugu.module.css';
 import { useKabukModeli } from './useKabukModeli';
 import { IntentSurfaceSlot, RunStripSlot } from './Yuvalar';
@@ -27,7 +28,15 @@ const olcuDegiskenleri = {
   '--kabuk-alt-sekme': `${yerlesim.altSekmeYuksekligi}px`,
 } as CSSProperties;
 
-function BaglantiListesi({ ogeler, kapat }: { ogeler: GezinmeOgesi[]; kapat: () => void }) {
+function BaglantiListesi({
+  ogeler,
+  kapat,
+  tumYollar,
+}: {
+  ogeler: GezinmeOgesi[];
+  kapat: () => void;
+  tumYollar: string[];
+}) {
   return (
     <ul className={stiller.cekmeceListesi}>
       {ogeler.map((oge) => (
@@ -35,10 +44,11 @@ function BaglantiListesi({ ogeler, kapat }: { ogeler: GezinmeOgesi[]; kapat: () 
           <Link
             to={oge.yol}
             className={stiller.cekmeceBaglantisi}
-            activeOptions={{ exact: oge.yol === '/' }}
+            activeOptions={{ exact: tamEslesmeMi(oge.yol, tumYollar) }}
             onClick={kapat}
           >
-            {oge.etiket}
+            <span className={stiller.cekmeceIkonu}>{MENU_IKONLARI[oge.kimlik]}</span>
+            <span>{oge.etiket}</span>
           </Link>
         </li>
       ))}
@@ -53,7 +63,12 @@ export function TelefonKabugu({ children }: { children: ReactNode }) {
   const [cekmeceAcik, cekmeceyiAc] = useState(false);
   const kapat = () => cekmeceyiAc(false);
   const yonetimKimlikleri = new Set(gezinme.yonetim.map((o) => o.kimlik));
-  const ortakOgeler = gezinme.dahaFazla.filter((o) => !yonetimKimlikleri.has(o.kimlik));
+  const genelKimlikleri = new Set(gezinme.genel.map((o) => o.kimlik));
+  const ortakOgeler = gezinme.dahaFazla.filter(
+    (o) => !yonetimKimlikleri.has(o.kimlik) && !genelKimlikleri.has(o.kimlik),
+  );
+  const genelOgeler = gezinme.dahaFazla.filter((o) => genelKimlikleri.has(o.kimlik));
+  const tumYollar = gezinme.dahaFazla.map((o) => o.yol);
 
   return (
     <div className={stiller.kok} style={olcuDegiskenleri}>
@@ -108,16 +123,31 @@ export function TelefonKabugu({ children }: { children: ReactNode }) {
         destroyOnHidden
       >
         <nav aria-label={t('ortak:kabuk.dahaFazlaBaslik')} className={stiller.cekmece}>
-          <BaglantiListesi ogeler={ortakOgeler} kapat={kapat} />
+          {ortakOgeler.length > 0 ? (
+            <section aria-labelledby="cekmece-ana" className={stiller.cekmeceGrubu}>
+              <h2 id="cekmece-ana" className={stiller.grupBasligi}>
+                {t('ortak:kabuk.anaGrup')}
+              </h2>
+              <BaglantiListesi ogeler={ortakOgeler} kapat={kapat} tumYollar={tumYollar} />
+            </section>
+          ) : null}
           {gezinme.yonetim.length > 0 ? (
             <section aria-labelledby="cekmece-yonetim" className={stiller.cekmeceGrubu}>
               <h2 id="cekmece-yonetim" className={stiller.grupBasligi}>
                 {t('ortak:kabuk.yonetimGrubu')}
               </h2>
-              <BaglantiListesi ogeler={gezinme.yonetim} kapat={kapat} />
+              <BaglantiListesi ogeler={gezinme.yonetim} kapat={kapat} tumYollar={tumYollar} />
             </section>
           ) : null}
-          <div className={stiller.cekmeceGrubu}>
+          {genelOgeler.length > 0 ? (
+            <section aria-labelledby="cekmece-genel" className={stiller.cekmeceGrubu}>
+              <h2 id="cekmece-genel" className={stiller.grupBasligi}>
+                {t('ortak:kabuk.genelGrup')}
+              </h2>
+              <BaglantiListesi ogeler={genelOgeler} kapat={kapat} tumYollar={tumYollar} />
+            </section>
+          ) : null}
+          <div className={stiller.cikis}>
             <CikisDugmesi block />
           </div>
         </nav>

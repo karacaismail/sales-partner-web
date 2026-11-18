@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { Sema } from '@/baglanti/api';
-import { ay, tarihGunu, tutar, yuzde } from '@/uygulama/bicim';
+import { ay, sayi, tarihGunu, tutar, yuzde } from '@/uygulama/bicim';
 import { useOzetSorgusu } from './model';
 
 /**
@@ -34,6 +34,19 @@ export interface HareketSatiri {
   adres: string | null;
 }
 
+/**
+ * Kartta gösterilen tek rakam. Değer sunucudan gelir ve yalnız biçimlenir.
+ * Rakamın yanında her zaman düz bir cümle durur.
+ */
+export interface Rakam {
+  anahtar: string;
+  /** Rakamın kısa adı. Örneğin "Tahsilat". */
+  baslik: string;
+  /** Biçimlenmiş değer. Örneğin "12.450 ₺" ya da "%30". */
+  deger: string;
+  cumle: string;
+}
+
 export interface IkinciBolum {
   baslik: string;
   /** Terimin ilk geçtiği yerdeki kısa açıklama. */
@@ -46,6 +59,8 @@ export interface OrtakGorunumu {
   bicim: Sema<'OdemeBicimi'>;
   cevapBasligi: string;
   cevap: Cumle[];
+  /** Bu ayın ana rakamları. Kartlarla gösterilir. */
+  rakamlar: { baslik: string; ogeler: Rakam[] };
   ikinci: IkinciBolum | null;
   yapilacaklar: { baslik: string; bos: string; isler: Yapilacak[] };
   hareketler: {
@@ -137,6 +152,107 @@ function hareketBolumu(
   };
 }
 
+function rakamBolumu(t: TFunction, ogeler: Rakam[]): OrtakGorunumu['rakamlar'] {
+  return { baslik: t('bugun:rakamlar.baslik'), ogeler };
+}
+
+function nakitRakamlari(t: TFunction, o: Sema<'OrtakOzeti'>): Rakam[] {
+  const ogeler: Rakam[] = [
+    {
+      anahtar: 'kazanc',
+      baslik: t('bugun:rakamlar.kazancEtiketi'),
+      deger: tutar(o.bu_ay_hakedis),
+      cumle: t('bugun:rakamlar.kazanc'),
+    },
+    {
+      anahtar: 'tahsilat',
+      baslik: t('bugun:rakamlar.tahsilatEtiketi'),
+      deger: tutar(o.tahsilat),
+      cumle: t('bugun:rakamlar.tahsilat'),
+    },
+  ];
+  if (o.oran !== null) {
+    ogeler.push({
+      anahtar: 'oran',
+      baslik: t('bugun:rakamlar.oranEtiketi'),
+      deger: yuzde(o.oran),
+      cumle: t('bugun:rakamlar.oran'),
+    });
+  }
+  if (o.sonraki_seviye_kalan !== null) {
+    ogeler.push({
+      anahtar: 'sonrakiKalan',
+      baslik: t('bugun:rakamlar.sonrakiKalanEtiketi'),
+      deger: tutar(o.sonraki_seviye_kalan),
+      cumle: t('bugun:rakamlar.sonrakiKalan'),
+    });
+  }
+  return ogeler;
+}
+
+function bordroRakamlari(t: TFunction, b: Sema<'BordroOzeti'>): Rakam[] {
+  const ogeler: Rakam[] = [
+    {
+      anahtar: 'maas',
+      baslik: t('bugun:rakamlar.maasEtiketi'),
+      deger: tutar(b.maas),
+      cumle: t('bugun:rakamlar.maas'),
+    },
+    {
+      anahtar: 'ciro',
+      baslik: t('bugun:rakamlar.ciroEtiketi'),
+      deger: tutar(b.ciro),
+      cumle: t('bugun:rakamlar.ciro'),
+    },
+    {
+      anahtar: 'kota',
+      baslik: t('bugun:rakamlar.kotaEtiketi'),
+      deger: tutar(b.kota),
+      cumle: t('bugun:rakamlar.kota'),
+    },
+  ];
+  if (b.kota_tamam) {
+    ogeler.push({
+      anahtar: 'prim',
+      baslik: t('bugun:rakamlar.primEtiketi'),
+      deger: tutar(b.prim),
+      cumle: t('bugun:rakamlar.prim'),
+    });
+  } else if (b.kotaya_kalan !== null) {
+    ogeler.push({
+      anahtar: 'kotayaKalan',
+      baslik: t('bugun:rakamlar.kotayaKalanEtiketi'),
+      deger: tutar(b.kotaya_kalan),
+      cumle: t('bugun:rakamlar.kotayaKalan'),
+    });
+  }
+  return ogeler;
+}
+
+/** Mevcut müşteri: rakamlar ay ve tavsiye sayısıdır. Hiçbiri tutar değildir. */
+function ucretsizRakamlari(t: TFunction, u: Sema<'UcretsizKullanimOzeti'>): Rakam[] {
+  return [
+    {
+      anahtar: 'toplamUcretsiz',
+      baslik: t('bugun:rakamlar.toplamUcretsizEtiketi'),
+      deger: sayi(u.toplam_ucretsiz_ay),
+      cumle: t('bugun:rakamlar.toplamUcretsiz'),
+    },
+    {
+      anahtar: 'buAyUcretsiz',
+      baslik: t('bugun:rakamlar.buAyUcretsizEtiketi'),
+      deger: sayi(u.bu_ay_ucretsiz_ay),
+      cumle: t('bugun:rakamlar.buAyUcretsiz'),
+    },
+    {
+      anahtar: 'bekleyenTavsiye',
+      baslik: t('bugun:rakamlar.bekleyenTavsiyeEtiketi'),
+      deger: sayi(u.bekleyen_tavsiye),
+      cumle: t('bugun:rakamlar.bekleyenTavsiye'),
+    },
+  ];
+}
+
 function nakitGorunumu(t: TFunction, o: Sema<'OrtakOzeti'>): OrtakGorunumu {
   const seviye: Cumle[] = [tutarli(t('bugun:seviye.tahsilat', YER), o.tahsilat)];
   const oranVar = o.oran !== null;
@@ -166,6 +282,7 @@ function nakitGorunumu(t: TFunction, o: Sema<'OrtakOzeti'>): OrtakGorunumu {
       tutarli(t('bugun:nakit.kazanc', YER), o.bu_ay_hakedis),
       metin(t('bugun:nakit.odemeGunu', { tarih: tarihGunu(o.odeme_tarihi) })),
     ],
+    rakamlar: rakamBolumu(t, nakitRakamlari(t, o)),
     ikinci: {
       baslik: t('bugun:seviye.baslik'),
       aciklama: oranVar
@@ -219,6 +336,7 @@ function bordroGorunumu(
       tutarli(t('bugun:bordro.maas', YER), b.maas),
       metin(t('bugun:bordro.odemeGunu', { tarih: tarihGunu(o.odeme_tarihi) })),
     ],
+    rakamlar: rakamBolumu(t, bordroRakamlari(t, b)),
     ikinci: {
       baslik: t('bugun:bordro.kotaBasligi'),
       aciklama: [t('bugun:bordro.kotaAciklamasi')],
@@ -292,6 +410,7 @@ function ucretsizGorunumu(
           : t('bugun:ucretsiz.buAyYok'),
       ),
     ],
+    rakamlar: rakamBolumu(t, ucretsizRakamlari(t, u)),
     ikinci: {
       baslik: t('bugun:ucretsiz.baslik'),
       aciklama: [t('bugun:ucretsiz.aciklama1'), t('bugun:ucretsiz.aciklama2')],

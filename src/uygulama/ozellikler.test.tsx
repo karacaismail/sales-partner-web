@@ -21,7 +21,7 @@ const SAYFA_YUKLEME_BEKLEMESI = 15_000;
 describe('özellik yer tutucuları', () => {
   it('her özellik klasörünün bir sayfası vardır', () => {
     for (const ozellik of OZELLIKLER) {
-      expect(ozellikBileseni(ozellik), ozellik).toBeTruthy();
+      expect(ozellikBileseni(ozellik, 'telefon'), ozellik).toBeTruthy();
     }
   });
 
@@ -30,7 +30,7 @@ describe('özellik yer tutucuları', () => {
     const soru = i18n.t(`${ozellik}:rotalar.${kimlik}.soru`);
     expect(i18n.exists(`${ozellik}:rotalar.${kimlik}.baslik`)).toBe(true);
     expect(i18n.exists(`${ozellik}:rotalar.${kimlik}.soru`)).toBe(true);
-    const Sayfa = ozellikBileseni(ozellik);
+    const Sayfa = ozellikBileseni(ozellik, 'telefon');
     yonlendiriciIleCiz(
       createElement(Suspense, { fallback: null }, createElement(Sayfa, { adresKimligi: kimlik })),
       { oturum: ornekOturum() },

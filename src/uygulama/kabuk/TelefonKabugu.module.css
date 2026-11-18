@@ -20,7 +20,7 @@
     max(var(--sp-sayfa-kenari), env(safe-area-inset-right));
   padding-block-start: max(var(--sp-bosluk-b3), env(safe-area-inset-top));
   background: var(--sp-renk-yuzey);
-  box-shadow: var(--sp-golge-yuzey);
+  box-shadow: var(--sp-golge-cizgi);
 }
 
 .ekranAdi {
@@ -106,34 +106,75 @@
   transition-duration: var(--sp-sure-kisa-acilis);
 }
 
-/* Seçili sekme: koyu metin, kalın yazı ve üstte düz çizgi. Sekmenin köşeleri düzdür. */
+/* Seçili sekme: koyu metin, kalın yazı ve ikonun arkasında sarı hap. Kenar çizgisi yoktur. */
 .sekme[aria-current='page'] {
   color: var(--sp-renk-baslik);
   font-weight: var(--sp-agirlik-kalin);
-  box-shadow: inset 0 var(--sp-odak-kalinlik) 0 var(--sp-renk-birincil);
 }
 
 .ikon {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: 56px;
+  block-size: 30px;
+  border-radius: var(--sp-yaricap-tam);
   font-size: var(--sp-yazi-baslik3);
+  transition: background-color var(--sp-sure-kisa-kapanis) var(--sp-egri);
+}
+
+.sekme[aria-current='page'] .ikon {
+  background-color: var(--sp-renk-vurgu-dolgu);
+  color: var(--sp-renk-vurgu-ustu-metin);
+  transition-duration: var(--sp-sure-kisa-acilis);
 }
 
 .cekmece {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-oge-arasi);
+  gap: var(--sp-bosluk-b4);
 }
 
+/* Her küme kendi yüzeyindedir. Kümeler arasında boşluk vardır. */
 .cekmeceGrubu {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-bosluk-b2);
+  gap: var(--sp-bosluk-b1);
+  padding: var(--sp-bosluk-b2);
+  border-radius: var(--sp-yaricap-buyuk);
+  background: var(--sp-renk-zemin);
 }
 
+.cikis {
+  padding-block-start: var(--sp-bosluk-b2);
+}
+
+/* Küme başlığı: koyu, kalın ve önünde sarı kare. */
 .grupBasligi {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-bosluk-b2);
   margin: 0;
+  padding: var(--sp-bosluk-b1) var(--sp-bosluk-b2) var(--sp-bosluk-b2);
   font-size: var(--sp-yazi-taban);
   font-weight: var(--sp-agirlik-kalin);
+  letter-spacing: 0.02em;
+  color: var(--sp-renk-baslik);
+}
+
+.grupBasligi::before {
+  content: '';
+  flex-shrink: 0;
+  inline-size: 8px;
+  block-size: 8px;
+  border-radius: 2px;
+  background: var(--sp-renk-vurgu-dolgu);
+}
+
+.cekmeceIkonu {
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: var(--sp-yazi-buyuk);
   color: var(--sp-renk-metin-ikincil);
 }
 
@@ -148,8 +189,10 @@
 .cekmeceBaglantisi {
   display: flex;
   align-items: center;
+  gap: var(--sp-bosluk-b3);
   min-block-size: var(--sp-dokunma-alani);
   padding-inline: var(--sp-bosluk-b2);
+  border-radius: var(--sp-yaricap-orta);
   color: var(--sp-renk-metin);
   font-size: var(--sp-yazi-govde);
   text-decoration: none;
@@ -157,13 +200,18 @@
 }
 
 .cekmeceBaglantisi:hover {
-  background-color: var(--sp-renk-yuzey-ikincil);
+  background-color: var(--sp-renk-yuzey);
   transition-duration: var(--sp-sure-kisa-acilis);
 }
 
 .cekmeceBaglantisi[aria-current='page'] {
   font-weight: var(--sp-agirlik-kalin);
-  background-color: var(--sp-renk-yuzey-ikincil);
+  background-color: var(--sp-renk-birincil);
+  color: var(--sp-renk-birincil-ustu-metin);
+}
+
+.cekmeceBaglantisi[aria-current='page'] .cekmeceIkonu {
+  color: var(--sp-renk-vurgu-dolgu);
 }
 
 .yuva {

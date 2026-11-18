@@ -1,4 +1,4 @@
-import { MessageOutlined } from '@ant-design/icons';
+import { ArrowUpOutlined, ExperimentOutlined, RobotOutlined } from '@ant-design/icons';
 import type { SenderRef } from './parcalar/senderRef';
 import { Drawer } from 'antd';
 import { lazy, Suspense, useCallback, useRef, useState } from 'react';
@@ -16,7 +16,8 @@ const TembelPanel = lazy(() =>
 
 /**
  * Masaüstü kabuğundaki niyet yüzeyi yuvası.
- * Kısa bir düğme durur. Düğme ya da Ctrl+K asistan çekmecesini açar.
+ * Düğme bir soru kutusuna benzer. Düğme ya da Ctrl+K asistan çekmecesini açar.
+ * Çekmecedeki gerçek soru kutusu Ant Design X Sender'dır. X paketi burada yüklenmez.
  * "Asistan" sayfasında bu yuva boş kalır. Sayfa yüzeyi kendisi gösterir.
  */
 export function NiyetCubugu() {
@@ -47,20 +48,35 @@ export function NiyetCubugu() {
         aria-keyshortcuts="Control+K Meta+K"
         onClick={ac}
       >
-        <MessageOutlined aria-hidden />
-        <span>{t('asistan:niyet.acDugmesi')}</span>
-        <kbd className={stiller.kisayol}>Ctrl K</kbd>
-        <kbd className={stiller.kisayol}>⌘ K</kbd>
+        <span className={stiller.cubukIkonu} aria-hidden>
+          <RobotOutlined />
+        </span>
+        <span className={stiller.cubukMetni}>{t('asistan:niyet.acDugmesi')}</span>
+        <span className={stiller.kisayollar}>
+          <kbd className={stiller.kisayol}>Ctrl K</kbd>
+          <kbd className={stiller.kisayol}>⌘ K</kbd>
+        </span>
+        <span className={stiller.cubukGonder} aria-hidden>
+          <ArrowUpOutlined />
+        </span>
       </button>
       {ORNEK_VERI_ETKIN ? (
-        <span className={stiller.cubukEtiketi}>{t('asistan:etiket.ornek')}</span>
+        <span className={stiller.cubukEtiketi}>
+          <ExperimentOutlined aria-hidden />
+          <span>{t('asistan:etiket.ornek')}</span>
+        </span>
       ) : null}
       <Drawer
         open={acik}
         onClose={() => acikAyarla(false)}
         placement="right"
         size={560}
-        title={t('asistan:niyet.cekmeceBasligi')}
+        title={
+          <span className={stiller.cekmeceBasligi}>
+            <RobotOutlined aria-hidden />
+            <span>{t('asistan:niyet.cekmeceBasligi')}</span>
+          </span>
+        }
         destroyOnHidden={false}
         afterOpenChange={(gorunur) => {
           if (gorunur) girdi.current?.focus();

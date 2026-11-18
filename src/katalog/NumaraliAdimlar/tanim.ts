@@ -8,7 +8,7 @@ export const tanim: KatalogTanimi = {
     adimlar: 'Adım listesi. Her adımda bir iş ve isteğe bağlı durum vardır.',
     baslik: 'Listenin adı. Örneğin "Yapılacaklar".',
   },
-  telefon: 'Adımlar alt alta durur. Numara solda, iş metni sağda yazar.',
+  telefon: 'Adımlar alt alta durur. Numara soldaki dairede yazar. İş metni sağda durur.',
   masaustu: 'Telefonla aynı görünür. Metin satırı okunur genişlikte kalır.',
   erisilebilirlik: [
     'Liste ol öğesidir. Numara görünür metindir.',

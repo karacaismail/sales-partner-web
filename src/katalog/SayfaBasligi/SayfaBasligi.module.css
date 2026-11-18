@@ -3,6 +3,7 @@
   flex-direction: column;
   gap: var(--sp-bosluk-b2);
   min-width: 0;
+  padding-block-end: var(--sp-bosluk-b2);
 }
 
 .ust {
@@ -15,7 +16,8 @@
   font-family: var(--sp-yazi-aile);
   font-size: var(--sp-yazi-baslik1);
   font-weight: var(--sp-agirlik-kalin);
-  line-height: var(--sp-satir-baslik);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
   color: var(--sp-renk-baslik);
   overflow-wrap: break-word;
 }

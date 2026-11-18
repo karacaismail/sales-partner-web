@@ -9,7 +9,7 @@ export const tanim: KatalogTanimi = {
     aciklama: 'Ne zaman dolacağını ya da ne yapılacağını söyler.',
     eylem: 'Tek eylem yuvası. Örneğin bir ikincil düğme.',
   },
-  telefon: 'İkon, başlık ve açıklama alt alta durur.',
+  telefon: 'Açık gri zeminde ikon, başlık, açıklama ve eylem alt alta ortalanır.',
   masaustu: 'Telefonla aynı görünür.',
   erisilebilirlik: ['Başlık h2 olarak okunur.', 'İkon süstür ve ekran okuyucudan gizlenir.'],
 };

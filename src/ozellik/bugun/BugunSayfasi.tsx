@@ -8,6 +8,7 @@ import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { Cumleler } from './parcalar/Cumleler';
 import { HareketListesi } from './parcalar/HareketListesi';
+import { RakamListesi } from './parcalar/RakamListesi';
 import { YapilacakListesi } from './parcalar/YapilacakListesi';
 import {
   useBugun,
@@ -50,6 +51,7 @@ function OrtakIcerigi({ gorunum }: { gorunum: OrtakGorunumu }) {
           <Cumleler cumleler={gorunum.cevap} />
         </CevapBolumu>
       </div>
+      <RakamListesi bolum={gorunum.rakamlar} />
       <div className={stiller.ikili}>
         {gorunum.ikinci ? <IkinciBolumu bolum={gorunum.ikinci} /> : null}
         <YapilacakListesi bolum={gorunum.yapilacaklar} />

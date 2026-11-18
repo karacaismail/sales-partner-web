@@ -1,6 +1,9 @@
 import { CheckCircleOutlined } from '@ant-design/icons';
+import { ConfigProvider, Timeline } from 'antd';
+import type { TimelineProps } from 'antd';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { bosluk } from '@/tasarim';
 import stiller from './NumaraliAdimlar.module.css';
 
 export type AdimDurumu = 'yapildi' | 'siradaki' | 'bekliyor';
@@ -16,10 +19,42 @@ export interface NumaraliAdimlarOzellikleri {
   baslik?: string;
 }
 
-/** Sıralı işleri numaralı liste olarak gösterir. Her adımda bir iş olur. */
+/** Adım dairesinin boyutu boşluk ölçeğinden gelir. */
+const ADIM_TEMASI = { components: { Timeline: { dotSize: bosluk.b6 } } };
+
+/**
+ * Sıralı işleri dikey, numaralı adımlar olarak gösterir.
+ * antd Timeline kullanılır. Timeline, antd Steps üzerine kuruludur ve ol ile li çizer.
+ * Böylece ekran okuyucu sırayı okur. Steps tek başına div çizer.
+ * Her adımda bir iş olur. Numara her durumda görünür metindir.
+ */
 export function NumaraliAdimlar({ adimlar, baslik }: NumaraliAdimlarOzellikleri) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
+
+  const ogeler: NonNullable<TimelineProps['items']> = adimlar.map((adim, sira) => {
+    const durum = adim.durum ?? 'bekliyor';
+    return {
+      key: `${sira}-${adim.metin}`,
+      className: stiller[durum],
+      icon: <span className={stiller.numaraMetni}>{sira + 1}</span>,
+      content: (
+        <span className={stiller.govde}>
+          <span className={stiller.metin}>{adim.metin}</span>
+          {durum === 'yapildi' ? (
+            <span className={stiller.durum}>
+              <CheckCircleOutlined aria-hidden="true" data-ikon="yapildi" />
+              {t('katalog:adimlar.durum.yapildi')}
+            </span>
+          ) : null}
+          {durum === 'siradaki' ? (
+            <span className={stiller.durum}>{t('katalog:adimlar.durum.siradaki')}</span>
+          ) : null}
+        </span>
+      ),
+    };
+  });
+
   return (
     <div className={stiller.kok} data-katalog="numarali-adimlar">
       {baslik ? (
@@ -27,28 +62,14 @@ export function NumaraliAdimlar({ adimlar, baslik }: NumaraliAdimlarOzellikleri)
           {baslik}
         </h2>
       ) : null}
-      <ol className={stiller.liste} aria-labelledby={baslik ? baslikKimligi : undefined}>
-        {adimlar.map((adim, sira) => {
-          const durum = adim.durum ?? 'bekliyor';
-          return (
-            <li key={`${sira}-${adim.metin}`} className={stiller.adim} data-durum={durum}>
-              <span className={stiller.numara}>{sira + 1}.</span>
-              <span className={stiller.govde}>
-                <span className={stiller.metin}>{adim.metin}</span>
-                {durum === 'yapildi' ? (
-                  <span className={stiller.durum}>
-                    <CheckCircleOutlined aria-hidden="true" data-ikon="yapildi" />
-                    {t('katalog:adimlar.durum.yapildi')}
-                  </span>
-                ) : null}
-                {durum === 'siradaki' ? (
-                  <span className={stiller.durum}>{t('katalog:adimlar.durum.siradaki')}</span>
-                ) : null}
-              </span>
-            </li>
-          );
-        })}
-      </ol>
+      <ConfigProvider theme={ADIM_TEMASI}>
+        <Timeline
+          className={stiller.liste}
+          classNames={{ item: stiller.adim, itemIcon: stiller.numara, itemContent: stiller.icerik }}
+          items={ogeler}
+          aria-labelledby={baslik ? baslikKimligi : undefined}
+        />
+      </ConfigProvider>
     </div>
   );
 }

@@ -1,26 +1,31 @@
+/*
+ * Telefon satır listesi. Bütün değerler merkezi tokenlardan gelir.
+ * Satırlar asistan iş kartlarıyla aynı görünür: beyaz yüzey, yuvarlak köşe, yumuşak gölge.
+ * Ayrım boşluk ve gölgeyle yapılır. Renkli kenar çizgisi kullanılmaz.
+ */
 .liste {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-bosluk-b2);
-  min-width: 0;
+  gap: var(--sp-bosluk-b3);
+  min-inline-size: 0;
 }
 
 .satir {
-  background: var(--sp-renk-yuzey);
   border-radius: var(--sp-yaricap-orta);
-  min-width: 0;
+  background: var(--sp-renk-yuzey);
+  box-shadow: var(--sp-golge-yuzey);
+  min-inline-size: 0;
 }
 
 .govde,
 .baglanti {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-bosluk-b2);
-  min-height: var(--sp-dokunma-alani);
+  display: block;
+  min-block-size: var(--sp-dokunma-alani);
   padding: var(--sp-bosluk-b4);
+  border-radius: var(--sp-yaricap-orta);
   color: var(--sp-renk-metin);
   font-size: var(--sp-yazi-govde);
   line-height: var(--sp-satir-govde);
@@ -28,20 +33,31 @@
 
 .baglanti {
   text-decoration: none;
-  border-radius: var(--sp-yaricap-orta);
   transition: background-color var(--sp-sure-kisa-kapanis) var(--sp-egri);
 }
 
 @media (hover: hover) {
   .baglanti:hover {
-    background: var(--sp-renk-yuzey-ikincil);
+    background: var(--sp-renk-zemin);
     transition-duration: var(--sp-sure-kisa-acilis);
   }
+}
+
+.duzen {
+  gap: var(--sp-bosluk-b3);
+  min-inline-size: 0;
+}
+
+.metin {
+  flex: 1 1 auto;
+  gap: var(--sp-bosluk-b3);
+  min-inline-size: 0;
 }
 
 .birincil {
   color: var(--sp-renk-baslik);
   font-size: var(--sp-yazi-buyuk);
+  line-height: var(--sp-satir-baslik);
   font-weight: var(--sp-agirlik-kalin);
   overflow-wrap: break-word;
 }
@@ -52,23 +68,42 @@
   text-underline-offset: 0.2em;
 }
 
+/* Bağlantılı satırın sağındaki ok. Satırın gittiği yeri gösterir. */
+.ok {
+  flex: none;
+  align-self: center;
+  color: var(--sp-renk-metin-ikincil);
+  font-size: var(--sp-yazi-govde);
+}
+
+/*
+ * Etiket ve değer çiftleri ızgarada durur.
+ * Geniş telefonda yan yana iki sütun olur. Dar telefonda tek sütun olur.
+ */
 .ciftler {
   margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-bosluk-b1);
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 9rem), 1fr));
+  gap: var(--sp-bosluk-b3) var(--sp-bosluk-b4);
+  min-inline-size: 0;
 }
 
 .cift {
   display: flex;
-  flex-wrap: wrap;
-  column-gap: var(--sp-bosluk-b2);
-  min-width: 0;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b1);
+  min-inline-size: 0;
+}
+
+/* Açıklama satırın bütün genişliğini alır. */
+.cift[data-tur='aciklama'] {
+  grid-column: 1 / -1;
 }
 
 .etiket {
   color: var(--sp-renk-metin-ikincil);
   font-size: var(--sp-yazi-taban);
+  line-height: var(--sp-satir-govde);
 }
 
 .deger {
@@ -76,14 +111,40 @@
   color: var(--sp-renk-metin);
   font-size: var(--sp-yazi-govde);
   overflow-wrap: break-word;
-  min-width: 0;
+  min-inline-size: 0;
 }
 
+/* Tutar satırın en önemli sayısıdır. Büyük ve kalın yazılır. */
 .deger[data-tur='tutar'] {
+  color: var(--sp-renk-baslik);
+  font-size: var(--sp-yazi-baslik3);
+  line-height: var(--sp-satir-baslik);
+  font-weight: var(--sp-agirlik-kalin);
   font-variant-numeric: tabular-nums;
+}
+
+.deger[data-tur='tarih'] {
   font-weight: var(--sp-agirlik-orta);
 }
 
 .deger[data-tur='kimlik'] {
   font-family: var(--sp-yazi-aile-kod);
+  font-size: var(--sp-yazi-taban);
+}
+
+.deger[data-tur='aciklama'] {
+  color: var(--sp-renk-metin-ikincil);
+}
+
+/* Durum yazısı nötr bir rozet olur. Anlamı yazıdan gelir. */
+.rozet {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--sp-bosluk-b1) var(--sp-bosluk-b3);
+  border-radius: var(--sp-yaricap-tam);
+  background: var(--sp-renk-yuzey-ikincil);
+  color: var(--sp-renk-metin);
+  font-size: var(--sp-yazi-taban);
+  font-weight: var(--sp-agirlik-orta);
+  white-space: nowrap;
 }

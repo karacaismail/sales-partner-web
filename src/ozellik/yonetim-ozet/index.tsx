@@ -16,8 +16,8 @@ import stiller from './YonetimOzeti.module.css';
 const TUTAR_YERI = { tutar: '{{tutar}}' };
 
 /**
- * Sahibin özet ekranı. İlk ekranda yalnız üç cümle ve tek ana düğme vardır.
- * Ayrıntılar aşağı kaydırınca gelir.
+ * Sahibin özet ekranı. İlk blokta yalnız üç cümle ve tek ana düğme vardır.
+ * Ayrıntılar bir bölüm boşluğundan sonra rakam kartlarıyla gelir.
  */
 export default function YonetimOzetSayfasi({ adresKimligi }: { adresKimligi: string }) {
   const { t } = useTranslation();

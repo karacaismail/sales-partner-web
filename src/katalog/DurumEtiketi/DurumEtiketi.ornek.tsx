@@ -7,6 +7,7 @@ const DURUMLAR: EtiketDurumu[] = [
   'iptal',
   'taslak',
   'onayli',
+  'on-kapanis',
   'acik',
   'kapandi',
   'uyari',

@@ -19,6 +19,7 @@ import {
 } from './adresler';
 import { KokDuzen } from './kabuk/KokDuzen';
 import { ozellikBileseni } from './ozellikYukleyici';
+import { useYerlesim } from './hooks/useYerlesim';
 
 /**
  * Yönlendirici.
@@ -39,8 +40,9 @@ declare module '@tanstack/react-router' {
 
 /** Özelliğin sayfasını tembel yükleyen rota bileşenini kurar. */
 function sayfaKur(ozellik: OzellikAdi, kimlik: string) {
-  const Sayfa = ozellikBileseni(ozellik);
   return function OzellikSayfasi() {
+    // Yerleşim değişince öteki kabuğun parçası ilk kez o an indirilir.
+    const Sayfa = ozellikBileseni(ozellik, useYerlesim());
     return (
       <Suspense fallback={<YukleniyorDurumu />}>
         <Sayfa adresKimligi={kimlik} />

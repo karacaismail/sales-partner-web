@@ -75,6 +75,7 @@ function ortakDegiskenler(): CssDegiskenHaritasi {
     '--sp-odak-aralik': px(odak.cizgiAraligi),
     '--sp-golge-yuzey': golge.yuzey,
     '--sp-golge-acilir': golge.acilir,
+    '--sp-golge-cizgi': golge.cizgi,
   };
   for (const [ad, deger] of Object.entries(yazi.boyut)) {
     harita[`--sp-yazi-${kebab(ad)}`] = px(deger);

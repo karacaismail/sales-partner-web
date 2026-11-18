@@ -1,9 +1,27 @@
-import { Table } from 'antd';
-import type { TableColumnsType } from 'antd';
+import { ConfigProvider, Table } from 'antd';
+import type { TableColumnsType, ThemeConfig } from 'antd';
 import { useTranslation } from 'react-i18next';
 import { birincilSutun, enAzGenislik } from '@/katalog/VeriGorunumu/model';
 import type { VeriModeli } from '@/katalog/VeriGorunumu/model';
 import stiller from './VeriTablosu.module.css';
+
+/**
+ * Tablonun antd bileşen tokenları. Değerler merkezi CSS değişkenlerinden gelir.
+ * Başlık satırı ayrı yüzey tonundadır. Başlık hücreleri arasında dikey çizgi yoktur.
+ * Köşeleri dış bölge yuvarlar. Bu yüzden iç tablo köşe çizmez.
+ */
+const TABLO_TEMASI: ThemeConfig = {
+  components: {
+    Table: {
+      headerBg: 'var(--sp-renk-yuzey-ikincil)',
+      headerColor: 'var(--sp-renk-baslik)',
+      headerSplitColor: 'transparent',
+      headerBorderRadius: 0,
+      rowHoverBg: 'var(--sp-renk-zemin)',
+      borderColor: 'var(--sp-renk-ayirici)',
+    },
+  },
+};
 
 export interface VeriTablosuOzellikleri<T> {
   model: VeriModeli<T>;
@@ -12,6 +30,7 @@ export interface VeriTablosuOzellikleri<T> {
 
 /**
  * Masaüstü görünümü. Tablo kendi bölgesi içinde yana kayar.
+ * Bölge beyaz yüzeydir. Köşeleri yuvarlaktır ve yumuşak gölgesi vardır.
  * Sayfa hiçbir zaman yana taşmaz.
  */
 export function VeriTablosu<T extends object>({ model, baslik }: VeriTablosuOzellikleri<T>) {
@@ -48,14 +67,16 @@ export function VeriTablosu<T extends object>({ model, baslik }: VeriTablosuOzel
       aria-label={t('liste:veri.tabloBolgesi', { baslik })}
       tabIndex={0}
     >
-      <Table<T>
-        className={stiller.tablo}
-        columns={sutunlar}
-        dataSource={model.satirlar}
-        rowKey={(satir) => model.satirAnahtari(satir)}
-        pagination={false}
-        tableLayout="auto"
-      />
+      <ConfigProvider theme={TABLO_TEMASI}>
+        <Table<T>
+          className={stiller.tablo}
+          columns={sutunlar}
+          dataSource={model.satirlar}
+          rowKey={(satir) => model.satirAnahtari(satir)}
+          pagination={false}
+          tableLayout="auto"
+        />
+      </ConfigProvider>
     </div>
   );
 }

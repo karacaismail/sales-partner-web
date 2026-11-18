@@ -9,10 +9,11 @@ export const tanim: KatalogTanimi = {
     aciklama: 'Hata açıklaması. Verilmezse varsayılan metin kullanılır.',
     tekrarDene: 'Verilirse "Tekrar deneyin" düğmesi çizilir.',
   },
-  telefon: 'İkon, başlık, açıklama ve düğme alt alta durur.',
+  telefon: 'Açık kırmızı zeminde ikon, başlık, açıklama ve düğme alt alta ortalanır.',
   masaustu: 'Telefonla aynı görünür.',
   erisilebilirlik: [
     'Rolü alert olur. Hata hemen okunur.',
+    'Başlık h2 olarak okunur. İkon süstür ve ekran okuyucudan gizlenir.',
     'Düğme ikincil düğmedir. Ekranın ana düğmesiyle yarışmaz.',
   ],
 };

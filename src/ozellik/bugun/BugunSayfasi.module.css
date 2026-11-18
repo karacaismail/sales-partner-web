@@ -19,15 +19,20 @@
   .ikili {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: start;
+    align-items: stretch;
   }
 }
 
+/* Seviye bölümü beyaz yüzeyde durur. Ayrım gölgeyle yapılır, kenarlık yoktur. */
 .bolum {
   display: flex;
   flex-direction: column;
   gap: var(--sp-bosluk-b3);
   min-width: 0;
+  padding: var(--sp-bosluk-b5);
+  background: var(--sp-renk-yuzey);
+  border-radius: var(--sp-yaricap-buyuk);
+  box-shadow: var(--sp-golge-yuzey);
 }
 
 .bolumBasligi {

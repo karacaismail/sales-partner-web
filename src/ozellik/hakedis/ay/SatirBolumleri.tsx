@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { Avatar } from 'antd';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
@@ -42,7 +43,15 @@ function SatirNumarasi({ no }: { no: number }) {
   return <span className={stiller.no}>{t('hakedis:ay.satirlar.no', { no })}</span>;
 }
 
-function NormalSatir({ satir, personel }: { satir: SatirModeli; personel: boolean }) {
+function NormalSatir({
+  satir,
+  personel,
+  ortakIcinde,
+}: {
+  satir: SatirModeli;
+  personel: boolean;
+  ortakIcinde: boolean;
+}) {
   const { t } = useTranslation();
   return (
     <li className={stiller.satir} data-satir={satir.no}>
@@ -55,9 +64,11 @@ function NormalSatir({ satir, personel }: { satir: SatirModeli; personel: boolea
         <TutarCumlesi
           deger={satir.hakedis}
           kalip={
-            personel
-              ? t('hakedis:ay.satirlar.personelTutar', { ortak: satir.ortakAdi, tutar: TUTAR })
-              : t('hakedis:ay.satirlar.tutar', { tutar: TUTAR })
+            ortakIcinde
+              ? t('hakedis:ay.satirlar.ortakIciTutar', { tutar: TUTAR })
+              : personel
+                ? t('hakedis:ay.satirlar.personelTutar', { ortak: satir.ortakAdi, tutar: TUTAR })
+                : t('hakedis:ay.satirlar.tutar', { tutar: TUTAR })
           }
         />
       </p>
@@ -79,7 +90,7 @@ function MusteriGruplari({
   const { t } = useTranslation();
   const Baslik = altBaslik ? 'h4' : 'h3';
   return (
-    <ul className={stiller.gruplar}>
+    <ul className={altBaslik ? stiller.gruplar : stiller.tekilGruplar}>
       {gruplar.map((grup) => (
         <li key={grup.anahtar} className={stiller.grup}>
           <Baslik className={stiller.grupBasligi}>
@@ -88,13 +99,28 @@ function MusteriGruplari({
           </Baslik>
           <ul className={stiller.satirlar}>
             {grup.satirlar.map((satir) => (
-              <NormalSatir key={satir.kimlik} satir={satir} personel={personel} />
+              <NormalSatir
+                key={satir.kimlik}
+                satir={satir}
+                personel={personel}
+                ortakIcinde={altBaslik}
+              />
             ))}
           </ul>
         </li>
       ))}
     </ul>
   );
+}
+
+/** Adın ilk iki harfi. Yalnız görsel işarettir. Ekran okuyucu bunu okumaz. */
+function basHarfler(ad: string): string {
+  return ad
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((parca) => parca.charAt(0).toLocaleUpperCase('tr'))
+    .join('');
 }
 
 /**
@@ -125,7 +151,18 @@ export function SatirBolumu({
           {ortaklar.map((ortak) => (
             <li key={ortak.kod} className={stiller.ortak} data-ortak={ortak.kod}>
               <div className={stiller.ortakBasi}>
-                <h3 className={stiller.ortakBasligi}>{ortak.ad}</h3>
+                <Avatar size={48} className={stiller.ortakIsareti} aria-hidden>
+                  {basHarfler(ortak.ad)}
+                </Avatar>
+                <div className={stiller.ortakKimligi}>
+                  <h3 className={stiller.ortakBasligi}>{ortak.ad}</h3>
+                  <p className={stiller.ortakOzeti}>
+                    {t('hakedis:ay.satirlar.ortakOzeti', {
+                      musteri: ortak.gruplar.length,
+                      satir: ortak.gruplar.reduce((adet, grup) => adet + grup.satirlar.length, 0),
+                    })}
+                  </p>
+                </div>
                 <Link to={ortak.adres.yol} search={ortak.adres.arama} className={stiller.neden}>
                   {t('hakedis:ay.satirlar.ortakAyi')}{' '}
                   <span className={stiller.gizli}>({ortak.ad})</span>

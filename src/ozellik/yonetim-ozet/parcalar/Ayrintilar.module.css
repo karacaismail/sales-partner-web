@@ -1,7 +1,9 @@
+/* Önce 320 piksel: kartlar alt alta durur. Ayrım boşluk, yüzey ve gölgeyle yapılır. */
 .kok {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: var(--sp-oge-arasi);
+  gap: var(--sp-bosluk-b6);
   min-inline-size: 0;
 }
 
@@ -16,9 +18,8 @@
 .grup {
   display: flex;
   flex-direction: column;
-  gap: var(--sp-bosluk-b2);
+  gap: var(--sp-bosluk-b3);
   min-inline-size: 0;
-  padding-block-start: var(--sp-bosluk-b3);
 }
 
 .altBaslik {
@@ -29,12 +30,91 @@
   color: var(--sp-renk-baslik);
 }
 
+/* Rakam kartları. Sıra her genişlikte aynıdır. */
+.rakamlar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-oge-arasi);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rakam {
+  display: flex;
+  min-inline-size: 0;
+}
+
+.rakam > * {
+  flex: 1 1 auto;
+}
+
+/* Kapanış ve kararlar kartları. */
+.ikili {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-oge-arasi);
+  align-items: start;
+  min-inline-size: 0;
+}
+
+@container (min-width: 520px) {
+  .rakamlar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 760px) {
+  .ikili {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 1080px) {
+  .rakamlar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
 .metin {
   margin: 0;
   font-size: var(--sp-yazi-govde);
   line-height: var(--sp-satir-govde);
   color: var(--sp-renk-metin);
   overflow-wrap: break-word;
+}
+
+.ikincil {
+  color: var(--sp-renk-metin-ikincil);
+}
+
+/* Ay ve durum satırları. Etiket solda, değer sağda durur. */
+.bilgiler {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b2);
+  margin: 0;
+}
+
+.bilgi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-bosluk-b2);
+  min-inline-size: 0;
+  font-size: var(--sp-yazi-govde);
+  line-height: var(--sp-satir-govde);
+}
+
+.bilgi dt {
+  color: var(--sp-renk-metin-ikincil);
+}
+
+.bilgi dd {
+  margin: 0;
+  font-weight: var(--sp-agirlik-orta);
+  color: var(--sp-renk-metin);
 }
 
 .liste {
@@ -48,6 +128,7 @@
 .baglanti {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   min-block-size: var(--sp-dokunma-alani);
   font-size: var(--sp-yazi-govde);
   line-height: var(--sp-satir-govde);

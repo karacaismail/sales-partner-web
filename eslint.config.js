@@ -169,6 +169,44 @@ export default tseslint.config(
       'sinir/katman-siniri': 'error',
     },
   },
+  /*
+   * Telefon kodu ile masaüstü kodu ayrı parçalardır.
+   * Telefon kodu: `src/ozellik/<ad>/telefon.tsx` ve `src/ozellik/<ad>/telefon/`.
+   * Masaüstü kodu: `src/ozellik/<ad>/masaustu.tsx` ve `src/ozellik/<ad>/masaustu/`.
+   * Biri ötekini içe aktarırsa öteki yerleşimin kodu da indirilir. Bu kural bunu engeller.
+   */
+  {
+    files: ['src/ozellik/*/telefon.tsx', 'src/ozellik/*/telefon/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '(^|/)masaustu(\\.tsx?|/|$)|MasaustuKabugu',
+              message: 'Telefon kodu masaüstü kodunu içe aktaramaz.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/ozellik/*/masaustu.tsx', 'src/ozellik/*/masaustu/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              regex: '(^|/)telefon(\\.tsx?|/|$)|TelefonKabugu',
+              message: 'Masaüstü kodu telefon kodunu içe aktaramaz.',
+            },
+          ],
+        },
+      ],
+    },
+  },
   {
     files: ['scripts/**/*.mjs', '*.config.{js,ts}', 'eslint.config.js'],
     languageOptions: {

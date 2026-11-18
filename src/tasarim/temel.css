@@ -44,6 +44,25 @@ h6 {
   font-weight: var(--sp-agirlik-kalin);
   line-height: var(--sp-satir-baslik);
   color: var(--sp-renk-baslik);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+/* Sayılar alt alta hizalı durur. Tutarlar daha kolay karşılaştırılır. */
+strong,
+b,
+td,
+dd {
+  font-variant-numeric: tabular-nums;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: var(--sp-renk-vurgu-dolgu);
+  color: var(--sp-renk-vurgu-ustu-metin);
 }
 
 code,

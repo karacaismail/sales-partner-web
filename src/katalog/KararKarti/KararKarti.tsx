@@ -1,4 +1,12 @@
 import { useId, type ReactNode } from 'react';
+import {
+  CalendarOutlined,
+  CheckCircleOutlined,
+  ClockCircleOutlined,
+  WalletOutlined,
+  WarningOutlined,
+} from '@ant-design/icons';
+import { Card, Flex, Tag } from 'antd';
 import { Trans, useTranslation } from 'react-i18next';
 import { tarihGunu } from '@/uygulama/bicim';
 import stiller from './KararKarti.module.css';
@@ -26,7 +34,17 @@ export interface KararKartiOzellikleri {
   seviye?: 2 | 3;
 }
 
-/** Karar kuyruğundaki tek kararı gösterir. */
+/** Her durumun kendi simgesi vardır. Durum yalnız renkle verilmez. */
+const DURUM_SIMGESI: Record<KararDurumu, ReactNode> = {
+  bekliyor: <ClockCircleOutlined aria-hidden />,
+  gecikti: <WarningOutlined aria-hidden />,
+  tamamlandi: <CheckCircleOutlined aria-hidden />,
+};
+
+/**
+ * Karar kuyruğundaki tek kararı gösterir.
+ * Üstte başlık ve durum, ortada ayrıntılar, altta eylem alanı durur.
+ */
 export function KararKarti({
   baslik,
   aciklama,
@@ -47,31 +65,65 @@ export function KararKarti({
     gecikti: t('liste:karar.durum.gecikti'),
     tamamlandi: t('liste:karar.durum.tamamlandi'),
   };
+  const ayrintiVar = Boolean(tutarCumlesi || sonTarih);
+
   return (
     <article className={stiller.kart} aria-labelledby={kimlik}>
-      <div className={stiller.ust}>
-        <Baslik id={kimlik} className={stiller.baslik}>
-          {baslik}
-        </Baslik>
-        {durum ? (
-          <span className={stiller.durum} data-durum={durum}>
-            {durumMetni[durum]}
-          </span>
-        ) : null}
-      </div>
-      <p className={stiller.aciklama}>{aciklama}</p>
-      {neden ? <p className={stiller.aciklama}>{neden}</p> : null}
-      {tutarCumlesi ? <p className={stiller.tutar}>{tutarCumlesi}</p> : null}
-      {sonTarih ? (
-        <p className={stiller.sonTarih}>
-          <Trans
-            i18nKey="liste:karar.sonTarih"
-            values={{ tarih: tarihGunu(sonTarih) }}
-            components={{ tarih: <time dateTime={sonTarih} /> }}
-          />
-        </p>
-      ) : null}
-      {eylem ? <div className={stiller.eylem}>{eylem}</div> : null}
+      <Card
+        variant="borderless"
+        classNames={{
+          root: stiller.kok,
+          header: stiller.ust,
+          title: stiller.ustBaslik,
+          extra: stiller.ustEk,
+          body: stiller.govde,
+        }}
+        title={
+          <Baslik id={kimlik} className={stiller.baslik}>
+            {baslik}
+          </Baslik>
+        }
+        extra={
+          durum ? (
+            <Tag
+              variant="filled"
+              icon={DURUM_SIMGESI[durum]}
+              className={stiller.durum}
+              data-durum={durum}
+            >
+              {durumMetni[durum]}
+            </Tag>
+          ) : null
+        }
+      >
+        <Flex vertical className={stiller.icerik}>
+          <p className={stiller.aciklama}>{aciklama}</p>
+          {neden ? <p className={stiller.neden}>{neden}</p> : null}
+          {ayrintiVar ? (
+            <Flex vertical className={stiller.ayrinti}>
+              {tutarCumlesi ? (
+                <Flex align="flex-start" className={stiller.ayrintiSatiri}>
+                  <WalletOutlined aria-hidden className={stiller.simge} />
+                  <p className={stiller.tutar}>{tutarCumlesi}</p>
+                </Flex>
+              ) : null}
+              {sonTarih ? (
+                <Flex align="flex-start" className={stiller.ayrintiSatiri}>
+                  <CalendarOutlined aria-hidden className={stiller.simge} />
+                  <p className={stiller.sonTarih}>
+                    <Trans
+                      i18nKey="liste:karar.sonTarih"
+                      values={{ tarih: tarihGunu(sonTarih) }}
+                      components={{ tarih: <time dateTime={sonTarih} /> }}
+                    />
+                  </p>
+                </Flex>
+              ) : null}
+            </Flex>
+          ) : null}
+        </Flex>
+        {eylem ? <div className={stiller.eylem}>{eylem}</div> : null}
+      </Card>
     </article>
   );
 }

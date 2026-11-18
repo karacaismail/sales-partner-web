@@ -1,3 +1,5 @@
+import { RightOutlined } from '@ant-design/icons';
+import { Flex } from 'antd';
 import { birincilSutun } from '@/katalog/VeriGorunumu/model';
 import type { VeriModeli } from '@/katalog/VeriGorunumu/model';
 import stiller from './SatirListesi.module.css';
@@ -8,7 +10,11 @@ export interface SatirListesiOzellikleri<T> {
   baslik?: string;
 }
 
-/** Telefon görünümü. Her satır bir liste öğesidir. Tablo kullanılmaz. */
+/**
+ * Telefon görünümü. Her satır bir liste öğesidir. Tablo kullanılmaz.
+ * Her satır beyaz bir yüzeydir. Üstte satırın adı, altta etiket ve değer çiftleri durur.
+ * Tutar büyük yazılır. Durum küçük bir rozet olur. Bağlantılı satırın sağında ok vardır.
+ */
 export function SatirListesi<T>({ model, baslik }: SatirListesiOzellikleri<T>) {
   const birincil = birincilSutun(model.sutunlar);
   const digerleri = model.sutunlar.filter((s) => s !== birincil);
@@ -16,22 +22,32 @@ export function SatirListesi<T>({ model, baslik }: SatirListesiOzellikleri<T>) {
   return (
     <ul className={stiller.liste} aria-label={baslik}>
       {model.satirlar.map((satir) => {
-        const icerik = (
-          <>
-            {birincil ? <span className={stiller.birincil}>{birincil.deger(satir)}</span> : null}
-            <dl className={stiller.ciftler}>
-              {digerleri.map((sutun) => (
-                <div key={sutun.anahtar} className={stiller.cift}>
-                  <dt className={stiller.etiket}>{sutun.baslik}</dt>
-                  <dd className={stiller.deger} data-tur={sutun.tur ?? 'metin'}>
-                    {sutun.deger(satir)}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </>
-        );
         const adres = model.satirBaglantisi?.(satir);
+        const icerik = (
+          <Flex align="flex-start" className={stiller.duzen}>
+            <Flex vertical className={stiller.metin}>
+              {birincil ? <span className={stiller.birincil}>{birincil.deger(satir)}</span> : null}
+              <dl className={stiller.ciftler}>
+                {digerleri.map((sutun) => {
+                  const tur = sutun.tur ?? 'metin';
+                  return (
+                    <div key={sutun.anahtar} className={stiller.cift} data-tur={tur}>
+                      <dt className={stiller.etiket}>{sutun.baslik}</dt>
+                      <dd className={stiller.deger} data-tur={tur}>
+                        {tur === 'durum' ? (
+                          <span className={stiller.rozet}>{sutun.deger(satir)}</span>
+                        ) : (
+                          sutun.deger(satir)
+                        )}
+                      </dd>
+                    </div>
+                  );
+                })}
+              </dl>
+            </Flex>
+            {adres ? <RightOutlined aria-hidden className={stiller.ok} /> : null}
+          </Flex>
+        );
         return (
           <li key={model.satirAnahtari(satir)} className={stiller.satir}>
             {adres ? (
