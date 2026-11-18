@@ -15,5 +15,6 @@ Yeni karar yeni bir dosyaya yazılır. Dosya adı sıra numarasıyla başlar.
 | 0007 | Oturum: Frappe bugün, Keycloak yarın | [0007-keycloak-ve-frappe-oturumu.md](0007-keycloak-ve-frappe-oturumu.md) |
 | 0008 | Asistan bağlantı noktası ve MCP uyarlayıcısı | [0008-asistan-mcp-uyarlayicisi.md](0008-asistan-mcp-uyarlayicisi.md) |
 | 0009 | Ekranda yetkiye göre görünen bölüm, blok ve alanlar | [0009-yetki-gorunurlugu.md](0009-yetki-gorunurlugu.md) |
+| 0011 | Asistan sohbeti Ant Design X 2 SDK ile yönetilir | [0011-ant-design-x-v2-sdk.md](0011-ant-design-x-v2-sdk.md) |
 
 Bir karar değişirse eski dosya silinmez. Yeni dosya eski kararın yerini aldığını yazar.

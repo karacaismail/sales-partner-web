@@ -6,6 +6,8 @@ Bu karar kabul edildi.
 
 Belgeyi 19 Kasım 2026 Perşembe günü güncelledik. Bağlantı noktasının 2. sürümü eklendi. Ayrıntı 12. bölümdedir.
 
+Belgeyi aynı gün bir kez daha güncelledik. Sohbet durumu artık Ant Design X 2 SDK ile yönetilir. Ayrıntı [0011 numaralı karardadır](0011-ant-design-x-v2-sdk.md). 9. ve 12. bölümler buna göre değişti.
+
 ## Bağlam
 
 Uygulamada bir asistan vardır. Asistan kullanıcının sorularını cevaplar. Bugün gerçek bir yapay zekâ sunucusu yoktur. Örnek veri açıkken cevabı örnek asistan verir.
@@ -159,13 +161,15 @@ Kaynak kartı 2. sürüm akışında gönderilmez. Ekran kaynakları cevabın he
 
 Konuşmalar tarayıcının belleğinde durur. Kullanıcı sayfa değiştirince konuşma kaybolmaz.
 
+Konuşma listesini `useXConversations` yönetir. Mesajları `useXChat` yönetir. Liste konuşma deposuna da yazılır. Ayrıntı 0011 kararının 5. ve 6. bölümlerindedir.
+
 Oturum değişince konuşmalar silinir. Oturum değişikliği şunlardan biridir:
 
 - Kullanıcı çıkış yapar ve başka kişi girer.
 - Proje değişir.
 - Rol değişir.
 
-Silinen mesaja geç gelen cevap yazılmaz. Böylece ortak cihazda sonraki kişi önceki cevabı görmez.
+Oturum değişince önceki oturumun süren cevabı kesilir. Yeni konuşmanın kodu öncekilerden farklıdır. Böylece ortak cihazda sonraki kişi önceki cevabı görmez.
 
 ### 10. Ret cevaplarında kaynak yoktur
 
@@ -215,14 +219,14 @@ Uçlar şunlardır:
 | `GET /asistan/calismalar/{kod}/olaylar?sonra=` | Olayları SSE akışı olarak verir. Çerçevenin `id` alanı sıra numarasıdır. `Accept: application/json` ile o ana kadarki olaylar liste olarak gelir. |
 | `POST /asistan/calismalar/{kod}/iptal` | Çalışmayı durdurur. Akış `sonuc: durduruldu` ile kapanır. |
 
-Akışı `fetch` ile okuyoruz. Yeni paket eklemedik. Parçalar şu dosyalardadır:
+Akışı `fetch` ile okuyoruz. Akış için yeni paket eklemedik. Parçalar şu dosyalardadır:
 
 - `src/baglanti/asistan/akis/sseCozucu.ts` SSE çerçevelerini çözer. Türkçe harf iki parçaya bölünse de bozulmaz.
 - `src/baglanti/asistan/akis/yenidenBaglan.ts` bekleme süresini verir. Bekleme her denemede iki katına çıkar. En çok 3 deneme yapılır.
 - `src/baglanti/asistan/uyarlayicilar/akisAsistan.ts` 2. sürümü uygular. Tanınmayan olay türünü atar.
-- `src/ozellik/asistan/model/calismaYurutucu.ts` çalışmayı ekranda yürütür.
+- `src/baglanti/asistan/sohbet/istek.ts` çalışmayı yürütür. Bu dosya Ant Design X 2 istek sözleşmesine uyar. Eski `calismaYurutucu.ts` dosyası kaldırıldı. Ayrıntı 0011 kararındadır.
 
-Yürütücü her olaydan sonra çalışma kodunu ve son sırayı sekmenin deposuna yazar. Depo `sessionStorage` olur. Kullanıcı sayfayı yenilerse asistan paneli açılınca çalışma son sıradan sonra sürer. Kayıt oturuma aittir. Başka oturumun kaydı silinir.
+İstek sınıfı her olaydan sonra çalışma kodunu ve son sırayı sekmenin deposuna yazar. Depo `sessionStorage` olur. Kullanıcı sayfayı yenilerse asistan paneli açılınca çalışma son sıradan sonra sürer. Kayıt oturuma aittir. Başka oturumun kaydı silinir.
 
 Kullanıcı "Cevabı durdurun" düğmesine basarsa sunucuya iptal isteği gider. Sunucu akışı 3 saniyede kapatmazsa ekran akışı kendisi keser. Gelen kısım ekranda kalır.
 
@@ -242,13 +246,13 @@ Ekranda şu parçalar vardır:
 
 Kullanıcı bir soru sorunca şu adımlar olur:
 
-1. Ekran `useAsistanPortu()` ile bağlantı noktasını alır.
-2. Bağlantı noktasında `calisma` varsa ekran çalışmayı başlatır.
+1. Ekran soruyu `useAsistanSohbeti` kancasına verir. Kanca bağlantı noktasını `useAsistanPortu()` ile alır.
+2. Bağlantı noktasında `calisma` varsa istek sınıfı çalışmayı başlatır.
 3. Uyarlayıcı `POST /asistan/calismalar` isteğini gönderir.
 4. Sunucu `202` ile çalışma kodunu döner.
 5. Uyarlayıcı olay akışını açar.
 6. Sunucu araçları çalıştırır ve her adımı olay olarak gönderir.
-7. Ekran her olayı gelir gelmez çizer.
+7. Sohbet sağlayıcısı her olayı mesaja çevirir. Ekran mesajı gelir gelmez çizer.
 8. Akış `bitti` olayıyla kapanır.
 
 Bağlantı noktasında `calisma` yoksa ekran 1. sürümün `sor` işini kullanır. Bu yol eskisi gibi çalışır.
