@@ -24,7 +24,7 @@ import {
   projesi,
   vergiProfilleri,
 } from './veri';
-import { AY_DESENI, ayMetni, odemeTarihi } from './bicim';
+import { AY_DESENI, ayEkle, ayMetni } from './bicim';
 import {
   API,
   baglamAl,
@@ -281,16 +281,30 @@ function kararEtkisi(k: KararDosyaKaydi): Sema<'KararEtkisi'> | null {
   }
 }
 
+/** Karar bekliyorsa ve son gün bugünden önceyse karar gecikmiştir. */
+function gecikti(k: KararDosyaKaydi): boolean {
+  return k.durum === 'bekliyor' && k.son_tarih !== null && k.son_tarih < meta.bugun;
+}
+
 function kararYaniti(k: KararDosyaKaydi, rol: Rol): Karar {
   const { proje: _proje, ...geri } = k;
   void _proje;
   const secebilir = rol === 'sahip' && k.durum === 'bekliyor' && k.tur !== 'ay_kapanisi';
   return {
     ...geri,
+    gecikti: gecikti(k),
     neden: kararNedeni(k),
     etki: kararEtkisi(k),
     secenekler: secebilir ? ['onayla', 'reddet'] : [],
   };
+}
+
+/**
+ * Kapanışın son günü. Veri dosyasındaki eski kapanışlar sonraki ayın 1. günü başladı.
+ * Örnek API kapanışa sonraki ayın 5. gününe kadar süre verir.
+ */
+function kapanisSonGunu(ay: string): string {
+  return `${ayEkle(ay, 1)}-05`;
 }
 
 /** Gösterim ayı kapanmadıysa kapanış kararı kuyruğa girer. */
@@ -306,7 +320,7 @@ function kapanisKarari(proje: Proje): KararDosyaKaydi | null {
     aciklama: `${ayAdi} ayı bitti. Bu ayın hakedişleri kapanış bekliyor.`,
     durum: 'bekliyor',
     olusturma_tarihi: ayinIlkGunu(meta.bu_ay),
-    son_tarih: odemeTarihi(GOSTERIM_AYI),
+    son_tarih: kapanisSonGunu(GOSTERIM_AYI),
     etki_tutari: kapanis.toplam_hakedis,
     adres: `/yonetim/ay-kapanisi/${GOSTERIM_AYI}`,
   };

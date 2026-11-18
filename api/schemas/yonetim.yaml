@@ -11,6 +11,7 @@ Karar:
       durum,
       olusturma_tarihi,
       son_tarih,
+      gecikti,
       etki_tutari,
       etki,
       secenekler,
@@ -44,6 +45,10 @@ Karar:
         - $ref: '../openapi.yaml#/components/schemas/Tarih'
         - type: 'null'
       description: Kararın en geç verileceği gün.
+    gecikti:
+      type: boolean
+      description: >-
+        Karar bekliyorsa ve son gün geçtiyse doğrudur. Sunucu bugünün tarihine göre belirler.
     etki_tutari:
       type: [number, 'null']
       description: Kararın para etkisi. Eksi değer daha az ödeme demektir. Bilinmiyorsa boştur.

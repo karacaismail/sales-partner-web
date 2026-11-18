@@ -1440,6 +1440,8 @@ export interface components {
       olusturma_tarihi: components['schemas']['Tarih'];
       /** @description Kararın en geç verileceği gün. */
       son_tarih: components['schemas']['Tarih'] | null;
+      /** @description Karar bekliyorsa ve son gün geçtiyse doğrudur. Sunucu bugünün tarihine göre belirler. */
+      gecikti: boolean;
       /** @description Kararın para etkisi. Eksi değer daha az ödeme demektir. Bilinmiyorsa boştur. */
       etki_tutari: number | null;
       /** @description Kararın para etkisini anlatan cümle. Etki bilinmiyorsa boştur. */
