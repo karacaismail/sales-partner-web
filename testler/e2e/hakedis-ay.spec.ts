@@ -19,6 +19,9 @@ test.describe.configure({ timeout: 60_000 });
 
 const BASLIK = 'Aylık hakediş';
 const SORU = 'Bu ayki hakedişim nereden geldi?';
+/** Yönetim ekibi ortağa yazılmış soruyu görmez. Kendi sorusunu görür. */
+const SORU_PERSONEL = 'Bu ayki hakediş nereden geldi?';
+const PERSONEL = new Set(['sahip', 'muhasebe', 'operasyon']);
 const NEDEN = /^Hesabını görün/;
 const GERI = '/hakedis?yil=2026';
 const ETIKETLER = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
@@ -58,7 +61,9 @@ async function basligiDenetle(page: Page) {
   // Paylaşılan geliştirme sunucusu ilk açılışta yavaş olabilir.
   await expect(baslik).toHaveCount(1, { timeout: 40_000 });
   await expect(baslik).toHaveText(BASLIK);
-  await expect(page.getByText(SORU, { exact: true })).toBeVisible();
+  const rol = await page.evaluate(() => localStorage.getItem('sp-ornek-rol'));
+  const soru = PERSONEL.has(rol ?? '') ? SORU_PERSONEL : SORU;
+  await expect(page.getByText(soru, { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Bütün aylara dönün' })).toHaveAttribute(
     'href',
     GERI,
@@ -146,13 +151,14 @@ for (const genislik of GENISLIKLER) {
       await ortakDenetimleri(page);
     });
 
-    test('ortak Ekim 2026 ayını onaylı görür', async ({ page }) => {
+    // Ay durumu tek kaynaktan gelir: örnek API ay kapanışı. Ekim 2026 kapanışı açık başlar.
+    test('ortak Ekim 2026 ayını açık görür', async ({ page }) => {
       await rolSec(page, 'ortak');
       await page.goto('/hakedis/2026-10');
       await basligiDenetle(page);
       const main = page.locator('main');
       await expect(main.getByText('Ekim 2026', { exact: true })).toBeVisible();
-      await expect(main.locator('[data-ay-durumu="onayli"]')).toContainText('Onaylı');
+      await expect(main.locator('[data-ay-durumu="acik"]')).toContainText('Açık');
       await expect(
         main.getByText('Ödemeniz 30 Kasım 2026 Pazartesi günü yapılacak.'),
       ).toBeVisible();

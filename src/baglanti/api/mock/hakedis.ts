@@ -41,27 +41,15 @@ import {
 // ---------------------------------------------------------------------------
 
 /**
- * Yalnız örnek veri içindir. Ortak rolünde hangi ortağın verisinin görüneceğini seçer.
- * Böylece kadrolu uzman ve mevcut müşteri ekranları da denenir.
- * Değer kayıtlı bir ortak kodu olmalı ve aynı projede bulunmalı. Yoksa oturumdaki ortak kullanılır.
- * Rol seçici ortak türlerini de seçebildiğinde bu anahtar oraya taşınır.
+ * Ortak rolünde hangi ortağın görüneceğini `oturumOrtakSecimi.ts` seçer.
+ * Seçim oturuma yazılır. Bu yüzden işleyici ortağı yalnız oturumdan okur.
+ * Anahtar testler için buradan da verilir.
  */
-export const ORNEK_ORTAK_ANAHTARI = 'sp-ornek-ortak';
-
-function depodakiOrtak(): string | null {
-  try {
-    return typeof window !== 'undefined' ? window.localStorage.getItem(ORNEK_ORTAK_ANAHTARI) : null;
-  } catch {
-    return null;
-  }
-}
+export { ORNEK_ORTAK_ANAHTARI } from './oturumOrtakSecimi';
 
 /** Ortak ya da ağ lideri için verisi gösterilecek ortağın kodu. Personelde `null` döner. */
 export function etkinOrtakKodu(b: Baglam): string | null {
-  if (b.personel || !b.ortakKodu) return null;
-  if (b.rol !== 'ortak') return b.ortakKodu;
-  const secilen = depodakiOrtak();
-  if (secilen && ortakHaritasi.has(secilen) && projesi(secilen) === b.proje) return secilen;
+  if (b.personel) return null;
   return b.ortakKodu;
 }
 

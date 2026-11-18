@@ -71,7 +71,8 @@ test.describe('Aylar ekranı 320 piksel', () => {
     await expect(kasim).toContainText('Ödemenizi 31 Aralık 2026 Perşembe günü yapacağız.');
     await expect(kasim).toContainText('Bu ay sürüyor.');
     const ekim = ayOgesi(liste, '2026-10');
-    await expect(ekim.locator('[data-ay-durumu="onayli"]')).toContainText('Onaylı');
+    // Ekim 2026 kapanışı örnek API'de açık başlar. Durum ay kapanışından gelir.
+    await expect(ekim.locator('[data-ay-durumu="acik"]')).toContainText('Açık');
     const eylul = ayOgesi(liste, '2026-09');
     await expect(eylul.locator('[data-ay-durumu="odendi"]')).toContainText('Ödendi');
     await expect(eylul).toContainText('Ödemenizi 31 Ekim 2026 Cumartesi günü yaptık.');

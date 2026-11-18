@@ -49,7 +49,8 @@ describe('hakediş örnek API', () => {
     const aylar = data?.aylar ?? [];
     expect(aylar[0]?.ay).toBe('2026-11');
     expect(aylar[0]?.durum).toBe('acik');
-    expect(aylar.find((a) => a.ay === '2026-10')?.durum).toBe('onayli');
+    // Ekim 2026 durumu ay kapanışından gelir (mock/yonetim.ts). Kapanış açık başlar.
+    expect(aylar.find((a) => a.ay === '2026-10')?.durum).toBe('acik');
     expect(aylar.find((a) => a.ay === '2026-09')?.durum).toBe('odendi');
     expect(aylar.every((a) => a.odeme_bicimi === 'nakit')).toBe(true);
   });

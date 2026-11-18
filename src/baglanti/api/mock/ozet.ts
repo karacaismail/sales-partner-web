@@ -1,9 +1,9 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
 import { ayinSonGunu, ayMetni, odemeTarihi, tutarMetni } from './bicim';
-import { ayKapanisiBul } from './yonetim';
+import { ayKapanisiBul, bekleyenKararSayisi } from './yonetim';
 import { ekToplam, etkinOrtakKodu, odemeBicimi, projeEkToplami, sonHareketler } from './hakedis';
 import type { Sema } from './tipler';
-import { aylikOzetler, kadrolu, kararlar, odemeTalepleri, oduller, ortakAyi } from './veri';
+import { aylikOzetler, kadrolu, odemeTalepleri, oduller, ortakAyi } from './veri';
 import { API, baglamAl, BU_AY, ONCEKI_AY, yanit, type Baglam } from './yardimci';
 
 function yuvarla(sayi: number): number {
@@ -19,8 +19,8 @@ function yonetimOzeti(b: Baglam): Sema<'YonetimOzeti'> {
     ortaklara_odenecek: yuvarla((ay?.ortaklara_odenecek ?? 0) + ek),
     sirkete_kalan: yuvarla((ay?.sirkete_kalan ?? 0) - ek),
     tahsilat: ay?.tahsilat ?? 0,
-    bekleyen_karar_sayisi: kararlar.filter((k) => k.proje === b.proje && k.durum === 'bekliyor')
-      .length,
+    // Karar sayısının tek kaynağı yönetim işleyicisidir.
+    bekleyen_karar_sayisi: bekleyenKararSayisi(b.proje),
     ay_kapanisi_durumu: ayKapanisiBul(b.proje, BU_AY)?.durum ?? 'acik',
   };
 }

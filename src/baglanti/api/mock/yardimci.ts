@@ -84,12 +84,6 @@ export function aySorgusu(adres: URL): string | null {
   return AY_DESENI.test(ay) ? ay : null;
 }
 
-export function ayDurumu(ay: string): Sema<'AyDurumu'> {
-  if (ay >= BU_AY) return 'acik';
-  if (ay === ONCEKI_AY) return 'onayli';
-  return 'odendi';
-}
-
 /** Ortağın kendi kaydı mı, ya da personelin projesinde mi. */
 export function gorebilir(b: Baglam, ortakKodu: string): boolean {
   if (b.personel) return ortakKodu.startsWith(`${b.proje}-`);
