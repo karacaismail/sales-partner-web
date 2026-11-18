@@ -135,5 +135,8 @@
     "oranPersonel": "Kazanç oranı {{oran}} oldu.",
     "odeme": "{{ay}} hakedişiniz için {{tutar}} ödendi.",
     "odemePersonel": "{{ortak}} ortağına {{ay}} hakedişi için {{tutar}} ödendi."
+  },
+  "masaustu": {
+    "yanSutun": "Son olaylar"
   }
 }
