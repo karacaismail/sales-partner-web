@@ -19,6 +19,8 @@ import {
 } from '../useKararlar';
 import { KararCekmecesi } from './KararCekmecesi';
 import { KararKartiTelefon } from './KararKartiTelefon';
+import { KararTaslakCekmecesi } from '../parcalar/KararTaslakCekmecesi';
+import { useKararTaslagi } from '../useKararTaslagi';
 import { bosCumlesi, sekmeAdi, sekmeCumlesi } from '../parcalar/metinler';
 import stiller from './KararlarTelefon.module.css';
 
@@ -35,6 +37,8 @@ export function KararlarTelefon({ adresKimligi }: { adresKimligi: string }) {
   const arama = useSearch({ strict: false }) as Record<string, unknown>;
   const sekme = sekmeOku(arama.durum);
   const model = useKararlar();
+  const taslak = useKararTaslagi();
+  const taslakAcanRef = useRef<HTMLElement | null>(null);
   const [acikKarar, setAcikKarar] = useState<KararKartVerisi | null>(null);
   const [gonderilen, setGonderilen] = useState<KararSecimi | null>(null);
   const acanRef = useRef<HTMLElement | null>(null);
@@ -158,7 +162,14 @@ export function KararlarTelefon({ adresKimligi }: { adresKimligi: string }) {
         <ul className={stiller.liste} aria-label={sekmeAdi(t, sekme)}>
           {gorunen.map((karar) => (
             <li key={karar.no} className={stiller.oge}>
-              <KararKartiTelefon karar={karar} kararVer={kararVer} />
+              <KararKartiTelefon
+                karar={karar}
+                kararVer={kararVer}
+                taslakAc={(k, acan) => {
+                  taslakAcanRef.current = acan;
+                  taslak.ac(k);
+                }}
+              />
             </li>
           ))}
         </ul>
@@ -168,6 +179,14 @@ export function KararlarTelefon({ adresKimligi }: { adresKimligi: string }) {
           aciklama={t('yonetim-kararlar:telefon.bos.aciklama')}
         />
       )}
+
+      <KararTaslakCekmecesi
+        model={taslak}
+        yerlesim="telefon"
+        kapandi={() => {
+          if (taslakAcanRef.current?.isConnected) taslakAcanRef.current.focus();
+        }}
+      />
 
       <KararCekmecesi
         karar={acikKarar}

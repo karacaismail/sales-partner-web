@@ -419,5 +419,17 @@
     "turTablosuBaslik": "Türlerin bilgileri",
     "karsilastirmaAciklama": "İki tür seçin. Her türün blokları kendi sütununda yan yana görünür.",
     "vergi": "Vergi"
+  },
+  "taslak": {
+    "baslik": "Asistanla taslak hazırlayın",
+    "aciklama": "Asistan isteğinize göre bir değişiklik taslağı hazırlar. Kural taslağı siz onaylayınca değişir.",
+    "hazirlayin": "Taslak hazırlayın",
+    "istekAciklamasi": "Değiştirmek istediğiniz alanı ve yeni değeri yazın. Değeri siz seçersiniz.",
+    "ornek": {
+      "prim": "Prim oranını yüzde 10 yapın.",
+      "takip": "Takip süresini 9 ay yapın.",
+      "esik": "Hak kazanma eşiğini 40.000 TL yapın.",
+      "taban": "Taban oranı yüzde 18 yapın."
+    }
   }
 }

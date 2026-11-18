@@ -21,6 +21,7 @@ import {
   YururlukTarihi,
   type TasimaYonu,
 } from '../parcalar/blokDuzenleyici';
+import { KuralTaslagiBolumu } from '../parcalar/kuralTaslagi';
 import { surumAdresi } from '../parcalar/surumListesi';
 import { useKuralSurumu, type KuralSurumuGorunumu } from '../useKuralSurumu';
 import { KademeTablosu } from './parcalar';
@@ -194,6 +195,19 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
           ) : null}
 
           <YayinaHazirlik vm={vm} onYayinla={() => onayAc({ tur: 'yayinla' })} />
+
+          {vm.duzenlenebilir ? (
+            <KuralTaslagiBolumu
+              tur={tur}
+              surum={surum.surum}
+              surumAdi={surum.ad}
+              blokTurleri={vm.bloklar.map((b) => b.tur)}
+              yerlesim="masaustu"
+              className={stiller.kart}
+              baslikSinifi={stiller.kartBasligi}
+              metinSinifi={stiller.ikincilMetin}
+            />
+          ) : null}
 
           {vm.duzenlenebilir ? (
             <section className={stiller.kart} aria-labelledby="surum-tarihi">

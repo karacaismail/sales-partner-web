@@ -84,5 +84,11 @@
     "etkiBasligi": "Para etkisi",
     "sonGunBasligi": "Son gün",
     "secimNotu": "Önce seçiminizi yapın. Sonra açılan pencerede seçiminizi onaylayın."
+  },
+  "taslak": {
+    "hazirlayin": "Taslak hazırlayın",
+    "istekAciklamasi": "İsteğinizi kısa yazın. Boş bırakırsanız sunucu kuralları bir cevap seçer.",
+    "ornekOnay": "Kararı onaylayın.",
+    "ornekRet": "Kararı reddedin."
   }
 }

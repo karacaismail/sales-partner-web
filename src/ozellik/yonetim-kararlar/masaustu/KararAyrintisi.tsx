@@ -5,6 +5,7 @@ import {
   ClockCircleOutlined,
   CloseCircleOutlined,
   ControlOutlined,
+  RobotOutlined,
   ScheduleOutlined,
   WalletOutlined,
   WarningOutlined,
@@ -46,6 +47,8 @@ export interface KararAyrintisiOzellikleri {
   karar: KararKartVerisi;
   /** Seçimi onaylatan pencereyi açar. Para ve karar işi her zaman iki adımdır. */
   secimiAc: (karar: KararKartVerisi, secim: KararSecimi, acan: HTMLElement) => void;
+  /** Asistan taslağı çekmecesini açar. Verilmezse düğme görünmez. */
+  taslakAc?: (karar: KararKartVerisi, acan: HTMLElement) => void;
 }
 
 /**
@@ -53,7 +56,7 @@ export interface KararAyrintisiOzellikleri {
  * Üstte konu ve durum, ortada açıklama, neden, tutar ve son gün, altta eylemler durur.
  * Ekranın tek ana düğmesi bu paneldeki "Onaylayın" düğmesidir.
  */
-export function KararAyrintisi({ karar, secimiAc }: KararAyrintisiOzellikleri) {
+export function KararAyrintisi({ karar, secimiAc, taslakAc }: KararAyrintisiOzellikleri) {
   const { t } = useTranslation();
   const baslikKimligi = `karar-ayrinti-${karar.no}`;
   const durum = kartDurumu(karar);
@@ -157,6 +160,15 @@ export function KararAyrintisi({ karar, secimiAc }: KararAyrintisiOzellikleri) {
               >
                 {t('yonetim-kararlar:kart.reddet')}
               </IkincilDugme>
+              {taslakAc ? (
+                <IkincilDugme
+                  icon={<RobotOutlined aria-hidden />}
+                  aria-describedby={baslikKimligi}
+                  onClick={(olay) => taslakAc(karar, olay.currentTarget)}
+                >
+                  {t('yonetim-kararlar:taslak.hazirlayin')}
+                </IkincilDugme>
+              ) : null}
             </div>
           </>
         ) : (

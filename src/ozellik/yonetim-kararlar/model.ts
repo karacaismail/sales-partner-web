@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api, sorguAnahtari, type Sema } from '@/baglanti/api';
+import type { TaslakBagi } from '@/baglanti/api/taslaklar';
 
 export type Karar = Sema<'Karar'>;
 export type KararListesi = Sema<'KararListesi'>;
@@ -20,12 +21,25 @@ export function useKararListesi({ etkin = true }: { etkin?: boolean } = {}) {
   });
 }
 
-/** Kararı onaylar ya da reddeder. Başarıdan sonra yönetim ve özet sorguları yenilenir. */
+/**
+ * Kararı onaylar ya da reddeder. Başarıdan sonra yönetim ve özet sorguları yenilenir.
+ * Cevap bir asistan taslağından geliyorsa `taslak` bağı gider. Taslak değiştiyse sunucu 409 döner.
+ */
 export function useKararSec() {
   const istemci = useQueryClient();
   return useMutation({
-    mutationFn: async ({ no, secim }: { no: string; secim: KararSecimi }) => {
-      const { data } = await api.PATCH('/yonetim/kararlar', { body: { no, secim } });
+    mutationFn: async ({
+      no,
+      secim,
+      taslak,
+    }: {
+      no: string;
+      secim: KararSecimi;
+      taslak?: TaslakBagi;
+    }) => {
+      const { data } = await api.PATCH('/yonetim/kararlar', {
+        body: taslak ? { no, secim, taslak } : { no, secim },
+      });
       if (!data) throw new Error('Karar yanıtı boş geldi.');
       return data;
     },

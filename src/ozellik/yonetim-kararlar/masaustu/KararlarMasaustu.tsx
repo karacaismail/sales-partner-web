@@ -23,6 +23,8 @@ import {
   type KararSekmesi,
 } from '../useKararlar';
 import { KararAyrintisi, kartDurumu } from './KararAyrintisi';
+import { KararTaslakCekmecesi } from '../parcalar/KararTaslakCekmecesi';
+import { useKararTaslagi } from '../useKararTaslagi';
 import stiller from './KararlarMasaustu.module.css';
 
 const EKRAN_YOLU = '/yonetim/kararlar';
@@ -40,6 +42,8 @@ export function KararlarMasaustu({ adresKimligi }: { adresKimligi: string }) {
   const sekme = sekmeOku(arama.durum);
   const seciliNo = typeof arama.karar === 'string' ? arama.karar : undefined;
   const model = useKararlar();
+  const taslak = useKararTaslagi();
+  const taslakAcanRef = useRef<HTMLElement | null>(null);
   const [acikSecim, setAcikSecim] = useState<AcikSecim | null>(null);
   const acanRef = useRef<HTMLElement | null>(null);
   const sonucRef = useRef<HTMLParagraphElement>(null);
@@ -198,7 +202,14 @@ export function KararlarMasaustu({ adresKimligi }: { adresKimligi: string }) {
             </ul>
           </nav>
           <Gecis anahtar={secili.no}>
-            <KararAyrintisi karar={secili} secimiAc={secimiAc} />
+            <KararAyrintisi
+              karar={secili}
+              secimiAc={secimiAc}
+              taslakAc={(karar, acan) => {
+                taslakAcanRef.current = acan;
+                taslak.ac(karar);
+              }}
+            />
           </Gecis>
         </div>
       ) : (
@@ -207,6 +218,14 @@ export function KararlarMasaustu({ adresKimligi }: { adresKimligi: string }) {
           aciklama={t('yonetim-kararlar:telefon.bos.aciklama')}
         />
       )}
+
+      <KararTaslakCekmecesi
+        model={taslak}
+        yerlesim="masaustu"
+        kapandi={() => {
+          if (taslakAcanRef.current?.isConnected) taslakAcanRef.current.focus();
+        }}
+      />
 
       <SecimPenceresi
         acik={acikSecim}

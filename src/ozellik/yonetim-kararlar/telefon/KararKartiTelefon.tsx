@@ -5,6 +5,7 @@ import {
   ClockCircleOutlined,
   CloseCircleOutlined,
   ControlOutlined,
+  RobotOutlined,
   ScheduleOutlined,
   WalletOutlined,
   WarningOutlined,
@@ -43,6 +44,8 @@ export interface KararKartiTelefonOzellikleri {
   karar: KararKartVerisi;
   /** Karar çekmecesini açar. Yalnız seçim yapılabilen kartta kullanılır. */
   kararVer: (karar: KararKartVerisi, acan: HTMLElement) => void;
+  /** Asistan taslağı çekmecesini açar. Verilmezse düğme görünmez. */
+  taslakAc?: (karar: KararKartVerisi, acan: HTMLElement) => void;
 }
 
 /**
@@ -50,7 +53,7 @@ export interface KararKartiTelefonOzellikleri {
  * Üstte konu ve durum, ortada açıklama, neden, tutar ve son gün, altta tek eylem durur.
  * Geciken kartta son gün uyarı yüzeyinde, uyarı simgesi ve "Gecikti" sözüyle görünür.
  */
-export function KararKartiTelefon({ karar, kararVer }: KararKartiTelefonOzellikleri) {
+export function KararKartiTelefon({ karar, kararVer, taslakAc }: KararKartiTelefonOzellikleri) {
   const { t } = useTranslation();
   const baslikKimligi = `karar-${karar.no}`;
   const durum = kartDurumu(karar);
@@ -67,6 +70,21 @@ export function KararKartiTelefon({ karar, kararVer }: KararKartiTelefonOzellikl
         {t('yonetim-kararlar:telefon.kararVerin')}
       </IkincilDugme>
     );
+    if (taslakAc) {
+      eylem = (
+        <>
+          {eylem}
+          <IkincilDugme
+            icon={<RobotOutlined aria-hidden />}
+            aria-describedby={baslikKimligi}
+            onClick={(olay) => taslakAc(karar, olay.currentTarget)}
+            className={stiller.dugme}
+          >
+            {t('yonetim-kararlar:taslak.hazirlayin')}
+          </IkincilDugme>
+        </>
+      );
+    }
   } else {
     eylem = (
       <Link
