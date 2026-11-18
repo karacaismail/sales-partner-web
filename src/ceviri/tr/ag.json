@@ -9,7 +9,59 @@
       "soru": "Bu kişi ne kadar kazandırdı?"
     }
   },
-  "yerTutucu": {
-    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
+  "cevap": {
+    "altinizda": "Altınızda {{sayi}} kişi var.",
+    "altinizdaYok": "Altınızda henüz kimse yok.",
+    "agda": "Ağda {{sayi}} ortak var.",
+    "agdaYok": "Ağda henüz ortak yok.",
+    "seviyeAciklamasi": "Doğrudan altınızdaki kişiler 1. seviyededir.",
+    "personelSeviyeAciklamasi": "En üstteki ortaklar 1. seviyededir."
+  },
+  "politika": {
+    "baslik": "Neleri görebilirsiniz?"
+  },
+  "liste": {
+    "baslik": "Ağınızdaki kişiler",
+    "personelBaslik": "Ağdaki ortaklar",
+    "siz": "Siz",
+    "seviye": "{{seviye}}. seviye",
+    "buAy": "Bu ay {{tutar}} hakediş kazandı.",
+    "toplam": "Şimdiye kadar {{tutar}} hakediş kazandı.",
+    "buAySiz": "Bu ay {{tutar}} hakediş kazandınız.",
+    "toplamSiz": "Şimdiye kadar {{tutar}} hakediş kazandınız.",
+    "musteri": "{{sayi}} müşterisi var.",
+    "musteriYok": "Henüz müşterisi yok.",
+    "musteriSiz": "{{sayi}} müşteriniz var.",
+    "musteriYokSiz": "Henüz müşteriniz yok.",
+    "gizliHakedis": "Bu kişinin hakedişini göremezsiniz.",
+    "gizliMusteri": "Bu kişinin müşteri sayısını göremezsiniz.",
+    "gizliIkisi": "Bu kişinin hakedişini ve müşteri sayısını göremezsiniz.",
+    "dahaFazla": "Daha fazla ortak gösterin",
+    "gosterilen": "En üstteki {{toplam}} ortaktan {{gorunen}} tanesini görüyorsunuz."
+  },
+  "bos": {
+    "baslik": "Ağda henüz kimse yok.",
+    "aciklama": "Yeni bir ortak eklenince burada görünür."
+  },
+  "yukleniyor": "Ağ bilgileri yükleniyor",
+  "hata": {
+    "aciklama": "Ağ bilgileri yüklenemedi. Biraz sonra yeniden deneyin."
+  },
+  "ortak": {
+    "geri": "Ağıma dönün",
+    "tur": "Bu kişi “{{tur}}” türünde bir ortak.",
+    "seviye": "Bu kişi ağınızın {{seviye}}. seviyesinde.",
+    "kendisi": "Bu sizin kaydınız.",
+    "gizliHakedis": "Bu kişinin hakedişini göremezsiniz.",
+    "aylarBaslik": "Aylara göre hakediş",
+    "ay": "{{ay}} ayında {{tutar}} hakediş kazandı.",
+    "aySiz": "{{ay}} ayında {{tutar}} hakediş kazandınız.",
+    "aylarYok": "Henüz hiçbir ayda hakediş yok.",
+    "gizli": "Bu bilgiyi göremezsiniz.",
+    "musterilerBaslik": "Müşterileri",
+    "musterilerBaslikSiz": "Müşterileriniz",
+    "yetkiYok": "Bu kişinin bilgilerini göremezsiniz.",
+    "bulunamadi": "Bu kodla bir ortak bulunamadı.",
+    "yukleniyor": "Kişinin bilgileri yükleniyor"
   }
 }

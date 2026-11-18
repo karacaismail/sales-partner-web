@@ -5,7 +5,72 @@
       "soru": "Hangi müşteriler bana kazandırıyor?"
     }
   },
-  "yerTutucu": {
-    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
+  "ozet": {
+    "baslik": "Müşterilerinizin özeti",
+    "projeBaslik": "Projenin müşteri özeti",
+    "hepsi": "{{sayi}} müşteriniz var.",
+    "aktifSayisi": "{{sayi}} müşteri şu an aktif.",
+    "aktif": "{{sayi}} müşteriniz şu an aktif.",
+    "ayrildi": "{{sayi}} müşteriniz ayrıldı.",
+    "iade": "{{sayi}} müşterinizin satışı iade edildi.",
+    "projeHepsi": "Projede {{sayi}} müşteri var.",
+    "projeAktif": "Projede {{sayi}} müşteri şu an aktif.",
+    "projeAyrildi": "Projede {{sayi}} müşteri ayrıldı.",
+    "projeIade": "Projede {{sayi}} müşterinin satışı iade edildi."
+  },
+  "secim": {
+    "etiket": "Müşteri durumu",
+    "hepsi": "Hepsi",
+    "aktif": "Aktif",
+    "ayrildi": "Ayrıldı",
+    "iade": "İade edildi"
+  },
+  "liste": {
+    "baslik": "Müşteriler",
+    "sayfa": "Listede {{gosterilen}} müşteri görünüyor. {{kalan}} müşteri daha var.",
+    "dahaFazla": "Daha fazla müşteri gösterin"
+  },
+  "satir": {
+    "beriOrtak": "{{tarih}} gününden beri müşteriniz.",
+    "olduOrtak": "{{tarih}} müşteriniz oldu.",
+    "beriProje": "{{tarih}} gününden beri projenin müşterisi.",
+    "olduProje": "{{tarih}} projenin müşterisi oldu.",
+    "ayrildi": "{{tarih}} ayrıldı.",
+    "ayrildiTarihsiz": "Bu müşteri ayrıldı.",
+    "iade": "Bu satış iade edildi.",
+    "odeme": "Bu müşteri şimdiye kadar {{tutar}} ödedi.",
+    "odemeYok": "Bu müşteri henüz ödeme yapmadı.",
+    "hakedisOrtak": "Bu müşteri size {{tutar}} hakediş kazandırdı.",
+    "hakedisOrtakYok": "Bu müşteriden henüz hakediş kazanmadınız.",
+    "hakedisProje": "Ortaklar bu müşteriden toplam {{tutar}} hakediş kazandı.",
+    "hakedisProjeYok": "Ortaklar bu müşteriden henüz hakediş kazanmadı.",
+    "kapatanSiz": "Bu satışı siz kapattınız.",
+    "kapatanBaska": "Satışı {{kod}} kodlu ortak kapattı.",
+    "tanistiranSiz": "Bu müşteriyi siz tanıştırdınız.",
+    "tanistiranBaska": "Müşteriyi {{kod}} kodlu ortak tanıştırdı.",
+    "tanistirmaGecerli": "Tanıştırma geçerli. Müşteri {{tarih}} gününden önce satın aldı.",
+    "tanistirmaGecersiz": "Tanıştırma geçersiz. Müşteri {{tarih}} gününden sonra satın aldı."
+  },
+  "bos": {
+    "hepsi": "Henüz müşteriniz yok.",
+    "projeHepsi": "Projede henüz müşteri yok.",
+    "hepsiAciklama": "Bir müşteri satın alınca burada görünür.",
+    "aktif": "Şu an aktif müşteri yok.",
+    "ayrildi": "Ayrılan müşteri yok.",
+    "iade": "Satışı iade edilen müşteri yok.",
+    "suzgecAciklama": "Başka bir durum seçerseniz diğer müşterileri görürsünüz.",
+    "hepsiniGoster": "Bütün müşterileri gösterin"
+  },
+  "bilgi": {
+    "baslik": "Bu sözler ne demek?",
+    "kapatan": "Satışı kapatan ortak, müşteriyle anlaşmayı yapan ortaktır.",
+    "tanistirma": "Tanıştırma, bir ortağın müşteriyi getirmesidir.",
+    "takip": "Müşteri takip süresi bitmeden satın alırsa tanıştırma geçerli olur.",
+    "odeme": "Ödenen tutara iade edilen ödemeler girmez."
+  },
+  "durum": {
+    "yukleniyor": "Müşterileriniz yükleniyor.",
+    "hataBaslik": "Müşteriler yüklenemedi.",
+    "yetkiYok": "Bu bilgiyi göremezsiniz."
   }
 }

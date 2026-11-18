@@ -1,5 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
 import type { MusteriKaydi, Sema } from './tipler';
+import { ortaginTakipSuresi, sureEkle } from './baglantilar';
 import { hakedisKayitlari, musteriHaritasi, musteriler, musteriOdemeleri, projesi } from './veri';
 import { API, baglamAl, hata, HATALAR, yanit, type Baglam } from './yardimci';
 
@@ -18,6 +19,25 @@ function hakedisToplamlari(b: Baglam): Map<string, number> {
   return toplam;
 }
 
+/** Müşterinin iade edilmemiş ödemelerinin toplamı. Kuruşa yuvarlanır. */
+const odemeToplamlari = (() => {
+  const toplam = new Map<string, number>();
+  for (const o of musteriOdemeleri) {
+    if (!o.iade) toplam.set(o.musteri_kodu, (toplam.get(o.musteri_kodu) ?? 0) + o.tutar);
+  }
+  return toplam;
+})();
+
+function kurus(deger: number): number {
+  return Math.round(deger * 100) / 100;
+}
+
+/** Tanıştırmanın takip süresinin son günü. Süre tanıştıranın türünden gelir. */
+function tanistirmaBitisi(m: MusteriKaydi): string | null {
+  if (!m.tanistiran_kodu || !m.tanistirma_tarihi) return null;
+  return sureEkle(m.tanistirma_tarihi, ortaginTakipSuresi(m.tanistiran_kodu));
+}
+
 const DURUMLAR = new Set(['aktif', 'ayrildi', 'iade']);
 
 export const musterilerIsleyicileri: HttpHandler[] = [
@@ -33,7 +53,9 @@ export const musterilerIsleyicileri: HttpHandler[] = [
       .filter((m) => gorebilir(b, m) && (durum === null || m.durum === durum))
       .map((m) => ({
         ...m,
-        toplam_hakedis: Math.round((toplamlar.get(m.kod) ?? 0) * 100) / 100,
+        toplam_hakedis: kurus(toplamlar.get(m.kod) ?? 0),
+        toplam_odeme: kurus(odemeToplamlari.get(m.kod) ?? 0),
+        tanistirma_bitis_tarihi: tanistirmaBitisi(m),
       }));
     return yanit({ musteriler: liste } satisfies Sema<'MusteriListesi'>);
   }),

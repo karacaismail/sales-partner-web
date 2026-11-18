@@ -2,7 +2,16 @@ Baglanti:
   type: object
   description: Ortağın paylaştığı takip bağlantısı.
   required:
-    [kod, ortak_kodu, adres, olusturma_tarihi, tiklama_sayisi, tanistirma_sayisi, satis_sayisi]
+    [
+      kod,
+      ortak_kodu,
+      adres,
+      olusturma_tarihi,
+      tiklama_sayisi,
+      tanistirma_sayisi,
+      satis_sayisi,
+      takip_suresi,
+    ]
   properties:
     kod:
       type: string
@@ -27,6 +36,21 @@ Baglanti:
       type: integer
       minimum: 0
       description: Satışa dönen geçerli tanıştırma sayısı.
+    takip_suresi:
+      type: object
+      description: >-
+        Bağlantının geçerlilik süresi. Sahibinin türündeki takip süresi kuralından gelir.
+        Müşteri bu süre içinde satın alırsa satış bağlantının sahibine yazılır.
+      required: [deger, birim]
+      properties:
+        deger:
+          type: integer
+          minimum: 1
+          description: Sürenin sayısı.
+        birim:
+          type: string
+          enum: [gun, ay]
+          description: Sürenin birimi.
 BaglantiListesi:
   type: object
   description: Kullanıcının görebildiği bağlantılar.
