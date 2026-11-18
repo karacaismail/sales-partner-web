@@ -102,5 +102,10 @@
     "ortaklar": {
       "aciklama": "Her satır bir ortaktır. Ortağın adına basınca ortağın sayfası açılır."
     }
+  },
+  "ai": {
+    "grafikKonusu": "Aylık kârlılık grafiği",
+    "ayKonusu": "{{ay}} kârlılığı",
+    "ortakKonusu": "{{ortak}} ortağının kârlılığı"
   }
 }

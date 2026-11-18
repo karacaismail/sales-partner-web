@@ -25,6 +25,8 @@ import {
   type KarlilikGorunumu,
   type KarlilikSayfasiModeli,
 } from '../useKarlilikSayfasi';
+import type { AiBaglami } from '@/katalog/ai';
+import { karlilikAi, karlilikAyiAi, karlilikGrafigiAi, ortakKarlilikAi } from '../parcalar/ai';
 import stiller from './KarlilikTelefon.module.css';
 
 const BUTUN_TURLER = 'butun-turler';
@@ -115,7 +117,8 @@ function Cevap({ gorunum, eylemler }: { gorunum: KarlilikGorunumu; eylemler: Eyl
     bitis: ay(ozet.donemBitis),
   });
   return (
-    <CevapBolumu baslik={t('yonetim-karlilik:cevap.baslik')}>
+    // Toplamın yanında satır içi eylemler vardır. Cevap bölümü yalnız ekran bağlamına girer.
+    <CevapBolumu baslik={t('yonetim-karlilik:cevap.baslik')} ai={karlilikAi(t, 'toplam', null, [])}>
       <p>
         <TutarCumlesi
           deger={ozet.ciro}
@@ -210,7 +213,7 @@ function AylikGrafik({ noktalar }: { noktalar: AylikCizgiNoktasi[] }) {
   const yeniOnce = [...noktalar].reverse();
   return (
     <Bolum baslik={t('yonetim-karlilik:telefon.grafik.baslik')}>
-      <Grafik ozet={ozet} secenek={secenek} yukseklik={280}>
+      <Grafik ozet={ozet} secenek={secenek} yukseklik={280} ai={karlilikGrafigiAi(t)}>
         <Collapse
           ghost
           items={[
@@ -223,10 +226,12 @@ function AylikGrafik({ noktalar }: { noktalar: AylikCizgiNoktasi[] }) {
                     <li key={n.ay} className={stiller.ayOgesi}>
                       <span className={stiller.ayAdi}>{ay(n.ay)}</span>
                       <TutarCumlesi
+                        ai={karlilikAyiAi(t, n.ay)}
                         deger={n.ciro}
                         kalip={t('yonetim-karlilik:telefon.grafik.ayCiro', { tutar: TUTAR_YERI })}
                       />
                       <TutarCumlesi
+                        ai={karlilikAyiAi(t, n.ay)}
                         vurgu={false}
                         deger={n.ortakMaliyeti}
                         kalip={t('yonetim-karlilik:telefon.grafik.ayMaliyet', {
@@ -258,7 +263,7 @@ interface RakamSozleri {
  * Kartın rakamları. Büyük rakam katkı payıdır.
  * Müşteri sayısı, ciro ve ortaklara ödenen tutar düz cümlelerle altında durur.
  */
-function Rakamlar({ s, sozler }: { s: Rakamli; sozler: RakamSozleri }) {
+function Rakamlar({ s, sozler, ai }: { s: Rakamli; sozler: RakamSozleri; ai: AiBaglami }) {
   const { t } = useTranslation();
   const eksi = s.sirkete_kalan < 0;
   return (
@@ -273,23 +278,25 @@ function Rakamlar({ s, sozler }: { s: Rakamli; sozler: RakamSozleri }) {
         {eksi ? <p>{t('yonetim-karlilik:telefon.kart.eksi')}</p> : null}
         <p>{sozler.musteri}</p>
         <p>
-          <TutarCumlesi deger={s.ciro} kalip={sozler.ciro} />
+          <TutarCumlesi deger={s.ciro} kalip={sozler.ciro} ai={ai} />
         </p>
         <p>
-          <TutarCumlesi deger={s.ortak_maliyeti} kalip={sozler.maliyet} />
+          <TutarCumlesi deger={s.ortak_maliyeti} kalip={sozler.maliyet} ai={ai} />
         </p>
       </div>
     </>
   );
 }
 
-function TurKarti({ s, eylemler }: { s: KarlilikSatiri; eylemler: Eylemler }) {
+/** Bir türün kartı. Tutara uzun basınca kabuk katmanı AI eylemlerini açar. */
+function TurKarti({ s }: { s: KarlilikSatiri }) {
   const { t } = useTranslation();
   return (
     <Card variant="borderless" styles={KART_STILI}>
       <h3 className={stiller.kartBasligi}>{s.tur_adi}</h3>
       <Rakamlar
         s={s}
+        ai={karlilikAi(t, s.tur, s.tur_adi)}
         sozler={{
           musteri: t('yonetim-karlilik:telefon.kart.turMusteri', {
             sayi: sayi(s.musteri_sayisi),
@@ -298,7 +305,6 @@ function TurKarti({ s, eylemler }: { s: KarlilikSatiri; eylemler: Eylemler }) {
           maliyet: t('yonetim-karlilik:telefon.kart.turMaliyet', { tutar: TUTAR_YERI }),
         }}
       />
-      <AiEylemleri {...eylemler(karlilikHedefi(t, s.tur, s.tur_adi))} />
     </Card>
   );
 }
@@ -323,6 +329,7 @@ function OrtakKarti({ o }: { o: OrtakKarliligi }) {
       </div>
       <Rakamlar
         s={o}
+        ai={ortakKarlilikAi(t, o)}
         sozler={{
           musteri: t('yonetim-karlilik:telefon.kart.ortakMusteri', {
             sayi: sayi(o.musteri_sayisi),
@@ -335,7 +342,7 @@ function OrtakKarti({ o }: { o: OrtakKarliligi }) {
   );
 }
 
-function Turler({ gorunum, eylemler }: { gorunum: KarlilikGorunumu; eylemler: Eylemler }) {
+function Turler({ gorunum }: { gorunum: KarlilikGorunumu }) {
   const { t } = useTranslation();
   if (gorunum.turSatirlari.length === 0) {
     return <BosDurum baslik={t('yonetim-karlilik:turler.bos')} />;
@@ -350,7 +357,7 @@ function Turler({ gorunum, eylemler }: { gorunum: KarlilikGorunumu; eylemler: Ey
       <ul className={stiller.kartlar} role="list">
         {gorunum.turSatirlari.map((s) => (
           <li key={s.tur}>
-            <TurKarti s={s} eylemler={eylemler} />
+            <TurKarti s={s} />
           </li>
         ))}
       </ul>
@@ -413,15 +420,7 @@ function Ortaklar({ vm, gorunum }: { vm: KarlilikSayfasiModeli; gorunum: Karlili
 type Sekme = 'turler' | 'ortaklar';
 
 /** Türler ve ortaklar iki sekmede durur. Süzgeç adreste varsa ortaklar sekmesi açılır. */
-function Dagilim({
-  vm,
-  gorunum,
-  eylemler,
-}: {
-  vm: KarlilikSayfasiModeli;
-  gorunum: KarlilikGorunumu;
-  eylemler: Eylemler;
-}) {
+function Dagilim({ vm, gorunum }: { vm: KarlilikSayfasiModeli; gorunum: KarlilikGorunumu }) {
   const { t } = useTranslation();
   const [sekme, setSekme] = useState<Sekme>(
     vm.seciliTur !== null || vm.hepsiGorunuyor ? 'ortaklar' : 'turler',
@@ -436,7 +435,7 @@ function Dagilim({
           {
             key: 'turler',
             label: t('yonetim-karlilik:turler.baslik'),
-            children: <Turler gorunum={gorunum} eylemler={eylemler} />,
+            children: <Turler gorunum={gorunum} />,
           },
           {
             key: 'ortaklar',
@@ -509,7 +508,7 @@ function Icerik({ vm }: { vm: KarlilikSayfasiModeli }) {
           {vm.gorunum.aylikCizgi.length > 0 ? (
             <AylikGrafik noktalar={vm.gorunum.aylikCizgi} />
           ) : null}
-          <Dagilim vm={vm} gorunum={vm.gorunum} eylemler={aciklama.eylemler} />
+          <Dagilim vm={vm} gorunum={vm.gorunum} />
           <AciklamaPaneli {...aciklama.panel} />
         </>
       );

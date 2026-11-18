@@ -26,6 +26,7 @@ import {
   type KarlilikGorunumu,
   type KarlilikSayfasiModeli,
 } from '../useKarlilikSayfasi';
+import { karlilikAi, karlilikAyiAi, karlilikGrafigiAi, ortakKarlilikAi } from '../parcalar/ai';
 import stiller from './KarlilikMasaustu.module.css';
 
 const BUTUN_TURLER = 'butun-turler';
@@ -150,8 +151,9 @@ function Cevap({ gorunum, eylemler }: { gorunum: KarlilikGorunumu; eylemler: Eyl
     baslangic: ay(ozet.donemBaslangic),
     bitis: ay(ozet.donemBitis),
   });
+  // Toplamın yanında satır içi eylemler vardır. Cevap bölümü yalnız ekran bağlamına girer.
   return (
-    <CevapBolumu baslik={t('yonetim-karlilik:cevap.baslik')}>
+    <CevapBolumu baslik={t('yonetim-karlilik:cevap.baslik')} ai={karlilikAi(t, 'toplam', null, [])}>
       <p>
         <TutarCumlesi
           deger={ozet.ciro}
@@ -304,14 +306,21 @@ function AylikGrafik({ noktalar }: { noktalar: AylikCizgiNoktasi[] }) {
   };
   return (
     <Bolum baslik={t('yonetim-karlilik:masaustu.grafik.baslik')}>
-      <Grafik ozet={ozet} secenek={secenek} yukseklik={380}>
+      <Grafik ozet={ozet} secenek={secenek} yukseklik={380} ai={karlilikGrafigiAi(t)}>
         <Collapse
           ghost
           items={[
             {
               key: 'aylar',
               label: t('yonetim-karlilik:masaustu.grafik.rakamlariGorun'),
-              children: <VeriTablosu model={model} baslik={tabloBasligi} yuzey="yok" />,
+              children: (
+                <VeriTablosu
+                  model={model}
+                  baslik={tabloBasligi}
+                  yuzey="yok"
+                  satirAi={(n) => karlilikAyiAi(t, n.ay)}
+                />
+              ),
             },
           ]}
         />
@@ -320,7 +329,8 @@ function AylikGrafik({ noktalar }: { noktalar: AylikCizgiNoktasi[] }) {
   );
 }
 
-function Turler({ gorunum, eylemler }: { gorunum: KarlilikGorunumu; eylemler: Eylemler }) {
+/** Her satır bir türün kaydıdır. Eylemleri satır içinde değil, kabuk katmanı sunar. */
+function Turler({ gorunum }: { gorunum: KarlilikGorunumu }) {
   const { t } = useTranslation();
   const rakamlar = useRakamSutunlari<KarlilikSatiri>(t('yonetim-karlilik:sutun.musteriSayisi'));
   const model: VeriModeli<KarlilikSatiri> = {
@@ -333,13 +343,6 @@ function Turler({ gorunum, eylemler }: { gorunum: KarlilikGorunumu; eylemler: Ey
         enAzGenislik: 12,
       },
       ...rakamlar,
-      {
-        anahtar: 'eylemler',
-        baslik: t('aciklama:tablo.eylemSutunu'),
-        deger: (s) => <AiEylemleri {...eylemler(karlilikHedefi(t, s.tur, s.tur_adi))} />,
-        tur: 'aciklama',
-        enAzGenislik: 18,
-      },
     ],
     satirlar: gorunum.turSatirlari,
     satirAnahtari: (s) => s.tur,
@@ -358,7 +361,11 @@ function Turler({ gorunum, eylemler }: { gorunum: KarlilikGorunumu; eylemler: Ey
               {t('yonetim-karlilik:turler.cikarim', { tur: gorunum.enCokKalanTur.tur_adi })}
             </p>
           ) : null}
-          <VeriTablosu model={model} baslik={t('yonetim-karlilik:turler.tabloBasligi')} />
+          <VeriTablosu
+            model={model}
+            baslik={t('yonetim-karlilik:turler.tabloBasligi')}
+            satirAi={(s) => karlilikAi(t, s.tur, s.tur_adi)}
+          />
         </>
       )}
     </Bolum>
@@ -435,7 +442,11 @@ function Ortaklar({ vm, gorunum }: { vm: KarlilikSayfasiModeli; gorunum: Karlili
         />
       ) : (
         <>
-          <VeriTablosu model={model} baslik={t('yonetim-karlilik:ortaklar.tabloBasligi')} />
+          <VeriTablosu
+            model={model}
+            baslik={t('yonetim-karlilik:ortaklar.tabloBasligi')}
+            satirAi={(o) => ortakKarlilikAi(t, o)}
+          />
           {gorunum.dahaFazlaOrtakVar ? (
             <div className={stiller.eylem}>
               <IkincilDugme onClick={vm.hepsiniGoster}>
@@ -488,7 +499,7 @@ function Icerik({ vm }: { vm: KarlilikSayfasiModeli }) {
           {vm.gorunum.aylikCizgi.length > 0 ? (
             <AylikGrafik noktalar={vm.gorunum.aylikCizgi} />
           ) : null}
-          <Turler gorunum={vm.gorunum} eylemler={aciklama.eylemler} />
+          <Turler gorunum={vm.gorunum} />
           <Ortaklar vm={vm} gorunum={vm.gorunum} />
           <AciklamaPaneli {...aciklama.panel} />
         </>

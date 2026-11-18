@@ -20,6 +20,7 @@ import {
   type KarlilikGorunumu,
   type KarlilikSayfasiModeli,
 } from './useKarlilikSayfasi';
+import { karlilikAi, ortakKarlilikAi } from './parcalar/ai';
 import stiller from './KarlilikSayfasi.module.css';
 
 const BUTUN_TURLER = 'butun-turler';
@@ -96,7 +97,7 @@ function Cevap({ gorunum }: { gorunum: KarlilikGorunumu }) {
     bitis: ay(ozet.donemBitis),
   });
   return (
-    <CevapBolumu baslik={t('yonetim-karlilik:cevap.baslik')}>
+    <CevapBolumu baslik={t('yonetim-karlilik:cevap.baslik')} ai={karlilikAi(t, 'toplam', null)}>
       <p>
         <TutarCumlesi
           deger={ozet.ciro}
@@ -169,7 +170,11 @@ function TurlerBolumu({ gorunum }: { gorunum: KarlilikGorunumu }) {
               {t('yonetim-karlilik:turler.cikarim', { tur: gorunum.enCokKalanTur.tur_adi })}
             </p>
           ) : null}
-          <VeriGorunumu model={model} baslik={t('yonetim-karlilik:turler.tabloBasligi')} />
+          <VeriGorunumu
+            model={model}
+            baslik={t('yonetim-karlilik:turler.tabloBasligi')}
+            satirAi={(s) => karlilikAi(t, s.tur, s.tur_adi)}
+          />
         </>
       )}
     </Bolum>
@@ -238,7 +243,11 @@ function OrtaklarBolumu({ vm, gorunum }: { vm: KarlilikSayfasiModeli; gorunum: K
           <p className={stiller.metin} aria-live="polite">
             {sayiCumlesi}
           </p>
-          <VeriGorunumu model={model} baslik={t('yonetim-karlilik:ortaklar.tabloBasligi')} />
+          <VeriGorunumu
+            model={model}
+            baslik={t('yonetim-karlilik:ortaklar.tabloBasligi')}
+            satirAi={(o) => ortakKarlilikAi(t, o)}
+          />
           {gorunum.dahaFazlaOrtakVar ? (
             <div className={stiller.eylem}>
               <IkincilDugme onClick={vm.hepsiniGoster}>
