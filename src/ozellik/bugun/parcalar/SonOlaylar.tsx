@@ -6,9 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { TarihMetni } from '@/katalog/TarihMetni';
 import { bosluk } from '@/tasarim';
-import { Cumleler } from '../parcalar/Cumleler';
+import { Cumleler } from './Cumleler';
 import { useSonOlaylar, type Olay, type OlayTuru } from '../useSonOlaylar';
-import stiller from './telefon.module.css';
+import stiller from './SonOlaylar.module.css';
 
 /** İşaret dairesinin boyutu boşluk ölçeğinden gelir. */
 const CIZELGE_TEMASI = { components: { Timeline: { dotSize: bosluk.b6 } } };

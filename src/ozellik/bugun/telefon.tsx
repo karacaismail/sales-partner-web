@@ -11,7 +11,7 @@ import { HareketListesi } from './parcalar/HareketListesi';
 import { RakamListesi } from './parcalar/RakamListesi';
 import { YapilacakListesi } from './parcalar/YapilacakListesi';
 import { SeviyeBolumu } from './telefon/SeviyeBolumu';
-import { SonOlaylar } from './telefon/SonOlaylar';
+import { SonOlaylar } from './parcalar/SonOlaylar';
 import { useBugun, type BugunGorunumu, type OrtakGorunumu, type YonetimGorunumu } from './useBugun';
 import stiller from './telefon/telefon.module.css';
 

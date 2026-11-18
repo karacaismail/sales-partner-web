@@ -1,0 +1,106 @@
+/*
+ * Bugün masaüstü görünümü.
+ * Solda pano ızgarası, sağda son olaylar sütunu durur.
+ * Kümeler kendi yüzeyiyle ve boşlukla ayrılır. Kenarlık ve renkli kenar çizgisi yoktur.
+ */
+.kok {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bolum-arasi);
+  min-inline-size: 0;
+}
+
+.duzen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(18rem, 24rem);
+  gap: var(--sp-bolum-arasi);
+  align-items: start;
+  min-inline-size: 0;
+}
+
+.anaSutun,
+.yanSutun {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bolum-arasi);
+  min-inline-size: 0;
+}
+
+/* Seviye ve yapılacaklar yan yana durur. Okuma sırası değişmez. */
+.ikili {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sp-oge-arasi);
+  align-items: stretch;
+  min-inline-size: 0;
+}
+
+.ikili > * {
+  min-inline-size: 0;
+}
+
+/* Beyaz yüzey, büyük köşe, yumuşak gölge. Kenarlık yoktur. */
+.kart {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b3);
+  min-inline-size: 0;
+  padding: var(--sp-bosluk-b6);
+  background: var(--sp-renk-yuzey);
+  border-radius: var(--sp-yaricap-buyuk);
+  box-shadow: var(--sp-golge-yuzey);
+}
+
+.kartBasligi {
+  margin: 0;
+  font-size: var(--sp-yazi-baslik3);
+  font-weight: var(--sp-agirlik-kalin);
+  line-height: var(--sp-satir-baslik);
+  color: var(--sp-renk-baslik);
+}
+
+.cumle {
+  margin: 0;
+  font-size: var(--sp-yazi-govde);
+  line-height: var(--sp-satir-govde);
+  color: var(--sp-renk-metin);
+  overflow-wrap: break-word;
+}
+
+.buyukCumleler,
+.aciklama {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b1);
+  min-inline-size: 0;
+}
+
+.buyukCumleler .cumle {
+  font-size: var(--sp-yazi-buyuk);
+}
+
+.aciklama .cumle {
+  color: var(--sp-renk-metin-ikincil);
+}
+
+/* Koyu bölümdeki bağlantı. Renk koyu bölümün değişkeninden gelir. */
+.koyuBaglanti {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--sp-dokunma-alani);
+  color: var(--sp-renk-baglanti);
+  font-weight: var(--sp-agirlik-orta);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* 1024 ile 1279 px arasında yan sütun dar kalır. Pano geniş durur. */
+@media (max-width: 1279px) {
+  .duzen {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+  }
+
+  .ikili {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

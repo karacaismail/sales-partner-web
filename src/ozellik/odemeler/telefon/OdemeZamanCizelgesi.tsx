@@ -8,7 +8,7 @@ import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { bosluk } from '@/tasarim';
 import { ay, tarihGunu } from '@/uygulama/bicim';
 import type { OdemeAyi, OdemeSatiri } from '../useOdemeler';
-import { GecmisTutarCumlesi } from './GecmisTutarCumlesi';
+import { GecmisTutarCumlesi } from '../parcalar/GecmisTutarCumlesi';
 import stiller from './telefon.module.css';
 
 /** Zaman çizgisindeki işaretin boyutu boşluk ölçeğinden gelir. */

@@ -12,7 +12,7 @@ import { ay, tarihGunu } from '@/uygulama/bicim';
 import { DokumCumlesi } from './parcalar/DokumCumlesi';
 import { BekleyenKarti } from './telefon/BekleyenKarti';
 import { OdemeZamanCizelgesi } from './telefon/OdemeZamanCizelgesi';
-import { YilOzeti } from './telefon/YilOzeti';
+import { YilOzeti } from './parcalar/YilOzeti';
 import { useOdemeler, type OdemelerModeli } from './useOdemeler';
 import stiller from './telefon/telefon.module.css';
 

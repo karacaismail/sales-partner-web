@@ -3,7 +3,7 @@ import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
 import { tutar } from '@/uygulama/bicim';
 import type { OdemeOzeti } from '../useOdemeler';
-import stiller from './telefon.module.css';
+import stiller from './YilOzeti.module.css';
 
 /*
  * antd kendi stilini sayfaya ekler. Bu yüzden kart görünümü satır içi verilir.
