@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ApiHatasi, ORNEK_VERI_ETKIN, sorguAnahtari } from '@/baglanti/api';
 import {
@@ -56,6 +56,8 @@ export interface NiyetYuzeyiModeli {
   yeniKonusma: () => void;
   mesajlar: Mesaj[];
   yukleniyor: boolean;
+  /** Süren cevabı durdurur. */
+  durdur: () => void;
   ornekVeri: boolean;
 }
 
@@ -119,25 +121,44 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
   const aktif = depo.konusmalar.find((k) => k.kimlik === depo.aktifKimlik);
   const mesajlar = depoBuOturumun ? (aktif?.mesajlar ?? []) : [];
 
+  const denetciRef = useRef<AbortController | null>(null);
   const sor = useCallback(
     async (soruMetni: string, kip: AsistanKipi) => {
       const mesajKimligi = konusmaDeposu.soruEkle(soruMetni, kip);
       const soru: KipliSoru = { metin: soruMetni, kip, baglam: baglamKur(ciplerHam, kapali) };
+      const denetci = new AbortController();
+      denetciRef.current = denetci;
       try {
-        for await (const olay of port.sor(soru)) {
+        for await (const olay of port.sor(soru, { sinyal: denetci.signal })) {
+          if (denetci.signal.aborted) break;
           konusmaDeposu.cevapGuncelle(mesajKimligi, (c) => olayUygula(c, olay));
         }
-        konusmaDeposu.mesajDurumu(mesajKimligi, 'tamam');
+        if (denetci.signal.aborted) {
+          konusmaDeposu.mesajDurumu(mesajKimligi, 'hata', t('asistan:niyet.durduruldu'));
+        } else {
+          konusmaDeposu.mesajDurumu(mesajKimligi, 'tamam');
+        }
       } catch (hata) {
         konusmaDeposu.mesajDurumu(
           mesajKimligi,
           'hata',
-          hata instanceof ApiHatasi ? hata.mesaj : undefined,
+          denetci.signal.aborted
+            ? t('asistan:niyet.durduruldu')
+            : hata instanceof ApiHatasi
+              ? hata.mesaj
+              : undefined,
         );
+      } finally {
+        if (denetciRef.current === denetci) denetciRef.current = null;
       }
     },
-    [port, ciplerHam, kapali],
+    [port, ciplerHam, kapali, t],
   );
+
+  /** Süren cevabı durdurur. Cevap yoksa bir şey yapmaz. */
+  const durdur = useCallback(() => {
+    denetciRef.current?.abort();
+  }, []);
 
   const gonder = useCallback(
     async (girdi?: string) => {
@@ -224,6 +245,7 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
     yeniKonusma: konusmaDeposu.yeniKonusma,
     mesajlar,
     yukleniyor: mesajlar.some((m) => m.durum === 'bekliyor'),
+    durdur,
     ornekVeri: ORNEK_VERI_ETKIN,
   };
 }

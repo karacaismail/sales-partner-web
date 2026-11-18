@@ -7,6 +7,7 @@ export type {
   AsistanMetinOlayi,
   AsistanOlayi,
   AsistanPortu,
+  AsistanSoruSecenekleri,
   AsistanSorusu,
   OnerilenSoru,
 } from './port';

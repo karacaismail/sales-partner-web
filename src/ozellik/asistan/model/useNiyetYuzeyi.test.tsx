@@ -2,6 +2,7 @@ import { act, screen, waitFor } from '@testing-library/react';
 import { useEffect } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { ApiHatasi } from '@/baglanti/api';
+import type { AsistanPortu } from '@/baglanti/asistan';
 import { asistanIleCiz, sahteAsistan, testOturumu } from '../test/ciz';
 import { konusmaDeposu } from './konusmaDeposu';
 import { useNiyetYuzeyi, type NiyetYuzeyiModeli } from './useNiyetYuzeyi';
@@ -62,11 +63,14 @@ describe('useNiyetYuzeyi', () => {
     await act(async () => {
       await vm.gonder('Bu ay ne kadar kazandım?');
     });
-    expect(sor).toHaveBeenCalledWith({
-      metin: 'Bu ay ne kadar kazandım?',
-      kip: 'sor',
-      baglam: { ekranKimligi: 'bugun', ay: '2026-11', ortakKodu: 'istoc-cozum-05' },
-    });
+    expect(sor).toHaveBeenCalledWith(
+      {
+        metin: 'Bu ay ne kadar kazandım?',
+        kip: 'sor',
+        baglam: { ekranKimligi: 'bugun', ay: '2026-11', ortakKodu: 'istoc-cozum-05' },
+      },
+      { sinyal: expect.any(AbortSignal) },
+    );
     const cevap = vm.mesajlar[1];
     expect(cevap?.durum).toBe('tamam');
     expect(cevap?.cevap?.adimlar[0]).toMatchObject({
@@ -172,5 +176,35 @@ describe('useNiyetYuzeyi', () => {
       await vm.gonder('Soru');
     });
     expect(vm.mesajlar[1]?.hataMetni).toBe('Oturumunuz kapalı. Lütfen giriş yapın.');
+  });
+
+  it('durdur cevabı keser ve mesajı durduruldu diye işaretler', async () => {
+    let alinanSinyal: AbortSignal | undefined;
+    const port: AsistanPortu = {
+      oneriler: () => Promise.resolve([]),
+      async *sor(_soru, secenekler) {
+        alinanSinyal = secenekler?.sinyal;
+        yield { tur: 'metin', parca: 'Yarım ' };
+        await new Promise<void>((_coz, ret) => {
+          alinanSinyal?.addEventListener('abort', () => ret(alinanSinyal?.reason));
+        });
+        yield { tur: 'bitti' };
+      },
+    };
+    asistanIleCiz(<Sonda no={testNo} />, { port });
+    await waitFor(() => expect(vm.cipler).toHaveLength(3));
+    let gonderim: Promise<void> | undefined;
+    act(() => {
+      gonderim = vm.gonder('Uzun soru');
+    });
+    await waitFor(() => expect(vm.yukleniyor).toBe(true));
+    await act(async () => {
+      vm.durdur();
+      await gonderim;
+    });
+    expect(alinanSinyal?.aborted).toBe(true);
+    expect(vm.yukleniyor).toBe(false);
+    expect(vm.mesajlar[1]?.durum).toBe('hata');
+    expect(vm.mesajlar[1]?.hataMetni).toBe('Cevap durduruldu.');
   });
 });

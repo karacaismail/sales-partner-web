@@ -49,7 +49,9 @@
     "cekmeceBasligi": "Asistan",
     "aramaBasligi": "Bulunan sayfalar",
     "aramaBos": "Bu adla bir sayfa bulunamadı.",
-    "aramaIpucu": "Aradığınız sayfayı açmak için adına dokunun."
+    "aramaIpucu": "Aradığınız sayfayı açmak için adına dokunun.",
+    "durdurun": "Cevabı durdurun",
+    "durduruldu": "Cevap durduruldu."
   },
   "panel": {
     "onerilerBasligi": "Hazır sorular",

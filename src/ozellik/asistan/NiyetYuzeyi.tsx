@@ -40,6 +40,7 @@ export function NiyetYuzeyi({
         value={vm.metin}
         onChange={(deger) => vm.metinDegistir(deger)}
         onSubmit={(deger) => void vm.gonder(deger)}
+        onCancel={vm.durdur}
         loading={vm.yukleniyor}
         placeholder={vm.yerTutucu}
         autoSize={{ minRows: 1, maxRows: 4 }}
@@ -48,11 +49,7 @@ export function NiyetYuzeyi({
         classNames={{ input: stiller.senderGirdi }}
         suffix={(_, { components: { SendButton, LoadingButton } }) =>
           vm.yukleniyor ? (
-            <LoadingButton
-              className={stiller.gonder}
-              disabled
-              aria-label={t('asistan:panel.calisiyor')}
-            />
+            <LoadingButton className={stiller.gonder} aria-label={t('asistan:niyet.durdurun')} />
           ) : (
             <SendButton className={stiller.gonder} aria-label={t('asistan:niyet.gonder')} />
           )

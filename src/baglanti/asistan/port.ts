@@ -36,6 +36,12 @@ export type AsistanAdimOlayi = {
   arac: string;
   durum: 'basladi' | 'bitti' | 'hata';
   ozet: string;
+  /** Adımın sırası. 1'den başlar. */
+  sira?: number;
+  /** Araca verilen girdiler. Ad ve değer düz metindir. */
+  girdi?: Readonly<Record<string, string>>;
+  /** Aracın sonucunu anlatan kısa cümle. */
+  sonuc?: string;
 };
 
 export type AsistanMetinOlayi = { tur: 'metin'; parca: string };
@@ -53,8 +59,13 @@ export type AsistanBittiOlayi = { tur: 'bitti' };
 export type AsistanOlayi =
   AsistanAdimOlayi | AsistanMetinOlayi | AsistanKartOlayi | AsistanKaynakOlayi | AsistanBittiOlayi;
 
+export type AsistanSoruSecenekleri = { sinyal?: AbortSignal };
+
 export interface AsistanPortu {
   oneriler(baglam: AsistanBaglami): Promise<OnerilenSoru[]>;
-  /** Cevabı olay akışı olarak verir. Akış `bitti` olayıyla kapanır. */
-  sor(soru: AsistanSorusu): AsyncIterable<AsistanOlayi>;
+  /**
+   * Cevabı olay akışı olarak verir. Akış `bitti` olayıyla kapanır.
+   * Kullanıcı durdurursa `sinyal` iptal edilir. Uyarlayıcı isteği keser ve akışı bitirir.
+   */
+  sor(soru: AsistanSorusu, secenekler?: AsistanSoruSecenekleri): AsyncIterable<AsistanOlayi>;
 }
