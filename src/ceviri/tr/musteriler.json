@@ -120,5 +120,24 @@
     "sonOdemeleriGorun": "Son 12 ödemeyi görün",
     "bulunamadi": "Bu müşteri bulunamadı.",
     "bulunamadiAciklama": "Müşterinin kodu yanlış olabilir. Müşteriler listesinden yeniden seçin."
+  },
+  "masaustu": {
+    "secimYok": "Henüz bir müşteri seçmediniz.",
+    "secimYokAciklama": "Soldaki listeden bir müşteri seçin. Müşterinin bilgileri burada açılır.",
+    "panelBasligi": "{{ad}} adlı müşterinin ayrıntısı",
+    "sutun": {
+      "ad": "Müşteri"
+    },
+    "sekme": {
+      "ozet": "Kim getirdi?",
+      "odemeler": "Ödemeler"
+    },
+    "odemeSutun": {
+      "tarih": "Ödeme günü",
+      "durum": "Durum",
+      "tutar": "Tutar"
+    },
+    "odendi": "Ödendi",
+    "iadeAciklama": "İade edilen ödemeler toplam ödemeye girmez."
   }
 }

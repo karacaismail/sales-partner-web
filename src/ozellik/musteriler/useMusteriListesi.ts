@@ -105,7 +105,11 @@ function kart(t: TFunction, m: Musteri, personel: boolean, ortakKodu: string | n
   };
 }
 
-export function useMusteriListesi() {
+/**
+ * `hedef` süzgecin yazılacağı adrestir. Telefon listeye döner.
+ * Masaüstü seçili müşterinin adresinde kalır. `korunan` adresteki ek sorgu değerleridir.
+ */
+export function useMusteriListesi(hedef = '/musteriler', korunan: Record<string, string> = {}) {
   const { t } = useTranslation();
   const arama: Record<string, unknown> = useSearch({ strict: false });
   const gezin = useNavigate();
@@ -128,7 +132,7 @@ export function useMusteriListesi() {
 
   /** Süzgeç değişince geçmişe adım eklenir. Gösterilen sayı değişince eklenmez. */
   function yaz(yeni: MusteriListeSuzgeci, replace: boolean) {
-    void gezin({ to: '/musteriler', search: musteriSuzgeciOku({ ...yeni }), replace });
+    void gezin({ to: hedef, search: { ...korunan, ...musteriSuzgeciOku({ ...yeni }) }, replace });
   }
 
   const hata = sorgu.error;

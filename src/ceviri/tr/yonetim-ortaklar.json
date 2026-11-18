@@ -145,5 +145,31 @@
       "bloklarSayi": "Hakediş bu {{sayi}} adımla hesaplanır. Bir adıma dokunursanız açıklaması açılır.",
       "blok": "{{sira}}. {{ad}}"
     }
+  },
+  "masaustu": {
+    "secimYok": "Henüz bir ortak seçmediniz.",
+    "secimYokAciklama": "Soldaki listeden bir ortak seçin. Ortağın bilgileri burada açılır.",
+    "panelBasligi": "{{ad}} adlı ortağın ayrıntısı",
+    "grafikDizisi": "Hakediş",
+    "grafikOzeti": "Grafik {{ad}} için son {{sayi}} ayın hakedişini gösterir. Aynı tutarlar grafiğin altında yazılıdır.",
+    "musteriSutun": {
+      "ad": "Müşteri",
+      "katki": "Ortağın katkısı",
+      "durum": "Durum",
+      "satis": "Satış tarihi",
+      "hakedis": "Ortağın hakedişi"
+    },
+    "satisYok": "Satış kapanmadı",
+    "odemeSutun": {
+      "ay": "Ay",
+      "durum": "Durum",
+      "tutar": "Talep tutarı",
+      "odenecek": "Hesaba yatan",
+      "tarih": "Ödeme tarihi",
+      "ayrinti": "Ödeme ve belge"
+    },
+    "odenecekYok": "Henüz hesaplanmadı",
+    "odenecekAciklama": "“Hesaba yatan” sütunu KDV ve stopajdan sonra ortağa ödenen tutarı gösterir.",
+    "bloklarSayi": "Hakediş bu {{sayi}} adımla hesaplanır. Bir adıma tıklarsanız açıklaması açılır."
   }
 }
