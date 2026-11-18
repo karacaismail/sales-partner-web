@@ -8,11 +8,16 @@
  * !important bilerek kullanılır. antd stilleri sınıf zinciriyle daha özgüldür.
  */
 
-/* 1. Sıfırlama: yerel öğeler. */
+/*
+ * 1. Sıfırlama: yerel öğeler.
+ * Odaklı öğede geçiş yoktur. Klavye modu kapanınca çizgi hemen kaybolur.
+ * Yoksa antd "transition: all" çizgiyi yavaşça siler ve fareyle odakta çizgi görünür.
+ */
 :focus,
 :focus-visible {
   outline: none !important;
   box-shadow: none !important;
+  transition: none !important;
 }
 
 button::-moz-focus-inner {
@@ -46,6 +51,7 @@ button::-moz-focus-inner {
 .ant-radio-input:focus-visible + .ant-radio-inner {
   outline: none !important;
   box-shadow: none !important;
+  transition: none !important;
 }
 
 /* antd tıklama dalgası çevreleyen bir parıltı çizer. Bu parıltı gösterilmez. */
