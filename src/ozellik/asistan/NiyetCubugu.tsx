@@ -1,10 +1,11 @@
 import { ArrowUpOutlined, ExperimentOutlined, RobotOutlined } from '@ant-design/icons';
 import type { SenderRef } from './parcalar/senderRef';
 import { Drawer } from 'antd';
-import { lazy, Suspense, useCallback, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ORNEK_VERI_ETKIN } from '@/baglanti/api';
 import { useAktifAdres } from '@/uygulama/hooks/useAktifAdres';
+import { ASISTANA_SOR_OLAYI, type AsistanaSorAyrintisi } from '@/uygulama/hooks/asistanaSor';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { useKisayol } from './model/useKisayol';
 import { AsistanKarakteri, useDikkatHareketi } from './parcalar/AsistanKarakteri';
@@ -37,6 +38,26 @@ export function NiyetCubugu() {
     girdi.current?.focus();
   }, []);
   useKisayol(ac, sayfadaGorunur);
+
+  /*
+   * Ekranlardaki "Asistana sorun" düğmesi pencerede bir olay yayınlar.
+   * Çubuk olayı alır, çekmeceyi açar ve soruyu bir kez gönderir.
+   */
+  const [bekleyenSoru, bekleyenSoruAyarla] = useState<{ kimlik: number; metin: string } | null>(
+    null,
+  );
+  useEffect(() => {
+    if (!sayfadaGorunur) return undefined;
+    const dinle = (olay: Event) => {
+      const ayrinti = (olay as CustomEvent<AsistanaSorAyrintisi>).detail;
+      if (!ayrinti?.soru) return;
+      olay.preventDefault();
+      bekleyenSoruAyarla({ kimlik: Date.now(), metin: ayrinti.soru });
+      ac();
+    };
+    window.addEventListener(ASISTANA_SOR_OLAYI, dinle);
+    return () => window.removeEventListener(ASISTANA_SOR_OLAYI, dinle);
+  }, [ac, sayfadaGorunur]);
   if (!sayfadaGorunur) return null;
 
   return (
@@ -88,7 +109,12 @@ export function NiyetCubugu() {
       >
         {yuklendi ? (
           <Suspense fallback={<YukleniyorDurumu />}>
-            <TembelPanel girdiRef={girdi} otomatikOdak aramaSecildi={() => acikAyarla(false)} />
+            <TembelPanel
+              girdiRef={girdi}
+              otomatikOdak
+              aramaSecildi={() => acikAyarla(false)}
+              bekleyenSoru={bekleyenSoru}
+            />
           </Suspense>
         ) : null}
       </Drawer>

@@ -37,9 +37,15 @@ export function AsistanPaneli({
   girdiRef,
   aramaSecildi,
   otomatikOdak = false,
+  bekleyenSoru,
 }: {
   girdiRef?: RefObject<SenderRef | null>;
   aramaSecildi?: () => void;
+  /**
+   * Bir ekrandan "Asistana sorun" ile gelen soru. Kimlik değişince soru bir kez gönderilir.
+   * Soruda tutar yoktur. Yalnız nesnenin adı vardır. Sunucu yetkiyi yeniden denetler.
+   */
+  bekleyenSoru?: { kimlik: number; metin: string } | null;
   /** Doğruysa panel açılınca soru kutusu odak alır. Çekmece bunu kullanır. */
   otomatikOdak?: boolean;
 }) {
@@ -50,6 +56,13 @@ export function AsistanPaneli({
     if (otomatikOdak) ref.current?.focus();
   }, [otomatikOdak, ref]);
   const vm = useNiyetYuzeyi();
+  const gonderilenSoru = useRef<number | null>(null);
+  const { gonder } = vm;
+  useEffect(() => {
+    if (!bekleyenSoru || gonderilenSoru.current === bekleyenSoru.kimlik) return;
+    gonderilenSoru.current = bekleyenSoru.kimlik;
+    void gonder(bekleyenSoru.metin);
+  }, [bekleyenSoru, gonder]);
   const oneriBasligi = useId();
   const konusmaBasligi = useId();
   const sonAsistan = [...vm.mesajlar].reverse().find((m) => m.rol === 'asistan')?.kimlik;
