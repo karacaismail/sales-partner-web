@@ -1,26 +1,67 @@
-import { useNavigate } from '@tanstack/react-router';
-import { Form, Input } from 'antd';
 import { useTranslation } from 'react-i18next';
-import { useGirisYap, type GirisBilgisi } from '@/baglanti/oturum';
 import { AnaDugme } from '@/katalog/AnaDugme';
+import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
-import { adresBul } from '@/uygulama/adresler';
+import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import stiller from './GirisSayfasi.module.css';
+import { AcikOturum } from './parcalar/AcikOturum';
+import { GirisFormu } from './parcalar/GirisFormu';
+import { OrnekKisiler } from './parcalar/OrnekKisiler';
+import { ORNEK_KISI_LISTESI, useGirisModeli } from './useGirisModeli';
 
-/** Giriş sayfası. Şimdilik yalın bir formdur. Gerçek akış oturum paketinde gelir. */
+/**
+ * Giriş sayfası (`/giris`).
+ *
+ * Kullanıcı e-posta ve parolasını yazar. "Giriş yapın" düğmesine basar.
+ * Oturumu kapandığı sayfaya geri döner. Bilgiler yanlışsa ne yapacağını söyleyen bir uyarı görür.
+ * Oturum zaten açıksa devam eder ya da çıkış yapar.
+ */
 export default function GirisSayfasi({ adresKimligi }: { adresKimligi: string }) {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const girisYap = useGirisYap();
+  const m = useGirisModeli();
 
-  async function gonder(bilgi: GirisBilgisi) {
-    try {
-      await girisYap.mutateAsync(bilgi);
-    } catch {
-      return;
+  function govde() {
+    if (m.yukleniyor) return <YukleniyorDurumu />;
+    if (m.oturum) {
+      return (
+        <AcikOturum
+          ad={m.oturum.kullanici.ad}
+          rolAdi={m.rolAdi}
+          devamEt={m.devamEt}
+          cikisYap={() => void m.cikisYap()}
+          cikiliyor={m.cikiliyor}
+          cikisHatasi={m.cikisHatasi}
+        />
+      );
     }
-    await navigate({ to: adresBul('bugun')?.yol ?? '/' });
+    return (
+      <>
+        {m.oturumKapandi ? (
+          <BilgiKutusu baslik={t('giris:oturumKapandi.baslik')}>
+            {t('giris:oturumKapandi.metin')}
+          </BilgiKutusu>
+        ) : null}
+        {m.cikisYapildi ? (
+          <BilgiKutusu baslik={t('giris:cikisYapildi.baslik')}>
+            {t('giris:cikisYapildi.metin')}
+          </BilgiKutusu>
+        ) : null}
+        {m.hataMetni ? (
+          <UyariKutusu baslik={t('giris:hata.baslik')}>{m.hataMetni}</UyariKutusu>
+        ) : null}
+        {m.keycloakModu ? (
+          <>
+            <p className={stiller.metin}>{t('giris:keycloak.aciklama')}</p>
+            <AnaDugme block loading={m.gonderiliyor} onClick={m.keycloakIleGir}>
+              {t('giris:form.girisYapin')}
+            </AnaDugme>
+          </>
+        ) : (
+          <GirisFormu gonder={(bilgi) => void m.gonder(bilgi)} gonderiliyor={m.gonderiliyor} />
+        )}
+      </>
+    );
   }
 
   return (
@@ -29,35 +70,14 @@ export default function GirisSayfasi({ adresKimligi }: { adresKimligi: string })
         baslik={t(`giris:rotalar.${adresKimligi}.baslik`)}
         aciklama={t(`giris:rotalar.${adresKimligi}.soru`)}
       />
-      {girisYap.isError ? (
-        <UyariKutusu baslik={t('giris:hata.baslik')}>{t('giris:hata.metin')}</UyariKutusu>
+      {govde()}
+      {ORNEK_KISI_LISTESI && m.ornekKisiler && !m.yukleniyor ? (
+        <OrnekKisiler
+          kisiler={m.ornekKisiler}
+          sec={(kimlik) => void m.ornekKisiyleGir(kimlik)}
+          bekleniyor={m.gonderiliyor}
+        />
       ) : null}
-      <Form<GirisBilgisi>
-        layout="vertical"
-        requiredMark={false}
-        onFinish={(bilgi) => void gonder(bilgi)}
-      >
-        <Form.Item
-          label={t('giris:form.eposta')}
-          name="eposta"
-          rules={[
-            { required: true, message: t('giris:dogrulama.epostaGerekli') },
-            { type: 'email', message: t('giris:dogrulama.epostaGecersiz') },
-          ]}
-        >
-          <Input type="email" autoComplete="username" inputMode="email" />
-        </Form.Item>
-        <Form.Item
-          label={t('giris:form.parola')}
-          name="parola"
-          rules={[{ required: true, message: t('giris:dogrulama.parolaGerekli') }]}
-        >
-          <Input.Password autoComplete="current-password" />
-        </Form.Item>
-        <AnaDugme htmlType="submit" block loading={girisYap.isPending}>
-          {t('giris:form.girisYapin')}
-        </AnaDugme>
-      </Form>
     </div>
   );
 }
