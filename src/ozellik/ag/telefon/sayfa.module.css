@@ -4,3 +4,12 @@
   gap: var(--sp-bolum-arasi);
   min-inline-size: 0;
 }
+
+/* Geri bağlantısının dokunma alanı en az token kadardır. */
+.geri {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: var(--sp-dokunma-alani);
+  min-block-size: var(--sp-dokunma-alani);
+  font-size: var(--sp-yazi-govde);
+}

@@ -79,5 +79,13 @@
     "altListe": "{{ad}} adlı ortağın altındaki kişiler",
     "cizgiAciklamasi": "Çizgiler kimin kimin altında olduğunu gösterir. Bir kişinin altındakileri görmek için düğmeye dokunun.",
     "gizliAltListe": "Adı gizli ortağın altındaki kişiler"
+  },
+  "ortakTelefon": {
+    "yolBaslik": "Bu kişiye giden yol",
+    "yolAciklama": "Yol en üstteki kişiden başlar. Her kişi bir öncekinin altındadır.",
+    "buSayfa": "Şu an bu kişiye bakıyorsunuz.",
+    "aylarAciklama": "En yeni ay en üsttedir.",
+    "dahaFazlaAy": "Daha eski ayları gösterin",
+    "gosterilenAy": "{{toplam}} aydan {{gorunen}} tanesini görüyorsunuz."
   }
 }
