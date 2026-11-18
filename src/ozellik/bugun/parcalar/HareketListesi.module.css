@@ -7,7 +7,7 @@
 
 .bolumBasligi {
   margin: 0;
-  font-size: var(--sp-yazi-baslik-3);
+  font-size: var(--sp-yazi-baslik3);
   font-weight: var(--sp-agirlik-kalin);
   line-height: var(--sp-satir-baslik);
   color: var(--sp-renk-baslik);

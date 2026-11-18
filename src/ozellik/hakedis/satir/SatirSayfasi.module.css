@@ -17,7 +17,7 @@
 .altBaslik {
   margin: 0;
   color: var(--sp-renk-baslik);
-  font-size: var(--sp-yazi-baslik-3);
+  font-size: var(--sp-yazi-baslik3);
   line-height: var(--sp-satir-baslik);
   font-weight: var(--sp-agirlik-kalin);
 }
