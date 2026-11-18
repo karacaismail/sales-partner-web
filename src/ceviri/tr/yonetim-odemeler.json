@@ -107,5 +107,19 @@
       "baslik": "Bekleyen talepleri onaylıyor musunuz?",
       "bekletilenNotu": "Bekletilen talepler bu onaya girmez."
     }
+  },
+  "masaustu": {
+    "ozetEtiketi": "Ayın özeti",
+    "talepSayisi": "Bu ayın talepleri",
+    "bekleyenToplam": "Bekleyenlerin toplamı",
+    "islemYok": "Bu talepte sizin yapacağınız bir iş yok.",
+    "secili": {
+      "sayi": "{{count}} talep seçtiniz.",
+      "yok": "Toplu onay için tablodan onay bekleyen talepleri seçin.",
+      "dugme": "Seçilen talepleri onaylayın",
+      "kutu": "{{ad}} adlı ortağın talebini seçin",
+      "baslik": "Seçilen talepleri onaylıyor musunuz?",
+      "listeNotu": "Her talebin ödenecek tutarı aşağıda yazar."
+    }
   }
 }

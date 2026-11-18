@@ -285,6 +285,18 @@ export function useOdemeTalepleri(arama: Record<string, unknown>) {
           .map((talep) => talep.no);
         onay.mutate(nolar, { onSettled: () => setPencereAcik(false) });
       },
+      /**
+       * Yalnız verilen talepleri onaylar. Masaüstü tablosundaki seçim için kullanılır.
+       * Toplamı sunucu döner. Sonuç cümlesi sunucunun toplamıyla kurulur.
+       */
+      seciliOnayla: (nolar: string[], bitince?: () => void) => {
+        onay.mutate(nolar, {
+          onSettled: () => {
+            setPencereAcik(false);
+            bitince?.();
+          },
+        });
+      },
       sayiCumlesi: t('yonetim-odemeler:onay.sayi', { sayi: veri?.bekleyen_sayisi ?? 0 }),
       toplamKalibi: t('yonetim-odemeler:onay.toplam', TUTAR_YERI),
       bekleyenToplam: veri?.bekleyen_toplam ?? 0,
