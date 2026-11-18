@@ -24,7 +24,9 @@ senaryolar:
     operationId: senaryoBaslat
     tags: [senaryolar]
     summary: Senaryo başlatır.
-    description: Taslak kuralı geçmiş veriyle denemeye başlar. Sonuç sonra gelir.
+    description: |
+      Taslak kuralı geçmiş veriyle denemeye başlar. Sonuç hazırsa yanıt `tamamlandi` durumunda gelir.
+      Senaryo taslağın son senaryosu olur. Taslak değilse 409 döner.
     security: [{ frappeOturumu: [], csrfBelirteci: [] }]
     requestBody:
       required: true
@@ -50,6 +52,8 @@ senaryolar:
         $ref: '../openapi.yaml#/components/responses/Yasak'
       '404':
         $ref: '../openapi.yaml#/components/responses/Bulunamadi'
+      '409':
+        $ref: '../openapi.yaml#/components/responses/Cakisma'
       '501':
         description: Bu ortamda senaryo çalıştırılamaz.
         content:

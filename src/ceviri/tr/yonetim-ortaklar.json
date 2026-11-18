@@ -9,7 +9,83 @@
       "soru": "Bu ortak nasıl çalışıyor?"
     }
   },
-  "yerTutucu": {
-    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
+  "liste": {
+    "suzgecBasligi": "Listeyi süzün",
+    "turEtiketi": "Ortak türü",
+    "butunTurler": "Bütün türler",
+    "durumEtiketi": "Ortağın durumu",
+    "butunDurumlar": "Bütün durumlar",
+    "araEtiketi": "Ad ya da kod",
+    "araIpucu": "Örneğin Zeynep",
+    "araDugmesi": "Arayın",
+    "temizle": "Süzgeçleri temizleyin",
+    "sayi": "{{sayi}} ortak listeleniyor.",
+    "turCumlesi": "Yalnız {{tur}} türündeki ortaklar görünüyor.",
+    "etkinCumlesi": "Yalnız etkin ortaklar görünüyor.",
+    "pasifCumlesi": "Yalnız pasif ortaklar görünüyor.",
+    "araCumlesi": "Adında ya da kodunda “{{ara}}” geçen ortaklar görünüyor.",
+    "tabloBasligi": "Ortaklar ve hakedişleri",
+    "bosBaslik": "Bu süzgeçlere uyan ortak yok.",
+    "bosAciklama": "Süzgeçleri temizlerseniz bütün ortaklar yeniden görünür.",
+    "sutun": {
+      "ad": "Ad",
+      "tur": "Tür",
+      "durum": "Durum",
+      "baslangic": "Başlangıç",
+      "buAy": "Bu ay hakediş",
+      "toplam": "Toplam hakediş"
+    }
+  },
+  "durum": {
+    "etkin": "Etkin",
+    "pasif": "Pasif"
+  },
+  "ayrinti": {
+    "geri": "Ortaklara dönün",
+    "toplamCumlesi": "{{ad}} bugüne kadar {{tutar}} hakediş kazandı.",
+    "buAyCumlesi": "Bu ay {{tutar}} kazandı.",
+    "bilgiBasligi": "Ortağın bilgileri",
+    "baslangicCumlesi": "{{ad}} {{tarih}} çalışmaya başladı.",
+    "tur": "Tür",
+    "durum": "Durum",
+    "vergiProfili": "Vergi profili",
+    "eposta": "E-posta",
+    "evet": "Evet",
+    "hayir": "Hayır",
+    "performansBasligi": "Performans",
+    "performansBos": "Bu ortak için henüz performans bilgisi yok.",
+    "musterilerBasligi": "Müşterileri",
+    "musterilerSayi": "Bu ortağın {{sayi}} müşterisi var.",
+    "musterilerBos": "Bu ortağın henüz müşterisi yok.",
+    "musterilerTablosu": "Ortağın müşterileri",
+    "musteriSutun": {
+      "musteri": "Müşteri",
+      "katki": "Katkı",
+      "satisTarihi": "Satış tarihi",
+      "durum": "Durum",
+      "hakedis": "Hakediş"
+    },
+    "katki": {
+      "tanistir": "Tanıştırdı",
+      "kapatir": "Satışı kapattı"
+    },
+    "musteriDurumu": {
+      "aktif": "Aktif",
+      "ayrildi": "Ayrıldı",
+      "iade": "İade edildi"
+    },
+    "satisYok": "Satış henüz kapanmadı",
+    "aylarBasligi": "Aylara göre hakediş",
+    "aylarBos": "Bu ortağın henüz aylık hakedişi yok.",
+    "aySatiri": "{{ay}} ayında {{tutar}} kazandı.",
+    "sonAylarCumlesi": "Son {{sayi}} ay görünüyor. Toplam {{toplam}} ay var.",
+    "butunAylarCumlesi": "Bütün {{sayi}} ay görünüyor.",
+    "butunAylariGorun": "Bütün ayları görün",
+    "sonAylariGorun": "Son 12 ayı görün"
+  },
+  "hata": {
+    "yasakBaslik": "Bu sayfayı göremezsiniz.",
+    "bulunamadiBaslik": "Bu ortak bulunamadı.",
+    "bulunamadiAciklama": "Ortağın kodu yanlış olabilir. Ortaklar listesinden yeniden seçin."
   }
 }

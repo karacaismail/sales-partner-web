@@ -490,7 +490,12 @@ export interface paths {
      */
     get: operations['turleriGetir'];
     put?: never;
-    post?: never;
+    /**
+     * Yeni ortak türü ekler.
+     * @description Yeni türü ve boş bir kural taslağını kurar. Yalnız Sahip ekler.
+     *     Kısa ad sunucuda türün adından üretilir. Görünürlük politikasının anlatımını sunucu yazar.
+     */
+    post: operations['turEkle'];
     delete?: never;
     options?: never;
     head?: never;
@@ -529,12 +534,26 @@ export interface paths {
      * @description Kural sürümünü sıralı bloklarıyla döner.
      */
     get: operations['kuralSetiGetir'];
-    put?: never;
-    post?: never;
+    /**
+     * Kural taslağını kaydeder.
+     * @description Taslağın bloklarını ve yürürlük tarihini kaydeder. Onaylı sürüm değişmez, 409 döner.
+     *     Sunucu her bloğun yalın anlatımını yeniden yazar. Taslak değişince son senaryo boşalır.
+     */
+    put: operations['kuralTaslagiKaydet'];
+    /**
+     * Sürümden yeni taslak açar.
+     * @description Sürümün bloklarını kopyalar ve yeni bir taslak açar. Türün açık taslağı varsa 409 döner.
+     */
+    post: operations['kuralTaslagiAc'];
     delete?: never;
     options?: never;
     head?: never;
-    patch?: never;
+    /**
+     * Taslağı yayınlar.
+     * @description Taslağı onaylı sürüm yapar. Yalnız Sahip yayınlar.
+     *     Taslakla senaryo çalışmadıysa ya da yürürlük tarihi yoksa 409 döner.
+     */
+    patch: operations['kuralSurumunuYayinla'];
     trace?: never;
   };
   '/kural-bloklari': {
@@ -572,7 +591,8 @@ export interface paths {
     put?: never;
     /**
      * Senaryo başlatır.
-     * @description Taslak kuralı geçmiş veriyle denemeye başlar. Sonuç sonra gelir.
+     * @description Taslak kuralı geçmiş veriyle denemeye başlar. Sonuç hazırsa yanıt `tamamlandi` durumunda gelir.
+     *     Senaryo taslağın son senaryosu olur. Taslak değilse 409 döner.
      */
     post: operations['senaryoBaslat'];
     delete?: never;
@@ -1485,6 +1505,25 @@ export interface components {
     OrtakAyrintisi: {
       ortak: components['schemas']['Ortak'];
       toplam_hakedis: components['schemas']['Tutar'];
+      bu_ay_hakedis: components['schemas']['Tutar'];
+      /** @description Sunucunun yazdığı yalın performans cümleleri. Ekran cümleyi olduğu gibi gösterir. */
+      performans: string[];
+      /** @description Ortağın tanıştırdığı ya da satışını kapattığı müşteriler. Çok kazandıran öncedir. */
+      musteriler: {
+        /** @description Müşterinin kodu. */
+        kod: string;
+        /** @description Müşterinin adı. */
+        ad: string;
+        katki: components['schemas']['Katki'];
+        /** @description Satışın kapandığı gün. */
+        satis_tarihi: components['schemas']['Tarih'] | null;
+        /**
+         * @description Müşterinin durumu.
+         * @enum {string}
+         */
+        durum: 'aktif' | 'ayrildi' | 'iade';
+        toplam_hakedis: components['schemas']['Tutar'];
+      }[];
       /** @description Aylık hakediş toplamları. Yeni ay öncedir. */
       aylar: components['schemas']['AyToplami'][];
     };
@@ -1515,10 +1554,14 @@ export interface components {
     };
     /** @description Ortak türleri. */
     OrtakTuruListesi: {
+      /** @description Kullanıcı yeni tür ekleyebiliyorsa doğrudur. Sunucu rolüne göre yazar. */
+      duzenleyebilir: boolean;
       turler: components['schemas']['OrtakTuru'][];
     };
     /** @description Bir tür ve bütün kural sürümleri. */
     OrtakTuruAyrintisi: {
+      /** @description Kullanıcı bu türün kurallarını değiştirebiliyorsa doğrudur. */
+      duzenleyebilir: boolean;
       tur: components['schemas']['OrtakTuru'];
       /** @description Türün kural sürümleri. Yeni sürüm öncedir. */
       kural_setleri: components['schemas']['KuralSetiOzeti'][];
@@ -1559,6 +1602,12 @@ export interface components {
     };
     /** @description Bir kural sürümü ve sıralı blokları. */
     KuralSeti: components['schemas']['KuralSetiOzeti'] & {
+      /** @description Sürüm taslaksa ve kullanıcı değiştirebiliyorsa doğrudur. */
+      duzenleyebilir: boolean;
+      /** @description Bu taslakla en son çalışan senaryonun numarası. Taslak değişince boşalır. */
+      son_senaryo_no: string | null;
+      /** @description Sürüm yayınlanamıyorsa nedenini anlatan yalın cümle. Yayınlanabiliyorsa boştur. */
+      yayin_engeli: string | null;
       /** @description Önceki sürüme göre değişenler. Her biri yalın bir cümledir. */
       degisiklikler: string[];
       /** @description Kural blokları, çalışma sırasıyla. */
@@ -1594,6 +1643,8 @@ export interface components {
     };
     /** @description Senaryonun bir satırı. Eski ve yeni kuralla tutar yan yana durur. */
     SenaryoSatiri: {
+      /** @description Satırın kodu, örneğin ortağın ya da türün kodu. */
+      kod?: string;
       /** @description Satırın adı, örneğin ortağın adı. */
       etiket: string;
       eski_tutar: components['schemas']['Tutar'];
@@ -1626,9 +1677,27 @@ export interface components {
       toplam: components['schemas']['SenaryoSatiri'];
       /** @description Sonucu anlatan tek cümle. */
       ozet_cumlesi: string;
+      /** @description Denenen taslak kural sürümünün numarası. */
+      kural_surumu: number | null;
+      /** @description Her ortak türünün eski ve yeni toplamı. Yalnız denenen türün tutarı değişir. */
+      turler: components['schemas']['SenaryoSatiri'][];
+      sirket_toplami: components['schemas']['SenaryoSatiri'];
+      /** @description Denenen türün aylık eski ve yeni toplamı. Eski ay öncedir. */
+      aylar: {
+        ay: components['schemas']['AyKodu'];
+        eski_tutar: components['schemas']['Tutar'];
+        yeni_tutar: components['schemas']['Tutar'];
+        fark: components['schemas']['Tutar'];
+      }[];
+      /** @description Farkı en büyük satırlar. En büyük fark öncedir. En çok 5 satır olur. */
+      en_buyuk_degisiklikler: components['schemas']['SenaryoSatiri'][];
+      /** @description Sunucunun senaryo için yazdığı yalın notlar. */
+      notlar: string[];
     };
     /** @description Senaryonun kısa bilgisi. */
     SenaryoOzeti: {
+      /** @description Denenen taslak kural sürümünün numarası. */
+      kural_surumu: number | null;
       /** @description Senaryonun numarası. */
       no: string;
       /** @description Senaryonun başlığı. */
@@ -1668,10 +1737,36 @@ export interface components {
     };
     /** @description Kanal bazında karlılık. */
     Karlilik: {
+      proje: components['schemas']['Proje'];
+      /** @description Projenin adı, örneğin iStoc. */
+      proje_adi: string;
       donem_baslangic: components['schemas']['AyKodu'];
       donem_bitis: components['schemas']['AyKodu'];
       satirlar: components['schemas']['KarlilikSatiri'][];
       toplam: components['schemas']['KarlilikSatiri'];
+      /** @description Her ortağın getirdiği ciro ve maliyeti. Şirkete çok kalan öncedir. */
+      ortaklar: {
+        /** @description Ortağın kodu. */
+        ortak_kodu: string;
+        /** @description Ortağın adı. */
+        ad: string;
+        /** @description Ortak türünün kısa adı. */
+        tur: string;
+        /** @description Ortak türünün adı. */
+        tur_adi: string;
+        /** @description Ortağın getirdiği müşteri sayısı. */
+        musteri_sayisi: number;
+        ciro: components['schemas']['Tutar'];
+        ortak_maliyeti: components['schemas']['Tutar'];
+        sirkete_kalan: components['schemas']['Tutar'];
+      }[];
+      /** @description Projenin aylık ciro, maliyet ve şirkete kalan tutarı. Eski ay öncedir. */
+      aylar: {
+        ay: components['schemas']['AyKodu'];
+        ciro: components['schemas']['Tutar'];
+        ortak_maliyeti: components['schemas']['Tutar'];
+        sirkete_kalan: components['schemas']['Tutar'];
+      }[];
     };
     /**
      * @description Ortaktan beklenen belge.
@@ -2900,6 +2995,58 @@ export interface operations {
       404: components['responses']['Bulunamadi'];
     };
   };
+  turEkle: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @description Türün adı. */
+          ad: string;
+          /** @description Türün yalın Türkçe anlatımı. */
+          aciklama: string;
+          /** @description Türün yapabildiği katkılar. */
+          katkilar: components['schemas']['Katki'][];
+          odeme_bicimi: components['schemas']['OdemeBicimi'];
+          /** @description Türün varsayılan vergi profili kodu. */
+          vergi_profili: string;
+          /** @description Görünürlük politikasının ayarları. */
+          gorunurluk: {
+            /** @description Ortağın görebildiği alt seviye sayısı. */
+            alt_seviye_sayisi: number;
+            /** @description Alt ortakların adları görünürse doğrudur. */
+            ad_gorunur: boolean;
+            /** @description Alt ortakların toplam hakedişi görünürse doğrudur. */
+            toplam_gorunur: boolean;
+            /** @description Alt ortakların müşteri adları görünürse doğrudur. */
+            musteri_adi_gorunur: boolean;
+          };
+          alan_semasi: components['schemas']['JsonSemasi'];
+        };
+      };
+    };
+    responses: {
+      /** @description Tür eklendi. */
+      201: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OrtakTuruAyrintisi'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+      409: components['responses']['Cakisma'];
+    };
+  };
   turGetir: {
     parameters: {
       query?: never;
@@ -2956,6 +3103,124 @@ export interface operations {
       401: components['responses']['Yetkisiz'];
       403: components['responses']['Yasak'];
       404: components['responses']['Bulunamadi'];
+    };
+  };
+  kuralTaslagiKaydet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Ortak türünün kısa adı, örneğin `cozum-ortagi`. */
+        tur: string;
+        /** @description Kural sürümünün numarası. */
+        surum: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @description Sürümün geçerli olacağı ilk gün. */
+          yururluk_tarihi: components['schemas']['Tarih'] | null;
+          /** @description Bloklar, çalışma sırasıyla. */
+          bloklar: {
+            tur: components['schemas']['KuralBloguTuru'];
+            /** @description Bloğun ayarları. Ayar şemasına uyar. */
+            ayarlar: {
+              [key: string]: unknown;
+            };
+          }[];
+        };
+      };
+    };
+    responses: {
+      /** @description Taslak kaydedildi. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['KuralSeti'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+      409: components['responses']['Cakisma'];
+    };
+  };
+  kuralTaslagiAc: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Ortak türünün kısa adı, örneğin `cozum-ortagi`. */
+        tur: string;
+        /** @description Kural sürümünün numarası. */
+        surum: number;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Yeni taslak açıldı. */
+      201: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['KuralSeti'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+      409: components['responses']['Cakisma'];
+    };
+  };
+  kuralSurumunuYayinla: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Ortak türünün kısa adı, örneğin `cozum-ortagi`. */
+        tur: string;
+        /** @description Kural sürümünün numarası. */
+        surum: number;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /**
+           * @description Sürümün yeni durumu.
+           * @enum {string}
+           */
+          durum: 'onayli';
+        };
+      };
+    };
+    responses: {
+      /** @description Sürüm yayınlandı. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['KuralSeti'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+      409: components['responses']['Cakisma'];
     };
   };
   kuralBloklariGetir: {
@@ -3033,6 +3298,7 @@ export interface operations {
       401: components['responses']['Yetkisiz'];
       403: components['responses']['Yasak'];
       404: components['responses']['Bulunamadi'];
+      409: components['responses']['Cakisma'];
       /** @description Bu ortamda senaryo çalıştırılamaz. */
       501: {
         headers: {

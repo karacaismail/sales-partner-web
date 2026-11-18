@@ -78,12 +78,46 @@ OrtakListesi:
 OrtakAyrintisi:
   type: object
   description: Bir ortağın ayrıntısı.
-  required: [ortak, toplam_hakedis, aylar]
+  required: [ortak, toplam_hakedis, bu_ay_hakedis, performans, musteriler, aylar]
   properties:
     ortak:
       $ref: '../openapi.yaml#/components/schemas/Ortak'
     toplam_hakedis:
       $ref: '../openapi.yaml#/components/schemas/Tutar'
+    bu_ay_hakedis:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    performans:
+      type: array
+      description: Sunucunun yazdığı yalın performans cümleleri. Ekran cümleyi olduğu gibi gösterir.
+      items:
+        type: string
+    musteriler:
+      type: array
+      description: Ortağın tanıştırdığı ya da satışını kapattığı müşteriler. Çok kazandıran öncedir.
+      items:
+        type: object
+        description: Ortağın bir müşterisi.
+        required: [kod, ad, katki, satis_tarihi, durum, toplam_hakedis]
+        properties:
+          kod:
+            type: string
+            description: Müşterinin kodu.
+          ad:
+            type: string
+            description: Müşterinin adı.
+          katki:
+            $ref: '../openapi.yaml#/components/schemas/Katki'
+          satis_tarihi:
+            oneOf:
+              - $ref: '../openapi.yaml#/components/schemas/Tarih'
+              - type: 'null'
+            description: Satışın kapandığı gün.
+          durum:
+            type: string
+            description: Müşterinin durumu.
+            enum: [aktif, ayrildi, iade]
+          toplam_hakedis:
+            $ref: '../openapi.yaml#/components/schemas/Tutar'
     aylar:
       type: array
       description: Aylık hakediş toplamları. Yeni ay öncedir.

@@ -1,17 +1,22 @@
-import { useTranslation } from 'react-i18next';
-import { BilgiKutusu } from '@/katalog/BilgiKutusu';
-import { SayfaBasligi } from '@/katalog/SayfaBasligi';
+import { lazy, Suspense } from 'react';
+import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 
-/** Yer tutucu sayfa. İlgili iş paketi bu dosyayı gerçek ekranla değiştirir. */
+const OrtaklarSayfasi = lazy(() => import('./OrtaklarSayfasi'));
+const OrtakSayfasi = lazy(() => import('./OrtakSayfasi'));
+
+/**
+ * Ortaklar özelliği iki adresi çizer:
+ * - `yonetim-ortaklar`: ortakların listesi ve süzgeçleri,
+ * - `yonetim-ortak`: bir ortağın bilgileri, müşterileri ve aylık hakedişi.
+ */
 export default function YonetimOrtaklarSayfasi({ adresKimligi }: { adresKimligi: string }) {
-  const { t } = useTranslation();
   return (
-    <>
-      <SayfaBasligi
-        baslik={t(`yonetim-ortaklar:rotalar.${adresKimligi}.baslik`)}
-        aciklama={t(`yonetim-ortaklar:rotalar.${adresKimligi}.soru`)}
-      />
-      <BilgiKutusu>{t('yonetim-ortaklar:yerTutucu.metin')}</BilgiKutusu>
-    </>
+    <Suspense fallback={<YukleniyorDurumu />}>
+      {adresKimligi === 'yonetim-ortak' ? (
+        <OrtakSayfasi adresKimligi={adresKimligi} />
+      ) : (
+        <OrtaklarSayfasi adresKimligi={adresKimligi} />
+      )}
+    </Suspense>
   );
 }

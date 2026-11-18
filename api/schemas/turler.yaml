@@ -49,8 +49,11 @@ OrtakTuru:
 OrtakTuruListesi:
   type: object
   description: Ortak türleri.
-  required: [turler]
+  required: [turler, duzenleyebilir]
   properties:
+    duzenleyebilir:
+      type: boolean
+      description: Kullanıcı yeni tür ekleyebiliyorsa doğrudur. Sunucu rolüne göre yazar.
     turler:
       type: array
       items:
@@ -58,8 +61,11 @@ OrtakTuruListesi:
 OrtakTuruAyrintisi:
   type: object
   description: Bir tür ve bütün kural sürümleri.
-  required: [tur, kural_setleri]
+  required: [tur, kural_setleri, duzenleyebilir]
   properties:
+    duzenleyebilir:
+      type: boolean
+      description: Kullanıcı bu türün kurallarını değiştirebiliyorsa doğrudur.
     tur:
       $ref: '../openapi.yaml#/components/schemas/OrtakTuru'
     kural_setleri:
