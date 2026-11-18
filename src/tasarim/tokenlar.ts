@@ -242,6 +242,9 @@ export const hareket = {
     ortaKapanis: 180,
     uzunAcilis: 360,
     uzunKapanis: 280,
+    /* Sahne: panel, sayfa içeriği ve liste girişleri. Yavaş girer, yavaş çıkar. */
+    sahneAcilis: 520,
+    sahneKapanis: 380,
   },
 } as const;
 

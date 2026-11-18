@@ -3,12 +3,12 @@ import { useTranslation } from 'react-i18next';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { BosDurum } from '@/katalog/BosDurum';
 import { CevapBolumu } from '@/katalog/CevapBolumu';
+import { Gecis } from '@/katalog/Gecis';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import type { AgEkrani } from '../useAgEkrani';
 import { AgacMasaustu } from './AgacMasaustu';
-import { PanelGecisi } from './PanelGecisi';
 import { seciliYolu, useAgacAcikligiMasaustu } from './useAgacAcikligiMasaustu';
 import stiller from './AgMasaustu.module.css';
 
@@ -88,7 +88,7 @@ export function AgMasaustu({ ekran, seciliKod, panel }: AgMasaustuOzellikleri) {
           ) : null}
         </div>
         <aside className={stiller.yan} aria-label={t('ag:agMasaustu.panelBaslik')}>
-          <PanelGecisi anahtar={seciliKod ?? 'bos'}>{panel}</PanelGecisi>
+          <Gecis anahtar={seciliKod ?? 'bos'}>{panel}</Gecis>
         </aside>
       </div>
     </div>

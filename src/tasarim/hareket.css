@@ -1,36 +1,41 @@
 /*
- * Ekran içi hareket tasarımı (görünüm geçişleri).
+ * Uygulama geneli hareket tasarımı. Her bileşen ve her sayfa bu dosyadan kalıtır.
  *
- * Bir şeye tıklanınca ekran zıplamaz. Değişen bloklar yeni yerlerine ve boylarına
- * varsayılan easeInOut eğrisiyle kayarak gider. Saydamlık geçişi kullanılmaz:
- * eski görüntü hemen kalkar, yeni görüntü bloğun hareket eden kutusunun içinde durur.
+ * İlke: her şey yavaş başlar ve yavaş biter (varsayılan easeInOut eğrisi).
+ * İçerik hızlı yüklenir, yumuşakça girer. Saydamlık geçişi kullanılmaz:
+ * öğeler hafifçe aşağıdan yükselir ve yukarıdan aşağı açılarak görünür.
  *
- * Bloklar: ana içeriğin doğrudan çocukları, bölümler, makaleler, şekiller, yan panel
- * ve katalog parçaları. Uzun listelerin satırları adlandırılmaz, yoksa geçiş ağırlaşır.
- * Az hareket tercihinde hiçbir geçiş oynamaz.
+ * - Ana içerikteki bloklar, kartlar, satırlar ve katalog parçaları ekrana gelince girer.
+ *   Yeni sayfa, yeni seçim, süzgeç sonucu ve "daha fazla" ile gelen satırlar da girer.
+ * - Kardeş öğeler sırayla, kısa aralıklarla girer. Aralık en çok 240 milisaniyedir.
+ * - Yükleniyor durumu her parçada kendi iskeletiyle (shimmer) başlar.
+ * - Değişen paneller katalogdaki Gecis parçasıyla çıkar ve girer.
+ * - Az hareket tercihinde hiçbir hareket oynamaz.
  */
 @media (prefers-reduced-motion: no-preference) {
-  :where(main) > *,
-  :where(main) :where(section, article, figure, aside, [data-katalog]) {
-    view-transition-name: match-element;
+  :where(main) :where(section, article, figure, li, tr, [data-katalog]) {
+    animation: sahneGir var(--sp-sure-sahne-acilis) var(--sp-egri) both;
   }
 
-  ::view-transition-group(*) {
-    animation-duration: var(--sp-sure-uzun-acilis);
-    animation-timing-function: var(--sp-egri);
+  /* Kardeşler sırayla girer. Tarayıcı destekliyorsa sıra numarası kullanılır. */
+  @supports (order: sibling-index()) {
+    :where(main) :where(section, article, figure, li, tr, [data-katalog]) {
+      animation-delay: min(
+        calc((sibling-index() - 1) * var(--sp-sure-kisa-kapanis) / 3),
+        var(--sp-sure-orta-acilis)
+      );
+    }
+  }
+}
+
+@keyframes sahneGir {
+  from {
+    transform: translateY(var(--sp-bosluk-b3));
+    clip-path: inset(0 0 18% 0);
   }
 
-  ::view-transition-old(*) {
-    animation: none;
-    opacity: 0;
-  }
-
-  ::view-transition-new(*) {
-    animation: none;
-  }
-
-  /* Kökün kendisi hareket etmez. Yalnız içindeki bloklar kayar. */
-  ::view-transition-group(root) {
-    animation: none;
+  to {
+    transform: translateY(0);
+    clip-path: inset(0 0 -100% 0);
   }
 }

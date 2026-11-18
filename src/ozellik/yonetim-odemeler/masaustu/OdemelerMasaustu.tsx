@@ -1,4 +1,5 @@
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
+import { Gecis } from '@/katalog/Gecis';
 import { Avatar, ConfigProvider, List, Statistic, Table } from 'antd';
 import type { TableColumnsType, ThemeConfig } from 'antd';
 import { useEffect, useRef, useState } from 'react';
@@ -353,7 +354,9 @@ export function OdemelerMasaustu({ adresKimligi }: { adresKimligi: string }) {
               <BilgiKutusu>{t('yonetim-odemeler:liste.belirlenmediBilgisi')}</BilgiKutusu>
             ) : null}
           </section>
-          <TalepAyrintisi talep={secili} topluVar={topluVar} isleSec={isleSec} />
+          <Gecis anahtar={secili ? String(secili.no) : 'bos'}>
+            <TalepAyrintisi talep={secili} topluVar={topluVar} isleSec={isleSec} />
+          </Gecis>
         </div>
       ) : null}
 

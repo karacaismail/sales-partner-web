@@ -11,6 +11,7 @@ import { HataDurumu } from '@/katalog/HataDurumu';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { Gecis } from '@/katalog/Gecis';
 import { tutar } from '@/uygulama/bicim';
 import type { SecimDegeri } from '../useMusteriler';
 import {
@@ -295,23 +296,25 @@ export default function MusterilerBolunmus() {
               <Liste model={model} adres={adres} />
             </div>
             <div className={stiller.panel}>
-              {adres.seciliKod ? (
-                <Suspense fallback={<YukleniyorDurumu />}>
-                  <MusteriPaneli
-                    key={adres.seciliKod}
-                    kod={adres.seciliKod}
-                    adres={adres.panel}
-                    adresiDegistir={adres.panelDegistir}
-                  />
-                </Suspense>
-              ) : (
-                <div className={stiller.yuzey}>
-                  <BosDurum
-                    baslik={t('musteriler:masaustu.secimYok')}
-                    aciklama={t('musteriler:masaustu.secimYokAciklama')}
-                  />
-                </div>
-              )}
+              <Gecis anahtar={adres.seciliKod ?? 'bos'}>
+                {adres.seciliKod ? (
+                  <Suspense fallback={<YukleniyorDurumu />}>
+                    <MusteriPaneli
+                      key={adres.seciliKod}
+                      kod={adres.seciliKod}
+                      adres={adres.panel}
+                      adresiDegistir={adres.panelDegistir}
+                    />
+                  </Suspense>
+                ) : (
+                  <div className={stiller.yuzey}>
+                    <BosDurum
+                      baslik={t('musteriler:masaustu.secimYok')}
+                      aciklama={t('musteriler:masaustu.secimYokAciklama')}
+                    />
+                  </div>
+                )}
+              </Gecis>
             </div>
           </div>
         </>

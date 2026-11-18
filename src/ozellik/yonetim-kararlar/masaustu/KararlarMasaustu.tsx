@@ -1,5 +1,6 @@
 import { CalendarOutlined, WarningOutlined } from '@ant-design/icons';
 import { useNavigate, useSearch } from '@tanstack/react-router';
+import { Gecis } from '@/katalog/Gecis';
 import { Badge, Tag } from 'antd';
 import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { useEffect, useRef, useState } from 'react';
@@ -196,7 +197,9 @@ export function KararlarMasaustu({ adresKimligi }: { adresKimligi: string }) {
               })}
             </ul>
           </nav>
-          <KararAyrintisi karar={secili} secimiAc={secimiAc} />
+          <Gecis anahtar={secili.no}>
+            <KararAyrintisi karar={secili} secimiAc={secimiAc} />
+          </Gecis>
         </div>
       ) : (
         <BosDurum

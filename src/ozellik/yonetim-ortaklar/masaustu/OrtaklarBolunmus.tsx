@@ -9,6 +9,7 @@ import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { MarkaliSecim } from '@/katalog/MarkaliSecim';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { Gecis } from '@/katalog/Gecis';
 import { tutar } from '@/uygulama/bicim';
 import type { OrtakListeSatiri } from '../sorgular';
 import { sekmeOku, type SekmeAdi } from '../useOrtakSekmeleri';
@@ -315,23 +316,25 @@ export default function OrtaklarBolunmus() {
               <Liste model={model} adres={adres} />
             </div>
             <div className={stiller.panel}>
-              {adres.seciliKod ? (
-                <Suspense fallback={<YukleniyorDurumu />}>
-                  <OrtakPaneli
-                    key={adres.seciliKod}
-                    kod={adres.seciliKod}
-                    adres={adres.panel}
-                    adresiDegistir={adres.panelDegistir}
-                  />
-                </Suspense>
-              ) : (
-                <div className={stiller.yuzey}>
-                  <BosDurum
-                    baslik={t('yonetim-ortaklar:masaustu.secimYok')}
-                    aciklama={t('yonetim-ortaklar:masaustu.secimYokAciklama')}
-                  />
-                </div>
-              )}
+              <Gecis anahtar={adres.seciliKod ?? 'bos'}>
+                {adres.seciliKod ? (
+                  <Suspense fallback={<YukleniyorDurumu />}>
+                    <OrtakPaneli
+                      key={adres.seciliKod}
+                      kod={adres.seciliKod}
+                      adres={adres.panel}
+                      adresiDegistir={adres.panelDegistir}
+                    />
+                  </Suspense>
+                ) : (
+                  <div className={stiller.yuzey}>
+                    <BosDurum
+                      baslik={t('yonetim-ortaklar:masaustu.secimYok')}
+                      aciklama={t('yonetim-ortaklar:masaustu.secimYokAciklama')}
+                    />
+                  </div>
+                )}
+              </Gecis>
             </div>
           </div>
         </>

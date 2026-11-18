@@ -104,11 +104,6 @@ export function yonlendiriciOlustur(gecmis?: RouterHistory) {
      * Süzgeç, sekme ya da seçim değişince sayfa başa kaymaz. Başka bir ekrana geçince başa gider.
      */
     getScrollRestorationKey: (konum) => ekranKoku(konum.pathname),
-    /*
-     * Her geçiş tarayıcının görünüm geçişiyle olur. Bloklar yeni yerlerine ve boylarına
-     * yumuşakça kayar. Saydamlık geçişi yoktur. Ayrıntı: src/tasarim/hareket.css.
-     */
-    defaultViewTransition: true,
   });
 
   /*

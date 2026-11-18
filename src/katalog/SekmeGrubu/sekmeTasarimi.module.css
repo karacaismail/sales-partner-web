@@ -23,8 +23,16 @@
   box-shadow: var(--sp-golge-mikro);
 }
 
+/*
+ * Düğmeler grubun bütün genişliğini paylaşır. Kap grubu genişletse de sağda boş alan kalmaz.
+ */
 .grup :global(.ant-segmented-group) {
   gap: 0;
+  inline-size: 100%;
+}
+
+.grup :global(.ant-segmented-item) {
+  flex: 1 1 auto;
 }
 
 .grup :global(.ant-segmented-item),

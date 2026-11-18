@@ -75,6 +75,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/yetkiler': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Bir ekranda görülebilen bölüm, blok ve alanları getirir.
+     * @description Kullanıcının rolüne göre izin verilen anahtarları döner. Anahtar üç katmanlıdır. Bölüm `bugun.<bolum>`, blok `bugun.<bolum>.<blok>`, alan `bugun.<bolum>.<blok>.<alan>` biçimindedir. Bir alt anahtar yalnız üst anahtarı da listedeyse görünür. Bu liste ön yüze kolaylık verir. Asıl yetki sunucudadır. Sunucu izin verilmeyen veriyi hiç göndermez.
+     */
+    get: operations['yetkilerGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/hakedis': {
     parameters: {
       query?: never;
@@ -1063,7 +1083,7 @@ export interface components {
       /** @description Mevcut müşterinin ücretsiz kullanım bilgisi. Diğer türlerde boştur. */
       ucretsiz_kullanim: components['schemas']['UcretsizKullanimOzeti'] | null;
     };
-    /** @description Murat Bey ve yönetim ekibi için özet. */
+    /** @description Murat Bey ve yönetim ekibi için özet. Sunucu yalnız rolün görebileceği alanları gönderir. Örneğin operasyon rolü tutar alanlarını almaz. Muhasebe rolü karar alanlarını almaz. Gönderilmeyen alan ekranda görünmez. */
     YonetimOzeti: {
       /**
        * @description Özetin türü. (enum property replaced by openapi-typescript)
@@ -1071,14 +1091,36 @@ export interface components {
        */
       tur: 'yonetim';
       ay: components['schemas']['AyKodu'];
-      ortaklara_odenecek: components['schemas']['Tutar'];
-      sirkete_kalan: components['schemas']['Tutar'];
-      tahsilat: components['schemas']['Tutar'];
+      ortaklara_odenecek?: components['schemas']['Tutar'];
+      sirkete_kalan?: components['schemas']['Tutar'];
+      tahsilat?: components['schemas']['Tutar'];
       /** @description Onay bekleyen karar sayısı. */
-      bekleyen_karar_sayisi: number;
-      ay_kapanisi_durumu: components['schemas']['AyKapanisiDurumu'];
+      bekleyen_karar_sayisi?: number;
+      ay_kapanisi_durumu?: components['schemas']['AyKapanisiDurumu'];
       /** @description Bu ay ortaklara ödenecek tutarın ortak türlerine dağılımı. Büyük tutar öncedir. Tutarların toplamı ortaklara ödenecek tutara eşittir. Tutarı olmayan tür listede yoktur. */
-      ortak_odemesi_turleri: components['schemas']['OrtakOdemesiTuru'][];
+      ortak_odemesi_turleri?: components['schemas']['OrtakOdemesiTuru'][];
+      /** @description Önceki ayın ve bu ayın kazancının ödeneceği günler. Eski ay öncedir. */
+      odeme_gunleri?: components['schemas']['OdemeGunu'][];
+      /** @description Yönetim ekibinin bu ay yapacağı işler, sırasıyla. */
+      yapilacaklar?: components['schemas']['Yapilacak'][];
+    };
+    /** @description Bir ayın kazancının ortaklara ödeneceği gün. */
+    OdemeGunu: {
+      ay: components['schemas']['AyKodu'];
+      tarih: components['schemas']['Tarih'];
+    };
+    /**
+     * @description İzinleri sunucudan gelen ekranın kimliği.
+     * @enum {string}
+     */
+    YetkiEkrani: 'bugun';
+    /** @description Tek bir izin anahtarı. Bölüm, blok ya da alanı adlandırır. Örneğin `bugun.rakamlar.sirket.katki-payi`. */
+    YetkiAnahtari: string;
+    /** @description Bir ekranda kullanıcıya verilen izinler. */
+    EkranYetkileri: {
+      ekran: components['schemas']['YetkiEkrani'];
+      /** @description Verilen anahtarlar. Listede olmayan bölüm, blok ve alan görünmez. */
+      izinler: components['schemas']['YetkiAnahtari'][];
     };
     /** @description Bir ortak türüne bu ay ödenecek tutar. */
     OrtakOdemesiTuru: {
@@ -1088,7 +1130,7 @@ export interface components {
       tur_adi: string;
       tutar: components['schemas']['Tutar'];
     };
-    /** @description Ortağın yapacağı tek iş. */
+    /** @description Kullanıcının yapacağı tek iş. */
     Yapilacak: {
       /** @description İşin sırası. */
       no: number;
@@ -2754,6 +2796,32 @@ export interface operations {
       401: components['responses']['Yetkisiz'];
       403: components['responses']['Yasak'];
       404: components['responses']['Bulunamadi'];
+    };
+  };
+  yetkilerGetir: {
+    parameters: {
+      query: {
+        /** @description İzinleri istenen ekranın kimliği. Şimdilik yalnız `bugun` vardır. */
+        ekran: components['schemas']['YetkiEkrani'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['EkranYetkileri'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
     };
   };
   hakedisAyiGetir: {
