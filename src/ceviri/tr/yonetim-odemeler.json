@@ -5,7 +5,67 @@
       "soru": "Kime ne ödenecek?"
     }
   },
-  "yerTutucu": {
-    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
+  "suzgec": {
+    "bolum": "Süzgeçler",
+    "ay": "Ay",
+    "durum": "Durum",
+    "belge": "Belge",
+    "hepsi": "Hepsi",
+    "temizle": "Süzgeçleri temizleyin"
+  },
+  "durum": {
+    "bekliyor": "Onay bekliyor",
+    "onaylandi": "Onaylandı",
+    "odendi": "Ödendi"
+  },
+  "belgeDurumu": {
+    "bekleniyor": "Belge bekleniyor",
+    "geldi": "Belge geldi",
+    "gerekmiyor": "Belge gerekmiyor"
+  },
+  "belgeTuru": {
+    "fatura": "Fatura",
+    "serbestMeslekMakbuzu": "Serbest meslek makbuzu",
+    "giderPusulasi": "Gider pusulası",
+    "bordro": "Bordro",
+    "yok": "Belge yok"
+  },
+  "ozet": {
+    "talepSayisi": "{{ay}} için {{sayi}} talep var.",
+    "bekleyenSayisi": "{{sayi}} talep onay bekliyor.",
+    "bekleyenYok": "Onay bekleyen talep yok.",
+    "bekleyenToplam": "Bekleyenlere KDV dahil toplam {{tutar}} ödenecek.",
+    "kapali": "{{ay}} için ödeme talepleri henüz açılmadı. Önce ayı kapatın.",
+    "kapanisBaglantisi": "Ay kapanışını açın",
+    "bos": "Bu süzgeçlere uyan talep yok."
+  },
+  "liste": {
+    "baslik": "{{ay}} ödeme talepleri",
+    "ortak": "Ortak",
+    "talepNo": "Talep no: {{no}}",
+    "kdvHaric": "KDV hariç",
+    "kdv": "KDV",
+    "stopaj": "Stopaj",
+    "odenecek": "Ödenecek",
+    "belge": "Belge",
+    "belgeDurumu": "Belge durumu",
+    "durum": "Durum",
+    "odemeGunu": "Ödeme günü",
+    "oranli": "{{tutar}} ({{oran}})",
+    "kdvYok": "KDV yok",
+    "stopajYok": "Stopaj yok",
+    "belirlenmedi": "Belirlenmedi",
+    "belirlenmediBilgisi": "Belirlenmedi yazan oranları muhasebe belirleyecek. Ödenecek tutara bu oranlar katılmadı."
+  },
+  "onay": {
+    "dugme": "Bekleyen talepleri onaylayın",
+    "yalnizSahip": "Talepleri yalnız Sahip onaylar.",
+    "baslik": "Bekleyen talepleri onaylıyor musunuz?",
+    "sayi": "{{sayi}} talebi onaylayacaksınız.",
+    "toplam": "Bekleyenlere toplam {{tutar}} ödenecek.",
+    "geriAlinamaz": "Bu işlem geri alınamaz.",
+    "onayla": "Talepleri onaylayın",
+    "vazgec": "Vazgeçin",
+    "sonuc": "{{sayi}} talep onaylandı. Toplam {{tutar}} ödenecek."
   }
 }

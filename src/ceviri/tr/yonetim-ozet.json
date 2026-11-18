@@ -5,7 +5,30 @@
       "soru": "Bu ay ne ödeyeceğim? Şirkete ne kaldı? Benden ne bekleniyor?"
     }
   },
-  "yerTutucu": {
-    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
+  "cevap": {
+    "baslik": "{{ay}} özeti",
+    "ortaklaraOdenecek": "Bu ay ortaklara {{tutar}} ödeyeceksiniz.",
+    "sirketeKalan": "Şirkete {{tutar}} katkı payı kaldı.",
+    "bekleyenKarar": "{{sayi}} karar sizi bekliyor.",
+    "kararYok": "Sizi bekleyen karar yok.",
+    "kararlariGorun": "Kararları görün"
+  },
+  "ayrinti": {
+    "baslik": "Ayrıntılar",
+    "katkiPayi": "Katkı payı, tahsilattan ortak ödemeleri çıkınca şirkete kalan paradır.",
+    "tahsilat": "{{ay}} ayında {{tutar}} tahsilat yapıldı.",
+    "kapanisBasligi": "Ay kapanışı",
+    "kapanisAcik": "{{ay}} ayı açık. Kapanış henüz başlamadı.",
+    "kapanisOnKapanis": "{{ay}} ayının ön kapanışı başladı. Ay henüz kapanmadı.",
+    "kapanisOnayli": "{{ay}} ayı kapandı. Ödeme talepleri henüz açılmadı.",
+    "kapanisTalepAcildi": "{{ay}} ayı kapandı. Ödeme talepleri açıldı.",
+    "kapanisEtiketiOnKapanis": "Ön kapanış",
+    "kapanisiGorun": "Kapanışı görün",
+    "kararlarBasligi": "Sizi bekleyen kararlar",
+    "kararlarGiris": "Sizi bekleyen ilk kararlar şunlardır.",
+    "kararlarYuklenemedi": "Karar listesi şimdi yüklenemedi. Kararlar ekranından bakabilirsiniz.",
+    "digerBasligi": "Diğer ekranlar",
+    "odemeTalepleriniGorun": "Ödeme taleplerini görün",
+    "vergiProfilleriniGorun": "Vergi profillerini görün"
   }
 }
