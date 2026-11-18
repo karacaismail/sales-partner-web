@@ -1,3 +1,4 @@
+import type { AiBaglami } from '@/katalog/ai';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import type { Cumle } from '../useBugun';
 
@@ -9,15 +10,18 @@ export function Cumleler({
   cumleler,
   className,
   oge: Oge = 'p',
+  ai,
 }: {
   cumleler: readonly Cumle[];
   className?: string;
   oge?: 'p' | 'div';
+  /** Tutarlı cümlelerin AI bağlamı. Kabuk katmanı tutarda açıklama ve soru sunar. */
+  ai?: AiBaglami;
 }) {
   return cumleler.map((cumle, sira) => (
     <Oge key={sira} className={className}>
       {cumle.tur === 'tutar' ? (
-        <TutarCumlesi deger={cumle.deger} kalip={cumle.kalip} />
+        <TutarCumlesi deger={cumle.deger} kalip={cumle.kalip} ai={ai} />
       ) : (
         cumle.metin
       )}

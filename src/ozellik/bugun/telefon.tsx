@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import type { AiBaglami } from '@/katalog/ai';
 import { AnaDugme } from '@/katalog/AnaDugme';
 import { BosDurum } from '@/katalog/BosDurum';
 import { CevapBolumu } from '@/katalog/CevapBolumu';
@@ -19,6 +20,7 @@ import { Cumleler } from './parcalar/Cumleler';
 import { HareketListesi } from './parcalar/HareketListesi';
 import { OdemeHalkasi } from './parcalar/OdemeHalkasi';
 import { RakamListesi } from './parcalar/RakamListesi';
+import { SonrakiAdimlar } from './parcalar/SonrakiAdimlar';
 import { SonOlaylar } from './parcalar/SonOlaylar';
 import { YapilacakListesi } from './parcalar/YapilacakListesi';
 import { SeviyeBolumu } from './telefon/SeviyeBolumu';
@@ -42,12 +44,14 @@ function IlkEkran({
   cevapBasligi,
   cevap,
   anaEylem,
+  ai,
 }: {
   baslik: string;
   soru: string;
   cevapBasligi: string;
   cevap: Cumle[];
   anaEylem: Eylem | null;
+  ai: AiBaglami;
 }) {
   const navigate = useNavigate();
   return (
@@ -55,8 +59,8 @@ function IlkEkran({
       <SayfaBasligi baslik={baslik} aciklama={soru} />
       {cevap.length > 0 ? (
         <div data-bolum="cevap">
-          <CevapBolumu baslik={cevapBasligi}>
-            <Cumleler cumleler={cevap} />
+          <CevapBolumu ai={ai} baslik={cevapBasligi}>
+            <Cumleler cumleler={cevap} ai={ai} />
           </CevapBolumu>
         </div>
       ) : null}
@@ -84,8 +88,8 @@ function Olaylar() {
 function OrtakIcerigi({ gorunum }: { gorunum: OrtakGorunumu }) {
   return (
     <>
-      {gorunum.rakamlar ? <RakamListesi bolum={gorunum.rakamlar} /> : null}
-      {gorunum.ikinci ? <SeviyeBolumu bolum={gorunum.ikinci} /> : null}
+      {gorunum.rakamlar ? <RakamListesi bolum={gorunum.rakamlar} ai={gorunum.anaKayit} /> : null}
+      {gorunum.ikinci ? <SeviyeBolumu bolum={gorunum.ikinci} ai={gorunum.anaKayit} /> : null}
       {gorunum.yapilacaklar ? <YapilacakListesi bolum={gorunum.yapilacaklar} /> : null}
       {gorunum.ag ? <AgKarti bolum={gorunum.ag} /> : null}
       {gorunum.hareketler ? <HareketListesi bolum={gorunum.hareketler} /> : null}
@@ -98,14 +102,14 @@ function OrtakIcerigi({ gorunum }: { gorunum: OrtakGorunumu }) {
 function YonetimIcerigi({ gorunum }: { gorunum: YonetimGorunumu }) {
   return (
     <>
-      {gorunum.rakamlar ? <RakamListesi bolum={gorunum.rakamlar} /> : null}
+      {gorunum.rakamlar ? <RakamListesi bolum={gorunum.rakamlar} ai={gorunum.anaKayit} /> : null}
       {gorunum.odemeDagilimi ? (
-        <OdemeHalkasi bolum={gorunum.odemeDagilimi} yukseklik={220} />
+        <OdemeHalkasi bolum={gorunum.odemeDagilimi} yukseklik={220} ai={gorunum.anaKayit} />
       ) : null}
       {gorunum.odemeGunleri ? <OdemeGunleriKarti bolum={gorunum.odemeGunleri} /> : null}
       {gorunum.yapilacaklar ? <YapilacakListesi bolum={gorunum.yapilacaklar} /> : null}
       {gorunum.kararlar ? <KararKarti bolum={gorunum.kararlar} /> : null}
-      {gorunum.kapanis ? <KapanisKarti bolum={gorunum.kapanis} /> : null}
+      {gorunum.kapanis ? <KapanisKarti bolum={gorunum.kapanis} ai={gorunum.anaKayit} /> : null}
       {gorunum.ag ? <AgKarti bolum={gorunum.ag} /> : null}
       <Olaylar />
       {gorunum.baglantilar ? <BaglantiKarti bolum={gorunum.baglantilar} /> : null}
@@ -127,6 +131,7 @@ function Icerik({
       <>
         <SayfaBasligi baslik={baslik} aciklama={soru} />
         <BosDurum baslik={gorunum.baslik} aciklama={gorunum.aciklama} />
+        <SonrakiAdimlar ay={gorunum.ay} anaKayit={gorunum.anaKayit} />
         {gorunum.ag ? <AgKarti bolum={gorunum.ag} /> : null}
         <Olaylar />
       </>
@@ -140,7 +145,9 @@ function Icerik({
         cevapBasligi={gorunum.cevapBasligi}
         cevap={gorunum.cevap}
         anaEylem={gorunum.anaEylem}
+        ai={gorunum.anaKayit}
       />
+      <SonrakiAdimlar ay={gorunum.ay} anaKayit={gorunum.anaKayit} />
       {gorunum.tur === 'ortak' ? (
         <OrtakIcerigi gorunum={gorunum} />
       ) : (

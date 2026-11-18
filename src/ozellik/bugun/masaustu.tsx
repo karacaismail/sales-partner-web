@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { AiBaglami } from '@/katalog/ai';
 import { AnaDugme } from '@/katalog/AnaDugme';
 import { BosDurum } from '@/katalog/BosDurum';
 import { CevapBolumu } from '@/katalog/CevapBolumu';
@@ -21,6 +22,7 @@ import { Cumleler } from './parcalar/Cumleler';
 import { HareketListesi } from './parcalar/HareketListesi';
 import { OdemeHalkasi } from './parcalar/OdemeHalkasi';
 import { RakamListesi } from './parcalar/RakamListesi';
+import { SonrakiAdimlar } from './parcalar/SonrakiAdimlar';
 import { SonOlaylar } from './parcalar/SonOlaylar';
 import { YapilacakListesi } from './parcalar/YapilacakListesi';
 import {
@@ -38,10 +40,12 @@ function Cevap({
   baslik,
   cevap,
   anaEylem,
+  ai,
 }: {
   baslik: string;
   cevap: Cumle[];
   anaEylem: Eylem | null;
+  ai: AiBaglami;
 }) {
   const navigate = useNavigate();
   if (cevap.length === 0 && !anaEylem) return null;
@@ -49,8 +53,8 @@ function Cevap({
     <div className={stiller.cevap}>
       {cevap.length > 0 ? (
         <div data-bolum="cevap">
-          <CevapBolumu baslik={baslik}>
-            <Cumleler cumleler={cevap} />
+          <CevapBolumu ai={ai} baslik={baslik}>
+            <Cumleler cumleler={cevap} ai={ai} />
           </CevapBolumu>
         </div>
       ) : null}
@@ -93,10 +97,16 @@ function Duzen({ olaylar, children }: { olaylar: boolean; children: ReactNode })
 function OrtakIcerigi({ gorunum }: { gorunum: OrtakGorunumu }) {
   return (
     <Duzen olaylar={gorunum.olaylar}>
-      <Cevap baslik={gorunum.cevapBasligi} cevap={gorunum.cevap} anaEylem={gorunum.anaEylem} />
-      {gorunum.rakamlar ? <RakamListesi bolum={gorunum.rakamlar} /> : null}
+      <Cevap
+        baslik={gorunum.cevapBasligi}
+        cevap={gorunum.cevap}
+        anaEylem={gorunum.anaEylem}
+        ai={gorunum.anaKayit}
+      />
+      <SonrakiAdimlar ay={gorunum.ay} anaKayit={gorunum.anaKayit} />
+      {gorunum.rakamlar ? <RakamListesi bolum={gorunum.rakamlar} ai={gorunum.anaKayit} /> : null}
       <Kartlar>
-        {gorunum.ikinci ? <SeviyeBolumu bolum={gorunum.ikinci} /> : null}
+        {gorunum.ikinci ? <SeviyeBolumu bolum={gorunum.ikinci} ai={gorunum.anaKayit} /> : null}
         {gorunum.yapilacaklar ? <YapilacakListesi bolum={gorunum.yapilacaklar} /> : null}
         {gorunum.ag ? <AgKarti bolum={gorunum.ag} /> : null}
       </Kartlar>
@@ -110,13 +120,19 @@ function YonetimIcerigi({ gorunum }: { gorunum: YonetimGorunumu }) {
   return (
     <Duzen olaylar={gorunum.olaylar}>
       <div className={stiller.ust} data-halka={halka ? 'var' : 'yok'}>
-        <Cevap baslik={gorunum.cevapBasligi} cevap={gorunum.cevap} anaEylem={gorunum.anaEylem} />
-        {halka ? <OdemeHalkasi bolum={halka} yukseklik={280} /> : null}
+        <Cevap
+          baslik={gorunum.cevapBasligi}
+          cevap={gorunum.cevap}
+          anaEylem={gorunum.anaEylem}
+          ai={gorunum.anaKayit}
+        />
+        {halka ? <OdemeHalkasi bolum={halka} yukseklik={280} ai={gorunum.anaKayit} /> : null}
       </div>
-      {gorunum.rakamlar ? <RakamListesi bolum={gorunum.rakamlar} /> : null}
+      <SonrakiAdimlar ay={gorunum.ay} anaKayit={gorunum.anaKayit} />
+      {gorunum.rakamlar ? <RakamListesi bolum={gorunum.rakamlar} ai={gorunum.anaKayit} /> : null}
       <Kartlar>
         {gorunum.kararlar ? <KararKarti bolum={gorunum.kararlar} /> : null}
-        {gorunum.kapanis ? <KapanisKarti bolum={gorunum.kapanis} /> : null}
+        {gorunum.kapanis ? <KapanisKarti bolum={gorunum.kapanis} ai={gorunum.anaKayit} /> : null}
         {gorunum.odemeGunleri ? <OdemeGunleriKarti bolum={gorunum.odemeGunleri} /> : null}
         {gorunum.yapilacaklar ? <YapilacakListesi bolum={gorunum.yapilacaklar} /> : null}
         {gorunum.ag ? <AgKarti bolum={gorunum.ag} /> : null}
@@ -136,6 +152,7 @@ function Icerik({ gorunum }: { gorunum: BugunGorunumu }) {
       return (
         <Duzen olaylar={gorunum.olaylar}>
           <BosDurum baslik={gorunum.baslik} aciklama={gorunum.aciklama} />
+          <SonrakiAdimlar ay={gorunum.ay} anaKayit={gorunum.anaKayit} />
           {gorunum.ag ? <AgKarti bolum={gorunum.ag} /> : null}
         </Duzen>
       );

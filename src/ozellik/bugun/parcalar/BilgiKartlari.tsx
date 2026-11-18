@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import type {
   AgBolumu,
@@ -37,21 +38,21 @@ function BilgiKarti({
   );
 }
 
-function KapanisEtiketi({ durum }: { durum: KapanisDurumu }) {
+function KapanisEtiketi({ durum, ai }: { durum: KapanisDurumu; ai?: AiBaglami }) {
   const { t } = useTranslation();
   switch (durum) {
     case 'acik':
-      return <DurumEtiketi durum="acik" />;
+      return <DurumEtiketi durum="acik" ai={ai} />;
     case 'on_kapanis':
-      return <DurumEtiketi durum="bekliyor" metin={t('bugun:kapanis.etiketOnKapanis')} />;
+      return <DurumEtiketi durum="bekliyor" metin={t('bugun:kapanis.etiketOnKapanis')} ai={ai} />;
     case 'onayli':
     case 'odeme_talebi_acildi':
-      return <DurumEtiketi durum="kapandi" />;
+      return <DurumEtiketi durum="kapandi" ai={ai} />;
   }
 }
 
 /** Ay kapanışının durumu. Ay, durum etiketi, düz cümle ve bağlantı. */
-export function KapanisKarti({ bolum }: { bolum: KapanisBolumu }) {
+export function KapanisKarti({ bolum, ai }: { bolum: KapanisBolumu; ai?: AiBaglami }) {
   return (
     <BilgiKarti baslik={bolum.baslik} bolum="kapanis">
       <dl className={stiller.bilgiler}>
@@ -62,7 +63,7 @@ export function KapanisKarti({ bolum }: { bolum: KapanisBolumu }) {
         <div className={stiller.bilgi}>
           <dt>{bolum.durumEtiketi}</dt>
           <dd>
-            <KapanisEtiketi durum={bolum.durum} />
+            <KapanisEtiketi durum={bolum.durum} ai={ai} />
           </dd>
         </div>
       </dl>
@@ -89,7 +90,7 @@ export function KararKarti({ bolum }: { bolum: KararBolumu }) {
           </p>
           <ul className={stiller.liste} aria-labelledby={listeKimligi}>
             {bolum.kararlar.map((karar) => (
-              <li key={karar.no}>
+              <li key={karar.no} {...aiOznitelikleri('bugun-karari', karar.ai)}>
                 <Link to={karar.hedef.yol} search={karar.hedef.arama} className={stiller.baglanti}>
                   {karar.baslik}
                 </Link>

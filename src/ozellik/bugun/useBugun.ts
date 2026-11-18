@@ -1,8 +1,10 @@
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { Sema } from '@/baglanti/api';
+import type { AiBaglami } from '@/katalog/ai';
 import { ay, sayi, tarihGunu, tutar, yuzde } from '@/uygulama/bicim';
 import { useYetkiler, yetkiliMi } from '@/uygulama/hooks/useYetkiler';
+import { ACIKLA_SOR, ayKapanisiAi, hakedisAyiAi, hakedisSatiriAi, kararAi } from './ai';
 import { useKararlarSorgusu, useOzetSorgusu } from './model';
 
 /**
@@ -35,6 +37,8 @@ export interface HareketSatiri {
   katki: string | null;
   cumleler: Cumle[];
   adres: string | null;
+  /** Satırın AI bağlamı. Kabuk katmanı satırda açıklama ve soru sunar. */
+  ai?: AiBaglami;
 }
 
 /**
@@ -132,6 +136,7 @@ export interface BekleyenKarar {
   no: string;
   baslik: string;
   hedef: AdresHedefi;
+  ai: AiBaglami;
 }
 
 export interface KararBolumu {
@@ -149,6 +154,13 @@ export interface BaglantiBolumu {
 
 /** Her görünümde bulunan, izne bağlı ortak parçalar. */
 export interface OrtakParcalar {
+  /** Özetin ayı. Örneğin `2026-11`. */
+  ay: string;
+  /**
+   * Ekranın ana kaydı: ortağın ayı ya da şirketin ay kapanışı.
+   * Cevap bölümü, rakamlar ve sonraki adımlar bu kaydın AI bağlamını kullanır.
+   */
+  anaKayit: AiBaglami;
   /** Ekranın tek ana düğmesi. İzin yoksa düğme yoktur. */
   anaEylem: Eylem | null;
   /** Son olaylar zaman çizelgesi görünür mü? */
@@ -392,6 +404,7 @@ function nakitGorunumu(t: TFunction, o: Sema<'OrtakOzeti'>): OrtakHam {
     katki: h.katki === 'tanistir' ? t('bugun:hareketler.tanistir') : t('bugun:hareketler.kapatir'),
     cumleler: hareketCumleleri(t, h),
     adres: `/hakedis/${h.ay}/satir/${h.no}`,
+    ai: hakedisSatiriAi(t, h.id, h.no, h.satir_turu === 'hakedis' ? ACIKLA_SOR : ['sor']),
   }));
   return {
     tur: 'ortak',
@@ -443,6 +456,7 @@ function bordroGorunumu(t: TFunction, o: Sema<'OrtakOzeti'>, b: Sema<'BordroOzet
       tutarli(t('bugun:bordro.ayPrimi', YER), k.prim),
     ],
     adres: `/hakedis/${k.ay}`,
+    ai: hakedisAyiAi(t, k.ay),
   }));
   return {
     tur: 'ortak',
@@ -675,7 +689,12 @@ function kararBolumu(
   const bekleyen = (kararlar?.kararlar ?? [])
     .filter((k) => k.durum === 'bekliyor')
     .slice(0, LISTELENEN_KARAR)
-    .map((k) => ({ no: k.no, baslik: k.baslik, hedef: adresiAyir(k.adres) }));
+    .map((k) => ({
+      no: k.no,
+      baslik: k.baslik,
+      hedef: adresiAyir(k.adres),
+      ai: kararAi(k.no, k.baslik),
+    }));
   if (bekleyen.length === 0) return null;
   return {
     baslik: t('bugun:kararlar.baslik'),
@@ -735,6 +754,8 @@ function yonetimGorunumu(
   const isler = o.yapilacaklar ?? null;
   return {
     tur: 'yonetim',
+    ay: o.ay,
+    anaKayit: ayKapanisiAi(t, o.ay),
     cevapBasligi: ayAdi,
     cevap: izin('bugun.cevap.sirket') ? sirketCevabi(t, o, izin) : [],
     anaEylem,
@@ -776,8 +797,12 @@ function yonetimGorunumu(
 function ortakGorunumu(t: TFunction, ham: OrtakHam, izin: Izin): OrtakGorunumu {
   const { ay: buAy, ...g } = ham;
   const cevapVar = izin('bugun.cevap.kendi');
+  // Ücretsiz kullanımda tutar yoktur. Bu yüzden açıklama yerine yalnız soru sunulur.
+  const eylemler = ham.bicim === 'ucretsiz_kullanim' ? (['sor'] as const) : ACIKLA_SOR;
   return {
     ...g,
+    ay: buAy,
+    anaKayit: hakedisAyiAi(t, buAy, eylemler),
     cevap: cevapVar ? g.cevap : [],
     anaEylem: cevapVar ? { metin: t('bugun:eylem.ay'), adres: `/hakedis/${buAy}` } : null,
     rakamlar: izin('bugun.rakamlar.kendi') && g.rakamlar.ogeler.length > 0 ? g.rakamlar : null,
@@ -810,6 +835,8 @@ export function bugunGorunumu(
         ? ortakGorunumu(t, bordroGorunumu(t, ozet, ozet.bordro), izin)
         : {
             tur: 'bordroYok',
+            ay: ozet.ay,
+            anaKayit: hakedisAyiAi(t, ozet.ay, ['sor']),
             baslik: t('bugun:bordro.yokBaslik'),
             aciklama: t('bugun:bordro.yokAciklama'),
             anaEylem: null,

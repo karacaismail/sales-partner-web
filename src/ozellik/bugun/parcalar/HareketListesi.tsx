@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useId } from 'react';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { TarihMetni } from '@/katalog/TarihMetni';
 import type { HareketBolumu, HareketSatiri } from '../useBugun';
@@ -26,7 +27,11 @@ function Satir({ satir }: { satir: HareketSatiri }) {
     </>
   );
   return (
-    <li className={stiller.satir} data-tur={satir.etiket?.tur}>
+    <li
+      className={stiller.satir}
+      data-tur={satir.etiket?.tur}
+      {...aiOznitelikleri('hareket-satiri', satir.ai)}
+    >
       {satir.adres ? (
         <Link to={satir.adres} className={stiller.baglanti} aria-describedby={ayrintiKimligi}>
           {ad}
@@ -40,11 +45,12 @@ function Satir({ satir }: { satir: HareketSatiri }) {
             <DurumEtiketi
               durum={satir.etiket.tur === 'geri_alma' ? 'uyari' : 'taslak'}
               metin={satir.etiket.metin}
+              ai={satir.ai}
             />
           </div>
         ) : null}
         {satir.katki ? <div className={stiller.ikincil}>{satir.katki}</div> : null}
-        <Cumleler cumleler={satir.cumleler} className={stiller.cumle} oge="div" />
+        <Cumleler cumleler={satir.cumleler} className={stiller.cumle} oge="div" ai={satir.ai} />
       </div>
     </li>
   );

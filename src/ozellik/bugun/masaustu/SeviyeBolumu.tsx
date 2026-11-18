@@ -1,10 +1,11 @@
 import { useId } from 'react';
+import type { AiBaglami } from '@/katalog/ai';
 import { Cumleler } from '../parcalar/Cumleler';
 import type { IkinciBolum } from '../useBugun';
 import stiller from './masaustu.module.css';
 
 /** Seviye, kota ya da tavsiye bölümü. Beyaz yüzeyde durur. */
-export function SeviyeBolumu({ bolum }: { bolum: IkinciBolum }) {
+export function SeviyeBolumu({ bolum, ai }: { bolum: IkinciBolum; ai?: AiBaglami }) {
   const baslikKimligi = useId();
   return (
     <section className={stiller.kart} data-bolum="ikinci" aria-labelledby={baslikKimligi}>
@@ -12,7 +13,7 @@ export function SeviyeBolumu({ bolum }: { bolum: IkinciBolum }) {
         {bolum.baslik}
       </h2>
       <div className={stiller.buyukCumleler}>
-        <Cumleler cumleler={bolum.cumleler} className={stiller.cumle} />
+        <Cumleler cumleler={bolum.cumleler} className={stiller.cumle} ai={ai} />
       </div>
       {bolum.aciklama.length > 0 ? (
         <div className={stiller.aciklama}>

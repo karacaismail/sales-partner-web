@@ -1,5 +1,6 @@
 import { useId, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { AiBaglami } from '@/katalog/ai';
 import { Grafik, type GrafikSecenegi } from '@/katalog/Grafik';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { tutar } from '@/uygulama/bicim';
@@ -45,7 +46,15 @@ function halkaSecenegi(turler: OdemeTuru[]): GrafikSecenegi {
  * Halka görsel yardımdır. Her türün tutarı altında düz cümleyle yazılır.
  * Grafik kendi kartında durur. Bu yüzden bölümün kendisi kart değildir.
  */
-export function OdemeHalkasi({ bolum, yukseklik }: { bolum: OdemeDagilimi; yukseklik: number }) {
+export function OdemeHalkasi({
+  bolum,
+  yukseklik,
+  ai,
+}: {
+  bolum: OdemeDagilimi;
+  yukseklik: number;
+  ai?: AiBaglami;
+}) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
   const secenek = useMemo(() => halkaSecenegi(bolum.turler), [bolum.turler]);
@@ -54,7 +63,7 @@ export function OdemeHalkasi({ bolum, yukseklik }: { bolum: OdemeDagilimi; yukse
       <h2 id={baslikKimligi} className={stiller.baslik}>
         {bolum.baslik}
       </h2>
-      <Grafik ozet={bolum.ozet} secenek={secenek} yukseklik={yukseklik}>
+      <Grafik ozet={bolum.ozet} secenek={secenek} yukseklik={yukseklik} ai={ai}>
         <ul className={stiller.liste} role="list">
           {bolum.turler.map((tur, sira) => (
             <li key={tur.tur} className={stiller.oge}>
@@ -64,6 +73,7 @@ export function OdemeHalkasi({ bolum, yukseklik }: { bolum: OdemeDagilimi; yukse
                 <TutarCumlesi
                   deger={tur.tutar}
                   kalip={t('bugun:halka.tur', { tutar: TUTAR_YERI })}
+                  ai={ai}
                 />
               </span>
             </li>
