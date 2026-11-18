@@ -1,13 +1,25 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AiEylemleri, type AiEylemleriOzellikleri } from '@/katalog/AiEylemleri';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { ay, tarihGunu } from '@/uygulama/bicim';
 import type { OdemeSatiri } from '../useOdemeler';
 import { DokumCumlesi } from './DokumCumlesi';
 import stiller from './OdemeBlogu.module.css';
 
-/** Bekleyen bir ödemeyi başlık, durum, tarih cümlesi ve döküm satırlarıyla gösterir. */
-export function OdemeBlogu({ odeme, personel }: { odeme: OdemeSatiri; personel: boolean }) {
+/**
+ * Bekleyen bir ödemeyi başlık, durum, tarih cümlesi ve döküm satırlarıyla gösterir.
+ * `eylemler` verilirse dökümün altında "Açıklayın" ve "Asistana sorun" durur.
+ */
+export function OdemeBlogu({
+  odeme,
+  personel,
+  eylemler,
+}: {
+  odeme: OdemeSatiri;
+  personel: boolean;
+  eylemler?: AiEylemleriOzellikleri;
+}) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
   const ayMetni = ay(odeme.ay);
@@ -34,6 +46,7 @@ export function OdemeBlogu({ odeme, personel }: { odeme: OdemeSatiri; personel: 
           </li>
         ))}
       </ul>
+      {eylemler ? <AiEylemleri {...eylemler} /> : null}
     </section>
   );
 }

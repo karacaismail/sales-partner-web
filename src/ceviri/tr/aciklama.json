@@ -27,6 +27,7 @@
     "karlilikSatiri": "{{tur}} kârlılığı",
     "karlilikToplami": "Toplam kârlılık",
     "ayKapanisi": "{{ay}} kapanışı",
-    "ortakHakedisSatiri": "{{ortak}} için {{no}}. satırın hakedişi"
+    "ortakHakedisSatiri": "{{ortak}} için {{no}}. satırın hakedişi",
+    "ortakOdeme": "{{ortak}} için {{ay}} ödemesi"
   }
 }

@@ -1,6 +1,7 @@
 import { Collapse } from 'antd';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AiEylemleri, type AiEylemleriOzellikleri } from '@/katalog/AiEylemleri';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { ay, tarihGunu } from '@/uygulama/bicim';
 import { DokumCumlesi } from '../parcalar/DokumCumlesi';
@@ -11,7 +12,16 @@ import stiller from './telefon.module.css';
  * Bekleyen bir ödemenin kartı. Önce tarih ve yatacak tutar görünür.
  * Vergi dökümü açılır bölümde durur. Kart kendi yüzeyiyle ayrılır.
  */
-export function BekleyenKarti({ odeme, personel }: { odeme: OdemeSatiri; personel: boolean }) {
+export function BekleyenKarti({
+  odeme,
+  personel,
+  eylemler,
+}: {
+  odeme: OdemeSatiri;
+  personel: boolean;
+  /** Verilirse kartın sonunda "Açıklayın" ve "Asistana sorun" durur. */
+  eylemler?: AiEylemleriOzellikleri;
+}) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
   const ayMetni = ay(odeme.ay);
@@ -54,6 +64,7 @@ export function BekleyenKarti({ odeme, personel }: { odeme: OdemeSatiri; persone
           ]}
         />
       ) : null}
+      {eylemler ? <AiEylemleri {...eylemler} /> : null}
     </article>
   );
 }

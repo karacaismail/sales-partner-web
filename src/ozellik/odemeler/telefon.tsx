@@ -1,6 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
+import { AiEylemleri, type AiEylemleriOzellikleri } from '@/katalog/AiEylemleri';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { BosDurum } from '@/katalog/BosDurum';
 import { CevapBolumu } from '@/katalog/CevapBolumu';
@@ -9,6 +11,7 @@ import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { ay, tarihGunu } from '@/uygulama/bicim';
+import { useAciklama, type AciklamaModeli } from '@/uygulama/hooks/useAciklama';
 import { DokumCumlesi } from './parcalar/DokumCumlesi';
 import { BekleyenKarti } from './telefon/BekleyenKarti';
 import { OdemeZamanCizelgesi } from './telefon/OdemeZamanCizelgesi';
@@ -16,7 +19,30 @@ import { YilOzeti } from './parcalar/YilOzeti';
 import { useOdemeler, type OdemelerModeli } from './useOdemeler';
 import stiller from './telefon/telefon.module.css';
 
-function Cevap({ cevap }: { cevap: OdemelerModeli['cevap'] }) {
+/** Bir ödeme talebinin açıklama hedefi. Tutar gönderilmez. Yalnız talep numarası gider. */
+function odemeEylemleri(
+  t: ReturnType<typeof useTranslation>['t'],
+  eylemler: AciklamaModeli['eylemler'],
+  odeme: { no: string; ay: string; ortakAdi: string },
+  personel: boolean,
+): AiEylemleriOzellikleri {
+  return eylemler({
+    nesne: 'odeme',
+    kimlik: odeme.no,
+    konu: personel
+      ? t('aciklama:konu.ortakOdeme', { ortak: odeme.ortakAdi, ay: ay(odeme.ay) })
+      : t('aciklama:konu.odeme', { ay: ay(odeme.ay) }),
+  });
+}
+
+function Cevap({
+  cevap,
+  eylemler,
+}: {
+  cevap: OdemelerModeli['cevap'];
+  /** Sıradaki ödemenin eylemleri. Sıradaki ödeme yoksa boştur. */
+  eylemler?: AiEylemleriOzellikleri;
+}) {
   const { t } = useTranslation();
   switch (cevap.tur) {
     case 'siradaki':
@@ -26,6 +52,7 @@ function Cevap({ cevap }: { cevap: OdemelerModeli['cevap'] }) {
           <p>
             <DokumCumlesi satir={cevap.satir} personel={false} />
           </p>
+          {eylemler ? <AiEylemleri {...eylemler} /> : null}
         </CevapBolumu>
       );
     case 'bekleyenYok':
@@ -45,7 +72,7 @@ function Cevap({ cevap }: { cevap: OdemelerModeli['cevap'] }) {
   }
 }
 
-function Bekleyenler({ m }: { m: OdemelerModeli }) {
+function Bekleyenler({ m, eylemler }: { m: OdemelerModeli; eylemler: AciklamaModeli['eylemler'] }) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
   return (
@@ -55,7 +82,12 @@ function Bekleyenler({ m }: { m: OdemelerModeli }) {
       </h2>
       <BilgiKutusu>{t('odemeler:stopajBilgi')}</BilgiKutusu>
       {m.bekleyenler.map((odeme) => (
-        <BekleyenKarti key={odeme.no} odeme={odeme} personel={m.cokOrtakli} />
+        <BekleyenKarti
+          key={odeme.no}
+          odeme={odeme}
+          personel={m.cokOrtakli}
+          eylemler={odemeEylemleri(t, eylemler, odeme, m.cokOrtakli)}
+        />
       ))}
     </section>
   );
@@ -63,6 +95,10 @@ function Bekleyenler({ m }: { m: OdemelerModeli }) {
 
 function Icerik({ m }: { m: OdemelerModeli }) {
   const { t } = useTranslation();
+  const aciklama = useAciklama();
+  const siradakiEylemleri = m.siradaki
+    ? odemeEylemleri(t, aciklama.eylemler, m.siradaki, false)
+    : undefined;
   if (m.yukleniyor) return <YukleniyorDurumu metin={t('odemeler:yukleniyor')} />;
   if (m.hata !== null) {
     return (
@@ -72,15 +108,16 @@ function Icerik({ m }: { m: OdemelerModeli }) {
   if (m.bos) {
     return (
       <>
-        <Cevap cevap={m.cevap} />
+        <Cevap cevap={m.cevap} eylemler={siradakiEylemleri} />
         <BosDurum baslik={t('odemeler:bos.baslik')} aciklama={t('odemeler:bos.aciklama')} />
+        <AciklamaPaneli {...aciklama.panel} />
       </>
     );
   }
   const belgeBekleyen = m.belgeEksik ? m.bekleyenler[0] : undefined;
   return (
     <>
-      <Cevap cevap={m.cevap} />
+      <Cevap cevap={m.cevap} eylemler={siradakiEylemleri} />
       {m.ozet ? <YilOzeti ozet={m.ozet} personel={m.cokOrtakli} /> : null}
       {m.cokOrtakli ? (
         <BilgiKutusu>
@@ -102,7 +139,7 @@ function Icerik({ m }: { m: OdemelerModeli }) {
           </Link>
         </UyariKutusu>
       ) : null}
-      {m.bekleyenler.length > 0 ? <Bekleyenler m={m} /> : null}
+      {m.bekleyenler.length > 0 ? <Bekleyenler m={m} eylemler={aciklama.eylemler} /> : null}
       <OdemeZamanCizelgesi
         aylar={m.gorunenAylar}
         toplam={m.yapilanlar.length}
@@ -111,6 +148,7 @@ function Icerik({ m }: { m: OdemelerModeli }) {
         dahaFazlaVar={m.dahaFazlaVar}
         dahaFazlaGoster={m.dahaFazlaGoster}
       />
+      <AciklamaPaneli {...aciklama.panel} />
     </>
   );
 }
