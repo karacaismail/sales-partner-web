@@ -130,12 +130,8 @@ describe('örnek asistan', () => {
       'aktarim',
       'ay_kapanisi',
     ]);
-    expect(govde.isler.map((i) => i.durum)).toEqual([
-      'sirada',
-      'tamamlandi',
-      'sirada',
-      'tamamlandi',
-    ]);
+    // Ay kapanışının durumu tek kaynaktan gelir: mock/yonetim.ts. Ekim 2026 kapanışı açık başlar.
+    expect(govde.isler.map((i) => i.durum)).toEqual(['sirada', 'tamamlandi', 'sirada', 'sirada']);
   });
 
   it('ortak için süren iş listesi boştur', async () => {
