@@ -76,7 +76,7 @@ export function SatirListesi<T>({
           <li
             key={model.satirAnahtari(satir)}
             className={stiller.satir}
-            {...aiOznitelikleri('satir-listesi-satiri', satirAi?.(satir), SATIR_AI_EYLEMLERI)}
+            {...aiOznitelikleri('satir-listesi-satiri', satirAi?.(satir), SATIR_AI_EYLEMLERI, true)}
           >
             {adres ? (
               <a href={adres} className={stiller.baglanti}>

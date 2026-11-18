@@ -102,6 +102,7 @@ export function VeriTablosu<T extends object>({
               'veri-tablosu-satiri',
               satirAi?.(satir),
               SATIR_AI_EYLEMLERI,
+              true,
             ) as HTMLAttributes<HTMLTableRowElement>
           }
         />
