@@ -28,27 +28,22 @@ export function Suzgecler({
   temizle,
 }: SuzgeclerOzellikleri) {
   const { t } = useTranslation();
-  // Seçili ve üzerinde durulan seçenek tokenlarla boyanır. antd varsayılanı yeterli karşıtlık vermez.
-  const acilirSiniflar = { popup: { root: stiller.acilir, listItem: stiller.secenek } };
   return (
     <section className={stiller.kok} aria-label={t('yonetim-odemeler:suzgec.bolum')}>
       <div className={stiller.alanlar}>
         <MarkaliSecim
-          classNames={acilirSiniflar}
           etiket={t('yonetim-odemeler:suzgec.ay')}
           options={aySecenekleri}
           value={secilenAy}
           onChange={(deger) => degistir('ay', deger)}
         />
         <MarkaliSecim
-          classNames={acilirSiniflar}
           etiket={t('yonetim-odemeler:suzgec.durum')}
           options={durumSecenekleri}
           value={suzgec.durum ?? ''}
           onChange={(deger) => degistir('durum', deger || undefined)}
         />
         <MarkaliSecim
-          classNames={acilirSiniflar}
           etiket={t('yonetim-odemeler:suzgec.belge')}
           options={belgeSecenekleri}
           value={suzgec.belge ?? ''}

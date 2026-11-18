@@ -1,6 +1,6 @@
 import { Select } from 'antd';
 import type { SelectProps } from 'antd';
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import stiller from './MarkaliSecim.module.css';
 
@@ -48,6 +48,20 @@ export function MarkaliSecim({
   const kutuKimligi = id ?? `secim-${uretilen}`;
   const etiketKimligi = `${kutuKimligi}-etiket`;
   const ekSiniflar = typeof classNames === 'object' ? classNames : undefined;
+
+  // antd açılan listeye ad vermez. Ekran okuyucu listeyi etiketin adıyla okusun.
+  useEffect(() => {
+    if (!acik) return undefined;
+    const adVer = () => {
+      const liste = document.getElementById(`${kutuKimligi}_list`);
+      if (liste?.getAttribute('role') === 'listbox') {
+        liste.setAttribute('aria-labelledby', etiketKimligi);
+      }
+    };
+    adVer();
+    const zamanlayici = window.setTimeout(adVer, 0);
+    return () => window.clearTimeout(zamanlayici);
+  }, [acik, kutuKimligi, etiketKimligi]);
 
   return (
     <div className={stiller.alan}>

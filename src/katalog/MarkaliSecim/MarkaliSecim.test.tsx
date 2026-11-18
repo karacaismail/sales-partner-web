@@ -44,4 +44,12 @@ describe('MarkaliSecim', () => {
     await kullanici.keyboard('{Enter}');
     expect(await screen.findByRole('listbox')).toBeInTheDocument();
   });
+
+  it('açılan liste etiketin adını taşır', async () => {
+    render(<MarkaliSecim etiket="Ay seçin" options={secenekler} open />);
+    expect(await screen.findByRole('listbox', { name: 'Ay seçin' })).toBeInTheDocument();
+    expect(screen.queryAllByRole('listbox').every((l) => l.hasAttribute('aria-labelledby'))).toBe(
+      true,
+    );
+  });
 });

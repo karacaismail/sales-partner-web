@@ -12,19 +12,3 @@
   gap: var(--sp-oge-arasi);
   min-inline-size: 0;
 }
-
-/*
- * Açılan listede seçili ve üzerinde durulan seçenek.
- * antd varsayılan zemini metinle yeterli karşıtlık vermez. Renkler tokenlardan gelir.
- * Odak göstergesi değildir. Seçili durum kendi görünümünü taşır.
- */
-.acilir .secenek:global(.ant-select-item-option-active:not(.ant-select-item-option-disabled)) {
-  background: var(--sp-renk-yuzey-ikincil);
-  color: var(--sp-renk-metin);
-}
-
-.acilir .secenek:global(.ant-select-item-option-selected:not(.ant-select-item-option-disabled)) {
-  background: var(--sp-durum-bilgi-zemin);
-  color: var(--sp-durum-bilgi-metin);
-  font-weight: var(--sp-agirlik-orta);
-}
