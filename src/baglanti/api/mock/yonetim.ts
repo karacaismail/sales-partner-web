@@ -24,7 +24,7 @@ import {
   projesi,
   vergiProfilleri,
 } from './veri';
-import { AY_DESENI, ayEkle, ayMetni } from './bicim';
+import { AY_DESENI, ayEkle, ayMetni, tutarMetni } from './bicim';
 import {
   API,
   baglamAl,
@@ -87,6 +87,7 @@ const dosyaKararlari = kararlar as unknown as KararDosyaKaydi[];
 const ilkKararDurumlari = new Map(dosyaKararlari.map((k) => [k, k.durum] as const));
 const degisenKapanislar = new Map<string, KapanisKaydi>();
 const onaylananTalepler = new Set<string>();
+const bekletilenTalepler = new Set<string>();
 
 const GUN_ADLARI = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
 
@@ -152,6 +153,7 @@ export function ayKapanisiBul(proje: Proje, ay: string): KapanisKaydi | undefine
 export function ayKapanislariniSifirla(): void {
   degisenKapanislar.clear();
   onaylananTalepler.clear();
+  bekletilenTalepler.clear();
   for (const [kayit, durum] of ilkKararDurumlari) kayit.durum = durum;
 }
 
@@ -386,7 +388,51 @@ function profilAyrintisi(kod: string): Sema<'VergiProfiliAyrintisi'> | undefined
   return profil ? vergiProfiliAyrintisi(profil, 0) : undefined;
 }
 
-function yonetimTalebi(t: OdemeTalebi, proje: Proje): YonetimOdemeTalebi {
+/** Yüzde biçimi: 0,2 → "Yüzde 20". */
+function yuzdeMetni(oran: number): string {
+  return `Yüzde ${new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 }).format(oran * 100)}`;
+}
+
+/** Vergi dökümünü yalın cümlelerle yazar. Sayılar talebin kendi alanlarıdır. */
+function vergiCumlesi(
+  kdvHaric: number,
+  kdvOrani: number | null,
+  kdvTutari: number | null,
+  stopajOrani: number | null,
+  stopajTutari: number | null,
+  odenecek: number,
+): string {
+  const parcalar = [`KDV hariç tutar ${tutarMetni(kdvHaric)}.`];
+  if (kdvOrani === null || kdvTutari === null) parcalar.push('KDV oranını muhasebe belirleyecek.');
+  else if (kdvOrani === 0) parcalar.push('KDV yok.');
+  else parcalar.push(`${yuzdeMetni(kdvOrani)} KDV olarak ${tutarMetni(kdvTutari)} eklenir.`);
+  if (stopajOrani === null || stopajTutari === null) {
+    parcalar.push('Stopaj oranını muhasebe belirleyecek.');
+  } else if (stopajOrani === 0) parcalar.push('Stopaj yok.');
+  else
+    parcalar.push(`${yuzdeMetni(stopajOrani)} stopaj olarak ${tutarMetni(stopajTutari)} düşülür.`);
+  parcalar.push(`Ortağa ${tutarMetni(odenecek)} ödenir.`);
+  return parcalar.join(' ');
+}
+
+function talepDurumu(t: OdemeTalebi): YonetimOdemeTalebi['durum'] {
+  if (t.durum !== 'bekliyor') return t.durum;
+  if (onaylananTalepler.has(t.no)) return 'onaylandi';
+  if (bekletilenTalepler.has(t.no)) return 'bekletildi';
+  return 'bekliyor';
+}
+
+function talepSecenekleri(
+  durum: YonetimOdemeTalebi['durum'],
+  rol: Rol,
+): YonetimOdemeTalebi['secenekler'] {
+  if (rol !== 'sahip') return [];
+  if (durum === 'bekliyor') return ['onayla', 'beklet'];
+  if (durum === 'bekletildi') return ['onayla'];
+  return [];
+}
+
+function yonetimTalebi(t: OdemeTalebi, proje: Proje, rol: Rol): YonetimOdemeTalebi {
   const fark = ayKapanisiBul(proje, t.ay)?.farklar.find((f) => f.ortak_kodu === t.ortak_kodu);
   const tutar = fark ? fark.yeni_tutar : t.tutar;
   const profilKodu =
@@ -398,6 +444,8 @@ function yonetimTalebi(t: OdemeTalebi, proje: Proje): YonetimOdemeTalebi {
   const stopajOrani = vergi?.stopaj_orani ?? null;
   const kdvTutari = kdvOrani === null ? null : yuvarla(tutar * kdvOrani);
   const stopajTutari = stopajOrani === null ? null : yuvarla(tutar * stopajOrani);
+  const odenecek = yuvarla(tutar + (kdvTutari ?? 0) - (stopajTutari ?? 0));
+  const durum = talepDurumu(t);
   return {
     ...t,
     tutar,
@@ -406,9 +454,11 @@ function yonetimTalebi(t: OdemeTalebi, proje: Proje): YonetimOdemeTalebi {
     kdv_tutari: kdvTutari,
     stopaj_orani: stopajOrani,
     stopaj_tutari: stopajTutari,
-    odenecek_tutar: yuvarla(tutar + (kdvTutari ?? 0) - (stopajTutari ?? 0)),
+    odenecek_tutar: odenecek,
     belge_turu: vergi?.belge_turu ?? 'fatura',
-    durum: t.durum === 'bekliyor' && onaylananTalepler.has(t.no) ? 'onaylandi' : t.durum,
+    durum,
+    vergi_cumlesi: vergiCumlesi(tutar, kdvOrani, kdvTutari, stopajOrani, stopajTutari, odenecek),
+    secenekler: talepSecenekleri(durum, rol),
   };
 }
 
@@ -416,7 +466,7 @@ function yonetimTalebi(t: OdemeTalebi, proje: Proje): YonetimOdemeTalebi {
 // İstek yardımcıları
 // ---------------------------------------------------------------------------
 
-const TALEP_DURUMLARI = ['bekliyor', 'onaylandi', 'odendi'] as const;
+const TALEP_DURUMLARI = ['bekliyor', 'bekletildi', 'onaylandi', 'odendi'] as const;
 const BELGE_DURUMLARI = ['bekleniyor', 'geldi', 'gerekmiyor'] as const;
 
 function listedeMi<T extends string>(liste: readonly T[], deger: string): deger is T {
@@ -556,7 +606,11 @@ export const yonetimIsleyicileri: HttpHandler[] = [
     const durum = sorgu.get('durum');
     const belge = sorgu.get('belge');
     if (durum !== null && !listedeMi(TALEP_DURUMLARI, durum)) {
-      return hata(400, 'durum-gecersiz', 'Durum bekliyor, onaylandi ya da odendi olmalı.');
+      return hata(
+        400,
+        'durum-gecersiz',
+        'Durum bekliyor, bekletildi, onaylandi ya da odendi olmalı.',
+      );
     }
     if (belge !== null && !listedeMi(BELGE_DURUMLARI, belge)) {
       return hata(400, 'belge-gecersiz', 'Belge durumu bekleniyor, geldi ya da gerekmiyor olmalı.');
@@ -565,7 +619,7 @@ export const yonetimIsleyicileri: HttpHandler[] = [
     const acik = kapanis?.durum === 'odeme_talebi_acildi';
     const liste = acik
       ? ayTalepleri(b.proje, ay)
-          .map((t) => yonetimTalebi(t, b.proje))
+          .map((t) => yonetimTalebi(t, b.proje, b.rol))
           .filter(
             (t) =>
               (durum === null || t.durum === durum) && (belge === null || t.belge_durumu === belge),
@@ -602,16 +656,43 @@ export const yonetimIsleyicileri: HttpHandler[] = [
     for (const no of nolar) {
       const talep = odemeTalepleri.find((t) => t.no === no && projesi(t.ortak_kodu) === b.proje);
       if (!talep || !talepleriAcikMi(b.proje, talep.ay)) return HATALAR.kayitYok();
-      const ayrinti = yonetimTalebi(talep, b.proje);
+      const ayrinti = yonetimTalebi(talep, b.proje, b.rol);
       if (ayrinti.durum !== 'bekliyor') {
         return hata(409, 'talep-beklemiyor', `${no} numaralı talep onay beklemiyor.`);
       }
       talepler.push(ayrinti);
     }
-    for (const t of talepler) onaylananTalepler.add(t.no);
+    for (const t of talepler) {
+      onaylananTalepler.add(t.no);
+      bekletilenTalepler.delete(t.no);
+    }
     return yanit({
       onaylanan_sayisi: talepler.length,
       onaylanan_toplam: yuvarla(talepler.reduce((toplam, t) => toplam + t.odenecek_tutar, 0)),
     } satisfies Sema<'TopluOnaySonucu'>);
+  }),
+
+  http.patch(`${API}/yonetim/odemeler/:no`, async ({ params, request }) => {
+    const b = personelBaglami();
+    if (b instanceof HttpResponse) return b;
+    const yasak = yalnizSahip(b);
+    if (yasak) return yasak;
+    const govde = await govdeOku(request);
+    const islem = govde?.islem;
+    if (islem !== 'onayla' && islem !== 'beklet') return gecersizGovde();
+    const no = String(params.no);
+    const talep = odemeTalepleri.find((t) => t.no === no && projesi(t.ortak_kodu) === b.proje);
+    if (!talep || !talepleriAcikMi(b.proje, talep.ay)) return HATALAR.kayitYok();
+    const once = yonetimTalebi(talep, b.proje, b.rol);
+    if (!once.secenekler.includes(islem)) {
+      return hata(409, 'islem-yapilamaz', `${no} numaralı talepte bu iş yapılamaz.`);
+    }
+    if (islem === 'onayla') {
+      onaylananTalepler.add(no);
+      bekletilenTalepler.delete(no);
+    } else {
+      bekletilenTalepler.add(no);
+    }
+    return yanit(yonetimTalebi(talep, b.proje, b.rol) satisfies YonetimOdemeTalebi);
   }),
 ];

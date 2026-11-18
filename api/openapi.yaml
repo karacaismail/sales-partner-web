@@ -108,6 +108,8 @@ paths:
     $ref: ./paths/yonetim.yaml#/ay_kapanisi_baslat
   /yonetim/odemeler:
     $ref: ./paths/yonetim.yaml#/odemeler
+  /yonetim/odemeler/{no}:
+    $ref: ./paths/yonetim.yaml#/odeme_talebi
   /ortaklar:
     $ref: ./paths/ortaklar.yaml#/ortaklar
   /ortaklar/{kod}:

@@ -1,0 +1,92 @@
+import { CalendarOutlined } from '@ant-design/icons';
+import { Avatar, Card } from 'antd';
+import { Trans, useTranslation } from 'react-i18next';
+import { DurumEtiketi } from '@/katalog/DurumEtiketi';
+import { IkincilDugme } from '@/katalog/IkincilDugme';
+import { TutarCumlesi } from '@/katalog/TutarCumlesi';
+import { tarihGunu } from '@/uygulama/bicim';
+import type { TalepIslemi } from '../model';
+import type { TalepSatiri } from '../useOdemeTalepleri';
+import { basHarfler } from './metinler';
+import stiller from './TalepKarti.module.css';
+
+/** Çeviride korunan tutar yeri. */
+const TUTAR_YERI = { tutar: '{{tutar}}' };
+
+export interface TalepKartiOzellikleri {
+  talep: TalepSatiri;
+  /** Onay adımını açar. */
+  isleSec: (talep: TalepSatiri, islem: TalepIslemi, acan: HTMLElement) => void;
+}
+
+/**
+ * Telefonda tek ödeme talebi kartı.
+ * Üstte ortağın avatarı ve adı, ortada ödenecek tutar ve vergi dökümü, altta işler durur.
+ */
+export function TalepKarti({ talep, isleSec }: TalepKartiOzellikleri) {
+  const { t } = useTranslation();
+  const baslikKimligi = `talep-${talep.no}`;
+  return (
+    <article className={stiller.kart} aria-labelledby={baslikKimligi}>
+      <Card variant="borderless" classNames={{ root: stiller.kok, body: stiller.govde }}>
+        <div className={stiller.kisi}>
+          <Avatar size={48} className={stiller.avatar} aria-hidden>
+            {basHarfler(talep.ortakAdi)}
+          </Avatar>
+          <div className={stiller.kisiMetni}>
+            <h3 id={baslikKimligi} className={stiller.ad}>
+              {talep.ortakAdi}
+            </h3>
+            <p className={stiller.no}>{talep.talepNo}</p>
+          </div>
+        </div>
+
+        <div className={stiller.etiketler}>
+          <DurumEtiketi durum={talep.durum.durum} metin={talep.durum.metin} />
+          <DurumEtiketi durum={talep.belgeDurumu.durum} metin={talep.belgeDurumu.metin} />
+        </div>
+
+        <p className={stiller.tutar}>
+          <TutarCumlesi
+            deger={talep.odenecekTutar}
+            kalip={t('yonetim-odemeler:telefon.kart.odenecek', TUTAR_YERI)}
+          />
+        </p>
+
+        <p className={stiller.vergi}>{talep.vergiCumlesi}</p>
+
+        <p className={stiller.gun}>
+          <CalendarOutlined aria-hidden className={stiller.simge} />
+          <span>
+            <Trans
+              i18nKey="yonetim-odemeler:telefon.kart.odemeGunu"
+              values={{ tarih: tarihGunu(talep.odemeTarihi) }}
+              components={{ tarih: <time dateTime={talep.odemeTarihi} /> }}
+            />
+          </span>
+        </p>
+
+        {talep.secenekler.length > 0 ? (
+          <div className={stiller.eylemler}>
+            {talep.secenekler.includes('onayla') ? (
+              <IkincilDugme
+                aria-describedby={baslikKimligi}
+                onClick={(olay) => isleSec(talep, 'onayla', olay.currentTarget)}
+              >
+                {t('yonetim-odemeler:telefon.kart.onaylayin')}
+              </IkincilDugme>
+            ) : null}
+            {talep.secenekler.includes('beklet') ? (
+              <IkincilDugme
+                aria-describedby={baslikKimligi}
+                onClick={(olay) => isleSec(talep, 'beklet', olay.currentTarget)}
+              >
+                {t('yonetim-odemeler:telefon.kart.bekletin')}
+              </IkincilDugme>
+            ) : null}
+          </div>
+        ) : null}
+      </Card>
+    </article>
+  );
+}

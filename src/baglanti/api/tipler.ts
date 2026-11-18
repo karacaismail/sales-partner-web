@@ -437,6 +437,26 @@ export interface paths {
     patch: operations['odemeTalepleriniOnayla'];
     trace?: never;
   };
+  '/yonetim/odemeler/{no}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    /**
+     * Tek ödeme talebini onaylar ya da bekletir.
+     * @description `onayla` bekleyen ya da bekletilen talebi onaylar. `beklet` bekleyen talebin onayını erteler. Yalnız Sahip rolü yapar. İş talebin seçenekleri arasında değilse 409 döner.
+     */
+    patch: operations['odemeTalebiIslemi'];
+    trace?: never;
+  };
   '/ortaklar': {
     parameters: {
       query?: never;
@@ -2020,6 +2040,11 @@ export interface components {
     AyKapanisiIstegi: {
       islem: components['schemas']['AyKapanisiIslemi'];
     };
+    /**
+     * @description Tek talepte yapılan iş. `onayla` talebi onaylar. `beklet` talebin onayını erteler.
+     * @enum {string}
+     */
+    TalepIslemi: 'onayla' | 'beklet';
     /** @description Yönetim ekibinin gördüğü ödeme talebi. Vergi ayrıntısını da taşır. */
     YonetimOdemeTalebi: {
       /**
@@ -2046,16 +2071,23 @@ export interface components {
       odeme_bicimi: components['schemas']['OdemeBicimi'];
       belge_turu: components['schemas']['BelgeTuru'];
       /**
-       * @description Talebin durumu.
+       * @description Talebin durumu. `bekletildi` talebin onayının bir süre ertelendiğini söyler. Bekletilen talep toplu onaya girmez. Sahip onu sonra tek başına onaylayabilir.
        * @enum {string}
        */
-      durum: 'bekliyor' | 'onaylandi' | 'odendi';
+      durum: 'bekliyor' | 'bekletildi' | 'onaylandi' | 'odendi';
       odeme_tarihi: components['schemas']['Tarih'];
       /**
        * @description Ortağın belgesinin durumu.
        * @enum {string}
        */
       belge_durumu: 'bekleniyor' | 'geldi' | 'gerekmiyor';
+      /**
+       * @description Vergi dökümünü anlatan yalın Türkçe metin. KDV hariç tutarı, KDV'yi, stopajı ve ödenecek tutarı sunucu yazar. Ekran bu metni olduğu gibi gösterir.
+       * @example KDV hariç tutar 10.000,00 ₺. Yüzde 20 KDV olarak 2.000,00 ₺ eklenir. Stopaj yok. Ortağa 12.000,00 ₺ ödenir.
+       */
+      vergi_cumlesi: string;
+      /** @description Oturumdaki kişinin bu talepte yapabileceği işler. Boş liste, kişinin bu talepte iş yapamayacağını söyler. */
+      secenekler: components['schemas']['TalepIslemi'][];
     };
     /** @description Bir ayın ödeme talepleri ve özeti. */
     YonetimOdemeTalebiListesi: {
@@ -2083,6 +2115,10 @@ export interface components {
       /** @description Onaylanan talep sayısı. */
       onaylanan_sayisi: number;
       onaylanan_toplam: components['schemas']['Tutar'];
+    };
+    /** @description Tek talepte iş yapma isteği. */
+    TalepIslemiIstegi: {
+      islem: components['schemas']['TalepIslemi'];
     };
     /** @description Yönetim ekibinin gördüğü vergi profili. Yasal biçimi ve KDV oranını da taşır. */
     VergiProfiliAyrintisi: components['schemas']['VergiProfili'] & {
@@ -2932,7 +2968,7 @@ export interface operations {
         /** @description Ay, `2026-10` biçiminde. Verilmezse önceki ay kullanılır. */
         ay?: components['schemas']['AyKodu'];
         /** @description Yalnız bu durumdaki talepler döner. */
-        durum?: 'bekliyor' | 'onaylandi' | 'odendi';
+        durum?: 'bekliyor' | 'bekletildi' | 'onaylandi' | 'odendi';
         /** @description Yalnız bu belge durumundaki talepler döner. */
         belge?: 'bekleniyor' | 'geldi' | 'gerekmiyor';
       };
@@ -2979,6 +3015,39 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['TopluOnaySonucu'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+      409: components['responses']['Cakisma'];
+    };
+  };
+  odemeTalebiIslemi: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Talebin numarası. */
+        no: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TalepIslemiIstegi'];
+      };
+    };
+    responses: {
+      /** @description Talebin yeni hali. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['YonetimOdemeTalebi'];
         };
       };
       400: components['responses']['GecersizIstek'];
