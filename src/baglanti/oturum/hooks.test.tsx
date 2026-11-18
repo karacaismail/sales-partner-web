@@ -75,6 +75,33 @@ describe('oturum hooks', () => {
     expect(istemci.getQueryData(['oturum'])).toEqual(ornekOturum);
   });
 
+  it('useGirisYap: girişten önce başlayan oturum okuması oturumu silmez', async () => {
+    let eskiOkumaBitir: (deger: Oturum | null) => void = () => undefined;
+    const port: OturumPortu = {
+      ...sahtePort(null),
+      mevcutOturum: vi.fn(
+        () =>
+          new Promise<Oturum | null>((coz) => {
+            eskiOkumaBitir = coz;
+          }),
+      ),
+    };
+    const istemci = yeniIstemci();
+    const { result } = renderHook(() => ({ oturum: useOturum(), giris: useGirisYap() }), {
+      wrapper: sarmalayici(port, istemci),
+    });
+    await waitFor(() => expect(port.mevcutOturum).toHaveBeenCalled());
+    await act(async () => {
+      await result.current.giris.mutateAsync({ eposta: 'murat@ornek.com', parola: 'x' });
+    });
+    await act(async () => {
+      eskiOkumaBitir(null);
+      await Promise.resolve();
+    });
+    expect(istemci.getQueryData(['oturum'])).toEqual(ornekOturum);
+    await waitFor(() => expect(result.current.oturum.oturum).toEqual(ornekOturum));
+  });
+
   it('useCikisYap clears the session and other queries', async () => {
     const port = sahtePort(ornekOturum);
     const istemci = yeniIstemci();

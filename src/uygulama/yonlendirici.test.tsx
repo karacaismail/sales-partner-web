@@ -2,19 +2,24 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { RouterProvider, createMemoryHistory } from '@tanstack/react-router';
 import { render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { OturumPortuSaglayici, type Oturum } from '@/baglanti/oturum';
+import { ApiHatasi } from '@/baglanti/api/istemci';
+import { OturumPortuSaglayici, type Oturum, type OturumPortu } from '@/baglanti/oturum';
 import { ADRESLER } from './adresler';
 import { testSorguIstemcisi } from './test/cizim';
 import { matchMediaKur } from './test/matchMediaTaklidi';
 import { ornekOturum, sahteOturumPortu } from './test/sahteOturum';
 import { yonlendiriciOlustur } from './yonlendirici';
 
-function ac(yol: string, oturum: Oturum | null = ornekOturum('sahip')) {
+function ac(
+  yol: string,
+  oturum: Oturum | null = ornekOturum('sahip'),
+  port: OturumPortu = sahteOturumPortu(oturum),
+) {
   matchMediaKur(320);
   const yonlendirici = yonlendiriciOlustur(createMemoryHistory({ initialEntries: [yol] }));
   render(
     <QueryClientProvider client={testSorguIstemcisi()}>
-      <OturumPortuSaglayici port={sahteOturumPortu(oturum)}>
+      <OturumPortuSaglayici port={port}>
         <RouterProvider router={yonlendirici} />
       </OturumPortuSaglayici>
     </QueryClientProvider>,
@@ -64,6 +69,16 @@ describe('yönlendirici', () => {
     const yonlendirici = ac('/hakedis', null);
     await waitFor(() => expect(yonlendirici.state.location.pathname).toBe('/giris'));
     expect(await screen.findByRole('heading', { level: 1, name: 'Giriş' })).toBeInTheDocument();
+  });
+
+  it('oturum okunamazsa sorun sayfasına dönüş adresiyle gider', async () => {
+    const port: OturumPortu = {
+      ...sahteOturumPortu(null),
+      mevcutOturum: () => Promise.reject(new ApiHatasi('sunucu', 'Sunucu cevap vermedi.', 503)),
+    };
+    const yonlendirici = ac('/hakedis?tur=x', null, port);
+    await waitFor(() => expect(yonlendirici.state.location.pathname).toBe('/sorun'));
+    expect(yonlendirici.state.location.search).toEqual({ donus: '/hakedis?tur=x' });
   });
 
   it('içeriğe geçiş bağlantısı vardır', async () => {

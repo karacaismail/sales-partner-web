@@ -32,7 +32,12 @@ export function useOturum(): OturumDurumu {
   const port = useOturumPortu();
   const sorgu = useQuery({
     queryKey: OTURUM_SORGU_ANAHTARI,
-    queryFn: () => port.mevcutOturum(),
+    // Sinyal okunur. Böylece iptal edilen eski okuma sonucu önbelleğe yazılmaz.
+    queryFn: async ({ signal }) => {
+      const oturum = await port.mevcutOturum();
+      signal.throwIfAborted();
+      return oturum;
+    },
     staleTime: 5 * 60 * 1000,
   });
   return {
@@ -47,7 +52,9 @@ export function useGirisYap() {
   const istemci = useQueryClient();
   return useMutation({
     mutationFn: (bilgi: GirisBilgisi) => port.girisYap(bilgi),
-    onSuccess: (oturum) => {
+    onSuccess: async (oturum) => {
+      // Girişten önce başlamış bir oturum okuması sonradan `null` yazmasın.
+      await istemci.cancelQueries({ queryKey: OTURUM_SORGU_ANAHTARI });
       istemci.setQueryData<Oturum | null>(OTURUM_SORGU_ANAHTARI, oturum);
     },
   });
