@@ -87,5 +87,20 @@
     "aylarAciklama": "En yeni ay en üsttedir.",
     "dahaFazlaAy": "Daha eski ayları gösterin",
     "gosterilenAy": "{{toplam}} aydan {{gorunen}} tanesini görüyorsunuz."
+  },
+  "agMasaustu": {
+    "cizgiAciklamasi": "Çizgiler kimin kimin altında olduğunu gösterir. Ayrıntıyı görmek için bir adı seçin.",
+    "hepsiniAc": "Bütün dalları açın",
+    "hepsiniKapat": "Bütün dalları kapatın",
+    "panelBaslik": "Seçili kişinin ayrıntısı",
+    "secimYokBaslik": "Henüz bir kişi seçmediniz.",
+    "secimYokAciklama": "Soldaki ağaçtan bir kişinin adını seçin. Kişinin ayrıntısı burada açılır.",
+    "yolBaslik": "Bu kişiye giden yol",
+    "yolAciklama": "Yol en üstteki kişiden başlar. Her kişi bir öncekinin altındadır.",
+    "buSayfa": "Şu an bu kişiye bakıyorsunuz.",
+    "grafikOzet": "Grafikte son {{sayi}} ayın hakedişi var. En eski ay soldadır.",
+    "tabloAciklama": "Tabloda her ayın hakedişi yazar. En yeni ay en üsttedir.",
+    "sutunAy": "Ay",
+    "sutunHakedis": "Hakediş"
   }
 }

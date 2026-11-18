@@ -9,7 +9,7 @@ import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { sayi } from '@/uygulama/bicim';
 import type { AgOrtagiEkrani } from '../useAgOrtagiEkrani';
-import { KisiAvatari } from './KisiAvatari';
+import { KisiAvatari } from '../parcalar/KisiAvatari';
 import stiller from './AgOrtagiTelefon.module.css';
 
 /** Telefonda ilk açılışta görünen ay sayısı. */
