@@ -1,17 +1,16 @@
 import { useTranslation } from 'react-i18next';
-import { BilgiKutusu } from '@/katalog/BilgiKutusu';
-import { SayfaBasligi } from '@/katalog/SayfaBasligi';
+import { Musteriler } from './Musteriler';
+import { useMusteriler } from './useMusteriler';
 
-/** Yer tutucu sayfa. İlgili iş paketi bu dosyayı gerçek ekranla değiştirir. */
+/** "Müşterilerim" sayfası. Görünüm modelini görünüme bağlar. */
 export default function MusterilerSayfasi({ adresKimligi }: { adresKimligi: string }) {
   const { t } = useTranslation();
+  const gorunum = useMusteriler();
   return (
-    <>
-      <SayfaBasligi
-        baslik={t(`musteriler:rotalar.${adresKimligi}.baslik`)}
-        aciklama={t(`musteriler:rotalar.${adresKimligi}.soru`)}
-      />
-      <BilgiKutusu>{t('musteriler:yerTutucu.metin')}</BilgiKutusu>
-    </>
+    <Musteriler
+      baslik={t(`musteriler:rotalar.${adresKimligi}.baslik`)}
+      soru={t(`musteriler:rotalar.${adresKimligi}.soru`)}
+      gorunum={gorunum}
+    />
   );
 }
