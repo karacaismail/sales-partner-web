@@ -57,3 +57,25 @@ export function useKapanisIslemi(ay: string) {
     },
   });
 }
+
+export type TakvimAyi = Sema<'TakvimAyi'>;
+export type TakvimOlayi = Sema<'TakvimOlayi'>;
+
+/**
+ * Takvim sorgusunun anahtarı. "yonetim" ile başlar.
+ * Böylece kapanış adımından sonra takvim de yenilenir.
+ */
+export const takvimAnahtari = (ay: string) => ['yonetim', 'takvim', ay] as const;
+
+/** Bir ayın takvimi: ödeme günleri, kapanış günleri ve süresi biten bağlantılar. */
+export function useTakvimSorgusu(ay: string) {
+  return useQuery({
+    queryKey: takvimAnahtari(ay),
+    enabled: ay !== '',
+    queryFn: async (): Promise<TakvimAyi> => {
+      const { data } = await api.GET('/takvim', { params: { query: { ay } } });
+      if (!data) throw new Error('Takvim bilgisi boş geldi.');
+      return data;
+    },
+  });
+}

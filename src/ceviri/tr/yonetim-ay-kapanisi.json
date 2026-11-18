@@ -78,5 +78,67 @@
     "yeni": "Yeni tutar",
     "fark": "Fark",
     "neden": "Neden"
+  },
+  "takvim": {
+    "baslik": {
+      "bolum": "Takvim",
+      "odeme": "Ödeme günü",
+      "aySonu": "Ay sonu",
+      "kapanisAdimi": "Kapanış adımı",
+      "kapanisBekliyor": "Kapanış bekliyor",
+      "baglanti": "Bağlantı süresi biter"
+    },
+    "aciklama": "Takvim bu aydaki ödeme günlerini, kapanış günlerini ve süresi biten bağlantıları gösterir.",
+    "yukleniyor": "Takvim yükleniyor.",
+    "kume": {
+      "hepsi": "Hepsi",
+      "odeme": "Ödeme",
+      "kapanis": "Kapanış",
+      "baglanti": "Bağlantı"
+    },
+    "suzgecAdi": "Takvimde gösterilecek olaylar",
+    "gezinti": {
+      "onceki": "Önceki ayı görün",
+      "sonraki": "Sonraki ayı görün"
+    },
+    "serit": {
+      "ad": "{{ay}} günleri",
+      "gunOlayli": "{{tarih}}, {{sayi}} olay. Bu günün olaylarını görün.",
+      "gunOlaysiz": "{{tarih}}, olay yok.",
+      "ipucu": "Noktalı bir güne dokunun. Ekran o günün olaylarına iner."
+    },
+    "bugun": "Bugün",
+    "gecti": "Geçti",
+    "ozet": {
+      "dolu": "{{ay}} içinde {{gun}} günde toplam {{olay}} olay var.",
+      "bos": "{{ay}} içinde takvimde olay yok.",
+      "bosSuzgec": "{{ay}} içinde \"{{kume}}\" türünde olay yok."
+    },
+    "ajanda": "{{ay}} olayları",
+    "gunOlaylari": "Bu günde {{sayi}} olay var.",
+    "sure": {
+      "gun": "{{sayi}} günlük",
+      "ay": "{{sayi}} aylık"
+    },
+    "olay": {
+      "odeme": "Bu gün {{ay}} hakedişlerinin ödeme günüdür.",
+      "odemeTutari": "Bu hakedişler {{sayi}} ortağa toplam {{tutar}} tutarındadır.",
+      "aySonu": "{{ay}} bu gün biter.",
+      "aySonuSonra": "Ay bitince ertesi gün kapanışı başlatabilirsiniz.",
+      "onKapanisKisi": "{{kisi}} bu gün {{ay}} için ön kapanışı başlattı.",
+      "onKapanisSistem": "Sistem bu gün {{ay}} için ön kapanışı başlattı.",
+      "onayliKisi": "{{kisi}} bu gün {{ay}} ayını kapattı.",
+      "onayliSistem": "Sistem bu gün {{ay}} ayını kapattı.",
+      "odemeTalebiKisi": "{{kisi}} bu gün {{ay}} için ödeme taleplerini açtı.",
+      "odemeTalebiSistem": "Sistem bu gün {{ay}} için ödeme taleplerini açtı.",
+      "kapanisGenel": "Bu gün {{ay}} kapanışında bir adım yapıldı.",
+      "kapanisBekliyor": "{{ay}} kapatılabilir. Kapanış henüz başlamadı.",
+      "kapanisBekliyorYer": "Kapanışın adımları bu sayfanın başındadır.",
+      "baglanti": "{{ortak}} ortağının bağlantısının {{sure}} süresi bu gün biter.",
+      "baglantiSuresiz": "{{ortak}} ortağının bağlantısının süresi bu gün biter.",
+      "baglantiKodu": "Bağlantının kodu {{kod}}."
+    },
+    "odemelereGit": "Ödeme taleplerini görün",
+    "baglantilaraGit": "Bağlantıları görün"
   }
 }

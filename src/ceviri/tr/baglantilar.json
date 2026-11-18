@@ -71,5 +71,37 @@
     "proje": "Projede henüz bağlantı yok.",
     "aciklama": "Bağlantı hazır olunca burada görünür."
   },
-  "yetkiYok": "Bu bilgiyi göremezsiniz."
+  "yetkiYok": "Bu bilgiyi göremezsiniz.",
+  "huni": {
+    "baslik": "Bağlantıdan tahsilata",
+    "aciklama": "Huni, bağlantıyla gelen kişilerin hangi adıma kadar ilerlediğini gösterir.",
+    "baglantiSayisi": "Bu sayılar {{sayi}} bağlantının toplamıdır.",
+    "yukleniyor": "Huni yükleniyor.",
+    "listeAdi": "Huninin adımları",
+    "adim": {
+      "tiklama": "Tıklama",
+      "kayit": "Kayıt",
+      "musteri": "Müşteri",
+      "tahsilat": "Tahsilat"
+    },
+    "cumle": {
+      "tiklama": "Bağlantıya {{sayi}} kez tıklandı.",
+      "kayit": "Bağlantıyla {{sayi}} kişi kayıt oldu.",
+      "musteri": "Kayıt olanlardan {{sayi}} kişi müşteri oldu.",
+      "tahsilat": "Müşterilerden {{sayi}} kişinin ödemesi alındı."
+    },
+    "olculmuyor": {
+      "tiklama": "Tıklamalar henüz ölçülmüyor. Bu yüzden huni kayıtla başlar.",
+      "genel": "Bu adım henüz ölçülmüyor."
+    },
+    "kayip": {
+      "yok": "Önceki adımdan kimse eksilmedi.",
+      "oransiz": "Önceki adımdan {{sayi}} kişi bu adıma geçmedi.",
+      "oranli": "Önceki adımdan {{sayi}} kişi bu adıma geçmedi. Geçenlerin oranı {{oran}}."
+    },
+    "ozet": {
+      "dolu": "{{ilkAd}} adımında {{ilkSayi}} kişi var. {{sonAd}} adımına {{sonSayi}} kişi ulaştı.",
+      "bos": "Huniyi çizmek için yeterli sayı yok."
+    }
+  }
 }

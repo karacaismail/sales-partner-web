@@ -1,6 +1,6 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
 import type { Proje, Sema } from './tipler';
-import { baglantilar, kuralSetleri, ortakHaritasi } from './veri';
+import { baglantilar, kuralSetleri, musteriler, musteriOdemeleri, ortakHaritasi } from './veri';
 import { API, baglamAl, gorebilir, yanit } from './yardimci';
 
 export type TakipSuresi = Sema<'Baglanti'>['takip_suresi'];
@@ -48,7 +48,65 @@ export function sureEkle(tarih: string, sure: TakipSuresi): string {
   return sonuc.toISOString().slice(0, 10);
 }
 
+type HuniAdimi = Sema<'HuniAdimi'>;
+
+/** Bir ödemesi iade edilmemiş müşteriler. Tahsilat adımı bu kümeden sayılır. */
+const odeyenMusteriler = new Set(
+  musteriOdemeleri.filter((o) => !o.iade).map((o) => o.musteri_kodu),
+);
+
+/**
+ * Sunucunun huni hesabını taklit eder.
+ * Tıklama örnek veride ölçülmez. Bu yüzden tıklama adımı boş döner.
+ * Kayıt bağlantıların tanıştırma sayısıdır. Müşteri satışa dönen tanıştırmadır.
+ * Tahsilat, satışa dönen ve en az bir ödemesi alınmış müşteridir.
+ */
+export function huniAdimlari(ortakKodlari: ReadonlySet<string>): HuniAdimi[] {
+  const liste = baglantilar.filter((x) => ortakKodlari.has(x.ortak_kodu));
+  const tiklamalar = liste.map((x) => x.tiklama_sayisi);
+  const tiklama = tiklamalar.some((x) => x !== null)
+    ? tiklamalar.reduce<number>((t, x) => t + (x ?? 0), 0)
+    : null;
+  const kayit = liste.reduce((t, x) => t + x.tanistirma_sayisi, 0);
+  const musteri = liste.reduce((t, x) => t + x.satis_sayisi, 0);
+  const tahsilat = musteriler.filter(
+    (m) =>
+      m.tanistiran_kodu !== null &&
+      ortakKodlari.has(m.tanistiran_kodu) &&
+      m.tanistirma_gecerli &&
+      odeyenMusteriler.has(m.kod),
+  ).length;
+
+  const sayilar: [Sema<'HuniAdimTuru'>, number | null][] = [
+    ['tiklama', tiklama],
+    ['kayit', kayit],
+    ['musteri', musteri],
+    ['tahsilat', tahsilat],
+  ];
+  return sayilar.map(([adim, sayi], sira) => {
+    const onceki = sira > 0 ? (sayilar[sira - 1]?.[1] ?? null) : null;
+    const olculdu = onceki !== null && sayi !== null;
+    return {
+      adim,
+      sayi,
+      kayip: olculdu ? Math.max(onceki - sayi, 0) : null,
+      gecis_orani: olculdu && onceki > 0 ? Math.round((sayi / onceki) * 1000) / 1000 : null,
+    };
+  });
+}
+
 export const baglantilarIsleyicileri: HttpHandler[] = [
+  http.get(`${API}/baglantilar/huni`, () => {
+    const b = baglamAl();
+    if (b instanceof HttpResponse) return b;
+    const kodlar = new Set(
+      baglantilar.filter((x) => gorebilir(b, x.ortak_kodu)).map((x) => x.ortak_kodu),
+    );
+    return yanit({
+      baglanti_sayisi: baglantilar.filter((x) => kodlar.has(x.ortak_kodu)).length,
+      adimlar: huniAdimlari(kodlar),
+    } satisfies Sema<'BaglantiHunisi'>);
+  }),
   http.get(`${API}/baglantilar`, () => {
     const b = baglamAl();
     if (b instanceof HttpResponse) return b;

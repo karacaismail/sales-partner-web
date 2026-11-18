@@ -13,3 +13,18 @@ export function useBaglantilarSorgusu() {
     },
   });
 }
+
+export type BaglantiHunisi = Sema<'BaglantiHunisi'>;
+export type HuniAdimi = Sema<'HuniAdimi'>;
+
+/** Bağlantıların hunisi. Sayılar, kayıplar ve oranlar sunucudan gelir. */
+export function useBaglantiHunisiSorgusu() {
+  return useQuery({
+    queryKey: [...sorguAnahtari.baglantilar(), 'huni'] as const,
+    queryFn: async (): Promise<BaglantiHunisi> => {
+      const { data } = await api.GET('/baglantilar/huni');
+      if (!data) throw new Error('Huni bilgisi boş geldi.');
+      return data;
+    },
+  });
+}
