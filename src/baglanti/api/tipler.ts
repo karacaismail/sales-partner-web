@@ -333,7 +333,11 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    patch?: never;
+    /**
+     * Bir karara cevap verir.
+     * @description Kararı onaylar ya da reddeder. Yalnız Sahip rolü karar verir. Karar beklemiyorsa ya da bu cevap kararın seçenekleri arasında değilse 409 döner.
+     */
+    patch: operations['kararVer'];
     trace?: never;
   };
   '/yonetim/ay-kapanisi/{ay}': {
@@ -345,7 +349,7 @@ export interface paths {
     };
     /**
      * Ay kapanışını getirir.
-     * @description Ayın kapanış durumunu ve engelleri döner. Ortak ve ağ lideri 403 alır.
+     * @description Ayın kapanış durumunu, engelleri ve ön kapanış farklarını döner. Ortak ve ağ lideri 403 alır.
      */
     get: operations['ayKapanisiGetir'];
     put?: never;
@@ -353,7 +357,11 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    patch?: never;
+    /**
+     * Ay kapanışını bir sonraki duruma taşır.
+     * @description `kapat` ön kapanıştaki ayı onaylı duruma alır. Yalnız Sahip rolü yapar. `odeme_talebi_ac` onaylı ayın ödeme taleplerini açar. Sahip ve muhasebe yapar. Ön kapanışı başlatmak için `POST /ay-kapanisi/{ay}/baslat` kullanılır. İş sıradaki iş değilse 409 döner.
+     */
+    patch: operations['ayKapanisiIlerlet'];
     trace?: never;
   };
   '/ay-kapanisi/{ay}/baslat': {
@@ -367,7 +375,7 @@ export interface paths {
     put?: never;
     /**
      * Ay kapanışını başlatır.
-     * @description Ayı ön kapanışa alır. Yalnız Sahip rolü başlatır. Ay açık değilse 409 döner.
+     * @description Ayı ön kapanışa alır. Sunucu ayın tutarlarını yeniden hesaplar ve farkları döner. Yalnız Sahip rolü başlatır. Ay açık değilse ya da kapatılamıyorsa 409 döner.
      */
     post: operations['ayKapanisiBaslat'];
     delete?: never;
@@ -385,7 +393,7 @@ export interface paths {
     };
     /**
      * Ödeme taleplerini getirir.
-     * @description Bütün ortakların ödeme taleplerini döner. Ortak ve ağ lideri 403 alır.
+     * @description Bir ayın bütün ortaklarına açılan ödeme taleplerini KDV ve stopaj ayrıntısıyla döner. Ay verilmezse önceki ay kullanılır. Bir ayın hakedişi sonraki ay ödenir. Ortak ve ağ lideri 403 alır.
      */
     get: operations['odemeTalepleriniGetir'];
     put?: never;
@@ -393,7 +401,11 @@ export interface paths {
     delete?: never;
     options?: never;
     head?: never;
-    patch?: never;
+    /**
+     * Ödeme taleplerini toplu onaylar.
+     * @description Verilen numaralardaki bekleyen talepleri onaylar. Yalnız Sahip rolü onaylar. Taleplerden biri beklemiyorsa hiçbiri onaylanmaz ve 409 döner.
+     */
+    patch: operations['odemeTalepleriniOnayla'];
     trace?: never;
   };
   '/ortaklar': {
@@ -1215,8 +1227,10 @@ export interface components {
       tur: 'ay_kapanisi' | 'kural_seti' | 'odeme_talebi' | 'politika';
       /** @description Kararın kısa başlığı. */
       baslik: string;
-      /** @description Kararın yalın Türkçe anlatımı. */
+      /** @description Kararın ne olduğunu anlatan yalın Türkçe metin. */
       aciklama: string;
+      /** @description Kararın neden beklendiğini anlatan yalın Türkçe metin. */
+      neden: string;
       /**
        * @description Kararın durumu.
        * @enum {string}
@@ -1225,14 +1239,20 @@ export interface components {
       olusturma_tarihi: components['schemas']['Tarih'];
       /** @description Kararın en geç verileceği gün. */
       son_tarih: components['schemas']['Tarih'] | null;
-      /** @description Kararın para etkisi. Bilinmiyorsa boştur. */
+      /** @description Kararın para etkisi. Eksi değer daha az ödeme demektir. Bilinmiyorsa boştur. */
       etki_tutari: number | null;
+      /** @description Kararın para etkisini anlatan cümle. Etki bilinmiyorsa boştur. */
+      etki: components['schemas']['KararEtkisi'] | null;
+      /** @description Bu kişinin bu karar için seçebileceği cevaplar. Boş liste, kararın başka bir ekranda verileceğini ya da kişinin karar verme izni olmadığını söyler. */
+      secenekler: components['schemas']['KararSecenegi'][];
       /** @description Kararın inceleneceği ekranın adresi. */
       adres: string;
     };
     /** @description Kararlar. Bekleyenler öncedir. */
     KararListesi: {
       kararlar: components['schemas']['Karar'][];
+      /** @description Onay bekleyen karar sayısı. */
+      bekleyen_sayisi: number;
     };
     /**
      * @description Ay kapanışının durumu. Sırası açık, ön kapanış, onaylı ve ödeme talebi açıldı.
@@ -1255,6 +1275,14 @@ export interface components {
       baslatan: string | null;
       /** @description Kapanışın başladığı gün. */
       baslatma_tarihi: components['schemas']['Tarih'] | null;
+      /** @description Ön kapanışta yeniden hesaplanan ortak tutarlarının farkları. Ay açıkken boştur. */
+      farklar: components['schemas']['AyKapanisiFarki'][];
+      /** @description Kapanışın geçtiği durumlar, eskiden yeniye. */
+      gecmis: components['schemas']['AyKapanisiAdimi'][];
+      /** @description Kapanışın sıradaki işi. Kapanış bittiyse ya da ay kapatılamıyorsa boştur. */
+      sonraki_islem: components['schemas']['AyKapanisiIslemi'] | null;
+      /** @description Oturumdaki kişi sıradaki işi yapabiliyorsa doğrudur. Yetkiyi sunucu belirler. */
+      islem_yapabilir: boolean;
     };
     /** @description Bir ortak. */
     Ortak: {
@@ -1512,7 +1540,7 @@ export interface components {
     };
     /** @description Vergi profilleri. */
     VergiProfiliListesi: {
-      profiller: components['schemas']['VergiProfili'][];
+      profiller: components['schemas']['VergiProfiliAyrintisi'][];
     };
     /** @description Hazır soru önerisi. */
     AsistanOnerisi: {
@@ -1577,6 +1605,127 @@ export interface components {
       /** @description Şemanın ait olduğu tür. */
       tur: string;
       sema: components['schemas']['JsonSemasi'];
+    };
+    /** @description Kararın para etkisi. Tutar her zaman artı yazılır. Yönü cümle söyler. */
+    KararEtkisi: {
+      tutar: components['schemas']['Tutar'];
+      /**
+       * @description Tutarın yeri `{{tutar}}` ile gösterilen tam cümle.
+       * @example Ortaklara {{tutar}} ödenecek.
+       */
+      cumle: string;
+    };
+    /**
+     * @description Kararın cevabı. `onayla` kararı onaylar, `reddet` reddeder.
+     * @enum {string}
+     */
+    KararSecenegi: 'onayla' | 'reddet';
+    /** @description Bir karara verilen cevap. */
+    KararCevabi: {
+      /** @description Kararın numarası. */
+      no: string;
+      secim: components['schemas']['KararSecenegi'];
+    };
+    /** @description Ön kapanışta sunucunun yeniden hesapladığı bir ortağın farkı. */
+    AyKapanisiFarki: {
+      /** @description Ortağın kodu. */
+      ortak_kodu: string;
+      /** @description Ortağın adı. */
+      ortak_adi: string;
+      onceki_tutar: components['schemas']['Tutar'];
+      yeni_tutar: components['schemas']['Tutar'];
+      fark: components['schemas']['Tutar'];
+      /** @description Farkın nedenini anlatan yalın Türkçe metin. */
+      aciklama: string;
+    };
+    /** @description Kapanışın geçtiği bir durum. */
+    AyKapanisiAdimi: {
+      durum: components['schemas']['AyKapanisiDurumu'];
+      tarih: components['schemas']['Tarih'];
+      /** @description Bu adımı yapan kişinin adı. Sistem yaptıysa boştur. */
+      kisi: string | null;
+    };
+    /**
+     * @description Kapanışı bir sonraki duruma taşıyan iş. `on_kapanis` ön kapanışı başlatır. `kapat` ayı onaylı duruma alır. `odeme_talebi_ac` ödeme taleplerini açar.
+     * @enum {string}
+     */
+    AyKapanisiIslemi: 'on_kapanis' | 'kapat' | 'odeme_talebi_ac';
+    /** @description Kapanışı bir sonraki duruma taşıma isteği. */
+    AyKapanisiIstegi: {
+      islem: components['schemas']['AyKapanisiIslemi'];
+    };
+    /** @description Yönetim ekibinin gördüğü ödeme talebi. Vergi ayrıntısını da taşır. */
+    YonetimOdemeTalebi: {
+      /**
+       * @description Talebin numarası.
+       * @example OT-2026-10-0001
+       */
+      no: string;
+      /** @description Ödeme alacak ortağın kodu. */
+      ortak_kodu: string;
+      /** @description Ödeme alacak ortağın adı. */
+      ortak_adi: string;
+      ay: components['schemas']['AyKodu'];
+      tutar: components['schemas']['Tutar'];
+      kdv_haric_tutar: components['schemas']['Tutar'];
+      /** @description KDV oranı. Belgede KDV yoksa 0 olur. Oran belirlenmediyse boştur. */
+      kdv_orani: number | null;
+      /** @description KDV tutarı. KDV yoksa 0 olur. Oran belirlenmediyse boştur. */
+      kdv_tutari: number | null;
+      /** @description Stopaj oranı. Stopaj yoksa 0 olur. Muhasebe belirlemediyse boştur. */
+      stopaj_orani: number | null;
+      /** @description Stopaj tutarı. Stopaj yoksa 0 olur. Oran belirlenmediyse boştur. */
+      stopaj_tutari: number | null;
+      odenecek_tutar: components['schemas']['Tutar'];
+      odeme_bicimi: components['schemas']['OdemeBicimi'];
+      belge_turu: components['schemas']['BelgeTuru'];
+      /**
+       * @description Talebin durumu.
+       * @enum {string}
+       */
+      durum: 'bekliyor' | 'onaylandi' | 'odendi';
+      odeme_tarihi: components['schemas']['Tarih'];
+      /**
+       * @description Ortağın belgesinin durumu.
+       * @enum {string}
+       */
+      belge_durumu: 'bekleniyor' | 'geldi' | 'gerekmiyor';
+    };
+    /** @description Bir ayın ödeme talepleri ve özeti. */
+    YonetimOdemeTalebiListesi: {
+      ay: components['schemas']['AyKodu'];
+      ay_kapanisi_durumu: components['schemas']['AyKapanisiDurumu'];
+      /** @description Bu ayın ödeme talepleri açıldıysa doğrudur. */
+      talepler_acik: boolean;
+      /** @description Süzgece uyan talepler. */
+      odeme_talepleri: components['schemas']['YonetimOdemeTalebi'][];
+      /** @description Süzgece uyan talep sayısı. */
+      talep_sayisi: number;
+      /** @description Süzgece uyan taleplerden onay bekleyenlerin sayısı. */
+      bekleyen_sayisi: number;
+      bekleyen_toplam: components['schemas']['Tutar'];
+      /** @description Oturumdaki kişi talepleri toplu onaylayabiliyorsa doğrudur. */
+      toplu_onay_yapabilir: boolean;
+    };
+    /** @description Ödeme taleplerini toplu onaylama isteği. */
+    TopluOnayIstegi: {
+      /** @description Onaylanacak taleplerin numaraları. */
+      nolar: string[];
+    };
+    /** @description Toplu onayın sonucu. */
+    TopluOnaySonucu: {
+      /** @description Onaylanan talep sayısı. */
+      onaylanan_sayisi: number;
+      onaylanan_toplam: components['schemas']['Tutar'];
+    };
+    /** @description Yönetim ekibinin gördüğü vergi profili. Yasal biçimi ve KDV oranını da taşır. */
+    VergiProfiliAyrintisi: components['schemas']['VergiProfili'] & {
+      /** @description Ortağın yasal biçimi. Örneğin şirket ya da serbest meslek sahibi kişi. */
+      hukuki_bicim: string;
+      /** @description KDV oranı. Belgede KDV yoksa 0 olur. Muhasebe belirlemediyse boştur. */
+      kdv_orani: number | null;
+      /** @description Bu profili kullanan ortak sayısı. */
+      ortak_sayisi: number;
     };
   };
   responses: {
@@ -2129,6 +2278,36 @@ export interface operations {
       404: components['responses']['Bulunamadi'];
     };
   };
+  kararVer: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['KararCevabi'];
+      };
+    };
+    responses: {
+      /** @description Kararın yeni hali. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Karar'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+      409: components['responses']['Cakisma'];
+    };
+  };
   ayKapanisiGetir: {
     parameters: {
       query?: never;
@@ -2155,6 +2334,39 @@ export interface operations {
       401: components['responses']['Yetkisiz'];
       403: components['responses']['Yasak'];
       404: components['responses']['Bulunamadi'];
+    };
+  };
+  ayKapanisiIlerlet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Ay, `2026-11` biçiminde. */
+        ay: components['schemas']['AyKodu'];
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AyKapanisiIstegi'];
+      };
+    };
+    responses: {
+      /** @description Kapanışın yeni hali. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AyKapanisi'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+      409: components['responses']['Cakisma'];
     };
   };
   ayKapanisiBaslat: {
@@ -2189,8 +2401,12 @@ export interface operations {
   odemeTalepleriniGetir: {
     parameters: {
       query?: {
-        /** @description Ay, `2026-11` biçiminde. Verilmezse içinde bulunulan ay kullanılır. */
-        ay?: components['parameters']['AySorgusu'];
+        /** @description Ay, `2026-10` biçiminde. Verilmezse önceki ay kullanılır. */
+        ay?: components['schemas']['AyKodu'];
+        /** @description Yalnız bu durumdaki talepler döner. */
+        durum?: 'bekliyor' | 'onaylandi' | 'odendi';
+        /** @description Yalnız bu belge durumundaki talepler döner. */
+        belge?: 'bekleniyor' | 'geldi' | 'gerekmiyor';
       };
       header?: never;
       path?: never;
@@ -2205,13 +2421,43 @@ export interface operations {
           [name: string]: unknown;
         };
         content: {
-          'application/json': components['schemas']['OdemeTalebiListesi'];
+          'application/json': components['schemas']['YonetimOdemeTalebiListesi'];
         };
       };
       400: components['responses']['GecersizIstek'];
       401: components['responses']['Yetkisiz'];
       403: components['responses']['Yasak'];
       404: components['responses']['Bulunamadi'];
+    };
+  };
+  odemeTalepleriniOnayla: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TopluOnayIstegi'];
+      };
+    };
+    responses: {
+      /** @description Onayın sonucu. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TopluOnaySonucu'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+      409: components['responses']['Cakisma'];
     };
   };
   ortaklariGetir: {
