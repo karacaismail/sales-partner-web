@@ -29,5 +29,21 @@
     "kapandi": "Kapandı",
     "uyari": "Dikkat edin",
     "onKapanis": "Ön kapanış"
+  },
+  "akilliSuzgec": {
+    "etiket": "Cümleyle süzün",
+    "ipucu": "Ne aradığınızı bir cümleyle yazın. Örnek cümleler için aşağı ok tuşuna basın.",
+    "yerTutucu": "Ne aradığınızı bir cümleyle yazın",
+    "gonderin": "Süzgeci uygulayın",
+    "durdurun": "Çözümlemeyi durdurun",
+    "bekliyor": "Sunucu “{{cumle}}” cümlesini süzgece çeviriyor.",
+    "hata": "Cümleniz şu an süzgece çevrilemedi. Biraz sonra yeniden deneyin.",
+    "ornek": "Örnek: sabit kurallarla çözüldü",
+    "degisti": "Süzgeç sonradan değişti. Cümleden kalan değerler aşağıdadır.",
+    "etiketlerBasligi": "Anlaşılan süzgeç değerleri",
+    "kaldirin": "{{etiket}} süzgecini kaldırın",
+    "geriAlma": "Süzgeci geri almak için tarayıcının geri düğmesine basın.",
+    "anlasilmayan": "Şu parçaları anlamadık: {{parcalar}}. Bu parçalar süzgece girmedi.",
+    "atilan": "Bu ekran şu değerleri kullanamaz: {{parcalar}}."
   }
 }

@@ -974,6 +974,46 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/suzgec/cozumle': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Düz bir cümleyi liste süzgecine çevirir.
+     * @description Kullanıcı bir cümle yazar. Örneğin "pasif çözüm ortakları" yazar. Sunucu cümleyi ekranın adres süzgecine çevirir. Yanıtta anlaşılan süzgeç, anlaşılanı anlatan cümle ve anlaşılmayan parçalar vardır. Ön yüz dönen anahtarları ekranın izin verdiği anahtarlarla yeniden denetler. Tanınmayan anahtar atılır. Bu uç veri değiştirmez. Şimdilik model kullanılmaz. Sunucu sabit kurallarla çözer.
+     */
+    post: operations['suzgecCozumle'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/suzgec/oneriler': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Süzgeç kutusu için örnek cümleleri getirir.
+     * @description Ekrana göre yazılabilecek örnek cümleleri döner. Her cümleyi sunucu çözebilir. Öneriler kullanıcının yazdığı kutunun altında görünür.
+     */
+    get: operations['suzgecOnerileriGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/sema/ortak-turu/{tur}': {
     parameters: {
       query?: never;
@@ -2643,6 +2683,55 @@ export interface components {
       /** @description Şemanın ait olduğu tür. */
       tur: string;
       sema: components['schemas']['JsonSemasi'];
+    };
+    /**
+     * @description Süzgecin çalıştığı liste ekranının kimliği. Adres tablosundaki kimlikle aynıdır.
+     * @enum {string}
+     */
+    SuzgecEkrani: 'yonetim-ortaklar' | 'musteriler' | 'yonetim-odemeler' | 'yonetim-senaryolar';
+    /** @description Süzgece çevrilecek cümle. */
+    SuzgecIstegi: {
+      ekran: components['schemas']['SuzgecEkrani'];
+      /** @description Kullanıcının yazdığı düz cümle. */
+      cumle: string;
+    };
+    /** @description Anlaşılan tek bir süzgeç değeri. Ekranda kaldırılabilir bir etiket olur. */
+    SuzgecParcasi: {
+      /** @description Adres sorgusundaki anahtar. Örneğin `durum`. */
+      anahtar: string;
+      /** @description Adres sorgusundaki değer. Örneğin `pasif`. */
+      deger: string;
+      /** @description Etikette görünen kısa yazı. Örneğin "Durum: Pasif". */
+      etiket: string;
+    };
+    /** @description Cümleden çıkan süzgeç. */
+    SuzgecCozumu: {
+      ekran: components['schemas']['SuzgecEkrani'];
+      /** @description Adres sorgusuna yazılacak değerler. Anahtar ve değer metindir. Ekranın bilmediği anahtar ön yüzde atılır. */
+      arama: {
+        [key: string]: string;
+      };
+      /** @description Anlaşılan değerler. Sırası cümledeki sırayla aynıdır. */
+      parcalar: components['schemas']['SuzgecParcasi'][];
+      /** @description Sunucunun ne anladığını anlatan düz cümle. */
+      aciklama: string;
+      /** @description Cümlede anlaşılmayan parçalar. Bu parçalar süzgece girmez. */
+      anlasilmayan: string[];
+      /**
+       * @description Cevabın nasıl üretildiği. `ornek-kural` örnek sunucunun sabit kurallarıdır. `kural` gerçek sunucunun kurallarıdır. `model` dil modelidir.
+       * @enum {string}
+       */
+      uretim: 'ornek-kural' | 'kural' | 'model';
+    };
+    /** @description Süzgeç kutusuna yazılabilecek örnek bir cümle. */
+    SuzgecOnerisi: {
+      /** @description Örnek cümle. Seçilince kutuya yazılır. */
+      cumle: string;
+    };
+    /** @description Bir ekranın örnek süzgeç cümleleri. */
+    SuzgecOneriListesi: {
+      ekran: components['schemas']['SuzgecEkrani'];
+      oneriler: components['schemas']['SuzgecOnerisi'][];
     };
     /**
      * @description Satırın türü. `hakedis` normal kazançtır. `duzeltme` eski bir satırı düzeltir. `geri_alma` eski bir satırı ters kayıtla geri alır. Defter silinmez.
@@ -4591,6 +4680,63 @@ export interface operations {
         };
         content?: never;
       };
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  suzgecCozumle: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['SuzgecIstegi'];
+      };
+    };
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SuzgecCozumu'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  suzgecOnerileriGetir: {
+    parameters: {
+      query: {
+        /** @description Önerilerin istendiği ekranın kimliği. */
+        ekran: components['schemas']['SuzgecEkrani'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['SuzgecOneriListesi'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
       401: components['responses']['Yetkisiz'];
       403: components['responses']['Yasak'];
       404: components['responses']['Bulunamadi'];

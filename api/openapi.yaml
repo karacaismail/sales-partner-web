@@ -71,6 +71,8 @@ tags:
     description: Vergi profilleri.
   - name: asistan
     description: Asistan önerileri ve yapılandırılmış cevaplar.
+  - name: suzgec
+    description: Düz cümleyi liste süzgecine çeviren uçlar.
   - name: takvim
     description: Ödeme, kapanış ve bağlantı günlerinin takvimi.
   - name: sema
@@ -166,6 +168,10 @@ paths:
     $ref: ./paths/asistan.yaml#/calisma_olaylari
   /asistan/calismalar/{kod}/iptal:
     $ref: ./paths/asistan.yaml#/calisma_iptal
+  /suzgec/cozumle:
+    $ref: ./paths/suzgec.yaml#/cozumle
+  /suzgec/oneriler:
+    $ref: ./paths/suzgec.yaml#/oneriler
   /sema/ortak-turu/{tur}:
     $ref: ./paths/sema.yaml#/ortak_turu
   /sema/kural-blogu/{tur}:
@@ -471,3 +477,15 @@ components:
       $ref: ./schemas/asistan.yaml#/AsistanAkisOlayListesi
     SemaBelgesi:
       $ref: ./schemas/sema.yaml#/SemaBelgesi
+    SuzgecEkrani:
+      $ref: ./schemas/suzgec.yaml#/SuzgecEkrani
+    SuzgecIstegi:
+      $ref: ./schemas/suzgec.yaml#/SuzgecIstegi
+    SuzgecParcasi:
+      $ref: ./schemas/suzgec.yaml#/SuzgecParcasi
+    SuzgecCozumu:
+      $ref: ./schemas/suzgec.yaml#/SuzgecCozumu
+    SuzgecOnerisi:
+      $ref: ./schemas/suzgec.yaml#/SuzgecOnerisi
+    SuzgecOneriListesi:
+      $ref: ./schemas/suzgec.yaml#/SuzgecOneriListesi

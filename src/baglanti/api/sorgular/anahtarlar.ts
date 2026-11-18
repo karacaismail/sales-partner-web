@@ -39,6 +39,8 @@ export const sorguAnahtari = {
   /** Süren işler. Liste role göre değişir. Bu yüzden rol anahtardadır. */
   asistanIsleri: (rol?: string | null) => ['asistan', 'isler', rol ?? null] as const,
   asistanOnerileri: (adres?: string) => ['asistan', 'oneriler', adres ?? null] as const,
+  /** Süzgeç kutusunun örnek cümleleri. Ekrana göre değişir. */
+  suzgecOnerileri: (ekran: string) => ['suzgec', 'oneriler', ekran] as const,
   ortakTuruSemasi: (tur: string) => ['sema', 'ortak-turu', tur] as const,
   kuralBloguSemasi: (tur: string) => ['sema', 'kural-blogu', tur] as const,
 };
