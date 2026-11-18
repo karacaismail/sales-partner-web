@@ -111,5 +111,29 @@
     "geriAlmaAciklamasi": "Bu tutar hakedişinizden çıkarılır.",
     "duzeltmeAciklamasi": "Bu satır eski bir satırı düzeltir.",
     "satirTutari": "Bu satırın tutarı {{tutar}}."
+  },
+  "olaylar": {
+    "baslik": "Son olaylar",
+    "aciklama": "Hesabınızda son günlerde olanlar burada görünür.",
+    "yukleniyor": "Son olaylar yükleniyor.",
+    "hata": "Son olaylar açılamadı.",
+    "tekrar": "Tekrar deneyin",
+    "bos": "Henüz bir olay yok.",
+    "tutarYok": "Bu olayın tutarı henüz belli değil.",
+    "tur": {
+      "yeniMusteri": "Yeni müşteri",
+      "tahsilat": "Müşteri ödemesi",
+      "seviye": "Yeni seviye",
+      "odeme": "Yapılan ödeme"
+    },
+    "yeniMusteri": "{{musteri}} müşteriniz oldu.",
+    "yeniMusteriPersonel": "{{musteri}}, {{ortak}} ortağının müşterisi oldu.",
+    "tahsilat": "{{musteri}} {{tutar}} ödeme yaptı.",
+    "seviye": "{{seviye}}. seviyeye ulaştınız.",
+    "seviyePersonel": "{{ortak}} {{seviye}}. seviyeye ulaştı.",
+    "oran": "Kazanç oranınız {{oran}} oldu.",
+    "oranPersonel": "Kazanç oranı {{oran}} oldu.",
+    "odeme": "{{ay}} hakedişiniz için {{tutar}} ödendi.",
+    "odemePersonel": "{{ortak}} ortağına {{ay}} hakedişi için {{tutar}} ödendi."
   }
 }

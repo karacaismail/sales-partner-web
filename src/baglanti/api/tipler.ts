@@ -321,6 +321,29 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/hareketler': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Son hareketleri getirir.
+     * @description Kullanıcının son olaylarını döner. Yeni olay öncedir.
+     *     Olaylar şunlardır: yeni müşteri, müşteriden gelen ödeme, ulaşılan seviye ve yapılan ödeme.
+     *     Ortak yalnız kendi olaylarını alır. Yönetim ekibi projenin olaylarını alır.
+     *     Bütün tutarları sunucu verir. Ön yüz hesap yapmaz.
+     */
+    get: operations['hareketleriGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/profil': {
     parameters: {
       query?: never;
@@ -1328,6 +1351,21 @@ export interface components {
     };
     /** @description Ödeme talepleri. Yeni ay öncedir. */
     OdemeTalebiListesi: {
+      /**
+       * @description Bu yılın ödeme özeti. Toplamı sunucu hesaplar. Ön yüz toplam hesaplamaz.
+       *     Ortak kendi ödemelerinin özetini alır. Yönetim ekibi görebildiği bütün ödemelerin özetini alır.
+       */
+      ozet?: {
+        /**
+         * @description Özetin yılı. Sunucunun bugünkü tarihinden gelir.
+         * @example 2026
+         */
+        yil: number;
+        /** @description Bu yıl yapılan ödemelerin hakediş toplamı. KDV ve stopaj dahil değildir. */
+        odenen_toplam: components['schemas']['Tutar'];
+        /** @description Bu yıl yapılan ödemelerin sayısı. */
+        odenen_sayisi: number;
+      };
       odeme_talepleri: components['schemas']['OdemeTalebi'][];
     };
     /** @description Ortağın bir ödeme için kesmesi gereken belge. */
@@ -1398,6 +1436,41 @@ export interface components {
        *     `bordro` ise ortak belge kesmez. Prim bordroya eklenir.
        */
       ortak_belge_turu: components['schemas']['BelgeTuru'] | null;
+    };
+    /**
+     * @description Olayın türü.
+     *     yeni_musteri: ortağın kapattığı ya da tanıştırdığı yeni müşteri.
+     *     tahsilat: müşterinin yaptığı ödeme.
+     *     seviye: ortağın ulaştığı yeni seviye.
+     *     odeme: ortağa yapılan ödeme.
+     * @enum {string}
+     */
+    HareketTuru: 'yeni_musteri' | 'tahsilat' | 'seviye' | 'odeme';
+    /** @description Kullanıcının hesabındaki tek olay. Alanlar olayın türüne göre dolar. */
+    Hareket: {
+      /**
+       * @description Olayın kalıcı kimliği.
+       * @example tahsilat-IST-0001-01
+       */
+      kimlik: string;
+      tur: components['schemas']['HareketTuru'];
+      tarih: components['schemas']['Tarih'];
+      /** @description Olayın ortağı. Yalnız yönetim ekibine gelir. */
+      ortak_adi?: string | null;
+      /** @description Yeni müşteri ve tahsilat olayında müşterinin adı. Ad gizliyse boştur. */
+      musteri_adi?: string | null;
+      /** @description Tahsilat ve ödeme olayında tutar. Ödemede KDV hariç hakediştir. */
+      tutar?: number | null;
+      /** @description Ödeme ve seviye olayının hakediş ayı. */
+      ay?: string | null;
+      /** @description Seviye olayında ulaşılan seviye. */
+      seviye?: number | null;
+      /** @description Seviye olayında yeni kazanç oranı. */
+      oran?: number | null;
+    };
+    /** @description Son olaylar. Yeni olay öncedir. */
+    HareketListesi: {
+      hareketler: components['schemas']['Hareket'][];
     };
     /** @description Kullanıcının kendi bilgileri. Kullanıcı ortaksa ortak bilgileri de gelir. */
     Profil: {
@@ -2736,6 +2809,34 @@ export interface operations {
       403: components['responses']['Yasak'];
       404: components['responses']['Bulunamadi'];
       409: components['responses']['Cakisma'];
+    };
+  };
+  hareketleriGetir: {
+    parameters: {
+      query?: {
+        /** @description En çok kaç olay döneceği. Varsayılan 8. */
+        sinir?: number;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HareketListesi'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
     };
   };
   profilGetir: {

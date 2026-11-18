@@ -19,8 +19,11 @@ export interface IzAdimlariOzellikleri {
   seviye?: 2 | 3;
 }
 
-/** Adım numarasının dairesi. Boyut boşluk ölçeğinden gelir. */
-const ZAMAN_CIZGISI_TEMASI = { components: { Timeline: { dotSize: bosluk.b6 } } };
+/**
+ * Adım numarasının dairesi. Telefonda parmakla okunacak kadar büyüktür.
+ * Boyut boşluk ölçeğinden gelir: 24 + 16 = 40 piksel.
+ */
+const ZAMAN_CIZGISI_TEMASI = { components: { Timeline: { dotSize: bosluk.b5 + bosluk.b4 } } };
 
 /**
  * Cümledeki tutarları ve oranları bulur. Örneğin "22.068 ₺" ya da "%30".
@@ -46,26 +49,32 @@ function tutarlariVurgula(cumle: string): ReactNode[] {
 /**
  * Hesap izini antd Timeline ile numaralı adımlarla gösterir.
  * Bu parça hesap yapmaz. Cümleleri sunucudan geldiği gibi yazar.
- * Tutarlar ve oranlar kalın yazılır. Son adım sonucu taşır ve öne çıkar.
+ * Tutarlar ve oranlar kalın yazılır. Son adım sonucu taşır.
+ * Birden çok adım varsa son adım vurgulu bir kartta "Sonuç" etiketiyle durur.
  */
 export function IzAdimlari({ adimlar, baslik, seviye = 2 }: IzAdimlariOzellikleri) {
   const { t } = useTranslation();
   const Baslik = seviye === 3 ? 'h3' : 'h2';
   const sonSira = adimlar.length - 1;
 
-  const ogeler: NonNullable<TimelineProps['items']> = adimlar.map((adim, sira) => ({
-    key: `${adim.blok}-${sira}`,
-    className: sira === sonSira ? stiller.sonuc : undefined,
-    icon: <span className={stiller.numaraMetni}>{sira + 1}</span>,
-    content: (
+  const ogeler: NonNullable<TimelineProps['items']> = adimlar.map((adim, sira) => {
+    const sonuc = sira === sonSira && adimlar.length > 1;
+    const govde = (
       <>
+        {sonuc ? <p className={stiller.sonucEtiketi}>{t('liste:iz.sonuc')}</p> : null}
         <p className={stiller.cumle}>{tutarlariVurgula(adim.aciklama)}</p>
         {adim.kuralSurumu ? (
           <p className={stiller.meta}>{t('liste:iz.kuralSurumu', { surum: adim.kuralSurumu })}</p>
         ) : null}
       </>
-    ),
-  }));
+    );
+    return {
+      key: `${adim.blok}-${sira}`,
+      className: sonuc ? stiller.sonuc : undefined,
+      icon: <span className={stiller.numaraMetni}>{sira + 1}</span>,
+      content: sonuc ? <div className={stiller.sonucKarti}>{govde}</div> : govde,
+    };
+  });
 
   return (
     <section className={stiller.bolum}>

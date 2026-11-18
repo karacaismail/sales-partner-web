@@ -82,5 +82,32 @@
   "yukleniyor": "Ödemeler yükleniyor",
   "hata": {
     "baslik": "Ödemeler açılamadı."
+  },
+  "telefon": {
+    "ozet": {
+      "baslik": "{{yil}} yılında ödenen",
+      "sayi": "{{yil}} yılında size {{sayi}} ödeme yapıldı.",
+      "sayiPersonel": "{{yil}} yılında ortaklara {{sayi}} ödeme yapıldı.",
+      "kapsam": "Bu toplam hakediş tutarıdır. KDV ve stopaj bu toplama dahil değildir."
+    },
+    "bekleyen": {
+      "dokum": "Ödeme dökümünü görün"
+    },
+    "gecmis": {
+      "aySayisi": "Bu ay {{sayi}} ödeme yapıldı.",
+      "yatti": "Hesabınıza {{tutar}} yattı.",
+      "yattiPersonel": "Ortağın hesabına {{tutar}} yattı.",
+      "bordro": "Priminiz {{tutar}} olarak maaşınızla ödendi.",
+      "bordroPersonel": "Prim {{tutar}} olarak maaşla ödendi.",
+      "ucretsiz": "Ödülünüz {{tutar}} değerinde ücretsiz kullanım olarak verildi.",
+      "ucretsizPersonel": "Ödül {{tutar}} değerinde ücretsiz kullanım olarak verildi.",
+      "tutar": "Bu ödemenin tutarı {{tutar}}.",
+      "belirsiz": "Muhasebe ekibi yatan tutarı henüz yazmadı.",
+      "belgeGerekmiyor": "Bu ödeme için belge gerekmez.",
+      "belgeGeldiPersonel": "Ortağın belgesi geldi.",
+      "belgeBekleniyorPersonel": "Ortağın belgesi bekleniyor.",
+      "belgeGorun": "Belgenizi görün",
+      "belgeYukleyin": "Belgenizi yükleyin"
+    }
   }
 }

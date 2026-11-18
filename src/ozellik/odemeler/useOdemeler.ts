@@ -50,6 +50,10 @@ export interface OdemeSatiri {
   etiket: EtiketDurumu;
   /** Ödeme yapıldıysa doğrudur. Tarih cümlesi buna göre seçilir. */
   yapildi: boolean;
+  /** Ortağın belgesinin durumu. Belge bağlantısı buna göre gösterilir. */
+  belgeDurumu: Talep['belge_durumu'];
+  /** Hesaba yatan ya da yatacak tutarın tek cümlesi. Telefon görünümü kullanır. */
+  tutarSatiri: CevapSatiri;
   satirlar: DokumSatiri[];
   hucreler: {
     kdvHaric: HucreDegeri;
@@ -57,6 +61,20 @@ export interface OdemeSatiri {
     stopaj: HucreDegeri;
     odenecek: HucreDegeri;
   };
+}
+
+/** Ödeme gününün ayına göre bir grup. Telefon zaman çizelgesi kullanır. */
+export interface OdemeAyi {
+  /** Ödeme gününün ayı, örneğin "2026-10". */
+  ay: string;
+  odemeler: OdemeSatiri[];
+}
+
+/** Sunucunun verdiği yıllık özet. Toplamı sunucu hesaplar. */
+export interface OdemeOzeti {
+  yil: number;
+  odenenToplam: number;
+  odenenSayisi: number;
 }
 
 export interface OdemelerModeli {
@@ -78,6 +96,10 @@ export interface OdemelerModeli {
   /** Yeni ödeme önce gelir. */
   yapilanlar: OdemeSatiri[];
   gorunenYapilanlar: OdemeSatiri[];
+  /** Görünen yapılan ödemeler, ödeme ayına göre gruplu. Yeni ay önce gelir. */
+  gorunenAylar: OdemeAyi[];
+  /** Bu yılın özeti. Sunucu vermezse `null`. */
+  ozet: OdemeOzeti | null;
   dahaFazlaVar: boolean;
   dahaFazlaGoster: () => void;
 }
@@ -157,9 +179,23 @@ function satirKur(talep: Talep): OdemeSatiri {
     tutar: talep.tutar,
     etiket: etiketSec(talep.durum),
     yapildi: talep.durum === 'odendi',
+    belgeDurumu: talep.belge_durumu,
+    tutarSatiri: yatacakSatir(talep),
     satirlar: dokumSatirlari(talep),
     hucreler: hucreler(talep),
   };
+}
+
+/** Satırları ödeme gününün ayına göre gruplar. Sıra korunur. Hesap yapılmaz. */
+function aylaraBol(satirlar: OdemeSatiri[]): OdemeAyi[] {
+  const aylar: OdemeAyi[] = [];
+  for (const satir of satirlar) {
+    const ay = satir.odemeTarihi.slice(0, 7);
+    const son = aylar.at(-1);
+    if (son?.ay === ay) son.odemeler.push(satir);
+    else aylar.push({ ay, odemeler: [satir] });
+  }
+  return aylar;
 }
 
 function karsilastir(a: Talep, b: Talep): number {
@@ -175,12 +211,24 @@ export function useOdemeler(): OdemelerModeli {
     queryKey: sorguAnahtari.odemeler(),
     queryFn: async () => {
       const { data } = await api.GET('/odemeler');
-      return data?.odeme_talepleri ?? [];
+      return data ?? { odeme_talepleri: [] };
     },
   });
   const [gorunenSayi, setGorunenSayi] = useState(SAYFA_BOYU);
 
-  const talepler = sorgu.data;
+  const talepler = sorgu.data?.odeme_talepleri;
+  const sunucuOzeti = sorgu.data?.ozet;
+  const ozet = useMemo<OdemeOzeti | null>(
+    () =>
+      sunucuOzeti
+        ? {
+            yil: sunucuOzeti.yil,
+            odenenToplam: sunucuOzeti.odenen_toplam,
+            odenenSayisi: sunucuOzeti.odenen_sayisi,
+          }
+        : null,
+    [sunucuOzeti],
+  );
   const turetilen = useMemo(() => {
     const liste = talepler ?? [];
     const yonetim = oturum ? yonetimRoluMu(oturum.aktifRol) : false;
@@ -221,12 +269,20 @@ export function useOdemeler(): OdemelerModeli {
       : sorgu.error.message
     : null;
 
+  const gorunenYapilanlar = useMemo(
+    () => turetilen.yapilanlar.slice(0, gorunenSayi),
+    [turetilen.yapilanlar, gorunenSayi],
+  );
+  const gorunenAylar = useMemo(() => aylaraBol(gorunenYapilanlar), [gorunenYapilanlar]);
+
   return {
     ...turetilen,
     yukleniyor: sorgu.isPending,
     hata,
     yenidenDene,
-    gorunenYapilanlar: turetilen.yapilanlar.slice(0, gorunenSayi),
+    gorunenYapilanlar,
+    gorunenAylar,
+    ozet,
     dahaFazlaVar: turetilen.yapilanlar.length > gorunenSayi,
     dahaFazlaGoster,
   };
