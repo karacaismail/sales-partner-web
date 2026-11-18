@@ -14,6 +14,8 @@ import type { ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import stiller from './DurumEtiketi.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 export type EtiketDurumu =
   | 'bekliyor'
@@ -30,6 +32,8 @@ export interface DurumEtiketiOzellikleri {
   durum: EtiketDurumu;
   /** Varsayılan söz yerine kullanılır. */
   metin?: string;
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 }
 
 type Ton = 'uyari' | 'bilgi' | 'basari' | 'hata' | 'notr';
@@ -77,7 +81,7 @@ function durumSozu(t: TFunction, durum: EtiketDurumu): string {
  * Durumu antd Tag ile hap biçiminde gösterir. İkon ve söz birlikte durur. Yalnız renge dayanmaz.
  * Koyu bölümde ayrı ayar gerekmez. Renkler `--sp-durum-*` tokenlarıdır ve koyu bölümde koyu değeri alır.
  */
-export function DurumEtiketi({ durum, metin }: DurumEtiketiOzellikleri) {
+export function DurumEtiketi({ durum, metin, ai }: DurumEtiketiOzellikleri) {
   const { t } = useTranslation();
   const { ikon: Ikon, ton } = DURUMLAR[durum];
   return (
@@ -88,7 +92,7 @@ export function DurumEtiketi({ durum, metin }: DurumEtiketiOzellikleri) {
       icon={<Ikon aria-hidden="true" className={stiller.ikon} />}
       data-durum={durum}
       data-ton={ton}
-      data-katalog="durum-etiketi"
+      {...aiOznitelikleri('durum-etiketi', ai, tanim.ai.eylemler)}
     >
       {metin ?? durumSozu(t, durum)}
     </Tag>

@@ -11,6 +11,8 @@ import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { tarih } from '@/uygulama/bicim';
 import { useYerlesim } from '@/uygulama/hooks/useYerlesim';
 import stiller from './AciklamaPaneli.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 export interface AciklamaKaynagi {
   /** Kaydın kimliği. Ekranda gösterilmez. */
@@ -41,6 +43,8 @@ export interface AciklamaPaneliOzellikleri {
   kaynakSecildi?: (adres: string) => void;
   /** Verilirse altta "Asistana sorun" düğmesi çizilir. */
   asistanaSorun?: () => void;
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 }
 
 /** Sol tık ve değiştirici tuş yoksa bağlantı uygulama içinde açılır. */
@@ -66,6 +70,7 @@ export function AciklamaPaneli({
   tekrarDene,
   kaynakSecildi,
   asistanaSorun,
+  ai,
 }: AciklamaPaneliOzellikleri) {
   const { t } = useTranslation();
   const yerlesim = useYerlesim();
@@ -111,7 +116,7 @@ export function AciklamaPaneli({
           </IkincilDugme>
         ) : null
       }
-      data-katalog="aciklama-paneli"
+      {...aiOznitelikleri('aciklama-paneli', ai, tanim.ai.eylemler)}
     >
       <div aria-busy={durum === 'yukleniyor'} aria-live="polite" className={stiller.icerik}>
         <Gecis anahtar={`${konu}|${durum}`} tur="icerik">

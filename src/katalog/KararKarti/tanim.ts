@@ -14,6 +14,7 @@ export const tanim: KatalogTanimi = {
     eylem: 'Tek ana eylem yuvası.',
     durum: 'bekliyor, gecikti ya da tamamlandi.',
     seviye: 'Başlık seviyesi, 2 ya da 3.',
+    ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon: 'Kart tam genişliktedir. Eylem en altta durur.',
   masaustu: 'Kart kuyruk sütununun genişliğini alır.',
@@ -23,4 +24,41 @@ export const tanim: KatalogTanimi = {
     'Durum yalnız renkle değil, yazıyla da verilir.',
     'Renkli kenar çizgisi kullanılmaz.',
   ],
+  ai: {
+    anlam: 'Karar kuyruğundaki tek bir kararı ve son gününü gösteren kart.',
+    eylemler: ['acikla', 'sor', 'taslak'],
+    uretilebilir: true,
+    veriSemasi: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        baslik: {
+          type: 'string',
+          description: 'Kararın adı.',
+        },
+        aciklama: {
+          type: 'string',
+          description: 'Kararı anlatan cümle.',
+        },
+        neden: {
+          type: 'string',
+          description: 'Kararın neden beklediği.',
+        },
+        tutarCumlesi: {
+          type: 'string',
+          description: 'Tutarı anlatan cümle. Tutar sunucudan gelir.',
+        },
+        sonTarih: {
+          type: 'string',
+          pattern: '^\\d{4}-\\d{2}-\\d{2}$',
+          description: 'Son gün.',
+        },
+        durum: {
+          enum: ['bekliyor', 'gecikti', 'tamamlandi'],
+        },
+      },
+      required: ['baslik', 'aciklama'],
+    },
+    akis: false,
+  },
 };

@@ -7,6 +7,7 @@ export const tanim: KatalogTanimi = {
   ozellikler: {
     durum: 'bekliyor, odendi, iptal, taslak, onayli, on-kapanis, acik, kapandi ya da uyari.',
     metin: 'Varsayılan söz yerine kullanılır.',
+    ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon: 'Hap biçiminde satırın içinde durur. Uzun söz alt satıra geçer.',
   masaustu: 'Tablo hücresinde durur.',
@@ -15,4 +16,34 @@ export const tanim: KatalogTanimi = {
     'Yazı en az 14 CSS pikseldir. Zemin ve yazı en az 7:1 kontrastlıdır.',
     'İkon ekran okuyucudan gizlenir. Söz okunur.',
   ],
+  ai: {
+    anlam: 'Bir kaydın durumunu ikon ve sözle gösteren etiket.',
+    eylemler: ['acikla', 'sor'],
+    uretilebilir: true,
+    veriSemasi: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        durum: {
+          enum: [
+            'bekliyor',
+            'odendi',
+            'iptal',
+            'taslak',
+            'onayli',
+            'on-kapanis',
+            'acik',
+            'kapandi',
+            'uyari',
+          ],
+        },
+        metin: {
+          type: 'string',
+          description: 'Varsayılan söz yerine kullanılır.',
+        },
+      },
+      required: ['durum'],
+    },
+    akis: false,
+  },
 };

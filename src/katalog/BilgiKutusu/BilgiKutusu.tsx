@@ -3,6 +3,8 @@ import { Alert } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import stiller from './BilgiKutusu.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 export interface BilgiKutusuOzellikleri {
   baslik?: string;
@@ -15,13 +17,21 @@ export interface BilgiKutusuOzellikleri {
    * Kutu zaten bir kartın içindeyse bunu seçin. Kutu içinde kutu olmaz.
    */
   yuzey?: 'kart' | 'yok';
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 }
 
 /**
  * Yardımcı bilgiyi gösterir. Uyarı kutusundan ayrı görünür.
  * antd Alert üzerine kurulur. Rol: `note`.
  */
-export function BilgiKutusu({ baslik, children, eylem, yuzey = 'kart' }: BilgiKutusuOzellikleri) {
+export function BilgiKutusu({
+  baslik,
+  children,
+  eylem,
+  yuzey = 'kart',
+  ai,
+}: BilgiKutusuOzellikleri) {
   const { t } = useTranslation();
   return (
     <Alert
@@ -31,7 +41,7 @@ export function BilgiKutusu({ baslik, children, eylem, yuzey = 'kart' }: BilgiKu
       icon={<InfoCircleFilled aria-hidden="true" />}
       role="note"
       data-tur="bilgi"
-      data-katalog="bilgi-kutusu"
+      {...aiOznitelikleri('bilgi-kutusu', ai, tanim.ai.eylemler)}
       data-yuzey={yuzey}
       className={stiller.kok}
       classNames={{

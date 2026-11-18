@@ -14,6 +14,7 @@ export const tanim: KatalogTanimi = {
     ornek: 'Taslak örnek asistandan geliyorsa "Örnek" etiketi görünür.',
     kaynakBaglantisi: 'Kaynak bağlantısını çizen işlev.',
     seviye: 'Başlık seviyesi, 2 ya da 3.',
+    ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon:
     'Önce ve sonra sütunları alt alta durur. Çekmece alttan açılır. Düğmeler tam genişliktedir.',
@@ -26,4 +27,25 @@ export const tanim: KatalogTanimi = {
     'Adım değişince içerik Gecis parçasıyla girer. Az hareket tercihinde hemen değişir.',
     'Renkli kenar çizgisi ve kutu içinde kutu kullanılmaz.',
   ],
+  ai: {
+    anlam: 'Asistan taslağının önce ve sonra hâlini insan onayı için gösteren inceleme.',
+    eylemler: ['acikla', 'sor'],
+    uretilebilir: true,
+    veriSemasi: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        taslak: {
+          type: 'object',
+          description: 'Sunucunun Taslak şeması. Tutarlar ve farklar sunucudan gelir.',
+          required: ['tur', 'surum', 'durum', 'baslik', 'once', 'sonra', 'farklar'],
+        },
+        ornek: {
+          type: 'boolean',
+        },
+      },
+      required: ['taslak'],
+    },
+    akis: true,
+  },
 };

@@ -26,6 +26,8 @@ import {
   type AramaDogrulayici,
 } from './denetim';
 import stiller from './AkilliSuzgec.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 export interface AkilliSuzgecOzellikleri {
   /** Görünür etiket. Verilmezse "Cümleyle süzün" yazar. */
@@ -47,6 +49,8 @@ export interface AkilliSuzgecOzellikleri {
    * Ekran normal geçmiş adımıyla gezinir. Böylece geri düğmesi süzgeci geri alır.
    */
   uygula: (arama: Record<string, string>) => void;
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 }
 
 type Durum =
@@ -115,6 +119,7 @@ export function AkilliSuzgec({
   oneriler,
   cozumle,
   uygula,
+  ai,
 }: AkilliSuzgecOzellikleri) {
   const { t } = useTranslation();
   const kimlik = useId();
@@ -218,7 +223,11 @@ export function AkilliSuzgec({
   const gecisAnahtari = sonucGeriAlindi ? 'bos' : durum.tur;
 
   return (
-    <section className={stiller.kok} aria-labelledby={etiketKimligi} data-katalog="akilli-suzgec">
+    <section
+      className={stiller.kok}
+      aria-labelledby={etiketKimligi}
+      {...aiOznitelikleri('akilli-suzgec', ai, tanim.ai.eylemler)}
+    >
       <div className={stiller.ust}>
         <span id={etiketKimligi} className={stiller.etiket}>
           {etiket ?? t('katalog:akilliSuzgec.etiket')}

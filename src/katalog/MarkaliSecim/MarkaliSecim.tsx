@@ -3,10 +3,14 @@ import type { SelectProps } from 'antd';
 import { useEffect, useId, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import stiller from './MarkaliSecim.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 export type MarkaliSecimOzellikleri = Omit<SelectProps<string>, 'mode'> & {
   /** Görünür etiket. Seçim kutusuna bağlanır. */
   etiket: string;
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 };
 
 function birlestir(...siniflar: (string | undefined)[]): string {
@@ -20,6 +24,7 @@ function birlestir(...siniflar: (string | undefined)[]): string {
  */
 export function MarkaliSecim({
   etiket,
+  ai,
   id,
   className,
   classNames,
@@ -64,7 +69,7 @@ export function MarkaliSecim({
   }, [acik, kutuKimligi, etiketKimligi]);
 
   return (
-    <div className={stiller.alan}>
+    <div className={stiller.alan} {...aiOznitelikleri('markali-secim', ai, tanim.ai.eylemler)}>
       <label id={etiketKimligi} htmlFor={kutuKimligi} className={stiller.etiket}>
         {etiket}
       </label>

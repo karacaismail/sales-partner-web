@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bosluk } from '@/tasarim';
 import stiller from './IzAdimlari.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 export interface IzAdimi {
   /** Sunucudaki hesap bloğunun adı. Ekranda gösterilmez. */
@@ -23,6 +25,8 @@ export interface IzAdimlariOzellikleri {
    * Kutu içinde kutu olmaz.
    */
   yuzey?: 'kart' | 'yok';
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 }
 
 /**
@@ -58,7 +62,13 @@ function tutarlariVurgula(cumle: string): ReactNode[] {
  * Tutarlar ve oranlar kalın yazılır. Son adım sonucu taşır.
  * Birden çok adım varsa son adım vurgulu bir kartta "Sonuç" etiketiyle durur.
  */
-export function IzAdimlari({ adimlar, baslik, seviye = 2, yuzey = 'kart' }: IzAdimlariOzellikleri) {
+export function IzAdimlari({
+  adimlar,
+  baslik,
+  seviye = 2,
+  yuzey = 'kart',
+  ai,
+}: IzAdimlariOzellikleri) {
   const { t } = useTranslation();
   const Baslik = seviye === 3 ? 'h3' : 'h2';
   const sonSira = adimlar.length - 1;
@@ -83,7 +93,11 @@ export function IzAdimlari({ adimlar, baslik, seviye = 2, yuzey = 'kart' }: IzAd
   });
 
   return (
-    <section className={stiller.bolum} data-yuzey={yuzey}>
+    <section
+      className={stiller.bolum}
+      data-yuzey={yuzey}
+      {...aiOznitelikleri('iz-adimlari', ai, tanim.ai.eylemler)}
+    >
       <Baslik className={stiller.baslik}>{baslik ?? t('liste:iz.baslik')}</Baslik>
       <ConfigProvider theme={ZAMAN_CIZGISI_TEMASI}>
         <Timeline

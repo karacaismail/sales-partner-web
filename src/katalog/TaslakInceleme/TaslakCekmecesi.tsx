@@ -8,6 +8,7 @@ import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
 import { TaslakInceleme, type TaslakIncelemeVerisi } from './TaslakInceleme';
 import stiller from './TaslakInceleme.module.css';
+import { aiOznitelikleri } from '@/katalog/ai';
 
 export type TaslakCekmecesiAsamasi = 'istek' | 'inceleme' | 'sonuc';
 
@@ -207,7 +208,7 @@ export function TaslakCekmecesi({
       }}
       classNames={{ body: stiller.cekmeceGovdesi }}
       destroyOnHidden
-      data-katalog="taslak-cekmecesi"
+      {...aiOznitelikleri('taslak-cekmecesi')}
     >
       <Gecis anahtar={asama} tur="icerik">
         {icerik}

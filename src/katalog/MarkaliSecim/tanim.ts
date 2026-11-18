@@ -8,6 +8,7 @@ export const tanim: KatalogTanimi = {
     etiket: 'Görünür etiket. Zorunludur.',
     options: 'Seçenekler. Ant Design Select ile aynıdır.',
     onChange: 'Seçim değişince çağrılır.',
+    ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon: 'Etiket üstte, kutu tam genişliktedir. Kutu en az 44 px yüksekliğindedir.',
   masaustu: 'Aynı görünüm kullanılır. Kutu kapsayıcının genişliğini alır.',
@@ -16,4 +17,11 @@ export const tanim: KatalogTanimi = {
     'Etiket label ve aria-labelledby ile kutuya bağlıdır.',
     'Enter, Boşluk ve aşağı ok listeyi açar. Oklar seçeneği değiştirir.',
   ],
+  ai: {
+    anlam: 'Etiketli, markalı seçim kutusu.',
+    eylemler: [],
+    uretilebilir: false,
+    veriSemasi: {},
+    akis: false,
+  },
 };

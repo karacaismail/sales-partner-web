@@ -9,6 +9,7 @@ export const tanim: KatalogTanimi = {
     baslik: 'Başlık. Varsayılan: "Bu tutar neden bu kadar?"',
     seviye: 'Başlık seviyesi, 2 ya da 3.',
     yuzey: '"kart" ya da "yok". Parça bir kartın içindeyse "yok" seçilir. Kutu içinde kutu olmaz.',
+    ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon:
     'Adımlar zaman çizgisi gibi alt alta durur. Numara soldaki büyük dairede yazar. Tutarlar kalın yazılır. Son adım vurgulu bir sonuç kartında durur.',
@@ -17,4 +18,43 @@ export const tanim: KatalogTanimi = {
     'Adımlar ol öğesidir. Ekran okuyucu sırayı okur.',
     'Cümleler sunucudan geldiği gibi yazılır. Parça hesap yapmaz.',
   ],
+  ai: {
+    anlam: 'Bir tutarın sunucudaki hesap adımlarını sırayla gösteren liste.',
+    eylemler: ['acikla', 'sor', 'ozetle'],
+    uretilebilir: true,
+    veriSemasi: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        baslik: {
+          type: 'string',
+          description: 'Bölümün başlığı.',
+        },
+        adimlar: {
+          type: 'array',
+          items: {
+            type: 'object',
+            additionalProperties: false,
+            properties: {
+              blok: {
+                type: 'string',
+                description: 'Hesap bloğunun adı.',
+              },
+              aciklama: {
+                type: 'string',
+                description: 'Sunucunun yazdığı cümle.',
+              },
+              kuralSurumu: {
+                type: 'string',
+                description: 'Kural sürümü.',
+              },
+            },
+            required: ['blok', 'aciklama'],
+          },
+        },
+      },
+      required: ['adimlar'],
+    },
+    akis: true,
+  },
 };

@@ -8,6 +8,7 @@ export const tanim: KatalogTanimi = {
     deger: 'Sunucudan gelen tutar. Burada hesap yapılmaz.',
     kalip: 'Tam cümle. Tutarın yeri {{tutar}} ile gösterilir.',
     vurgu: 'Tutar kalın yazılsın mı? Varsayılan: evet.',
+    ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon: 'Cümle kelime sınırından alt satıra geçer. Tutar bölünmez.',
   masaustu: 'Cümle akış içinde durur. Tutar kalın yazılır.',
@@ -15,4 +16,28 @@ export const tanim: KatalogTanimi = {
     'Tutar tek başına yazılmaz. Ekran okuyucu tam cümleyi okur.',
     'Tutar Türkçe biçimle yazılır. Örneğin 12.450 ₺.',
   ],
+  ai: {
+    anlam: 'Sunucudan gelen bir tutarı tam cümle içinde gösteren metin.',
+    eylemler: ['acikla', 'sor'],
+    uretilebilir: true,
+    veriSemasi: {
+      type: 'object',
+      additionalProperties: false,
+      properties: {
+        deger: {
+          type: 'number',
+          description: 'Sunucudan gelen tutar. Asistan tutar üretmez.',
+        },
+        kalip: {
+          type: 'string',
+          pattern: '\\{\\{tutar\\}\\}',
+        },
+        vurgu: {
+          type: 'boolean',
+        },
+      },
+      required: ['deger', 'kalip'],
+    },
+    akis: false,
+  },
 };

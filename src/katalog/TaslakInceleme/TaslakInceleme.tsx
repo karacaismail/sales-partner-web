@@ -9,6 +9,8 @@ import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import stiller from './TaslakInceleme.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 export interface TaslakAlani {
   alan: string;
@@ -58,6 +60,8 @@ export interface TaslakIncelemeOzellikleri {
   kaynakBaglantisi?: (kaynak: { adres: string; baslik: string }) => ReactNode;
   /** Başlık seviyesi. Varsayılan 2. */
   seviye?: 2 | 3;
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 }
 
 type Adim = 'inceleme' | 'onay';
@@ -124,6 +128,7 @@ export function TaslakInceleme({
   ornek = false,
   kaynakBaglantisi,
   seviye = 2,
+  ai,
 }: TaslakIncelemeOzellikleri) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
@@ -138,7 +143,7 @@ export function TaslakInceleme({
 
   if (!taslak) {
     return (
-      <div className={stiller.kok} data-katalog="taslak-inceleme">
+      <div className={stiller.kok} {...aiOznitelikleri('taslak-inceleme', ai, tanim.ai.eylemler)}>
         <YukleniyorDurumu metin={t('taslak:inceleme.yukleniyor')} />
       </div>
     );
@@ -295,7 +300,7 @@ export function TaslakInceleme({
     <article
       className={stiller.kok}
       aria-labelledby={baslikKimligi}
-      data-katalog="taslak-inceleme"
+      {...aiOznitelikleri('taslak-inceleme', ai, tanim.ai.eylemler)}
       data-durum={taslak.durum}
     >
       <header className={stiller.ust}>

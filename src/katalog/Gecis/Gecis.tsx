@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import stiller from './Gecis.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 /** Çıkan içeriğin ekranda kalma süresi. CSS'teki sahne kapanış süresiyle aynıdır. */
 const CIKIS_SURESI = 380;
@@ -13,6 +15,8 @@ export interface GecisOzellikleri {
    */
   tur?: 'panel' | 'icerik';
   children: ReactNode;
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 }
 
 /**
@@ -20,7 +24,7 @@ export interface GecisOzellikleri {
  * Hareket yavaş başlar, yavaş biter (easeInOut). Saydamlık geçişi yoktur.
  * Eğri ve süreler hareket tokenlarındandır. Az hareket tercihinde içerik hemen değişir.
  */
-export function Gecis({ anahtar, tur = 'panel', children }: GecisOzellikleri) {
+export function Gecis({ anahtar, tur = 'panel', children, ai }: GecisOzellikleri) {
   const [cikan, setCikan] = useState<{ anahtar: string; icerik: ReactNode } | null>(null);
   const onceki = useRef<{ anahtar: string; icerik: ReactNode }>({ anahtar, icerik: children });
 
@@ -36,7 +40,11 @@ export function Gecis({ anahtar, tur = 'panel', children }: GecisOzellikleri) {
   }, [anahtar, children]);
 
   return (
-    <div className={stiller.kap} data-tur={tur} data-katalog="gecis">
+    <div
+      className={stiller.kap}
+      data-tur={tur}
+      {...aiOznitelikleri('gecis', ai, tanim.ai.eylemler)}
+    >
       {cikan ? (
         <div key={`cikan-${cikan.anahtar}`} className={stiller.cikan} aria-hidden="true" inert>
           {cikan.icerik}

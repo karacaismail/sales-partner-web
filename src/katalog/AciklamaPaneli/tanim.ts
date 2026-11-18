@@ -17,6 +17,7 @@ export const tanim: KatalogTanimi = {
     tekrarDene: 'Hata durumunda "Tekrar deneyin" düğmesi çizer.',
     kaynakSecildi: 'Kaynak bağlantısını uygulama içinde açar.',
     asistanaSorun: 'Verilirse altta "Asistana sorun" düğmesi çizilir.',
+    ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon: 'Alttan açılan çekmecedir. Ekranın en çok yüzde 88 yüksekliğini kaplar.',
   masaustu: 'Sağdan açılan 480 piksel genişliğinde çekmecedir. Sayfa yerinde kalır.',
@@ -28,4 +29,11 @@ export const tanim: KatalogTanimi = {
     'İçerik Gecis ile kayarak gelir. Az hareket tercihinde içerik hemen değişir.',
     'Açıklamayı kurallar üretir. Panel bunu yazıyla söyler.',
   ],
+  ai: {
+    anlam: 'Bir tutarın neden böyle olduğunu sunucunun hesap iziyle anlatan panel.',
+    eylemler: ['sor'],
+    uretilebilir: false,
+    veriSemasi: {},
+    akis: true,
+  },
 };

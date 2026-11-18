@@ -8,6 +8,8 @@ export const tanim: KatalogTanimi = {
     model: 'VeriGorunumu ile aynı veri modeli.',
     baslik: 'Kaydırma bölgesinin adı.',
     yuzey: '"kart" ya da "yok". Tablo bir kartın içindeyse "yok" seçilir. Kutu içinde kutu olmaz.',
+    ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
+    satirAi: 'Her satırın AI bağlamını veren işlev. Her satır kendi kaydıdır.',
   },
   telefon: 'Telefonda kullanılmaz. Telefonda SatirListesi kullanılır.',
   masaustu:
@@ -16,4 +18,11 @@ export const tanim: KatalogTanimi = {
     'Kaydırma bölgesi role="region", ad ve tabindex="0" taşır. Klavyeyle kaydırılabilir.',
     'Başlıklar ve kodlar kelime ortasından bölünmez.',
   ],
+  ai: {
+    anlam: 'Masaüstünde kayıtları gösteren tablo. Her satır ayrı bir kayıttır.',
+    eylemler: ['acikla', 'sor', 'ozetle'],
+    uretilebilir: false,
+    veriSemasi: {},
+    akis: true,
+  },
 };

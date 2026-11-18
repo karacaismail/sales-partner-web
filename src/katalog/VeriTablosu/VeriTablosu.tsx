@@ -1,8 +1,12 @@
 import { ConfigProvider, Table } from 'antd';
 import type { TableColumnsType, ThemeConfig } from 'antd';
+import type { HTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
 import { birincilSutun, enAzGenislik } from '@/katalog/VeriGorunumu/model';
-import type { VeriModeli } from '@/katalog/VeriGorunumu/model';
+import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
+import type { SatirAi, VeriModeli } from '@/katalog/VeriGorunumu/model';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 import stiller from './VeriTablosu.module.css';
 
 /**
@@ -32,6 +36,10 @@ export interface VeriTablosuOzellikleri<T> {
    * Kutu içinde kutu olmaz.
    */
   yuzey?: 'kart' | 'yok';
+  /** Tablonun AI bağlamı. Tablo bütün olarak özetlenebilir. */
+  ai?: AiBaglami;
+  /** Her satırın AI bağlamı. Böylece her satır kendi kaydıdır. */
+  satirAi?: SatirAi<T>;
 }
 
 /**
@@ -43,6 +51,8 @@ export function VeriTablosu<T extends object>({
   model,
   baslik,
   yuzey = 'kart',
+  ai,
+  satirAi,
 }: VeriTablosuOzellikleri<T>) {
   const { t } = useTranslation();
   const birincil = birincilSutun(model.sutunlar);
@@ -77,6 +87,7 @@ export function VeriTablosu<T extends object>({
       role="region"
       aria-label={t('liste:veri.tabloBolgesi', { baslik })}
       tabIndex={0}
+      {...aiOznitelikleri('veri-tablosu', ai, tanim.ai.eylemler)}
     >
       <ConfigProvider theme={TABLO_TEMASI}>
         <Table<T>
@@ -86,6 +97,13 @@ export function VeriTablosu<T extends object>({
           rowKey={(satir) => model.satirAnahtari(satir)}
           pagination={false}
           tableLayout="auto"
+          onRow={(satir) =>
+            aiOznitelikleri(
+              'veri-tablosu-satiri',
+              satirAi?.(satir),
+              SATIR_AI_EYLEMLERI,
+            ) as HTMLAttributes<HTMLTableRowElement>
+          }
         />
       </ConfigProvider>
     </div>

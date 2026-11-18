@@ -1,5 +1,7 @@
 import { Segmented, type SegmentedProps } from 'antd';
 import stiller from './sekmeTasarimi.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 export type SekmeGrubuOzellikleri<D extends string | number> = Omit<
   SegmentedProps<D>,
@@ -8,6 +10,8 @@ export type SekmeGrubuOzellikleri<D extends string | number> = Omit<
   /** Doğruysa grup kabın tam genişliğini kaplar ve düğmeler eşit paylaşır. */
   blok?: boolean;
   className?: string;
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 };
 
 /**
@@ -17,6 +21,7 @@ export type SekmeGrubuOzellikleri<D extends string | number> = Omit<
 export function SekmeGrubu<D extends string | number>({
   blok = false,
   className,
+  ai,
   ...ozellikler
 }: SekmeGrubuOzellikleri<D>) {
   return (
@@ -24,7 +29,7 @@ export function SekmeGrubu<D extends string | number>({
       {...ozellikler}
       className={className ? `${stiller.grup} ${className}` : stiller.grup}
       data-blok={blok || undefined}
-      data-katalog="sekme-grubu"
+      {...aiOznitelikleri('sekme-grubu', ai, tanim.ai.eylemler)}
     />
   );
 }

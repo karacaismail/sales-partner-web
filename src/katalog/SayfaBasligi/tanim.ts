@@ -8,6 +8,7 @@ export const tanim: KatalogTanimi = {
     baslik: 'Ekranın adı. Ekranda tek h1 olur.',
     aciklama: 'Ekranın cevapladığı soru. Düz paragraf olarak yazılır.',
     ust: 'Başlığın üstündeki yuva. Örneğin geri bağlantısı.',
+    ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon: 'Başlık tam genişlikte durur. Uzun başlık kelime sınırından alt satıra geçer.',
   masaustu: 'Başlık çalışma alanının üstünde durur. Yazı boyutu küçülmez.',
@@ -16,4 +17,11 @@ export const tanim: KatalogTanimi = {
     'Açıklama düz paragraf olarak okunur.',
     'Yazı boyutu tokenlardan gelir ve ekrana sığdırmak için küçültülmez.',
   ],
+  ai: {
+    anlam: 'Ekranın adını ve cevapladığı soruyu gösteren başlık.',
+    eylemler: [],
+    uretilebilir: false,
+    veriSemasi: {},
+    akis: false,
+  },
 };

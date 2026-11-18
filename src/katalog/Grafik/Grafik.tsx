@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { EChartsCoreOption } from 'echarts/core';
 import stiller from './Grafik.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 /** ECharts seçeneği. Grafiği kuran özellik bunu sunucu verisinden hazırlar. */
 export type GrafikSecenegi = EChartsCoreOption;
@@ -20,6 +22,8 @@ export interface GrafikOzellikleri {
    * Kutu içinde kutu olmaz.
    */
   yuzey?: 'kart' | 'yok';
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 }
 
 /** Tasarım tokenlarını CSS değişkenlerinden okur. Böylece grafik renkleri tek kaynaktan gelir. */
@@ -69,6 +73,7 @@ export function Grafik({
   yukseklik = 240,
   children,
   yuzey = 'kart',
+  ai,
 }: GrafikOzellikleri) {
   const kap = useRef<HTMLDivElement>(null);
   const [hazir, setHazir] = useState(false);
@@ -96,7 +101,11 @@ export function Grafik({
   }, [secenek]);
 
   return (
-    <figure className={stiller.kok} data-katalog="grafik" data-yuzey={yuzey}>
+    <figure
+      className={stiller.kok}
+      {...aiOznitelikleri('grafik', ai, tanim.ai.eylemler)}
+      data-yuzey={yuzey}
+    >
       <figcaption className={stiller.ozet}>{ozet}</figcaption>
       <div
         ref={kap}

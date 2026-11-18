@@ -11,6 +11,7 @@ export const tanim: KatalogTanimi = {
     oneriler: 'Sunucunun örnek cümleleri. Aşağı ok ya da boş kutuya dokunmak listeyi açar.',
     cozumle: 'Cümleyi sunucuya gönderen işlev. Sözleşme C4.',
     uygula: 'Yeni süzgeci normal gezinmeyle adrese yazar.',
+    ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon: 'Kutu tam genişliktedir. Etiketler alt alta sarılır. Gönder düğmesi 44 px olur.',
   masaustu: 'Aynı görünüm kullanılır. Kutu süzgeç çubuğunun genişliğini alır.',
@@ -21,4 +22,11 @@ export const tanim: KatalogTanimi = {
     'Her etiketin kaldırma düğmesi klavyeyle kullanılır ve adını söyler.',
     'Süzgeç geçmişe eklenir. Geri düğmesi süzgeci geri alır.',
   ],
+  ai: {
+    anlam: 'Kullanıcının düz cümlesini liste süzgecine çeviren arama alanı.',
+    eylemler: [],
+    uretilebilir: false,
+    veriSemasi: {},
+    akis: false,
+  },
 };

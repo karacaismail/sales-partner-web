@@ -10,6 +10,7 @@ export const tanim: KatalogTanimi = {
     yukseklik: 'CSS piksel. Varsayılan 240.',
     children: 'Aynı verinin metin hali.',
     yuzey: '"kart" ya da "yok". Grafik bir kartın içindeyse "yok" seçilir. Kutu içinde kutu olmaz.',
+    ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon: 'Tam genişlikte durur. Yükseklik 240 CSS pikseldir. Yazılar en az 14 CSS pikseldir.',
   masaustu: 'Kapsayıcının genişliğini alır.',
@@ -18,4 +19,11 @@ export const tanim: KatalogTanimi = {
     'ECharts motoru yalnız grafik ekrana gelince indirilir.',
     'Renk tek başına anlam taşımaz. Her değerin yazılı karşılığı vardır.',
   ],
+  ai: {
+    anlam: 'Sayıları görsel olarak gösteren grafik. Asıl bilgi özet cümlesindedir.',
+    eylemler: ['acikla', 'sor', 'ozetle'],
+    uretilebilir: false,
+    veriSemasi: {},
+    akis: false,
+  },
 };

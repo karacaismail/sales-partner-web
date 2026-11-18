@@ -2,6 +2,8 @@ import { InboxOutlined } from '@ant-design/icons';
 import { Empty } from 'antd';
 import type { ReactNode } from 'react';
 import stiller from './BosDurum.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 export interface BosDurumOzellikleri {
   /** Ne olmadığını söyleyen tam cümle. Örneğin "Bu ay hareket yok." */
@@ -10,13 +12,15 @@ export interface BosDurumOzellikleri {
   aciklama?: string;
   /** Tek eylem. Örneğin bir IkincilDugme. */
   eylem?: ReactNode;
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 }
 
 /** antd Empty parçası. Sade ikon, başlık cümlesi ve isteğe bağlı tek eylem. */
-export function BosDurum({ baslik, aciklama, eylem }: BosDurumOzellikleri) {
+export function BosDurum({ baslik, aciklama, eylem, ai }: BosDurumOzellikleri) {
   return (
     <Empty
-      data-katalog="bos-durum"
+      {...aiOznitelikleri('bos-durum', ai, tanim.ai.eylemler)}
       className={stiller.kok}
       image={
         <span className={stiller.ikon} aria-hidden="true">

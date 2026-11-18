@@ -8,6 +8,7 @@ export const tanim: KatalogTanimi = {
     baslik: 'Hata başlığı. Verilmezse varsayılan metin kullanılır.',
     aciklama: 'Hata açıklaması. Verilmezse varsayılan metin kullanılır.',
     tekrarDene: 'Verilirse "Tekrar deneyin" düğmesi çizilir.',
+    ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon: 'Açık kırmızı zeminde ikon, başlık, açıklama ve düğme alt alta ortalanır.',
   masaustu: 'Telefonla aynı görünür.',
@@ -16,4 +17,11 @@ export const tanim: KatalogTanimi = {
     'Başlık h2 olarak okunur. İkon süstür ve ekran okuyucudan gizlenir.',
     'Düğme ikincil düğmedir. Ekranın ana düğmesiyle yarışmaz.',
   ],
+  ai: {
+    anlam: 'Verinin yüklenemediğini söyleyen hata alanı.',
+    eylemler: ['sor'],
+    uretilebilir: false,
+    veriSemasi: {},
+    akis: false,
+  },
 };

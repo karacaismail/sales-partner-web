@@ -5,6 +5,8 @@ import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { bosluk } from '@/tasarim';
 import stiller from './NumaraliAdimlar.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 export type AdimDurumu = 'yapildi' | 'siradaki' | 'bekliyor';
 
@@ -17,6 +19,8 @@ export interface Adim {
 export interface NumaraliAdimlarOzellikleri {
   adimlar: readonly Adim[];
   baslik?: string;
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 }
 
 /** Adım dairesinin boyutu boşluk ölçeğinden gelir. */
@@ -28,7 +32,7 @@ const ADIM_TEMASI = { components: { Timeline: { dotSize: bosluk.b6 } } };
  * Böylece ekran okuyucu sırayı okur. Steps tek başına div çizer.
  * Her adımda bir iş olur. Numara her durumda görünür metindir.
  */
-export function NumaraliAdimlar({ adimlar, baslik }: NumaraliAdimlarOzellikleri) {
+export function NumaraliAdimlar({ adimlar, baslik, ai }: NumaraliAdimlarOzellikleri) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
 
@@ -56,7 +60,7 @@ export function NumaraliAdimlar({ adimlar, baslik }: NumaraliAdimlarOzellikleri)
   });
 
   return (
-    <div className={stiller.kok} data-katalog="numarali-adimlar">
+    <div className={stiller.kok} {...aiOznitelikleri('numarali-adimlar', ai, tanim.ai.eylemler)}>
       {baslik ? (
         <h2 id={baslikKimligi} className={stiller.baslik}>
           {baslik}

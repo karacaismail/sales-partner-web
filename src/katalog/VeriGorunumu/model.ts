@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { AiBaglami, AiEylemTuru } from '@/katalog/ai';
 
 /** Sütundaki içeriğin türü. En az genişliği ve hizayı belirler. */
 export type SutunTuru = 'metin' | 'tutar' | 'tarih' | 'kimlik' | 'durum' | 'aciklama';
@@ -21,6 +22,12 @@ export interface VeriModeli<T> {
   satirAnahtari: (satir: T) => string;
   satirBaglantisi?: (satir: T) => string;
 }
+
+/** Her satır ayrı bir kayıttır. Satırın varsayılan AI eylemleri bunlardır. */
+export const SATIR_AI_EYLEMLERI: readonly AiEylemTuru[] = ['acikla', 'sor'];
+
+/** Satırın AI bağlamını veren işlev. Bağlam yoksa satır AI eylemi sunmaz. */
+export type SatirAi<T> = (satir: T) => AiBaglami | undefined;
 
 /**
  * İçerik türüne göre okunur en az genişlik (rem).

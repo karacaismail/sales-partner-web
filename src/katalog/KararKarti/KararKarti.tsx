@@ -10,6 +10,8 @@ import { Card, Flex, Tag } from 'antd';
 import { Trans, useTranslation } from 'react-i18next';
 import { tarihGunu } from '@/uygulama/bicim';
 import stiller from './KararKarti.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 export type KararDurumu = 'bekliyor' | 'gecikti' | 'tamamlandi';
 
@@ -32,6 +34,8 @@ export interface KararKartiOzellikleri {
   eylem?: ReactNode;
   durum?: KararDurumu;
   seviye?: 2 | 3;
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 }
 
 /** Her durumun kendi simgesi vardır. Durum yalnız renkle verilmez. */
@@ -55,6 +59,7 @@ export function KararKarti({
   eylem,
   durum,
   seviye = 2,
+  ai,
 }: KararKartiOzellikleri) {
   const { t } = useTranslation();
   const Baslik = seviye === 3 ? 'h3' : 'h2';
@@ -68,7 +73,11 @@ export function KararKarti({
   const ayrintiVar = Boolean(tutarCumlesi || sonTarih);
 
   return (
-    <article className={stiller.kart} aria-labelledby={kimlik}>
+    <article
+      className={stiller.kart}
+      aria-labelledby={kimlik}
+      {...aiOznitelikleri('karar-karti', ai, tanim.ai.eylemler)}
+    >
       <Card
         variant="borderless"
         classNames={{

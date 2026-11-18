@@ -7,6 +7,7 @@ export const tanim: KatalogTanimi = {
   ozellikler: {
     '...SegmentedProps': 'Ant Design Segmented özellikleri. Stil özellikleri verilmez.',
     blok: 'Doğruysa grup tam genişliktedir.',
+    ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon: 'Gerekirse tam genişlikte durur. Her düğme en az 44 CSS piksel yüksektir.',
   masaustu: 'İçeriği kadar geniştir.',
@@ -16,4 +17,11 @@ export const tanim: KatalogTanimi = {
     'Az hareket tercihinde kayma olmaz.',
     'Özellikler bu parçaya stil vermez. Tasarım tek dosyadan gelir.',
   ],
+  ai: {
+    anlam: 'Görünümler arasında seçim yapan düğme grubu.',
+    eylemler: [],
+    uretilebilir: false,
+    veriSemasi: {},
+    akis: false,
+  },
 };

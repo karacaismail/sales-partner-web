@@ -16,6 +16,8 @@ import {
   type JsonSema,
 } from './sema';
 import stiller from './SemaForm.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 export interface SemaFormOzellikleri {
   /** Sunucudan gelen nesne şeması. Alanlar `properties` içindedir. */
@@ -34,6 +36,8 @@ export interface SemaFormOzellikleri {
   devreDisi?: boolean;
   /** Sayfada birden çok form varsa alan kimliklerini ayırır. */
   formKimligi?: string;
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 }
 
 type AlanYolu = (string | number)[];
@@ -350,6 +354,7 @@ export function SemaForm({
   gonderEtiketi,
   devreDisi = false,
   formKimligi,
+  ai,
 }: SemaFormOzellikleri) {
   const { t: cevir } = useTranslation();
   const t = useCallback<Ceviri>((anahtar, secenek) => cevir(anahtar, secenek), [cevir]);
@@ -380,6 +385,7 @@ export function SemaForm({
   return (
     <Form
       name={kimlik}
+      {...aiOznitelikleri('sema-form', ai, tanim.ai.eylemler)}
       layout="vertical"
       className={stiller.form}
       initialValues={ilkDegerler}

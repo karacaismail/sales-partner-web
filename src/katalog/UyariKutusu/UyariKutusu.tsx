@@ -3,6 +3,8 @@ import { Alert } from 'antd';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import stiller from './UyariKutusu.module.css';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { tanim } from './tanim';
 
 export interface UyariKutusuOzellikleri {
   baslik?: string;
@@ -15,6 +17,8 @@ export interface UyariKutusuOzellikleri {
    * Kutu zaten bir kartın içindeyse bunu seçin. Kutu içinde kutu olmaz.
    */
   yuzey?: 'kart' | 'yok';
+  /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
+  ai?: AiBaglami;
 }
 
 /**
@@ -22,7 +26,13 @@ export interface UyariKutusuOzellikleri {
  * antd Alert üzerine kurulur. Rol: `status`.
  * Acil olmayan uyarı ekranı kesmez. Bu yüzden `alert` kullanılmaz.
  */
-export function UyariKutusu({ baslik, children, eylem, yuzey = 'kart' }: UyariKutusuOzellikleri) {
+export function UyariKutusu({
+  baslik,
+  children,
+  eylem,
+  yuzey = 'kart',
+  ai,
+}: UyariKutusuOzellikleri) {
   const { t } = useTranslation();
   return (
     <Alert
@@ -32,7 +42,7 @@ export function UyariKutusu({ baslik, children, eylem, yuzey = 'kart' }: UyariKu
       icon={<WarningFilled aria-hidden="true" />}
       role="status"
       data-tur="uyari"
-      data-katalog="uyari-kutusu"
+      {...aiOznitelikleri('uyari-kutusu', ai, tanim.ai.eylemler)}
       data-yuzey={yuzey}
       className={stiller.kok}
       classNames={{

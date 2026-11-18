@@ -12,6 +12,7 @@ export const tanim: KatalogTanimi = {
     gonderEtiketi: 'Gönder düğmesinin metni. Fiille biter.',
     devreDisi: 'Doğruysa alanlar düzenlenemez.',
     formKimligi: 'Alan kimliklerinin ön eki. Sayfada birden çok form varsa verilir.',
+    ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon: 'Tek sütun görünür. Etiket alanın üstündedir. Kontroller tam genişliktedir.',
   masaustu: 'Yine tek sütun görünür. Gönder düğmesi kendi genişliğindedir.',
@@ -24,4 +25,11 @@ export const tanim: KatalogTanimi = {
     'İç içe alanlar fieldset ve legend ile gruplanır.',
     'Liste satırlarının silme düğmesi satır numarasını söyler.',
   ],
+  ai: {
+    anlam: 'Sunucunun şemasından çizilen form.',
+    eylemler: ['sor'],
+    uretilebilir: false,
+    veriSemasi: {},
+    akis: false,
+  },
 };
