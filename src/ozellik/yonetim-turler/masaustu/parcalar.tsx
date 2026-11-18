@@ -41,7 +41,10 @@ export function KademeTablosu({ tablo }: { tablo: KademeVerisi }) {
         aria-labelledby={baslikKimligi}
         tabIndex={0}
       >
-        <table className={stiller.tablo} aria-labelledby={baslikKimligi}>
+        <table
+          className={`${stiller.tablo} ${stiller.kademeTablosu}`}
+          aria-labelledby={baslikKimligi}
+        >
           <thead>
             <tr>
               <th scope="col">{t('yonetim-turler:kademe.seviye')}</th>

@@ -277,13 +277,15 @@ function KademeBolumu({ kartlar }: { kartlar: TurKarti[] }) {
         {t('yonetim-turler:kademe.baslik')}
       </h2>
       <p className={stiller.ikincilMetin}>{t('yonetim-turler:kademe.aciklama')}</p>
-      <div className={stiller.kademeIzgarasi}>
+      <div className={stiller.kademeListesi}>
         {kotali.map((k) => (
           <section key={k.kod} className={stiller.kart} aria-label={k.ad}>
             <h3 className={stiller.kartBasligi}>{k.ad}</h3>
-            {k.kademeler.map((tablo) => (
-              <KademeTablosu key={tablo.katki} tablo={tablo} />
-            ))}
+            <div className={stiller.kademeIzgarasi}>
+              {k.kademeler.map((tablo) => (
+                <KademeTablosu key={tablo.katki} tablo={tablo} />
+              ))}
+            </div>
           </section>
         ))}
       </div>

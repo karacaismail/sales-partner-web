@@ -132,6 +132,29 @@ function temaKur(algoritma: Algoritma, renkler: RenkSeti, durumlar: DurumRenkler
   const tema: ThemeConfig = {
     algorithm: [algoritma, tokenRenkleriniKoru],
     token: temaTokenlari(renkler, durumlar),
+    components: {
+      /*
+       * Segmented bir düğme grubudur. Grubun zemini belirgin bir yüzeydir.
+       * Seçili düğme mürekkep dolgulu bir başparmaktır. Seçim değişince başparmak yeni düğmeye kayar.
+       * Kayma süresi ve eğrisi hareket tokenlarından gelir.
+       */
+      Segmented: {
+        trackBg: renkler.yuzeyIkincil,
+        trackPadding: 4,
+        itemColor: renkler.metin,
+        itemHoverColor: renkler.baslik,
+        itemHoverBg: renkler.yuzey,
+        itemActiveBg: renkler.yuzey,
+        itemSelectedBg: renkler.birincil,
+        itemSelectedColor: renkler.birincilUstuMetin,
+        borderRadius: yaricap.tam,
+        borderRadiusSM: yaricap.tam,
+        borderRadiusLG: yaricap.tam,
+        borderRadiusXS: yaricap.tam,
+        motionDurationSlow: ms(hareket.sure.ortaAcilis),
+        motionEaseInOut: hareket.egri.varsayilan,
+      },
+    },
   };
   return derinBirlestir(tema, odakTemaAyarlari);
 }
