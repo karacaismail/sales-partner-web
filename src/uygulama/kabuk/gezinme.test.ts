@@ -42,7 +42,10 @@ describe('gezinme modeli', () => {
     const model = gezinmeModeli(rol, t, '2026-11');
     expect(personelMi(rol)).toBe(true);
     expect(model.yonetim.length).toBeGreaterThan(0);
-    expect(model.dahaFazla.some((o) => o.kimlik === 'yonetim-ozet')).toBe(true);
+    expect(model.dahaFazla.some((o) => o.kimlik === 'yonetim-kararlar')).toBe(true);
+    // Özet artık "Bugün" ekranındadır. Menüde ayrı "Özet" yoktur.
+    expect(model.dahaFazla.some((o) => o.kimlik === 'yonetim-ozet')).toBe(false);
+    expect(model.yonetim.some((o) => o.kimlik === 'yonetim-ozet')).toBe(false);
   });
 
   it.each(['ortak', 'ag-lideri'] as const)('%s yönetim grubunu görmez', (rol) => {

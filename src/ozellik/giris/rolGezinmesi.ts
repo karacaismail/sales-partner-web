@@ -31,17 +31,22 @@ const ORTAK_EKRANLARI = [
 /** Yönetim ekibinin ortak ekranları. Ekip bütün ortakların verisini görür. */
 const PERSONEL_EKRANLARI = ['bugun', ...HAKEDIS, ...AG, 'musteriler', ...GENEL] as const;
 
+/**
+ * Eski "Özet" adresi. Özet artık "Bugün" ekranındadır.
+ * Adres yalnız paylaşılmış bağlantılar için durur ve "Bugün" ekranına yönlenir. Menüde yoktur.
+ */
+const ESKI_OZET = 'yonetim-ozet';
+
 const YONETIM_ORTAKLAR = ['yonetim-ortaklar', 'yonetim-ortak'] as const;
 
 export const ROL_ADRESLERI: Readonly<Record<Rol, readonly string[]>> = {
   sahip: [
     ...PERSONEL_EKRANLARI,
-    ...ADRESLER.filter((a) => a.bolum === 'yonetim').map((a) => a.kimlik),
+    ...ADRESLER.filter((a) => a.bolum === 'yonetim' && a.kimlik !== ESKI_OZET).map((a) => a.kimlik),
   ],
   /** Muhasebe: ödeme, vergi, ay kapanışı ve karlılık. Kural tasarımı Sahip'tedir. */
   muhasebe: [
     ...PERSONEL_EKRANLARI,
-    'yonetim-ozet',
     'yonetim-kararlar',
     'yonetim-ay-kapanisi',
     'yonetim-odemeler',
@@ -52,7 +57,6 @@ export const ROL_ADRESLERI: Readonly<Record<Rol, readonly string[]>> = {
   /** Operasyon: ortaklar, ortak türleri ve kural denemeleri. Para işleri muhasebededir. */
   operasyon: [
     ...PERSONEL_EKRANLARI,
-    'yonetim-ozet',
     'yonetim-kararlar',
     ...YONETIM_ORTAKLAR,
     'yonetim-turler',

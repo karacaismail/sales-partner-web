@@ -85,7 +85,6 @@ export function gezinmeModeli(rol: Rol, t: Cevirmen, ay: string): GezinmeModeli 
 
   const yonetim = personelMi(rol)
     ? gorunur([
-        oge('yonetim-ozet', t('ortak:gezinme.yonetimOzet'), ay),
         oge('yonetim-kararlar', t('ortak:gezinme.yonetimKararlar'), ay),
         oge('yonetim-ay-kapanisi', t('ortak:gezinme.yonetimAyKapanisi'), ay),
         oge('yonetim-odemeler', t('ortak:gezinme.yonetimOdemeler'), ay),

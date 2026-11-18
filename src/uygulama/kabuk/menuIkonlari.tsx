@@ -6,7 +6,6 @@ import {
   CheckSquareOutlined,
   ClusterOutlined,
   CreditCardOutlined,
-  DashboardOutlined,
   ExperimentOutlined,
   FileTextOutlined,
   HomeOutlined,
@@ -32,7 +31,6 @@ export const MENU_IKONLARI: Record<string, ReactNode> = {
   baglantilar: <LinkOutlined aria-hidden />,
   odemeler: <CreditCardOutlined aria-hidden />,
   belgeler: <FileTextOutlined aria-hidden />,
-  'yonetim-ozet': <DashboardOutlined aria-hidden />,
   'yonetim-kararlar': <CheckSquareOutlined aria-hidden />,
   'yonetim-ay-kapanisi': <CalendarOutlined aria-hidden />,
   'yonetim-odemeler': <BankOutlined aria-hidden />,
@@ -48,8 +46,8 @@ export const MENU_IKONLARI: Record<string, ReactNode> = {
 
 /**
  * Bir menü bağlantısı yalnız kendi yolunda mı seçili görünür?
- * Başka bir menü yolu bu yolun altındaysa evet. Örneğin "/yonetim" yalnız kendinde seçilir.
- * Böylece "/yonetim/kararlar" sayfasında "Özet" seçili görünmez.
+ * Başka bir menü yolu bu yolun altındaysa evet. Örneğin "/hakedis" yalnız kendinde seçilir.
+ * Böylece "/hakedis/2026-11" sayfasında iki menü öğesi birden seçili görünmez.
  */
 export function tamEslesmeMi(yol: string, tumYollar: readonly string[]): boolean {
   if (yol === '/') return true;
