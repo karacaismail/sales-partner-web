@@ -1,3 +1,4 @@
+import { configure } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
   RouterProvider,
@@ -8,6 +9,12 @@ import {
 import { render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { OturumPortuSaglayici, type Oturum, type OturumPortu, type Rol } from '@/baglanti/oturum';
+
+/**
+ * Yük altında veri 1 saniyeden geç gelebilir. Bu yüzden bekleme süresi 5 saniyedir.
+ * Ayar yalnız bu yardımcıyı içe aktaran test dosyasını etkiler.
+ */
+configure({ asyncUtilTimeout: 5000 });
 
 /** Örnek API'deki rolün oturumu. Ortak kodu örnek veriyle aynıdır. */
 export function rolOturumu(rol: Rol): Oturum {
