@@ -3,7 +3,7 @@ import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 
 const TurlerMasaustu = lazy(() => import('./masaustu/TurlerMasaustu'));
 const TurMasaustu = lazy(() => import('./masaustu/TurMasaustu'));
-const KuralSurumuMasaustu = lazy(() => import('./KuralSurumuSayfasi'));
+const KuralSurumuMasaustu = lazy(() => import('./masaustu/KuralSurumuMasaustu'));
 
 /**
  * Ortak türleri özelliğinin masaüstü girişi. Yalnız masaüstü kabuğunda yüklenir.
