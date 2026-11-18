@@ -23,6 +23,7 @@ import { semaIsleyicileri } from './sema';
 import { senaryolarIsleyicileri } from './senaryolar';
 import { suzgecIsleyicileri } from './suzgec';
 import { takvimIsleyicileri } from './takvim';
+import { taslaklarIsleyicileri } from './taslaklar';
 import { turlerIsleyicileri } from './turler';
 import { vergiIsleyicileri } from './vergi';
 import { yetkilerIsleyicileri } from './yetkiler';
@@ -53,4 +54,5 @@ export const isleyiciler: HttpHandler[] = [
   ...semaIsleyicileri,
   ...suzgecIsleyicileri,
   ...takvimIsleyicileri,
+  ...taslaklarIsleyicileri,
 ];

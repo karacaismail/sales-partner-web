@@ -20,6 +20,7 @@ import {
 } from './veri';
 import { API, baglamAl, hata, HATALAR, personelBaglami, yanit, type OrnekYanit } from './yardimci';
 import { ayEkle, tutarMetni } from './bicim';
+import { hataYanitiMi, kuralIzi, taslakBaginiDenetle } from './taslakDeposu';
 
 type BlokTuru = Sema<'KuralBloguTuru'>;
 type Katki = Sema<'Katki'>;
@@ -1049,13 +1050,24 @@ export const kurallarIsleyicileri: HttpHandler[] = [
     if (kural.durum !== 'taslak') {
       return hata(409, 'onayli-surum', 'Onaylı sürüm değişmez. Yeni taslak açın.');
     }
-    const istek = taslakIsteginiDenetle(await govdeOku(request));
+    const govde = await govdeOku(request);
+    const istek = taslakIsteginiDenetle(govde);
     if (istek instanceof HttpResponse) return istek;
+    // Kayıt bir asistan taslağından geliyorsa taslağın sürümü denetlenir.
+    const taslak = taslakBaginiDenetle(b.proje, nesneMi(govde) ? govde.taslak : undefined, {
+      tur: 'kural',
+      kod: kural.tur,
+      surum: kural.surum,
+      iz: kuralIzi(kural),
+      ayniMi: (u) => u.tur === 'kural' && kuralIzi(u) === kuralIzi(istek),
+    });
+    if (hataYanitiMi(taslak)) return taslak;
     const yururlukte = yururluktekiKural(b.proje, kural.tur);
     kural.yururluk_tarihi = istek.yururluk_tarihi;
     kural.bloklar = bloklariKur(kural.tur, istek.bloklar);
     kural.son_senaryo_no = null;
     kural.degisiklikler = degisiklikleriYaz(yururlukte?.bloklar ?? null, istek.bloklar);
+    taslak?.onaylandi();
     return yanit(kuralGorunumu(kural, b.rol) satisfies Sema<'KuralSeti'>);
   }),
 

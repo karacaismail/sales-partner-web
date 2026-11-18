@@ -1054,6 +1054,69 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/taslaklar': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Asistan taslağı hazırlar.
+     * @description Bir karar ya da kural taslağı için değişiklik taslağı hazırlar. Hiçbir kaydı değiştirmez.
+     *     Aynı hedefin açık taslağı varsa aynı kimlik korunur ve sürüm bir artar.
+     *     Taslağı sunucu kuralları hazırlar. Yalnız Sahip taslak hazırlar.
+     *     İstek anlaşılmazsa ya da hedef bu işe uygun değilse 409 döner.
+     */
+    post: operations['taslakHazirla'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/taslaklar/{kimlik}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Bir taslağı getirir.
+     * @description Taslağın son sürümünü döner. Hedef kayıt değiştiyse durum `eskidi` olur.
+     */
+    get: operations['taslakGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/taslaklar/{kimlik}/reddet': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Taslağı reddeder.
+     * @description Taslağı kapatır. Hedef kayıt değişmez. Taslak açık değilse 409 döner.
+     */
+    post: operations['taslagiReddet'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2734,6 +2797,177 @@ export interface components {
       oneriler: components['schemas']['SuzgecOnerisi'][];
     };
     /**
+     * @description Taslağın konusu. `karar` bir karara cevap, `kural` bir kural taslağına değişikliktir.
+     * @enum {string}
+     */
+    TaslakTuru: 'karar' | 'kural';
+    /**
+     * @description Taslağın durumu. `taslak` incelenmeyi bekler. `onaylandi` normal ekranda onaylandı. `reddedildi` reddedildi. `eskidi` hedef kayıt taslaktan sonra değişti.
+     * @enum {string}
+     */
+    TaslakDurumu: 'taslak' | 'onaylandi' | 'reddedildi' | 'eskidi';
+    /** @description Taslağın değiştireceği kayıt. Kararda `kod` karar numarasıdır. Kuralda `kod` ortak türünün kısa adı, `surum` kural taslağının numarasıdır. */
+    TaslakHedefi: {
+      /**
+       * @description Kararın numarası ya da ortak türünün kısa adı.
+       * @example K-0002
+       * @example kadrolu-uzman
+       */
+      kod: string;
+      /** @description Kural taslağının numarası. Kararda gönderilmez. */
+      surum?: number;
+    };
+    /** @description Taslak hazırlama isteği. Hazırlanan taslak hiçbir kaydı değiştirmez. */
+    TaslakIstegi: {
+      tur: components['schemas']['TaslakTuru'];
+      hedef: components['schemas']['TaslakHedefi'];
+      /**
+       * @description Kullanıcının yalın Türkçe isteği. Kararda boş olabilir.
+       * @example Prim oranını yüzde 10 yapın.
+       */
+      istek: string;
+    };
+    /** @description Kaydın bir alanı ve okunur değeri. Değeri sunucu yazar. */
+    TaslakAlani: {
+      /** @description Alanın sabit adı, örneğin `maas-prim.prim_orani`. */
+      alan: string;
+      /** @description Alanın ekrandaki adı. */
+      etiket: string;
+      /** @description Alanın okunur değeri, örneğin `%5`. */
+      deger: string;
+    };
+    /** @description Kaydın bir hâli. Taslakta biri şimdiki, biri taslaktaki hâldir. */
+    TaslakHali: {
+      /** @description Hâli anlatan yalın cümle. Sunucu kurallarla yazar. */
+      ozet: string;
+      /** @description Hâlin alanları. Önce ve sonra hâllerinde aynı sıradadır. */
+      alanlar: components['schemas']['TaslakAlani'][];
+    };
+    /** @description Taslakta değişen bir alan. */
+    TaslakFarki: {
+      /** @description Alanın sabit adı. */
+      alan: string;
+      /** @description Alanın ekrandaki adı. */
+      etiket: string;
+      /** @description Alanın şimdiki okunur değeri. */
+      once: string;
+      /** @description Alanın taslaktaki okunur değeri. */
+      sonra: string;
+    };
+    /** @description Taslağı açıklayan bir kural. Gerekçeyi sunucu kuralları yazar, model yazmaz. */
+    TaslakGerekcesi: {
+      /** @description Kuralın sabit adı, örneğin `karar.odeme-kapanis-onayli`. */
+      kural: string;
+      /** @description Kuralın bu taslak için yalın cümlesi. */
+      cumle: string;
+    };
+    /** @description Taslağın okuduğu kayıt. */
+    TaslakKaynagi: {
+      /** @description Kaydın türü, örneğin `karar` ya da `kural-surumu`. */
+      tur: string;
+      /** @description Kaydın okunur adı. */
+      baslik: string;
+      /** @description Kaydın uygulama içi adresi. */
+      adres: string;
+    };
+    /** @description Taslağın para etkisi. Tutarı sunucu hesaplar. Yönü cümle söyler. */
+    TaslakEtkisi: {
+      tutar: components['schemas']['Tutar'];
+      /** @description Tutarın yeri `{{tutar}}` ile gösterilen tam cümle. */
+      cumle: string;
+    };
+    /** @description Taslak onaylanınca karar ucuna gidecek cevap. */
+    KararUygulamasi: {
+      /**
+       * @description Uygulamanın türü.
+       * @enum {string}
+       */
+      tur: 'karar';
+      /** @description Kararın numarası. */
+      no: string;
+      secim: components['schemas']['KararSecenegi'];
+    };
+    /** @description Taslak onaylanınca kural taslağı ucuna gidecek gövde. */
+    KuralUygulamasi: {
+      /**
+       * @description Uygulamanın türü.
+       * @enum {string}
+       */
+      tur: 'kural';
+      /** @description Ortak türünün kısa adı. */
+      kural_turu: string;
+      /** @description Kural taslağının numarası. */
+      surum: number;
+      /** @description Sürümün geçerli olacağı ilk gün. */
+      yururluk_tarihi: components['schemas']['Tarih'] | null;
+      /** @description Taslaktaki bloklar, çalışma sırasıyla. */
+      bloklar: {
+        tur: components['schemas']['KuralBloguTuru'];
+        /** @description Bloğun ayarları. */
+        ayarlar: {
+          [key: string]: unknown;
+        };
+      }[];
+    };
+    /** @description Asistanın hazırladığı sürümlü taslak. Taslak hiçbir kaydı değiştirmez. Onay her zaman normal karar ya da kural ucundan, taslağın sürümüyle gelir. Sürüm değiştiyse o uç 409 döner. */
+    Taslak: {
+      /**
+       * @description Taslağın kimliği. Aynı hedefin açık taslağı aynı kimliği korur.
+       * @example T-0001
+       */
+      kimlik: string;
+      /** @description Taslağın sürümü. Taslak her yeniden hazırlanınca bir artar. */
+      surum: number;
+      tur: components['schemas']['TaslakTuru'];
+      durum: components['schemas']['TaslakDurumu'];
+      hedef: components['schemas']['TaslakHedefi'];
+      /** @description Taslağı başlatan istek. */
+      istek: string;
+      /** @description Taslağın kısa başlığı. */
+      baslik: string;
+      /**
+       * @description Taslağı hazırlayan. Bu uçta her zaman asistandır.
+       * @enum {string}
+       */
+      olusturan: 'asistan';
+      /**
+       * @description Taslağın nasıl üretildiği. `kural` sunucu kurallarıyla, model olmadan demektir.
+       * @enum {string}
+       */
+      uretim: 'kural';
+      /**
+       * Format: date-time
+       * @description Bu sürümün hazırlandığı an.
+       */
+      olusturma_zamani: string;
+      once: components['schemas']['TaslakHali'];
+      sonra: components['schemas']['TaslakHali'];
+      /** @description Değişen alanlar. Boş liste taslağın bir şey değiştirmediğini söyler. */
+      farklar: components['schemas']['TaslakFarki'][];
+      /** @description Taslağı açıklayan kurallar. En az bir kural vardır. */
+      gerekce: components['schemas']['TaslakGerekcesi'][];
+      /** @description Taslağın okuduğu kayıtlar. En az bir kaynak vardır. */
+      kaynaklar: components['schemas']['TaslakKaynagi'][];
+      /** @description Taslağın para etkisi. Sunucu bilmiyorsa boştur. */
+      etki: components['schemas']['TaslakEtkisi'] | null;
+      /**
+       * @description Onayın etkisi. `para` ödemeyi, `kural` hesap kuralını değiştirir.
+       * @enum {string}
+       */
+      onay_turu: 'para' | 'kural';
+      /** @description Onay geri alınabiliyorsa doğrudur. */
+      geri_alinabilir: boolean;
+      /** @description Onay için normal uca gidecek gövde. Ekran bu gövdeyi değiştirmeden gönderir. */
+      uygulama: components['schemas']['KararUygulamasi'] | components['schemas']['KuralUygulamasi'];
+    };
+    /** @description Onayın hangi taslaktan geldiğini söyler. Sunucu sürümü denetler. Taslak bu arada değiştiyse ya da hedef kayıt değiştiyse 409 döner. */
+    TaslakBagi: {
+      /** @description Taslağın kimliği. */
+      kimlik: string;
+      /** @description Kullanıcının incelediği taslak sürümü. */
+      surum: number;
+    };
+    /**
      * @description Satırın türü. `hakedis` normal kazançtır. `duzeltme` eski bir satırı düzeltir. `geri_alma` eski bir satırı ters kayıtla geri alır. Defter silinmez.
      * @enum {string}
      */
@@ -2796,6 +3030,7 @@ export interface components {
       /** @description Kararın numarası. */
       no: string;
       secim: components['schemas']['KararSecenegi'];
+      taslak?: components['schemas']['TaslakBagi'];
     };
     /** @description Ön kapanışta sunucunun yeniden hesapladığı bir ortağın farkı. */
     AyKapanisiFarki: {
@@ -4236,6 +4471,7 @@ export interface operations {
               [key: string]: unknown;
             };
           }[];
+          taslak?: components['schemas']['TaslakBagi'];
         };
       };
     };
@@ -4796,6 +5032,99 @@ export interface operations {
       401: components['responses']['Yetkisiz'];
       403: components['responses']['Yasak'];
       404: components['responses']['Bulunamadi'];
+    };
+  };
+  taslakHazirla: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['TaslakIstegi'];
+      };
+    };
+    responses: {
+      /** @description Taslak hazırlandı. */
+      201: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Taslak'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+      409: components['responses']['Cakisma'];
+    };
+  };
+  taslakGetir: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Taslağın kimliği, örneğin `T-0001`. */
+        kimlik: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Taslak'];
+        };
+      };
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  taslagiReddet: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Taslağın kimliği, örneğin `T-0001`. */
+        kimlik: string;
+      };
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': {
+          /** @description Kullanıcının incelediği taslak sürümü. */
+          surum: number;
+        };
+      };
+    };
+    responses: {
+      /** @description Taslak reddedildi. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Taslak'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+      409: components['responses']['Cakisma'];
     };
   };
 }

@@ -88,6 +88,8 @@ kural_seti:
                       type: object
                       additionalProperties: true
                       description: Bloğun ayarları. Ayar şemasına uyar.
+              taslak:
+                $ref: '../openapi.yaml#/components/schemas/TaslakBagi'
     responses:
       '200':
         description: Taslak kaydedildi.

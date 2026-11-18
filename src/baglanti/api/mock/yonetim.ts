@@ -36,6 +36,7 @@ import {
   type Baglam,
   type OrnekYanit,
 } from './yardimci';
+import { hataYanitiMi, kararIzi, taslakBaginiDenetle } from './taslakDeposu';
 
 type AyKapanisi = Sema<'AyKapanisi'>;
 type Karar = Sema<'Karar'>;
@@ -346,6 +347,12 @@ function projeKararlari(proje: Proje): KararDosyaKaydi[] {
   });
 }
 
+/** Projenin bir kararı, rolün göreceği biçimde. Taslak ucu bu kararı okur. */
+export function kararBul(proje: Proje, no: string, rol: Rol): Karar | undefined {
+  const kayit = projeKararlari(proje).find((k) => k.no === no);
+  return kayit ? kararYaniti(kayit, rol) : undefined;
+}
+
 /** Bekleyen karar sayısı. Özet ucu da bu sayıyı kullanabilir. */
 export function bekleyenKararSayisi(proje: Proje): number {
   return projeKararlari(proje).filter((k) => k.durum === 'bekliyor').length;
@@ -517,7 +524,16 @@ export const yonetimIsleyicileri: HttpHandler[] = [
     if (kayit.durum !== 'bekliyor') {
       return hata(409, 'karar-verildi', 'Bu karar daha önce verildi.');
     }
+    // Onay bir asistan taslağından geliyorsa taslağın sürümü denetlenir.
+    const taslak = taslakBaginiDenetle(b.proje, govde.taslak, {
+      tur: 'karar',
+      kod: kayit.no,
+      iz: kararIzi(kayit),
+      ayniMi: (u) => u.tur === 'karar' && u.no === kayit.no && u.secim === secim,
+    });
+    if (hataYanitiMi(taslak)) return taslak;
     kayit.durum = secim === 'onayla' ? 'onaylandi' : 'reddedildi';
+    taslak?.onaylandi();
     return yanit(kararYaniti(kayit, b.rol) satisfies Karar);
   }),
 

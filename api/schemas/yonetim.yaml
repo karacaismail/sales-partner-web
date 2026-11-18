@@ -105,6 +105,8 @@ KararCevabi:
       description: Kararın numarası.
     secim:
       $ref: './yonetim.yaml#/KararSecenegi'
+    taslak:
+      $ref: './taslaklar.yaml#/TaslakBagi'
 AyKapanisiDurumu:
   type: string
   description: Ay kapanışının durumu. Sırası açık, ön kapanış, onaylı ve ödeme talebi açıldı.

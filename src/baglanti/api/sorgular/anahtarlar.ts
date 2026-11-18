@@ -43,4 +43,6 @@ export const sorguAnahtari = {
   suzgecOnerileri: (ekran: string) => ['suzgec', 'oneriler', ekran] as const,
   ortakTuruSemasi: (tur: string) => ['sema', 'ortak-turu', tur] as const,
   kuralBloguSemasi: (tur: string) => ['sema', 'kural-blogu', tur] as const,
+  /** Asistan taslağı. Sürüm yanıtın içindedir. */
+  taslak: (kimlik: string) => ['taslaklar', kimlik] as const,
 };

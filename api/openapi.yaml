@@ -77,6 +77,8 @@ tags:
     description: Ödeme, kapanış ve bağlantı günlerinin takvimi.
   - name: sema
     description: Formların çizildiği JSON Schema belgeleri.
+  - name: taslaklar
+    description: Asistanın hazırladığı ve insanın onayladığı taslaklar.
 paths:
   /oturum:
     $ref: ./paths/oturum.yaml#/oturum
@@ -176,6 +178,12 @@ paths:
     $ref: ./paths/sema.yaml#/ortak_turu
   /sema/kural-blogu/{tur}:
     $ref: ./paths/sema.yaml#/kural_blogu
+  /taslaklar:
+    $ref: ./paths/taslaklar.yaml#/taslaklar
+  /taslaklar/{kimlik}:
+    $ref: ./paths/taslaklar.yaml#/taslak
+  /taslaklar/{kimlik}/reddet:
+    $ref: ./paths/taslaklar.yaml#/taslak_reddet
 components:
   securitySchemes:
     frappeOturumu:
@@ -489,3 +497,31 @@ components:
       $ref: ./schemas/suzgec.yaml#/SuzgecOnerisi
     SuzgecOneriListesi:
       $ref: ./schemas/suzgec.yaml#/SuzgecOneriListesi
+    TaslakTuru:
+      $ref: ./schemas/taslaklar.yaml#/TaslakTuru
+    TaslakDurumu:
+      $ref: ./schemas/taslaklar.yaml#/TaslakDurumu
+    TaslakHedefi:
+      $ref: ./schemas/taslaklar.yaml#/TaslakHedefi
+    TaslakIstegi:
+      $ref: ./schemas/taslaklar.yaml#/TaslakIstegi
+    TaslakAlani:
+      $ref: ./schemas/taslaklar.yaml#/TaslakAlani
+    TaslakHali:
+      $ref: ./schemas/taslaklar.yaml#/TaslakHali
+    TaslakFarki:
+      $ref: ./schemas/taslaklar.yaml#/TaslakFarki
+    TaslakGerekcesi:
+      $ref: ./schemas/taslaklar.yaml#/TaslakGerekcesi
+    TaslakKaynagi:
+      $ref: ./schemas/taslaklar.yaml#/TaslakKaynagi
+    TaslakEtkisi:
+      $ref: ./schemas/taslaklar.yaml#/TaslakEtkisi
+    KararUygulamasi:
+      $ref: ./schemas/taslaklar.yaml#/KararUygulamasi
+    KuralUygulamasi:
+      $ref: ./schemas/taslaklar.yaml#/KuralUygulamasi
+    Taslak:
+      $ref: ./schemas/taslaklar.yaml#/Taslak
+    TaslakBagi:
+      $ref: ./schemas/taslaklar.yaml#/TaslakBagi
