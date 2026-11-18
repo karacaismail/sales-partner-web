@@ -45,8 +45,17 @@ KuralSeti:
   allOf:
     - $ref: '../openapi.yaml#/components/schemas/KuralSetiOzeti'
     - type: object
-      required: [degisiklikler, bloklar]
+      required: [degisiklikler, bloklar, duzenleyebilir, son_senaryo_no, yayin_engeli]
       properties:
+        duzenleyebilir:
+          type: boolean
+          description: Sürüm taslaksa ve kullanıcı değiştirebiliyorsa doğrudur.
+        son_senaryo_no:
+          type: [string, 'null']
+          description: Bu taslakla en son çalışan senaryonun numarası. Taslak değişince boşalır.
+        yayin_engeli:
+          type: [string, 'null']
+          description: Sürüm yayınlanamıyorsa nedenini anlatan yalın cümle. Yayınlanabiliyorsa boştur.
         degisiklikler:
           type: array
           description: Önceki sürüme göre değişenler. Her biri yalın bir cümledir.

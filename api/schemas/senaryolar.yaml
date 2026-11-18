@@ -3,6 +3,9 @@ SenaryoSatiri:
   description: Senaryonun bir satırı. Eski ve yeni kuralla tutar yan yana durur.
   required: [etiket, eski_tutar, yeni_tutar, fark]
   properties:
+    kod:
+      type: string
+      description: Satırın kodu, örneğin ortağın ya da türün kodu.
     etiket:
       type: string
       description: Satırın adı, örneğin ortağın adı.
@@ -30,6 +33,12 @@ Senaryo:
       satirlar,
       toplam,
       ozet_cumlesi,
+      kural_surumu,
+      turler,
+      sirket_toplami,
+      aylar,
+      en_buyuk_degisiklikler,
+      notlar,
     ]
   properties:
     no:
@@ -69,11 +78,50 @@ Senaryo:
     ozet_cumlesi:
       type: string
       description: Sonucu anlatan tek cümle.
+    kural_surumu:
+      type: [integer, 'null']
+      description: Denenen taslak kural sürümünün numarası.
+    turler:
+      type: array
+      description: Her ortak türünün eski ve yeni toplamı. Yalnız denenen türün tutarı değişir.
+      items:
+        $ref: '../openapi.yaml#/components/schemas/SenaryoSatiri'
+    sirket_toplami:
+      $ref: '../openapi.yaml#/components/schemas/SenaryoSatiri'
+    aylar:
+      type: array
+      description: Denenen türün aylık eski ve yeni toplamı. Eski ay öncedir.
+      items:
+        type: object
+        description: Bir ayın eski ve yeni toplamı.
+        required: [ay, eski_tutar, yeni_tutar, fark]
+        properties:
+          ay:
+            $ref: '../openapi.yaml#/components/schemas/AyKodu'
+          eski_tutar:
+            $ref: '../openapi.yaml#/components/schemas/Tutar'
+          yeni_tutar:
+            $ref: '../openapi.yaml#/components/schemas/Tutar'
+          fark:
+            $ref: '../openapi.yaml#/components/schemas/Tutar'
+    en_buyuk_degisiklikler:
+      type: array
+      description: Farkı en büyük satırlar. En büyük fark öncedir. En çok 5 satır olur.
+      items:
+        $ref: '../openapi.yaml#/components/schemas/SenaryoSatiri'
+    notlar:
+      type: array
+      description: Sunucunun senaryo için yazdığı yalın notlar.
+      items:
+        type: string
 SenaryoOzeti:
   type: object
   description: Senaryonun kısa bilgisi.
-  required: [no, baslik, durum, tur, ozet_cumlesi]
+  required: [no, baslik, durum, tur, ozet_cumlesi, kural_surumu]
   properties:
+    kural_surumu:
+      type: [integer, 'null']
+      description: Denenen taslak kural sürümünün numarası.
     no:
       type: string
       description: Senaryonun numarası.
