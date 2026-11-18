@@ -413,6 +413,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/takvim': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Bir ayın takvimini getirir.
+     * @description Ayın önemli günlerini döner. Bunlar ödeme günleri, ay kapanışı günleri ve süresi biten bağlantılardır. Şimdilik yalnız yönetim ekibi görür. Ortak ve ağ lideri 403 alır.
+     */
+    get: operations['takvimGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/yonetim/odemeler': {
     parameters: {
       query?: never;
@@ -1484,6 +1504,55 @@ export interface components {
       sonraki_islem: components['schemas']['AyKapanisiIslemi'] | null;
       /** @description Oturumdaki kişi sıradaki işi yapabiliyorsa doğrudur. Yetkiyi sunucu belirler. */
       islem_yapabilir: boolean;
+    };
+    /**
+     * @description Takvimdeki olayın türü. `odeme_gunu` önceki ayın hakedişlerinin ödendiği gündür. `ay_sonu` ayın bittiği gündür. Kapanış ertesi gün başlayabilir. `kapanis_adimi` kapanışta yapılan bir adımdır. `kapanis_bekliyor` kapanışı başlamamış ama kapatılabilir ayı gösterir. `baglanti_bitisi` takip süresi biten bağlantıdır.
+     * @enum {string}
+     */
+    TakvimOlayTuru:
+      'odeme_gunu' | 'ay_sonu' | 'kapanis_adimi' | 'kapanis_bekliyor' | 'baglanti_bitisi';
+    /**
+     * @description Olayın bugüne göre yeri. Sunucu bugünü kendisi bilir.
+     * @enum {string}
+     */
+    TakvimOlayZamani: 'gecti' | 'bugun' | 'gelecek';
+    /** @description Takvimdeki tek olay. Türe göre bazı alanlar boştur. Örneğin ödeme gününde bağlantı kodu boştur. */
+    TakvimOlayi: {
+      /** @description Olayın ay içinde tekil kimliği. */
+      kimlik: string;
+      tarih: components['schemas']['Tarih'];
+      tur: components['schemas']['TakvimOlayTuru'];
+      zaman: components['schemas']['TakvimOlayZamani'];
+      /** @description Olayın ilgili olduğu ay. Ödeme gününde hakedişin ayıdır. Kapanış olaylarında kapanan aydır. Bağlantı olayında boştur. */
+      ilgili_ay: components['schemas']['AyKodu'] | null;
+      /** @description Ödeme gününde ödenecek ya da ödenen toplam hakediş. Diğer olaylarda boştur. */
+      tutar: number | null;
+      /** @description Ödeme gününde ödeme alan ortak sayısı. Diğer olaylarda boştur. */
+      ortak_sayisi: number | null;
+      /** @description Kapanış adımında ulaşılan durum. Diğer olaylarda boştur. */
+      kapanis_durumu: components['schemas']['AyKapanisiDurumu'] | null;
+      /** @description Kapanış adımını yapan kişi. Sistem yaptıysa ya da başka olaysa boştur. */
+      kisi: string | null;
+      /** @description Bağlantının sahibi olan ortak. Diğer olaylarda boştur. */
+      ortak_kodu: string | null;
+      /** @description Süresi biten bağlantının kodu. Diğer olaylarda boştur. */
+      baglanti_kodu: string | null;
+      /** @description Bağlantının geçerlilik süresi. Diğer olaylarda boştur. */
+      takip_suresi: {
+        /** @description Sürenin sayısı. */
+        deger: number;
+        /**
+         * @description Sürenin birimi.
+         * @enum {string}
+         */
+        birim: 'gun' | 'ay';
+      } | null;
+    };
+    /** @description Bir ayın takvimi. Olaylar tarihe göre sıralıdır. */
+    TakvimAyi: {
+      ay: components['schemas']['AyKodu'];
+      bugun: components['schemas']['Tarih'];
+      olaylar: components['schemas']['TakvimOlayi'][];
     };
     /** @description Bir ortak. */
     Ortak: {
@@ -2922,6 +2991,33 @@ export interface operations {
       403: components['responses']['Yasak'];
       404: components['responses']['Bulunamadi'];
       409: components['responses']['Cakisma'];
+    };
+  };
+  takvimGetir: {
+    parameters: {
+      query?: {
+        /** @description Ay, `2026-11` biçiminde. Verilmezse içinde bulunulan ay kullanılır. */
+        ay?: components['parameters']['AySorgusu'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['TakvimAyi'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
     };
   };
   odemeTalepleriniGetir: {

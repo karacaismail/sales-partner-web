@@ -65,6 +65,8 @@ tags:
     description: Vergi profilleri.
   - name: asistan
     description: Asistan önerileri ve yapılandırılmış cevaplar.
+  - name: takvim
+    description: Ödeme, kapanış ve bağlantı günlerinin takvimi.
   - name: sema
     description: Formların çizildiği JSON Schema belgeleri.
 paths:
@@ -106,6 +108,8 @@ paths:
     $ref: ./paths/yonetim.yaml#/ay_kapanisi
   /ay-kapanisi/{ay}/baslat:
     $ref: ./paths/yonetim.yaml#/ay_kapanisi_baslat
+  /takvim:
+    $ref: ./paths/takvim.yaml#/takvim
   /yonetim/odemeler:
     $ref: ./paths/yonetim.yaml#/odemeler
   /ortaklar:
@@ -303,6 +307,14 @@ components:
       $ref: ./schemas/yonetim.yaml#/AyKapanisiDurumu
     AyKapanisi:
       $ref: ./schemas/yonetim.yaml#/AyKapanisi
+    TakvimOlayTuru:
+      $ref: ./schemas/takvim.yaml#/TakvimOlayTuru
+    TakvimOlayZamani:
+      $ref: ./schemas/takvim.yaml#/TakvimOlayZamani
+    TakvimOlayi:
+      $ref: ./schemas/takvim.yaml#/TakvimOlayi
+    TakvimAyi:
+      $ref: ./schemas/takvim.yaml#/TakvimAyi
     Ortak:
       $ref: ./schemas/ortaklar.yaml#/Ortak
     OrtakListeSatiri:
