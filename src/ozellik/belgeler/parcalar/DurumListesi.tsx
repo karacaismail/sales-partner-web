@@ -77,7 +77,7 @@ export function DurumListesi({
         <BosDurum baslik={t('belgeler:liste.bos')} aciklama={t('belgeler:liste.bosAciklama')} />
       ) : (
         <>
-          <VeriGorunumu model={model} baslik={baslik} />
+          <VeriGorunumu model={model} baslik={baslik} satirAi={(s) => s.ai} />
           <p className={stiller.sayi}>{sayiCumlesi}</p>
           {dahaFazlaVar ? (
             <div>

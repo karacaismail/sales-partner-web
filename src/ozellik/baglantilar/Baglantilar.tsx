@@ -1,3 +1,4 @@
+import { aiOznitelikleri } from '@/katalog/ai';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { BosDurum } from '@/katalog/BosDurum';
 import { CevapBolumu } from '@/katalog/CevapBolumu';
@@ -25,7 +26,7 @@ export function Baglantilar({ v }: { v: BaglantilarGorunumu }) {
 
       <ul className={stiller.liste} aria-label={v.listeAdi}>
         {v.satirlar.map((satir) => (
-          <li key={satir.kod}>
+          <li key={satir.kod} {...aiOznitelikleri('baglanti-ogesi', satir.ai)}>
             <BaglantiOgesi
               satir={satir}
               etiketler={v.etiketler}

@@ -14,6 +14,7 @@ import {
   turler,
 } from './veri';
 import { ayKapanisiBul } from './yonetim';
+import { kayitAciklamasi, kayitNesnesiMi } from './aciklamaKayitlari';
 import {
   API,
   baglamAl,
@@ -593,7 +594,8 @@ function aciklamaKur(
       return kapanisAciklamasi(b, kimlik);
     }
     default:
-      return null;
+      // Karar, vergi profili, belge eşleşmesi, huni adımı ve ağ payı ayrı dosyadadır.
+      return kayitNesnesiMi(nesne) ? kayitAciklamasi(nesne, kimlik) : null;
   }
 }
 

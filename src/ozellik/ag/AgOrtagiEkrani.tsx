@@ -25,7 +25,7 @@ export function AgOrtagiEkrani({ ekran }: { ekran: AgOrtagiEkraniModeli }) {
       <CevapBolumu baslik={ekran.ad}>
         {ekran.tutarlar.map((cumle) => (
           <p key={cumle.kalip}>
-            <TutarCumlesi kalip={cumle.kalip} deger={cumle.deger} />
+            <TutarCumlesi kalip={cumle.kalip} deger={cumle.deger} ai={ekran.tutarAi} />
           </p>
         ))}
         {ekran.tutarGizliMetni ? <p>{ekran.tutarGizliMetni}</p> : null}
@@ -45,7 +45,7 @@ export function AgOrtagiEkrani({ ekran }: { ekran: AgOrtagiEkraniModeli }) {
           <ul className={stiller.liste}>
             {ekran.aylar.map((satir) => (
               <li key={satir.ay} className={stiller.satir}>
-                <TutarCumlesi kalip={satir.kalip} deger={satir.deger} />
+                <TutarCumlesi kalip={satir.kalip} deger={satir.deger} ai={ekran.ozetAi} />
               </li>
             ))}
           </ul>

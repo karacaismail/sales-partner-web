@@ -1,5 +1,6 @@
 import { Avatar, Skeleton } from 'antd';
 import { useId } from 'react';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { Grafik } from '@/katalog/Grafik';
 import { HataDurumu } from '@/katalog/HataDurumu';
@@ -31,7 +32,7 @@ export function HuniBolumu({ h, yukleniyorMetni }: { h: HuniGorunumu; yukleniyor
         {h.satirlar.map((s) => {
           const renk = s.olculdu ? String(renkSirasi++) : undefined;
           return (
-            <li key={s.adim} className={stiller.adim}>
+            <li key={s.adim} className={stiller.adim} {...aiOznitelikleri('huni-adimi', s.ai)}>
               <Avatar className={stiller.sira} size={44} aria-hidden="true">
                 {s.sira}
               </Avatar>
@@ -51,7 +52,7 @@ export function HuniBolumu({ h, yukleniyorMetni }: { h: HuniGorunumu; yukleniyor
       </ol>
     );
     govde = h.grafikCizilir ? (
-      <Grafik ozet={h.ozet} secenek={h.secenek} yukseklik={200}>
+      <Grafik ozet={h.ozet} secenek={h.secenek} yukseklik={200} ai={h.grafikAi}>
         {adimlar}
       </Grafik>
     ) : (

@@ -3,7 +3,7 @@ import { ApiHatasi } from '@/baglanti/api';
 import { useOturum, yonetimRoluMu } from '@/baglanti/oturum';
 import { ay, sayi } from '@/uygulama/bicim';
 import { useAgOrtagiSorgusu } from './sorgular';
-import { basHarfleri, type TutarliCumle } from './useAgEkrani';
+import { agAiBaglamlari, basHarfleri, type AgAiBaglamlari, type TutarliCumle } from './useAgEkrani';
 
 export interface AyCumlesi extends TutarliCumle {
   ay: string;
@@ -18,7 +18,7 @@ export interface ZincirHalkasi {
   kendisi: boolean;
 }
 
-export interface AgOrtagiEkrani {
+export interface AgOrtagiEkrani extends Partial<AgAiBaglamlari> {
   yukleniyor: boolean;
   /** Yetki ve bulunamadı dışındaki hata. */
   hata: boolean;
@@ -126,7 +126,18 @@ export function useAgOrtagiEkrani(ortakKodu: string): AgOrtagiEkrani {
     else ustMetni = t('ag:agac.altinda', { ad: dogrudanUst.ad });
   }
 
+  const veriZamani =
+    sorgu.dataUpdatedAt > 0 ? new Date(sorgu.dataUpdatedAt).toISOString() : undefined;
+  const aiBaglamlari = dugum
+    ? agAiBaglamlari(
+        dugum,
+        kendisi ? t('ag:ai.konuSiz') : t('ag:ai.konu', { ad: dugum.ad }),
+        veriZamani,
+      )
+    : {};
+
   return {
+    ...aiBaglamlari,
     basHarfler: dugum ? basHarfleri(dugum.ad) : '',
     turAdi: dugum?.tur_adi ?? null,
     seviyeEtiketi:

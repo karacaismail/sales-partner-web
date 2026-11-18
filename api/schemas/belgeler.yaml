@@ -113,6 +113,8 @@ Belge:
           description: Dosyanın bayt cinsinden boyutu.
         yuklenme_tarihi:
           $ref: '../openapi.yaml#/components/schemas/Tarih'
+    eylemler:
+      $ref: '../openapi.yaml#/components/schemas/KayitEylemleri'
 BelgeListesi:
   type: object
   description: Kullanıcının belgeleri.

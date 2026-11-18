@@ -2,7 +2,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { api, ApiHatasi, sorguAnahtari, type Sema } from '@/baglanti/api';
+import { api, ApiHatasi, ORNEK_VERI_ETKIN, sorguAnahtari, type Sema } from '@/baglanti/api';
+import { aiEylemManifesti, type AiBaglami } from '@/katalog/ai';
 import type { EtiketDurumu } from '@/katalog/DurumEtiketi';
 import { ay, sayi, tarih, tutar, yuzde } from '@/uygulama/bicim';
 
@@ -39,6 +40,10 @@ export interface AliciBilgisi {
 
 export interface SiradakiBelge {
   no: string;
+  /** Belgenin AI bağlamı. Eylemler sunucunun eylem listesinden gelir. */
+  ai: AiBaglami;
+  /** Tutar cümlelerinin AI bağlamı. Yalnız açıklama ve soru sunar. */
+  tutarAi: AiBaglami;
   faturaCumleleri: FaturaCumlesi[];
   alici: AliciBilgisi[];
   adimlar: { metin: string }[];
@@ -53,6 +58,8 @@ export interface DurumSatiri {
   sonGun: string;
   etiket: { durum: EtiketDurumu; metin: string };
   dosya: string;
+  /** Satırın AI bağlamı. Konu ay ve belge türüdür. Tutar konuya girmez. */
+  ai: AiBaglami;
 }
 
 export const SAYFA_BOYU = 12;
@@ -191,6 +198,33 @@ function cevapBul(
   }
 }
 
+/** Belgenin AI bağlamı. Eylemler sunucudan gelir (C6). */
+function belgeAi(
+  t: TFunction,
+  b: Belge,
+  kip: BelgeKipi,
+  veriZamani: string | undefined,
+): AiBaglami {
+  const degerler = { ay: ay(b.ay), ortak: b.ortak_adi };
+  return {
+    nesne: { tur: 'belge-eslesmesi', kimlik: b.no },
+    konu:
+      kip === 'yonetim' ? t('belgeler:ai.konuYonetim', degerler) : t('belgeler:ai.konu', degerler),
+    uretim: ORNEK_VERI_ETKIN ? 'ornek' : 'kural',
+    veriZamani,
+    ...aiEylemManifesti(b.eylemler),
+  };
+}
+
+/** Yalnız açıklama ve soru kalır. Tutar cümlesinde taslak istenmez. */
+function aciklamaVeSoru(ai: AiBaglami): AiBaglami {
+  return {
+    ...ai,
+    eylemler: ai.eylemler?.filter((e) => e === 'acikla' || e === 'sor'),
+    yasakEylemler: [],
+  };
+}
+
 async function belgeleriGetir(): Promise<BelgeListesi> {
   const { data } = await api.GET('/belgeler');
   if (!data) throw new ApiHatasi('istek-hatasi', '', 0);
@@ -203,7 +237,9 @@ export function useBelgeler() {
   const sorgu = useQuery({ queryKey: sorguAnahtari.belgeler(), queryFn: belgeleriGetir });
   const [gorunenSayi, setGorunenSayi] = useState(SAYFA_BOYU);
 
+  const { dataUpdatedAt } = sorgu;
   const turetilen = useMemo(() => {
+    const zaman = dataUpdatedAt > 0 ? new Date(dataUpdatedAt).toISOString() : undefined;
     const veri = sorgu.data;
     const kip = kipBul(veri?.ortak_belge_turu ?? null);
     const belgeler = veri?.belgeler ?? [];
@@ -211,9 +247,12 @@ export function useBelgeler() {
       .filter((b) => b.durum === 'kesilmeli')
       .sort((a, b) => a.son_tarih.localeCompare(b.son_tarih));
     const siradakiBelge = kip === 'ortak' ? kesilmeliler[0] : undefined;
+    const siradakiAi = siradakiBelge ? belgeAi(t, siradakiBelge, kip, zaman) : null;
     const siradaki: SiradakiBelge | null = siradakiBelge
       ? {
           no: siradakiBelge.no,
+          ai: siradakiAi ?? {},
+          tutarAi: siradakiAi ? aciklamaVeSoru(siradakiAi) : {},
           faturaCumleleri: faturaCumleleri(t, siradakiBelge.fatura),
           alici: aliciBilgisi(t, siradakiBelge.alici),
           adimlar: siradakiBelge.adimlar.map((metin) => ({ metin })),
@@ -238,6 +277,7 @@ export function useBelgeler() {
         sonGun: tarih(b.son_tarih),
         etiket: etiketBul(t, b.durum, kip),
         dosya: b.dosya?.ad ?? t('belgeler:liste.dosyaYok'),
+        ai: belgeAi(t, b, kip, zaman),
       }));
     return {
       kip,
@@ -245,7 +285,7 @@ export function useBelgeler() {
       siradaki,
       tumSatirlar,
     };
-  }, [sorgu.data, t]);
+  }, [sorgu.data, dataUpdatedAt, t]);
 
   const dahaFazlaGoster = useCallback(() => setGorunenSayi((s) => s + SAYFA_BOYU), []);
   const { refetch } = sorgu;

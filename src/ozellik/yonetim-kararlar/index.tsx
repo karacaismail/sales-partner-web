@@ -112,6 +112,7 @@ export default function YonetimKararlarSayfasi({ adresKimligi }: { adresKimligi:
                   tutarCumlesi={karar.tutarCumlesi}
                   sonTarih={karar.sonTarih}
                   durum={karar.kartDurumu}
+                  ai={karar.ai}
                   eylem={
                     <KararEylemleri
                       karar={karar}

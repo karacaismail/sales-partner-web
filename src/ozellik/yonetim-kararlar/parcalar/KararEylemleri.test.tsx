@@ -15,6 +15,8 @@ const karar: KararKartVerisi = {
   kartDurumu: 'bekliyor',
   eylem: 'sec',
   baglanti: { to: '/yonetim/odemeler', search: {} },
+  ai: { nesne: { tur: 'karar', kimlik: 'K-1' }, konu: 'Ödeme onayı' },
+  etkiAi: { nesne: { tur: 'karar', kimlik: 'K-1' }, konu: 'Ödeme onayı' },
 };
 
 describe('KararEylemleri', () => {

@@ -22,7 +22,7 @@ export function FaturaBilgisi({ belge }: { belge: SiradakiBelge }) {
               {cumle.deger === null ? (
                 cumle.kalip
               ) : (
-                <TutarCumlesi deger={cumle.deger} kalip={cumle.kalip} />
+                <TutarCumlesi deger={cumle.deger} kalip={cumle.kalip} ai={belge.tutarAi} />
               )}
             </li>
           ))}
@@ -43,7 +43,11 @@ export function FaturaBilgisi({ belge }: { belge: SiradakiBelge }) {
         </dl>
       </section>
 
-      <NumaraliAdimlar baslik={t('belgeler:adimlar.baslik')} adimlar={belge.adimlar} />
+      <NumaraliAdimlar
+        baslik={t('belgeler:adimlar.baslik')}
+        adimlar={belge.adimlar}
+        ai={belge.ai}
+      />
     </>
   );
 }

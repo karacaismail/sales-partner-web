@@ -2,6 +2,7 @@ import { http, HttpResponse, type HttpHandler } from 'msw';
 import type { Proje, Sema } from './tipler';
 import { baglantilar, kuralSetleri, musteriler, musteriOdemeleri, ortakHaritasi } from './veri';
 import { API, baglamAl, gorebilir, yanit } from './yardimci';
+import { izinli, izinsiz } from './eylemler';
 
 export type TakipSuresi = Sema<'Baglanti'>['takip_suresi'];
 
@@ -91,9 +92,22 @@ export function huniAdimlari(ortakKodlari: ReadonlySet<string>): HuniAdimi[] {
       sayi,
       kayip: olculdu ? Math.max(onceki - sayi, 0) : null,
       gecis_orani: olculdu && onceki > 0 ? Math.round((sayi / onceki) * 1000) / 1000 : null,
+      eylemler: [
+        sayi === null
+          ? izinsiz('acikla', 'Bu adım ölçülmüyor. Bu yüzden açıklama yok.')
+          : izinli('acikla'),
+        izinli('sor'),
+        izinli('ozetle'),
+      ],
     };
   });
 }
+
+/** Bağlantının hesap izi yoktur. Sayıların nedenini huni adımları açıklar. */
+const BAGLANTI_EYLEMLERI = [
+  izinsiz('acikla', 'Bağlantının hesap izi yok. Sayıları huni bölümü açıklar.'),
+  izinli('sor'),
+];
 
 export const baglantilarIsleyicileri: HttpHandler[] = [
   http.get(`${API}/baglantilar/huni`, () => {
@@ -113,7 +127,11 @@ export const baglantilarIsleyicileri: HttpHandler[] = [
     return yanit({
       baglantilar: baglantilar
         .filter((x) => gorebilir(b, x.ortak_kodu))
-        .map((x) => ({ ...x, takip_suresi: ortaginTakipSuresi(x.ortak_kodu) })),
+        .map((x) => ({
+          ...x,
+          takip_suresi: ortaginTakipSuresi(x.ortak_kodu),
+          eylemler: BAGLANTI_EYLEMLERI,
+        })),
     } satisfies Sema<'BaglantiListesi'>);
   }),
 ];

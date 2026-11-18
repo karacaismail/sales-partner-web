@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ApiHatasi } from '@/baglanti/api';
+import { ApiHatasi, ORNEK_VERI_ETKIN } from '@/baglanti/api';
+import { aiEylemManifesti, type AiBaglami } from '@/katalog/ai';
 import { useOturum } from '@/baglanti/oturum';
 import { sayi, tarihGunu } from '@/uygulama/bicim';
 import { useBaglantilarSorgusu, type Baglanti } from './sorgular';
@@ -39,6 +40,8 @@ export interface BaglantiSatiri {
   duyuruHedefi: KopyaHedefi | null;
   /** "Daha fazla" sonrası odağın gideceği ilk yeni bağlantı. */
   odakla: boolean;
+  /** Satırın AI bağlamı. Eylemler sunucunun eylem listesinden gelir. Konu satırın başlığıdır. */
+  ai: AiBaglami;
 }
 
 interface KopyaSonucu {
@@ -78,6 +81,8 @@ export function useBaglantilar({ pano: verilenPano }: { pano?: Pano } = {}) {
   const [kopya, setKopya] = useState<KopyaSonucu | null>(null);
 
   const liste = useMemo(() => sorgu.data ?? [], [sorgu.data]);
+  const veriZamani =
+    sorgu.dataUpdatedAt > 0 ? new Date(sorgu.dataUpdatedAt).toISOString() : undefined;
   const ortakKodu = oturum?.ortakKodu ?? null;
   const kendiMi = useCallback(
     (b: Baglanti) => ortakKodu !== null && b.ortak_kodu === ortakKodu,
@@ -138,11 +143,19 @@ export function useBaglantilar({ pano: verilenPano }: { pano?: Pano } = {}) {
         const tiklama = tiklamaCumlesi(b.tiklama_sayisi, kendi);
         const tanistirma = tanistirmaCumlesi(b.tanistirma_sayisi, kendi);
         const sonuc = kopya?.kod === b.kod ? kopya : null;
+        const baslik = kendi
+          ? t('baglantilar:baslik.kendi')
+          : t('baglantilar:baslik.ortak', { kod: b.ortak_kodu });
         return {
           kod: b.kod,
-          baslik: kendi
-            ? t('baglantilar:baslik.kendi')
-            : t('baglantilar:baslik.ortak', { kod: b.ortak_kodu }),
+          baslik,
+          ai: {
+            nesne: { tur: 'baglanti', kimlik: b.kod },
+            konu: baslik,
+            uretim: ORNEK_VERI_ETKIN ? 'ornek' : 'kural',
+            veriZamani: veriZamani,
+            ...aiEylemManifesti(b.eylemler),
+          },
           adres: b.adres,
           paylasimMetni: paylasimMetni(b.adres),
           gecerlilik: gecerlilikCumlesi(b.takip_suresi),
@@ -165,6 +178,7 @@ export function useBaglantilar({ pano: verilenPano }: { pano?: Pano } = {}) {
       }),
     [
       liste,
+      veriZamani,
       gorunen,
       kendiMi,
       t,

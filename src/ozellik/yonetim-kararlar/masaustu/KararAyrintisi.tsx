@@ -14,6 +14,7 @@ import { Link } from '@tanstack/react-router';
 import { Tag } from 'antd';
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { AnaDugme } from '@/katalog/AnaDugme';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
@@ -69,7 +70,11 @@ export function KararAyrintisi({ karar, secimiAc, taslakAc }: KararAyrintisiOzel
   if (karar.eylem === 'reddedildi') not = t('yonetim-kararlar:kart.reddedildi');
 
   return (
-    <article className={stiller.ayrinti} aria-labelledby={baslikKimligi}>
+    <article
+      className={stiller.ayrinti}
+      aria-labelledby={baslikKimligi}
+      {...aiOznitelikleri('karar-ayrintisi', karar.ai)}
+    >
       <div className={stiller.etiketler}>
         <Tag variant="filled" icon={KONU_SIMGESI[karar.tur]} className={stiller.konu}>
           {konuAdi(t, karar.tur)}
@@ -121,7 +126,7 @@ export function KararAyrintisi({ karar, secimiAc, taslakAc }: KararAyrintisiOzel
               <WalletOutlined aria-hidden /> {t('yonetim-kararlar:masaustu.etkiBasligi')}
             </h3>
             <p className={stiller.tutar}>
-              <TutarCumlesi deger={karar.etki.tutar} kalip={karar.etki.cumle} />
+              <TutarCumlesi deger={karar.etki.tutar} kalip={karar.etki.cumle} ai={karar.etkiAi} />
             </p>
           </section>
         ) : null}

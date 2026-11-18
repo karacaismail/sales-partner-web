@@ -148,3 +148,47 @@
 .kok[data-bicim='satir'] .dugme :global(.anticon) {
   font-size: var(--sp-yazi-govde);
 }
+
+/*
+ * Kapalı eylem: izin yok. Kilit simgesi ve imleç durumu söyler. Saydamlık kullanılmaz.
+ * Telefonda neden düğmenin altında görünür yazıdır. Masaüstünde neden ipucundadır.
+ */
+.dugme[aria-disabled='true'] {
+  cursor: not-allowed;
+}
+
+.yasakMetni {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.kok[data-bicim='liste'] .dugme[aria-disabled='true'] {
+  align-items: flex-start;
+  padding-block: var(--sp-bosluk-b2);
+  color: var(--sp-renk-devre-disi-metin);
+}
+
+.kok[data-bicim='liste'] .dugme[aria-disabled='true'] :global(.anticon) {
+  margin-block-start: var(--sp-bosluk-b1);
+  color: var(--sp-renk-devre-disi-metin);
+}
+
+.neden {
+  font-size: var(--sp-yazi-taban);
+  line-height: var(--sp-satir-govde);
+  color: var(--sp-renk-metin-ikincil);
+  white-space: normal;
+}
+
+.kok[data-bicim='yuzen'] .dugme[aria-disabled='true']:hover {
+  background: transparent;
+}
+
+.kok[data-bicim='satir'] .dugme[aria-disabled='true'] {
+  color: var(--sp-renk-devre-disi-metin);
+}
+
+.kok[data-bicim='satir'] .dugme[aria-disabled='true']:hover {
+  text-decoration: none;
+}

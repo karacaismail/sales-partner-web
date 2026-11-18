@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Sema } from '@/baglanti/api';
+import { ORNEK_VERI_ETKIN, type Sema } from '@/baglanti/api';
+import { aiEylemManifesti, type AiBaglami } from '@/katalog/ai';
 import { useOturum, yonetimRoluMu } from '@/baglanti/oturum';
 import { sayi } from '@/uygulama/bicim';
 import { useAgSorgusu } from './sorgular';
@@ -14,7 +15,38 @@ export interface TutarliCumle {
   deger: number;
 }
 
-export interface AgSatiri {
+/** Ağdaki bir kişinin AI bağlamları. */
+export interface AgAiBaglamlari {
+  /** Kişinin ağ payı kaydı. Eylemler sunucudan gelir. Ad gizliyse konu da gizlidir. */
+  ai: AiBaglami;
+  /** Tutar cümlelerinin bağlamı. Yalnız açıklama ve soru sunar. */
+  tutarAi: AiBaglami;
+  /** Grafik ve tablo gibi çok kayıtlı görünümün bağlamı. Yalnız soru ve özet sunar. */
+  ozetAi: AiBaglami;
+}
+
+/** Bir ağ düğümünün AI bağlamlarını kurar. Tutar konuya girmez. */
+export function agAiBaglamlari(
+  dugum: Pick<Sema<'AgDugumu'>, 'ortak_kodu' | 'eylemler'>,
+  konu: string,
+  veriZamani: string | undefined,
+): AgAiBaglamlari {
+  const ai: AiBaglami = {
+    nesne: { tur: 'ag-payi', kimlik: dugum.ortak_kodu },
+    konu,
+    uretim: ORNEK_VERI_ETKIN ? 'ornek' : 'kural',
+    veriZamani,
+    ...aiEylemManifesti(dugum.eylemler),
+  };
+  const sec = (izin: readonly string[]): AiBaglami => ({
+    ...ai,
+    eylemler: ai.eylemler?.filter((e) => izin.includes(e)),
+    yasakEylemler: ai.yasakEylemler?.filter((y) => izin.includes(y.eylem)),
+  });
+  return { ai, tutarAi: sec(['acikla', 'sor']), ozetAi: sec(['sor', 'ozetle']) };
+}
+
+export interface AgSatiri extends AgAiBaglamlari {
   kod: string;
   ad: string;
   turAdi: string;
@@ -85,6 +117,8 @@ export function useAgEkrani(): AgEkrani {
   const [acik, setAcik] = useState(SAYFA_BOYU);
   const personel = oturum ? yonetimRoluMu(oturum.aktifRol) : false;
   const kendiKodu = oturum?.ortakKodu ?? null;
+  const veriZamani =
+    sorgu.dataUpdatedAt > 0 ? new Date(sorgu.dataUpdatedAt).toISOString() : undefined;
 
   const hazir = useMemo(() => {
     const veri = sorgu.data;
@@ -136,6 +170,11 @@ export function useAgEkrani(): AgEkrani {
       // Yönetim ekibinde en üst ortaklar 1. seviyedir. Ortakta 0 seviyesi bakan kişidir.
       const gorunenSeviye = personel ? dugum.seviye + 1 : dugum.seviye;
       return {
+        ...agAiBaglamlari(
+          dugum,
+          kendisi ? t('ag:ai.konuSiz') : t('ag:ai.konu', { ad: dugum.ad }),
+          veriZamani,
+        ),
         kod: dugum.ortak_kodu,
         ad: dugum.ad,
         turAdi: dugum.tur_adi,
@@ -202,7 +241,7 @@ export function useAgEkrani(): AgEkrani {
       politika: veri.politika.aciklama,
       seviyeCumleleri,
     };
-  }, [sorgu.data, personel, kendiKodu, t]);
+  }, [sorgu.data, personel, kendiKodu, t, veriZamani]);
 
   const kokler = hazir?.kokler ?? [];
   const gorunenSayisi = Math.min(kokler.length, acik);

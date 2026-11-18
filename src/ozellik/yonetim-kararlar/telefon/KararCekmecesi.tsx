@@ -79,7 +79,11 @@ export function KararCekmecesi({
           <p className={stiller.cumle}>{gosterilen.aciklama}</p>
           {gosterilen.etki ? (
             <p className={stiller.tutar}>
-              <TutarCumlesi deger={gosterilen.etki.tutar} kalip={gosterilen.etki.cumle} />
+              <TutarCumlesi
+                deger={gosterilen.etki.tutar}
+                kalip={gosterilen.etki.cumle}
+                ai={gosterilen.etkiAi}
+              />
             </p>
           ) : null}
           <p className={stiller.cumle}>{t('yonetim-kararlar:telefon.cekmece.aciklama')}</p>

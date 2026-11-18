@@ -9,6 +9,7 @@ import { Avatar, Tag } from 'antd';
 import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { forwardRef, useId, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { KisiAvatari } from '../parcalar/KisiAvatari';
 import type { AgSatiri } from '../useAgEkrani';
@@ -36,7 +37,11 @@ function Dal({ satir, aciklik, seciliKod, baglantiRef }: DalOzellikleri) {
 
   return (
     <div className={stiller.dal} data-acik={acik || undefined} data-ortak-kodu={satir.kod}>
-      <div className={stiller.kisi} data-secili={secili || undefined}>
+      <div
+        className={stiller.kisi}
+        data-secili={secili || undefined}
+        {...aiOznitelikleri('ag-kisisi', satir.ai)}
+      >
         <KisiAvatari
           basHarfler={satir.basHarfler}
           adGizli={satir.adGizli}
@@ -72,7 +77,7 @@ function Dal({ satir, aciklik, seciliKod, baglantiRef }: DalOzellikleri) {
         <div className={stiller.bilgi}>
           {satir.tutarlar.map((cumle) => (
             <p key={cumle.kalip}>
-              <TutarCumlesi kalip={cumle.kalip} deger={cumle.deger} />
+              <TutarCumlesi kalip={cumle.kalip} deger={cumle.deger} ai={satir.tutarAi} />
             </p>
           ))}
           {satir.musteriMetni ? <p>{satir.musteriMetni}</p> : null}

@@ -67,6 +67,8 @@ Karar:
     adres:
       type: string
       description: Kararın inceleneceği ekranın adresi.
+    eylemler:
+      $ref: '../openapi.yaml#/components/schemas/KayitEylemleri'
 KararEtkisi:
   type: object
   description: Kararın para etkisi. Tutar her zaman artı yazılır. Yönü cümle söyler.

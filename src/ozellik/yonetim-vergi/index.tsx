@@ -72,7 +72,11 @@ export default function YonetimVergiSayfasi({ adresKimligi }: { adresKimligi: st
               {t('yonetim-vergi:terimler.kdv')} {t('yonetim-vergi:terimler.stopaj')}
             </p>
           </div>
-          <VeriGorunumu model={model} baslik={t('yonetim-vergi:liste.baslik')} />
+          <VeriGorunumu
+            model={model}
+            baslik={t('yonetim-vergi:liste.baslik')}
+            satirAi={(s) => s.ai}
+          />
         </>
       ) : null}
       {gorunum.durum === 'yukleniyor' || gorunum.durum === 'yetkiYok' ? (

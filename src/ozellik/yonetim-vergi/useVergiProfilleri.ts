@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { ApiHatasi } from '@/baglanti/api';
+import { ApiHatasi, ORNEK_VERI_ETKIN } from '@/baglanti/api';
+import { aiEylemManifesti, type AiBaglami } from '@/katalog/ai';
 import { yuzde } from '@/uygulama/bicim';
 import { useVergiProfilleriSorgusu, type BelgeTuru, type VergiProfili } from './model';
 
@@ -13,6 +14,8 @@ export interface VergiSatiri {
   stopaj: string;
   ortakSayisi: string;
   aciklama: string;
+  /** Satırın AI bağlamı. Eylemler sunucunun eylem listesinden gelir. Konu profilin adıdır. */
+  ai: AiBaglami;
 }
 
 export type VergiEkraniDurumu = 'yukleniyor' | 'hata' | 'yetkiYok' | 'hazir';
@@ -54,8 +57,15 @@ function stopajMetni(t: Ceviri, oran: number | null): string {
   return yuzde(oran);
 }
 
-function satirKur(t: Ceviri, p: VergiProfili): VergiSatiri {
+function satirKur(t: Ceviri, p: VergiProfili, veriZamani: string | undefined): VergiSatiri {
   return {
+    ai: {
+      nesne: { tur: 'vergi-profili', kimlik: p.kod },
+      konu: t('yonetim-vergi:ai.konu', { ad: p.ad }),
+      uretim: ORNEK_VERI_ETKIN ? 'ornek' : 'kural',
+      veriZamani,
+      ...aiEylemManifesti(p.eylemler),
+    },
     kod: p.kod,
     ad: p.ad,
     yasalBicim: p.hukuki_bicim,
@@ -87,7 +97,8 @@ export function useVergiProfilleri(): VergiProfilleriGorunumu {
       tekrarDene,
     };
   }
-  const satirlar = sorgu.data.map((p) => satirKur(t, p));
+  const zaman = sorgu.dataUpdatedAt > 0 ? new Date(sorgu.dataUpdatedAt).toISOString() : undefined;
+  const satirlar = sorgu.data.map((p) => satirKur(t, p, zaman));
   return {
     durum: 'hazir',
     satirlar,

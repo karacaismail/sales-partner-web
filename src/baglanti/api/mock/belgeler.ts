@@ -4,6 +4,7 @@ import { gorunenTalepler, vergiDokumu, vergiProfiliBul, yuklenenBelgeler } from 
 import type { Proje, Sema } from './tipler';
 import { meta } from './veri';
 import { API, baglamAl, hata, HATALAR, yanit, type Baglam } from './yardimci';
+import { izinli, izinsiz } from './eylemler';
 
 type BelgeTuru = Sema<'BelgeTuru'>;
 
@@ -77,7 +78,19 @@ function adimlar(tur: BelgeTuru, ay: string, fatura: Sema<'Belge'>['fatura'], un
   ];
 }
 
-function belgeler(b: Baglam): Sema<'Belge'>[] {
+/** Belgenin yapay zekâ eylemleri. Taslağı yalnız belgenin sahibi ister. */
+function belgeEylemleri(b: Baglam, ortakKodu: string, durum: Sema<'Belge'>['durum']) {
+  let taslak = izinli('taslak', true);
+  if (b.ortakKodu !== ortakKodu) {
+    taslak = izinsiz('taslak', 'Belgeyi yalnız belgenin sahibi hazırlar.');
+  } else if (durum !== 'kesilmeli') {
+    taslak = izinsiz('taslak', 'Belge geldi. Yeni taslak gerekmez.');
+  }
+  return [izinli('acikla'), izinli('sor'), taslak];
+}
+
+/** Kullanıcının görebildiği belgeler. Açıklama ucu da bu listeyi okur. */
+export function belgeler(b: Baglam): Sema<'Belge'>[] {
   const liste: Sema<'Belge'>[] = [];
   for (const talep of gorunenTalepler(b)) {
     if (talep.belge_durumu === 'gerekmiyor') continue;
@@ -120,6 +133,7 @@ function belgeler(b: Baglam): Sema<'Belge'>[] {
       fatura,
       alici,
       dosya: yuklenenBelgeler.get(talep.no) ?? null,
+      eylemler: belgeEylemleri(b, talep.ortak_kodu, durum),
     });
   }
   return liste;

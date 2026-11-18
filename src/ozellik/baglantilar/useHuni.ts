@@ -1,7 +1,8 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
-import { ApiHatasi } from '@/baglanti/api';
+import { ApiHatasi, ORNEK_VERI_ETKIN } from '@/baglanti/api';
+import { aiEylemManifesti, type AiBaglami } from '@/katalog/ai';
 import type { GrafikSecenegi } from '@/katalog/Grafik';
 import { sayi, yuzde } from '@/uygulama/bicim';
 import { useBaglantiHunisiSorgusu, type HuniAdimi } from './sorgular';
@@ -22,6 +23,8 @@ export interface HuniSatiri {
   /** Önceki adımdan kaybın cümlesi. İlk adımda ya da ölçüm yoksa boştur. */
   kayip: string | null;
   olculdu: boolean;
+  /** Adımın AI bağlamı. Eylemler sunucudan gelir. Ölçülmeyen adımda açıklama kapalıdır. */
+  ai: AiBaglami;
 }
 
 export function adimAdi(t: TFunction, adim: HuniAdimi['adim']): string {
@@ -68,6 +71,9 @@ export function useHuni() {
   const { t } = useTranslation();
   const sorgu = useBaglantiHunisiSorgusu();
   const veri = sorgu.data;
+  const veriZamani =
+    sorgu.dataUpdatedAt > 0 ? new Date(sorgu.dataUpdatedAt).toISOString() : undefined;
+  const uretim = ORNEK_VERI_ETKIN ? 'ornek' : 'kural';
 
   const satirlar: HuniSatiri[] = useMemo(
     () =>
@@ -78,8 +84,15 @@ export function useHuni() {
         cumle: sayiCumlesi(t, a),
         kayip: kayipCumlesi(t, a),
         olculdu: a.sayi !== null,
+        ai: {
+          nesne: { tur: 'huni-adimi', kimlik: a.adim },
+          konu: t('baglantilar:ai.adimKonusu', { ad: adimAdi(t, a.adim) }),
+          uretim,
+          veriZamani,
+          ...aiEylemManifesti(a.eylemler),
+        },
       })),
-    [veri, t],
+    [veri, t, uretim, veriZamani],
   );
 
   const olculen = useMemo(
@@ -143,6 +156,14 @@ export function useHuni() {
     listeAdi: t('baglantilar:huni.listeAdi'),
     ozet,
     grafikCizilir: olculen.length >= 2,
+    /** Grafiğin AI bağlamı. Grafik tek bir adım değildir. Bu yüzden yalnız soru ve özet sunar. */
+    grafikAi: {
+      nesne: { tur: 'baglanti', kimlik: 'huni' },
+      konu: t('baglantilar:huni.baslik'),
+      uretim,
+      veriZamani,
+      eylemler: ['sor', 'ozetle'],
+    } satisfies AiBaglami,
     secenek,
     satirlar,
     baglantiCumlesi: veri

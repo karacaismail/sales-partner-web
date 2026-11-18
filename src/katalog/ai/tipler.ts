@@ -15,6 +15,15 @@
 /** Bir parçanın sunabileceği AI eylemleri. */
 export type AiEylemTuru = 'acikla' | 'sor' | 'taslak' | 'ozetle';
 
+/**
+ * İzin verilmeyen bir AI eylemi. Eylem çubuğu bu eylemi kapalı gösterir.
+ * Sunucu nedeni yalın bir cümleyle verir. Örneğin "Kararı yalnız Sahip verir."
+ */
+export interface AiYasakEylem {
+  eylem: AiEylemTuru;
+  neden: string;
+}
+
 /** Gösterilen bilginin kaynağı. Yapay zekâ tutar ya da açıklama üretmez. */
 export type AiUretim = 'kural' | 'yapay-zeka' | 'ornek';
 
@@ -36,6 +45,8 @@ export interface AiBaglami {
   veriZamani?: string;
   /** Bu kayıtta izin verilen AI eylemleri. Verilmezse parçanın tanımındaki eylemler geçerlidir. */
   eylemler?: readonly AiEylemTuru[];
+  /** İzin verilmeyen eylemler ve nedenleri. Çubuk bunları kapalı düğme olarak gösterir. */
+  yasakEylemler?: readonly AiYasakEylem[];
   /** Doğruysa parça AI eylemi sunmaz. Örneğin gizli veri içeren bir kopya. */
   kapali?: boolean;
 }

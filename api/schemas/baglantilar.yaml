@@ -51,6 +51,8 @@ Baglanti:
           type: string
           enum: [gun, ay]
           description: Sürenin birimi.
+    eylemler:
+      $ref: '../openapi.yaml#/components/schemas/KayitEylemleri'
 BaglantiListesi:
   type: object
   description: Kullanıcının görebildiği bağlantılar.
@@ -91,6 +93,8 @@ HuniAdimi:
       description: >-
         Önceki adımdan bu adıma geçenlerin oranı, 0 ile 1 arasında. İlk adımda ya da önceki adım
         ölçülmüyorsa boştur.
+    eylemler:
+      $ref: '../openapi.yaml#/components/schemas/KayitEylemleri'
 BaglantiHunisi:
   type: object
   description: Kullanıcının görebildiği bağlantıların hunisi. Adımlar sıralıdır.

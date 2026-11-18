@@ -2,7 +2,8 @@ AciklamaNesnesi:
   type: string
   description: >-
     Açıklanabilen nesne türleri. Şimdilik örnek sunucu hakediş satırını, hakediş ayını, ödeme
-    talebini, kârlılık satırını ve ay kapanışını açıklar. Diğer türler 404 döner.
+    talebini, kârlılık satırını ve ay kapanışını açıklar. Kararı, vergi profilini, belge
+    eşleşmesini, huni adımını ve ağ payını da açıklar. Diğer türler 404 döner.
   enum:
     - hakedis-satiri
     - hakedis-ayi
@@ -65,6 +66,10 @@ AciklamaKaynagi:
           karlilik,
           vergi-profili,
           musteri-odemesi,
+          karar,
+          belge,
+          baglanti,
+          ortak,
         ]
     kimlik:
       type: string

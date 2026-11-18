@@ -5,6 +5,7 @@ import { Badge, Tag } from 'antd';
 import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { BosDurum } from '@/katalog/BosDurum';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
@@ -166,7 +167,7 @@ export function KararlarMasaustu({ adresKimligi }: { adresKimligi: string }) {
                 const durum = kartDurumu(karar);
                 const seciliMi = karar.no === secili.no;
                 return (
-                  <li key={karar.no}>
+                  <li key={karar.no} {...aiOznitelikleri('karar-satiri', karar.ai)}>
                     <button
                       type="button"
                       className={stiller.satir}

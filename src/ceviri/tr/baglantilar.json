@@ -124,5 +124,8 @@
       "islem": "İşlem"
     },
     "olculmuyor": "Ölçülmüyor"
+  },
+  "ai": {
+    "adimKonusu": "Huninin “{{ad}}” adımı"
   }
 }

@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { forwardRef, type Ref } from 'react';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import type { AgSatiri } from '../useAgEkrani';
 import stiller from './AgAgaci.module.css';
@@ -13,7 +14,7 @@ interface KisiOzellikleri {
 function Kisi({ satir, baglantiRef }: KisiOzellikleri) {
   return (
     <li className={stiller.oge} data-ortak-kodu={satir.kod}>
-      <div className={stiller.kisi}>
+      <div className={stiller.kisi} {...aiOznitelikleri('ag-kisisi', satir.ai)}>
         <p className={stiller.ust}>
           <span className={stiller.seviye} data-kendisi={satir.kendisi || undefined}>
             {satir.seviyeMetni}
@@ -34,7 +35,7 @@ function Kisi({ satir, baglantiRef }: KisiOzellikleri) {
         )}
         {satir.tutarlar.map((cumle) => (
           <p key={cumle.kalip} className={stiller.cumle}>
-            <TutarCumlesi kalip={cumle.kalip} deger={cumle.deger} />
+            <TutarCumlesi kalip={cumle.kalip} deger={cumle.deger} ai={satir.tutarAi} />
           </p>
         ))}
         {satir.musteriMetni ? <p className={stiller.cumle}>{satir.musteriMetni}</p> : null}

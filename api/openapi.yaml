@@ -309,6 +309,12 @@ components:
       $ref: ./schemas/hakedis.yaml#/HakedisAciklamasi
     AciklamaNesnesi:
       $ref: ./schemas/aciklama.yaml#/AciklamaNesnesi
+    KayitEylemiKimligi:
+      $ref: ./schemas/eylem.yaml#/KayitEylemiKimligi
+    KayitEylemi:
+      $ref: ./schemas/eylem.yaml#/KayitEylemi
+    KayitEylemleri:
+      $ref: ./schemas/eylem.yaml#/KayitEylemleri
     AciklamaAdimi:
       $ref: ./schemas/aciklama.yaml#/AciklamaAdimi
     AciklamaKaynagi:

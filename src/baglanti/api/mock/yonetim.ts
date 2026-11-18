@@ -37,6 +37,7 @@ import {
   type OrnekYanit,
 } from './yardimci';
 import { hataYanitiMi, kararIzi, taslakBaginiDenetle } from './taslakDeposu';
+import { izinli, izinsiz } from './eylemler';
 
 type AyKapanisi = Sema<'AyKapanisi'>;
 type Karar = Sema<'Karar'>;
@@ -289,6 +290,21 @@ function gecikti(k: KararDosyaKaydi): boolean {
   return k.durum === 'bekliyor' && k.son_tarih !== null && k.son_tarih < meta.bugun;
 }
 
+/** Kararın yapay zekâ eylemleri. Taslağı yalnız kararı verebilen Sahip ister. */
+function kararEylemleri(k: KararDosyaKaydi, rol: Rol, secebilir: boolean): Karar['eylemler'] {
+  let taslak = izinli('taslak', true);
+  if (!secebilir) {
+    if (rol !== 'sahip') {
+      taslak = izinsiz('taslak', 'Kararı yalnız Sahip verir. Bu yüzden taslak hazırlanmaz.');
+    } else if (k.tur === 'ay_kapanisi') {
+      taslak = izinsiz('taslak', 'Bu karar ay kapanışı ekranında verilir.');
+    } else {
+      taslak = izinsiz('taslak', 'Bu karar verildi. Yeni taslak gerekmez.');
+    }
+  }
+  return [izinli('acikla'), izinli('sor'), taslak];
+}
+
 function kararYaniti(k: KararDosyaKaydi, rol: Rol): Karar {
   const { proje: _proje, ...geri } = k;
   void _proje;
@@ -299,6 +315,7 @@ function kararYaniti(k: KararDosyaKaydi, rol: Rol): Karar {
     neden: kararNedeni(k),
     etki: kararEtkisi(k),
     secenekler: secebilir ? ['onayla', 'reddet'] : [],
+    eylemler: kararEylemleri(k, rol, secebilir),
   };
 }
 

@@ -1471,7 +1471,7 @@ export interface components {
       iz: components['schemas']['IzAdimi'][];
     };
     /**
-     * @description Açıklanabilen nesne türleri. Şimdilik örnek sunucu hakediş satırını, hakediş ayını, ödeme talebini, kârlılık satırını ve ay kapanışını açıklar. Diğer türler 404 döner.
+     * @description Açıklanabilen nesne türleri. Şimdilik örnek sunucu hakediş satırını, hakediş ayını, ödeme talebini, kârlılık satırını ve ay kapanışını açıklar. Kararı, vergi profilini, belge eşleşmesini, huni adımını ve ağ payını da açıklar. Diğer türler 404 döner.
      * @enum {string}
      */
     AciklamaNesnesi:
@@ -1488,6 +1488,26 @@ export interface components {
       | 'vergi-profili'
       | 'belge-eslesmesi'
       | 'huni-adimi';
+    /**
+     * @description Kayıt için sunulan yapay zekâ eylemi. `acikla` hesap izini açar. `sor` asistana sorar. `taslak` bir taslak ister. `ozetle` özet ister.
+     * @enum {string}
+     */
+    KayitEylemiKimligi: 'acikla' | 'sor' | 'taslak' | 'ozetle';
+    /** @description Bir kayıtta bir yapay zekâ eyleminin izni (C6 sözleşmesi). Sunucu listeyi kullanıcının rolüne göre kurar. Ekran yalnız izinli eylemleri açar. İzinsiz eylemi kapalı gösterir ve nedenini söyler. Sunucu yetkiyi her istekte yeniden denetler. */
+    KayitEylemi: {
+      kimlik: components['schemas']['KayitEylemiKimligi'];
+      /** @description Kullanıcı bu eylemi bu kayıtta kullanabiliyorsa doğrudur. */
+      izinli: boolean;
+      /** @description Eylemin sonucu bir insanın onayını bekliyorsa doğrudur. Örneğin karar taslağını Sahip onaylar. */
+      onay_gerekli: boolean;
+      /**
+       * @description Eylem izinli değilse nedenini anlatan yalın Türkçe cümle.
+       * @example Kararı yalnız Sahip verir.
+       */
+      neden_yok?: string | null;
+    };
+    /** @description Kaydın yapay zekâ eylemleri. Sıra ekrandaki sıradır. */
+    KayitEylemleri: components['schemas']['KayitEylemi'][];
     /** @description Açıklama izinin tek adımı. Hakediş izindeki adımla aynı biçimdedir. Blok adı serbesttir, çünkü her nesnenin kendi blokları vardır. */
     AciklamaAdimi: {
       /** @description Adımın sırası. */
@@ -1527,7 +1547,11 @@ export interface components {
         | 'ay-kapanisi'
         | 'karlilik'
         | 'vergi-profili'
-        | 'musteri-odemesi';
+        | 'musteri-odemesi'
+        | 'karar'
+        | 'belge'
+        | 'baglanti'
+        | 'ortak';
       /** @description Kaydın kimliği. */
       kimlik: string;
       /** @description Kaydın sürümü. Sürümü olmayan kayıtta boştur. */
@@ -1626,6 +1650,7 @@ export interface components {
       musteri_sayisi: number | null;
       /** @description Bu ortağın altındaki ortaklar. */
       alt_ortaklar: components['schemas']['AgDugumu'][];
+      eylemler?: components['schemas']['KayitEylemleri'];
     };
     /** @description Ortağın ağında neyi göreceğini söyler. Sunucu uygular. */
     GorunurlukPolitikasi: {
@@ -1777,6 +1802,7 @@ export interface components {
          */
         birim: 'gun' | 'ay';
       };
+      eylemler?: components['schemas']['KayitEylemleri'];
     };
     /** @description Kullanıcının görebildiği bağlantılar. */
     BaglantiListesi: {
@@ -1796,6 +1822,7 @@ export interface components {
       kayip: number | null;
       /** @description Önceki adımdan bu adıma geçenlerin oranı, 0 ile 1 arasında. İlk adımda ya da önceki adım ölçülmüyorsa boştur. */
       gecis_orani: number | null;
+      eylemler?: components['schemas']['KayitEylemleri'];
     };
     /** @description Kullanıcının görebildiği bağlantıların hunisi. Adımlar sıralıdır. */
     BaglantiHunisi: {
@@ -1925,6 +1952,7 @@ export interface components {
         boyut: number;
         yuklenme_tarihi: components['schemas']['Tarih'];
       } | null;
+      eylemler?: components['schemas']['KayitEylemleri'];
     };
     /** @description Kullanıcının belgeleri. */
     BelgeListesi: {
@@ -2032,6 +2060,7 @@ export interface components {
       secenekler: components['schemas']['KararSecenegi'][];
       /** @description Kararın inceleneceği ekranın adresi. */
       adres: string;
+      eylemler?: components['schemas']['KayitEylemleri'];
     };
     /** @description Kararlar. Bekleyenler öncedir. */
     KararListesi: {
@@ -2502,6 +2531,7 @@ export interface components {
       stopaj_orani: number | null;
       /** @description Profilin yalın Türkçe anlatımı. */
       aciklama: string;
+      eylemler?: components['schemas']['KayitEylemleri'];
     };
     /** @description Vergi profilleri. */
     VergiProfiliListesi: {

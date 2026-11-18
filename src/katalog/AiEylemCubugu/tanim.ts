@@ -6,6 +6,8 @@ export const tanim: KatalogTanimi = {
   amac: 'Bir kayıt için yapay zekâ eylemlerini sunar: açıklama, soru, özet, taslak.',
   ozellikler: {
     eylemler: 'Gösterilecek eylemler.',
+    yasakEylemler:
+      'İzin verilmeyen eylemler ve nedenleri. Kapalı düğme olarak görünür. Neden telefonda yazı, masaüstünde ipucudur.',
     konu: 'Kaydın yalın adı.',
     sec: 'Bir eylem seçilince çağrılır.',
     bicim: '"yuzen" masaüstü çubuğu, "liste" telefon sayfası, "satir" içerikle akan düğme sırası.',
@@ -20,6 +22,7 @@ export const tanim: KatalogTanimi = {
     'Her eylem gerçek bir düğmedir. Tab, Enter ve Space çalışır.',
     'Escape vazgeçer ve odağı kayda geri verir.',
     'Ekran okuyucu her düğmede kaydın adını da okur.',
+    'Kapalı eylem odak alır ama bir şey yapmaz. Ekran okuyucu nedeni düğmenin adıyla okur.',
   ],
   ai: {
     anlam: 'Bir kaydın yapay zekâ eylemlerinin ana çubuğu.',

@@ -1,4 +1,4 @@
-import type { AiBaglami, AiEylemTuru } from './tipler';
+import type { AiBaglami, AiEylemTuru, AiYasakEylem } from './tipler';
 
 /** DOM öznitelik adları. Kabuktaki AI katmanı bu adları okur. */
 export const AI_OZNITELIK = {
@@ -8,9 +8,61 @@ export const AI_OZNITELIK = {
   uretim: 'data-ai-uretim',
   zaman: 'data-ai-zaman',
   eylemler: 'data-ai-eylemler',
+  yasak: 'data-ai-yasak',
 } as const;
 
-export type AiOznitelikleri = Partial<
+const EYLEM_TURLERI: readonly AiEylemTuru[] = ['acikla', 'sor', 'taslak', 'ozetle'];
+
+function eylemTuruMu(deger: unknown): deger is AiEylemTuru {
+  return EYLEM_TURLERI.includes(deger as AiEylemTuru);
+}
+
+/**
+ * Sunucunun kayıt başına verdiği eylem listesinin bir satırı (C6 sözleşmesi).
+ * Katalog API tiplerini bilmez. Bu yüzden biçim burada yapısal olarak yazılır.
+ */
+export interface AiEylemManifestSatiri {
+  kimlik: string;
+  izinli: boolean;
+  neden_yok?: string | null;
+}
+
+/**
+ * Sunucunun eylem listesini AI bağlamına çevirir.
+ * İzinli eylemler `eylemler` olur. İzinsiz eylemler nedenleriyle `yasakEylemler` olur.
+ * Nedeni olmayan izinsiz eylem hiç gösterilmez.
+ */
+export function aiEylemManifesti(
+  liste: readonly AiEylemManifestSatiri[] | null | undefined,
+): Pick<AiBaglami, 'eylemler' | 'yasakEylemler'> {
+  const eylemler: AiEylemTuru[] = [];
+  const yasakEylemler: AiYasakEylem[] = [];
+  for (const satir of liste ?? []) {
+    if (!eylemTuruMu(satir.kimlik)) continue;
+    if (satir.izinli) eylemler.push(satir.kimlik);
+    else if (satir.neden_yok) yasakEylemler.push({ eylem: satir.kimlik, neden: satir.neden_yok });
+  }
+  return { eylemler, yasakEylemler };
+}
+
+function yasaklariOku(deger: string | null): AiYasakEylem[] {
+  if (!deger) return [];
+  try {
+    const liste: unknown = JSON.parse(deger);
+    if (!Array.isArray(liste)) return [];
+    return liste.filter(
+      (x): x is AiYasakEylem =>
+        typeof x === 'object' &&
+        x !== null &&
+        eylemTuruMu((x as AiYasakEylem).eylem) &&
+        typeof (x as AiYasakEylem).neden === 'string',
+    );
+  } catch {
+    return [];
+  }
+}
+
+export type AiOznitelikleri = { tabIndex?: number } & Partial<
   Record<(typeof AI_OZNITELIK)[keyof typeof AI_OZNITELIK], string>
 >;
 
@@ -23,6 +75,12 @@ export function aiOznitelikleri(
   parca: string,
   ai?: AiBaglami,
   varsayilanEylemler: readonly AiEylemTuru[] = [],
+  /**
+   * Doğruysa AI eylemi olan kök klavyeyle odak alabilir (tabIndex 0).
+   * İçinde bağlantı ya da düğme olmayan yalın parçalar bunu açar: tutar cümlesi, durum etiketi.
+   * Böylece klavye kullanan kişi Alt + Enter ile eylemlere ulaşır.
+   */
+  odaklanabilir = false,
 ): AiOznitelikleri {
   const oznitelikler: AiOznitelikleri = { [AI_OZNITELIK.parca]: parca };
   if (!ai || ai.kapali) return oznitelikler;
@@ -31,8 +89,16 @@ export function aiOznitelikleri(
   if (ai.nesne) {
     oznitelikler[AI_OZNITELIK.nesne] = `${ai.nesne.tur}:${ai.nesne.kimlik}`;
     if (ai.konu) oznitelikler[AI_OZNITELIK.konu] = ai.konu;
-    const eylemler = ai.eylemler ?? varsayilanEylemler;
-    if (eylemler.length > 0) oznitelikler[AI_OZNITELIK.eylemler] = eylemler.join(' ');
+    const yasak = ai.yasakEylemler ?? [];
+    const eylemler = (ai.eylemler ?? varsayilanEylemler).filter(
+      (e) => !yasak.some((y) => y.eylem === e),
+    );
+    // Yalnız kapalı eylem olsa da öznitelik yazılır. Böylece çubuk nedeni gösterebilir.
+    if (eylemler.length > 0 || yasak.length > 0) {
+      oznitelikler[AI_OZNITELIK.eylemler] = eylemler.join(' ');
+      if (odaklanabilir) oznitelikler.tabIndex = 0;
+    }
+    if (yasak.length > 0) oznitelikler[AI_OZNITELIK.yasak] = JSON.stringify(yasak);
   }
   return oznitelikler;
 }
@@ -45,9 +111,7 @@ export function aiBaglaminiOku(
   if (!nesne) return null;
   const ayrac = nesne.indexOf(':');
   if (ayrac < 1) return null;
-  const eylemler = (oge.getAttribute(AI_OZNITELIK.eylemler) ?? '')
-    .split(' ')
-    .filter((e): e is AiEylemTuru => ['acikla', 'sor', 'taslak', 'ozetle'].includes(e));
+  const eylemler = (oge.getAttribute(AI_OZNITELIK.eylemler) ?? '').split(' ').filter(eylemTuruMu);
   const uretim = oge.getAttribute(AI_OZNITELIK.uretim);
   return {
     nesne: { tur: nesne.slice(0, ayrac), kimlik: nesne.slice(ayrac + 1) },
@@ -56,6 +120,7 @@ export function aiBaglaminiOku(
       uretim === 'kural' || uretim === 'yapay-zeka' || uretim === 'ornek' ? uretim : undefined,
     veriZamani: oge.getAttribute(AI_OZNITELIK.zaman) ?? undefined,
     eylemler,
+    yasakEylemler: yasaklariOku(oge.getAttribute(AI_OZNITELIK.yasak)),
   };
 }
 

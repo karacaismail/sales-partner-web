@@ -40,8 +40,12 @@ export function AiEylemleri({
     sor: asistanaSorun,
     taslak: taslakHazirlayin,
   };
-  const eylemler = SIRA.filter((eylem) => isleyiciler[eylem]);
-  if (eylemler.length === 0) return null;
+  // Sunucu bir eylemi kapattıysa düğme kapalı görünür ve nedenini söyler.
+  const yasakEylemler = ai?.yasakEylemler ?? [];
+  const eylemler = SIRA.filter(
+    (eylem) => isleyiciler[eylem] && !yasakEylemler.some((y) => y.eylem === eylem),
+  );
+  if (eylemler.length === 0 && yasakEylemler.length === 0) return null;
 
   return (
     <AiEylemCubugu
@@ -49,6 +53,7 @@ export function AiEylemleri({
       parca="ai-eylemleri"
       ai={ai}
       eylemler={eylemler}
+      yasakEylemler={yasakEylemler}
       konu={konu}
       etiket={t('aciklama:eylem.grup', { konu })}
       sec={(eylem) => isleyiciler[eylem]?.()}

@@ -30,7 +30,7 @@ export default function BelgelerSayfasi({ adresKimligi }: { adresKimligi: string
         <HataDurumu tekrarDene={vm.tekrarDene} />
       ) : (
         <>
-          <CevapBolumu>
+          <CevapBolumu ai={vm.siradaki?.tutarAi}>
             <p>{vm.cevap.ana}</p>
             {vm.cevap.ek.map((cumle) => (
               <p key={cumle}>{cumle}</p>

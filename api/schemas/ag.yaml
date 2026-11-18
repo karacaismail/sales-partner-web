@@ -44,6 +44,8 @@ AgDugumu:
       description: Bu ortağın altındaki ortaklar.
       items:
         $ref: '../openapi.yaml#/components/schemas/AgDugumu'
+    eylemler:
+      $ref: '../openapi.yaml#/components/schemas/KayitEylemleri'
 GorunurlukPolitikasi:
   type: object
   description: Ortağın ağında neyi göreceğini söyler. Sunucu uygular.

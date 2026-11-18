@@ -1,14 +1,16 @@
 import {
   EditOutlined,
   FileSearchOutlined,
+  LockOutlined,
   MessageOutlined,
   QuestionCircleOutlined,
 } from '@ant-design/icons';
+import { Tooltip } from 'antd';
 import { forwardRef, type ReactNode } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { aiOznitelikleri } from '../ai/oznitelikler';
-import type { AiBaglami, AiEylemTuru } from '../ai/tipler';
+import type { AiBaglami, AiEylemTuru, AiYasakEylem } from '../ai/tipler';
 import { tanim } from './tanim';
 import stiller from './AiEylemCubugu.module.css';
 
@@ -21,6 +23,9 @@ const IKONLAR: Record<AiEylemTuru, ReactNode> = {
   taslak: <EditOutlined aria-hidden />,
   ozetle: <FileSearchOutlined aria-hidden />,
 };
+
+/** İpucu yüzen çubuğun (z-index 1100) üstünde durur. */
+const IPUCU_KATI = 1101;
 
 /** Çeviri anahtarları düz yazılır. Böylece çeviri denetimi her anahtarı görür. */
 function eylemSozu(t: TFunction, eylem: AiEylemTuru): string {
@@ -39,6 +44,12 @@ function eylemSozu(t: TFunction, eylem: AiEylemTuru): string {
 export interface AiEylemCubuguOzellikleri {
   /** Gösterilecek eylemler, sırasıyla. */
   eylemler: readonly AiEylemTuru[];
+  /**
+   * İzin verilmeyen eylemler ve nedenleri. Bu eylemler kapalı düğme olarak görünür.
+   * Telefon listesinde neden düğmenin altında yazıyla görünür.
+   * Masaüstünde neden ipucunda görünür. Ekran okuyucu nedeni her biçimde okur.
+   */
+  yasakEylemler?: readonly AiYasakEylem[];
   /** Eylemlerin ilgili olduğu kaydın yalın adı. Ekran okuyucu her düğmede okur. */
   konu: string;
   /** Bir eylem seçilince çağrılır. */
@@ -74,6 +85,7 @@ export const AiEylemCubugu = forwardRef<HTMLDivElement, AiEylemCubuguOzellikleri
   function AiEylemCubugu(
     {
       eylemler,
+      yasakEylemler = [],
       konu,
       sec,
       vazgec,
@@ -119,7 +131,67 @@ export const AiEylemCubugu = forwardRef<HTMLDivElement, AiEylemCubuguOzellikleri
             <span className={stiller.gizli}> ({konu})</span>
           </button>
         ))}
+        {yasakEylemler
+          .filter((y) => !eylemler.includes(y.eylem))
+          .map((y) => (
+            <YasakDugme
+              key={y.eylem}
+              yasak={y}
+              konu={konu}
+              bicim={bicim}
+              vazgec={vazgec}
+              sozu={eylemSozu(t, y.eylem)}
+            />
+          ))}
       </div>
     );
   },
 );
+
+interface YasakDugmeOzellikleri {
+  yasak: AiYasakEylem;
+  konu: string;
+  bicim: 'yuzen' | 'liste' | 'satir';
+  sozu: string;
+  vazgec?: () => void;
+}
+
+/**
+ * İzin verilmeyen eylemin kapalı düğmesi.
+ * Düğme odak alır ama bir şey yapmaz. Böylece klavye kullanıcısı da nedeni duyar.
+ * Telefonda neden görünür yazıdır. Masaüstünde neden ipucunda görünür.
+ */
+function YasakDugme({ yasak, konu, bicim, sozu, vazgec }: YasakDugmeOzellikleri) {
+  const dugme = (
+    <button
+      type="button"
+      className={stiller.dugme}
+      data-eylem={yasak.eylem}
+      data-yasak="evet"
+      aria-disabled="true"
+      onClick={(olay) => olay.preventDefault()}
+      onKeyDown={(olay) => {
+        if (olay.key === 'Escape' && vazgec) {
+          olay.preventDefault();
+          vazgec();
+        }
+      }}
+    >
+      <LockOutlined aria-hidden />
+      <span className={stiller.yasakMetni}>
+        <span>{sozu}</span>
+        <span className={stiller.gizli}> ({konu})</span>
+        {/* Neden düğmenin adına girer. Böylece ekran okuyucu nedeni her biçimde okur. */}
+        <span className={bicim === 'liste' ? stiller.neden : stiller.gizli}>
+          {bicim === 'liste' ? yasak.neden : ` ${yasak.neden}`}
+        </span>
+      </span>
+    </button>
+  );
+  if (bicim === 'liste') return dugme;
+  return (
+    <Tooltip title={yasak.neden} zIndex={IPUCU_KATI}>
+      {dugme}
+    </Tooltip>
+  );
+}

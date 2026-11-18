@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { BosDurum } from '@/katalog/BosDurum';
 import { CevapBolumu } from '@/katalog/CevapBolumu';
@@ -47,7 +48,11 @@ export default function BaglantilarTelefon({ adresKimligi }: { adresKimligi: str
 
         <ul className={stiller.liste} aria-label={v.listeAdi}>
           {v.satirlar.map((satir) => (
-            <li key={satir.kod} className={stiller.yuzey}>
+            <li
+              key={satir.kod}
+              className={stiller.yuzey}
+              {...aiOznitelikleri('baglanti-ogesi', satir.ai)}
+            >
               <BaglantiOgesi
                 satir={satir}
                 etiketler={v.etiketler}

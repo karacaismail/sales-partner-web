@@ -14,6 +14,7 @@ import { Link } from '@tanstack/react-router';
 import { Card, Tag } from 'antd';
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { tarih, tarihGunu } from '@/uygulama/bicim';
@@ -107,7 +108,12 @@ export function KararKartiTelefon({ karar, kararVer, taslakAc }: KararKartiTelef
   if (karar.eylem === 'reddedildi') not = t('yonetim-kararlar:kart.reddedildi');
 
   return (
-    <article className={stiller.kart} aria-labelledby={baslikKimligi} data-durum={durum}>
+    <article
+      className={stiller.kart}
+      aria-labelledby={baslikKimligi}
+      data-durum={durum}
+      {...aiOznitelikleri('karar-karti', karar.ai)}
+    >
       <Card variant="borderless" classNames={{ root: stiller.kok, body: stiller.govde }}>
         <div className={stiller.etiketler}>
           <Tag variant="filled" icon={KONU_SIMGESI[karar.tur]} className={stiller.konu}>
@@ -139,7 +145,7 @@ export function KararKartiTelefon({ karar, kararVer, taslakAc }: KararKartiTelef
           <div className={stiller.ayrinti}>
             <WalletOutlined aria-hidden className={stiller.simge} />
             <p className={stiller.tutar}>
-              <TutarCumlesi deger={karar.etki.tutar} kalip={karar.etki.cumle} />
+              <TutarCumlesi deger={karar.etki.tutar} kalip={karar.etki.cumle} ai={karar.etkiAi} />
             </p>
           </div>
         ) : null}

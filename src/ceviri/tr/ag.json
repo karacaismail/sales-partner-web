@@ -103,5 +103,9 @@
     "gorunumBaslik": "Ağacın görünümü",
     "acikGorunum": "Bütün dallar açık",
     "kapaliGorunum": "Bütün dallar kapalı"
+  },
+  "ai": {
+    "konu": "{{ad}} için ağ payı",
+    "konuSiz": "Sizin ağ payınız"
   }
 }

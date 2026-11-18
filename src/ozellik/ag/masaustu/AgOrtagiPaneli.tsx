@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
 import { Grafik } from '@/katalog/Grafik';
 import { HataDurumu } from '@/katalog/HataDurumu';
+import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import type { VeriModeli } from '@/katalog/VeriGorunumu/model';
 import { VeriTablosu } from '@/katalog/VeriTablosu';
@@ -61,7 +62,7 @@ function Yol({ ekran }: { ekran: AgOrtagiEkrani }) {
 }
 
 /** Aylara göre hakediş. Grafik görsel yardımdır. Asıl bilgi tablodadır. */
-function Aylar({ aylar }: { aylar: AyCumlesi[] }) {
+function Aylar({ aylar, ai }: { aylar: AyCumlesi[]; ai: AiBaglami | undefined }) {
   const { t } = useTranslation();
   // Sunucu en yeni ayı önce verir. Grafik son 12 ayı gösterir, en eski ay solda durur.
   const sirali = useMemo(() => aylar.slice(0, GRAFIK_AY_SAYISI).reverse(), [aylar]);
@@ -96,9 +97,10 @@ function Aylar({ aylar }: { aylar: AyCumlesi[] }) {
         ozet={t('ag:agMasaustu.grafikOzet', { sayi: sirali.length })}
         secenek={secenek}
         yukseklik={320}
+        ai={ai}
       />
       <p className={stiller.ikincil}>{t('ag:agMasaustu.tabloAciklama')}</p>
-      <VeriTablosu model={model} baslik={t('ag:ortak.aylarBaslik')} />
+      <VeriTablosu model={model} baslik={t('ag:ortak.aylarBaslik')} ai={ai} />
     </>
   );
 }
@@ -118,7 +120,11 @@ export function AgOrtagiPaneli({ ekran }: { ekran: AgOrtagiEkrani }) {
 
   return (
     <div className={stiller.govde}>
-      <section className={stiller.yuzey} aria-label={ekran.ad ?? undefined}>
+      <section
+        className={stiller.yuzey}
+        aria-label={ekran.ad ?? undefined}
+        {...aiOznitelikleri('ag-kisisi', ekran.ai)}
+      >
         <div className={stiller.kimlik}>
           <KisiAvatari
             basHarfler={ekran.basHarfler}
@@ -147,7 +153,7 @@ export function AgOrtagiPaneli({ ekran }: { ekran: AgOrtagiEkrani }) {
           <ul className={stiller.tutarlar}>
             {ekran.tutarlar.map((cumle) => (
               <li key={cumle.kalip} className={stiller.tutar}>
-                <TutarCumlesi kalip={cumle.kalip} deger={cumle.deger} />
+                <TutarCumlesi kalip={cumle.kalip} deger={cumle.deger} ai={ekran.tutarAi} />
               </li>
             ))}
           </ul>
@@ -164,7 +170,7 @@ export function AgOrtagiPaneli({ ekran }: { ekran: AgOrtagiEkrani }) {
         {ekran.aylarMetni ? (
           <p className={stiller.ikincil}>{ekran.aylarMetni}</p>
         ) : (
-          <Aylar aylar={ekran.aylar} />
+          <Aylar aylar={ekran.aylar} ai={ekran.ozetAi} />
         )}
       </section>
 

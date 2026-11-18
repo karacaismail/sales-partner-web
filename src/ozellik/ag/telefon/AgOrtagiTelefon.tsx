@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { sayi } from '@/uygulama/bicim';
@@ -77,7 +78,11 @@ export function AgOrtagiTelefon({ ekran }: { ekran: AgOrtagiEkrani }) {
     <div className={stiller.govde}>
       {ekran.zincir.length > 0 ? <Yol ekran={ekran} /> : null}
 
-      <section className={stiller.yuzey} aria-label={ekran.ad ?? undefined}>
+      <section
+        className={stiller.yuzey}
+        aria-label={ekran.ad ?? undefined}
+        {...aiOznitelikleri('ag-kisisi', ekran.ai)}
+      >
         <div className={stiller.kimlik}>
           <KisiAvatari
             basHarfler={ekran.basHarfler}
@@ -103,7 +108,7 @@ export function AgOrtagiTelefon({ ekran }: { ekran: AgOrtagiEkrani }) {
           {ekran.seviyeMetni ? <p>{ekran.seviyeMetni}</p> : null}
           {ekran.tutarlar.map((cumle) => (
             <p key={cumle.kalip}>
-              <TutarCumlesi kalip={cumle.kalip} deger={cumle.deger} />
+              <TutarCumlesi kalip={cumle.kalip} deger={cumle.deger} ai={ekran.tutarAi} />
             </p>
           ))}
           {ekran.tutarGizliMetni ? (
@@ -124,7 +129,7 @@ export function AgOrtagiTelefon({ ekran }: { ekran: AgOrtagiEkrani }) {
             <ul className={stiller.aylar}>
               {gorunenAylar.map((a) => (
                 <li key={a.ay} className={stiller.ay}>
-                  <TutarCumlesi kalip={a.kalip} deger={a.deger} />
+                  <TutarCumlesi kalip={a.kalip} deger={a.deger} ai={ekran.ozetAi} />
                 </li>
               ))}
             </ul>

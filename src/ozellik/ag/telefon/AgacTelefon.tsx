@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { Avatar, Button, Tag } from 'antd';
 import { forwardRef, useId, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import type { AgSatiri } from '../useAgEkrani';
 import { KisiAvatari } from '../parcalar/KisiAvatari';
@@ -28,7 +29,7 @@ function Dal({ satir, aciklik, baglantiRef }: DalOzellikleri) {
 
   return (
     <div className={stiller.dal} data-ortak-kodu={satir.kod} data-acik={acik || undefined}>
-      <div className={stiller.kisi}>
+      <div className={stiller.kisi} {...aiOznitelikleri('ag-kisisi', satir.ai)}>
         <div className={stiller.kimlik}>
           <KisiAvatari
             basHarfler={satir.basHarfler}
@@ -64,7 +65,7 @@ function Dal({ satir, aciklik, baglantiRef }: DalOzellikleri) {
           {satir.ustMetni ? <p className={stiller.ustMetni}>{satir.ustMetni}</p> : null}
           {satir.tutarlar.map((cumle) => (
             <p key={cumle.kalip} className={stiller.cumle}>
-              <TutarCumlesi kalip={cumle.kalip} deger={cumle.deger} />
+              <TutarCumlesi kalip={cumle.kalip} deger={cumle.deger} ai={satir.tutarAi} />
             </p>
           ))}
           {satir.musteriMetni ? <p className={stiller.cumle}>{satir.musteriMetni}</p> : null}

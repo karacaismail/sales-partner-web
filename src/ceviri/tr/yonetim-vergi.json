@@ -39,5 +39,8 @@
     "kdvYok": "KDV yok",
     "stopajYok": "Stopaj yok",
     "muhasebeBelirleyecek": "Muhasebe belirleyecek"
+  },
+  "ai": {
+    "konu": "{{ad}} vergi profili"
   }
 }

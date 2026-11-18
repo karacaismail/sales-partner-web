@@ -1,6 +1,7 @@
 import { Avatar, ConfigProvider, Skeleton, Table, type TableColumnsType } from 'antd';
-import { useId } from 'react';
+import { useId, type HTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { Grafik } from '@/katalog/Grafik';
 import { HataDurumu } from '@/katalog/HataDurumu';
@@ -84,6 +85,9 @@ export function HuniPaneli({ h }: { h: HuniGorunumu }) {
             columns={sutunlar}
             dataSource={satirlar}
             rowKey={(s) => s.adim}
+            onRow={(s) =>
+              aiOznitelikleri('huni-adimi', s.ai) as HTMLAttributes<HTMLTableRowElement>
+            }
             pagination={false}
             tableLayout="auto"
           />
@@ -94,7 +98,7 @@ export function HuniPaneli({ h }: { h: HuniGorunumu }) {
       <div className={stiller.huniDuzeni}>
         <div className={stiller.grafikAlani}>
           {h.grafikCizilir ? (
-            <Grafik ozet={h.ozet} secenek={h.secenek} yukseklik={360} />
+            <Grafik ozet={h.ozet} secenek={h.secenek} yukseklik={360} ai={h.grafikAi} />
           ) : (
             <BilgiKutusu>{h.ozet}</BilgiKutusu>
           )}

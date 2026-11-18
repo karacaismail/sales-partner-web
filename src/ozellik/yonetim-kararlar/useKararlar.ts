@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
-import { ApiHatasi } from '@/baglanti/api';
+import { ApiHatasi, ORNEK_VERI_ETKIN } from '@/baglanti/api';
+import { aiEylemManifesti, type AiBaglami } from '@/katalog/ai';
 import { tutar } from '@/uygulama/bicim';
 import { useKararListesi, useKararSec, type Karar, type KararSecimi } from './model';
 
@@ -32,6 +33,13 @@ export interface KararKartVerisi {
   kartDurumu: 'bekliyor' | 'tamamlandi';
   eylem: KararEylemi;
   baglanti: KararBaglantisi;
+  /**
+   * Kararın AI bağlamı. Eylemler sunucunun eylem listesinden gelir (C6).
+   * Konu yalnız kararın başlığıdır. Tutar konuya girmez.
+   */
+  ai: AiBaglami;
+  /** Kararın para etkisinin AI bağlamı. Açıklama aynı kararın izini açar. */
+  etkiAi: AiBaglami;
 }
 
 export type KararlarDurumu = 'yukleniyor' | 'hata' | 'yetkiYok' | 'hazir';
@@ -50,8 +58,22 @@ function eylemBul(k: Karar): KararEylemi {
   return 'sahipVerir';
 }
 
-function kartVerisi(k: Karar): KararKartVerisi {
+function kartVerisi(k: Karar, veriZamani: string | undefined): KararKartVerisi {
+  const ai: AiBaglami = {
+    nesne: { tur: 'karar', kimlik: k.no },
+    konu: k.baslik,
+    uretim: ORNEK_VERI_ETKIN ? 'ornek' : 'kural',
+    veriZamani,
+    ...aiEylemManifesti(k.eylemler),
+  };
   return {
+    ai,
+    // Tutar cümlesinde taslak istenmez. Açıklama ve soru yeter.
+    etkiAi: {
+      ...ai,
+      eylemler: ai.eylemler?.filter((e) => e === 'acikla' || e === 'sor'),
+      yasakEylemler: [],
+    },
     no: k.no,
     tur: k.tur,
     baslik: k.baslik,
@@ -122,7 +144,11 @@ export function useKararlar() {
         : 'hata'
       : 'hazir';
 
-  const kartlar = useMemo(() => (sorgu.data?.kararlar ?? []).map(kartVerisi), [sorgu.data]);
+  const { dataUpdatedAt } = sorgu;
+  const kartlar = useMemo(() => {
+    const zaman = dataUpdatedAt > 0 ? new Date(dataUpdatedAt).toISOString() : undefined;
+    return (sorgu.data?.kararlar ?? []).map((k) => kartVerisi(k, zaman));
+  }, [sorgu.data, dataUpdatedAt]);
 
   const { mutateAsync } = secim;
   const sec = useCallback(

@@ -1,4 +1,6 @@
 import { ConfigProvider, Table, type TableColumnsType } from 'antd';
+import type { HTMLAttributes } from 'react';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnaDugme } from '@/katalog/AnaDugme';
@@ -121,6 +123,9 @@ export function BaglantiTablosu({ v }: { v: BaglantilarGorunumu }) {
             columns={sutunlar}
             dataSource={v.satirlar}
             rowKey={(s) => s.kod}
+            onRow={(s) =>
+              aiOznitelikleri('baglanti-satiri', s.ai) as HTMLAttributes<HTMLTableRowElement>
+            }
             pagination={false}
             tableLayout="auto"
             expandable={{

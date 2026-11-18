@@ -11,6 +11,7 @@ import {
   turler,
 } from './veri';
 import { API, baglamAl, BU_AY, HATALAR, yanit, type Baglam } from './yardimci';
+import { izinli, izinsiz } from './eylemler';
 
 type Politika = Sema<'GorunurlukPolitikasi'>;
 
@@ -33,6 +34,11 @@ const YALNIZ_KENDI: Politika = {
 const toplamHakedis = new Map<string, number>(
   aylikOzetler.ortak_toplamlari.map((o) => [o.ortak_kodu, o.nakit_hakedis + (o.prim ?? 0)]),
 );
+
+/** Ortağın bütün aylardaki hakediş ve prim toplamı. Açıklama ucu da okur. */
+export function toplamHakedisi(ortakKodu: string): number {
+  return toplamHakedis.get(ortakKodu) ?? 0;
+}
 
 function musterileri(ortakKodu: string) {
   return musteriler.filter(
@@ -70,6 +76,14 @@ function dugum(
     bu_ay_hakedis: toplamGorunur ? (ortakAyi(kod, BU_AY)?.toplam_hakedis ?? 0) : null,
     toplam_hakedis: toplamGorunur ? (toplamHakedis.get(kod) ?? 0) : null,
     musteri_sayisi: kendisi || politika.musteri_adi_gorunur ? musterileri(kod).length : null,
+    // Tutarı gizli kişide ağ payı açıklanmaz. Açıklama tutarı gösterirdi.
+    eylemler: [
+      toplamGorunur
+        ? izinli('acikla')
+        : izinsiz('acikla', 'Ağ kuralı bu kişinin tutarlarını size göstermez.'),
+      izinli('sor'),
+      izinli('ozetle'),
+    ],
     alt_ortaklar:
       kalanSeviye > 0
         ? (altOrtaklar.get(kod) ?? []).map((o) =>
@@ -79,8 +93,8 @@ function dugum(
   };
 }
 
-/** Bakan kişinin görebildiği alt ortakların kodları ve seviyeleri. */
-function gorunenler(kok: string, derinlik: number): Map<string, number> {
+/** Bakan kişinin görebildiği alt ortakların kodları ve seviyeleri. Açıklama ucu da okur. */
+export function gorunenler(kok: string, derinlik: number): Map<string, number> {
   const sonuc = new Map<string, number>([[kok, 0]]);
   const sira: Array<[string, number]> = [[kok, 0]];
   while (sira.length > 0) {
