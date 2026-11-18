@@ -42,20 +42,13 @@ async function anaDugmeSayisi(page: Page) {
 }
 
 /**
- * Bilinen katalog sorunu: SemaForm'un evet ya da hayır anahtarı 48 × 24 pikseldir.
- * Bu parça katalogdadır ve bu ekranın sahipliğinde değildir. Sorun ana ajana bildirildi.
- * Bu yüzden yalnız `role="switch"` öğesi ayrı tutulur. Öteki bütün hedefler denetlenir.
+ * Ölçü denetimi. Anahtarın görünür boyu küçüktür ama dokunma alanı `::after` ile büyür.
+ * Ortak yardımcı bu alanı sayar. Bu yüzden ayrık durum yoktur.
  */
 async function olculeriDenetle(page: Page) {
   expect(await yatayTasma(page), 'sayfada yatay taşma olmamalı').toBeNull();
   expect(await kucukMetinleriBul(page), '14 pikselden küçük metin olmamalı').toEqual([]);
-  const hedefler = await kucukHedefleriBul(page);
-  const anahtarSayisi = await page.locator('[role="switch"]:visible').count();
-  const anahtarDisi = hedefler.filter(
-    (h) => !(h.etiket === 'button' && h.ad === '' && h.genislik === 48 && h.yukseklik === 24),
-  );
-  expect(hedefler.length - anahtarDisi.length).toBeLessThanOrEqual(anahtarSayisi);
-  expect(anahtarDisi, '44 pikselden küçük hedef olmamalı').toEqual([]);
+  expect(await kucukHedefleriBul(page), '44 pikselden küçük hedef olmamalı').toEqual([]);
 }
 
 test.describe('320 piksel kabul yolculukları', () => {
@@ -196,7 +189,9 @@ test.describe('320 piksel kabul yolculukları', () => {
     const cekmece = page.getByRole('dialog');
     await expect(cekmece.getByRole('button', { name: 'Çekmeceyi kapatın' })).toBeVisible();
     await expect(
-      cekmece.getByText('Önizleme kayıtlı sonuca göre yazılır. Kaydedince güncellenir.'),
+      cekmece.getByText(
+        'Önizleme formdaki sonuca göre yazılır. Sonucu değiştirince önizleme de değişir.',
+      ),
     ).toBeVisible();
     const cikarDugmeleri = cekmece.getByRole('button', { name: 'Koşulu çıkarın' });
     while ((await cikarDugmeleri.count()) > 0) {

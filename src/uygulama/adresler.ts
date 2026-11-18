@@ -190,7 +190,7 @@ export const ADRESLER: readonly AdresTanimi[] = [
     yol: '/yonetim/senaryolar/$no',
     ozellik: 'yonetim-senaryolar',
     bolum: 'yonetim',
-    ornekYol: '/yonetim/senaryolar/1',
+    ornekYol: '/yonetim/senaryolar/S-0001',
   },
   {
     kimlik: 'yonetim-odemeler',
