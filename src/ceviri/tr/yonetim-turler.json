@@ -202,7 +202,7 @@
     "bos": "Seçilmedi",
     "listeBos": "Değer yok.",
     "ve": "ve",
-    "onizlemeNotu": "Önizleme kayıtlı sonuca göre yazılır. Kaydedince güncellenir.",
+    "onizlemeNotu": "Önizleme formdaki sonuca göre yazılır. Sonucu değiştirince önizleme de değişir.",
     "cekmeceyiKapatin": "Çekmeceyi kapatın"
   },
   "liste": {

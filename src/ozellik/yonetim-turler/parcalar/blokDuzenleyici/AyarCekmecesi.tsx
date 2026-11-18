@@ -35,7 +35,10 @@ function CekmeceIcerigi({
   const formSemasi = kosulAlani ? alansizSema(blok.ayarSemasi, kosulAlani) : blok.ayarSemasi;
   const kosulSemasi = kosulAlani ? blok.ayarSemasi.properties?.[kosulAlani] : undefined;
   const sonucSemasi = formSemasi.properties?.sonuc;
-  const sonuc = nesneMi(blok.ayarlar.sonuc) ? blok.ayarlar.sonuc : undefined;
+  // Önizleme formdaki canlı sonucu kullanır. Form değişmediyse kayıtlı sonuç görünür.
+  const [canliSonuc, setCanliSonuc] = useState<Record<string, unknown> | undefined>(undefined);
+  const kayitliSonuc = nesneMi(blok.ayarlar.sonuc) ? blok.ayarlar.sonuc : undefined;
+  const sonuc = canliSonuc ?? kayitliSonuc;
   const degiskenler = degiskenleriOku(kosulSemasi);
 
   // Hata her gösterildiğinde odak hata kutusuna gider. Ekran okuyucu cümleyi hemen okur.
@@ -92,6 +95,7 @@ function CekmeceIcerigi({
         sema={formSemasi}
         baslangic={blok.ayarlar}
         onGonder={(veri) => void gonder(veri)}
+        onDegis={(veri) => setCanliSonuc(nesneMi(veri.sonuc) ? veri.sonuc : undefined)}
         gonderEtiketi={t('yonetim-turler:blok.ayarlariKaydedin')}
         devreDisi={kaydediliyor}
         formKimligi={`blok-ayarlari-${blok.anahtar.replace(/[^a-zA-Z0-9]/g, '-')}`}

@@ -24,6 +24,11 @@ export interface SemaFormOzellikleri {
   baslangic?: FormVerisi;
   /** Form geçerliyse çağrılır. Boş alanlar veriye konmaz. Tarih `YYYY-MM-DD` olur. */
   onGonder: (veri: FormVerisi) => void;
+  /**
+   * Her değişiklikte formun canlı değerini verir. Boş alanlar veriye konmaz.
+   * Örneğin önizleme bu değeri kullanır. Değer doğrulanmamıştır.
+   */
+  onDegis?: (veri: FormVerisi) => void;
   /** Gönder düğmesinin metni. Fiille biter, örneğin "Ayarları kaydedin". */
   gonderEtiketi: string;
   devreDisi?: boolean;
@@ -341,6 +346,7 @@ export function SemaForm({
   sema,
   baslangic,
   onGonder,
+  onDegis,
   gonderEtiketi,
   devreDisi = false,
   formKimligi,
@@ -362,6 +368,15 @@ export function SemaForm({
     [onGonder],
   );
 
+  const degisti = useCallback(
+    (_degisen: unknown, degerler: FormVerisi) => {
+      if (!onDegis) return;
+      const temiz = bosDegerleriAt(degerler);
+      onDegis(nesneMi(temiz) ? temiz : {});
+    },
+    [onDegis],
+  );
+
   return (
     <Form
       name={kimlik}
@@ -369,6 +384,7 @@ export function SemaForm({
       className={stiller.form}
       initialValues={ilkDegerler}
       onFinish={gonder}
+      onValuesChange={degisti}
       disabled={devreDisi}
       requiredMark={(etiket, { required }) => (
         <>

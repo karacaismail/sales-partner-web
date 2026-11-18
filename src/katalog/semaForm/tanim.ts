@@ -8,6 +8,7 @@ export const tanim: KatalogTanimi = {
     sema: 'JSON Schema nesnesi. Alanlar properties içindedir.',
     baslangic: 'Formun ilk değerleri. İsteğe bağlıdır.',
     onGonder: 'Form geçerliyse temiz veriyle çağrılır.',
+    onDegis: 'Her değişiklikte formun canlı değerini verir.',
     gonderEtiketi: 'Gönder düğmesinin metni. Fiille biter.',
     devreDisi: 'Doğruysa alanlar düzenlenemez.',
     formKimligi: 'Alan kimliklerinin ön eki. Sayfada birden çok form varsa verilir.',

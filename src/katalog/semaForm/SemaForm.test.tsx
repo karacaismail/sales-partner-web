@@ -275,4 +275,16 @@ describe('SemaForm', () => {
     );
     expect(screen.getByRole('textbox', { name: /Sosyal medya hesabı/ })).toBeDisabled();
   });
+
+  it('onDegis her değişiklikte formun canlı değerini verir', async () => {
+    const kullanici = userEvent.setup();
+    const degisti = vi.fn();
+    const sema: JsonSema = {
+      type: 'object',
+      properties: { ad: { type: 'string', title: 'Adınız' } },
+    };
+    render(<SemaForm sema={sema} onGonder={vi.fn()} onDegis={degisti} gonderEtiketi="Kaydedin" />);
+    await kullanici.type(screen.getByRole('textbox', { name: /Adınız/ }), 'Ay');
+    await waitFor(() => expect(degisti).toHaveBeenLastCalledWith({ ad: 'Ay' }));
+  });
 });

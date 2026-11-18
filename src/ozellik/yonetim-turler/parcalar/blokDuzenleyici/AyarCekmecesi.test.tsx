@@ -77,7 +77,7 @@ describe('AyarCekmecesi', () => {
     );
   });
 
-  it('önizlemenin kayıtlı sonuca dayandığını ve kapatma düğmesinin adını söyler', async () => {
+  it('önizlemenin formdaki sonuca dayandığını ve kapatma düğmesinin adını söyler', async () => {
     render(
       <AyarCekmecesi
         blok={kosulluBlok({ '<=': [{ var: 'tiklamadan_satisa_gun' }, 120] })}
@@ -87,8 +87,28 @@ describe('AyarCekmecesi', () => {
       />,
     );
     expect(
-      await screen.findByText('Önizleme kayıtlı sonuca göre yazılır. Kaydedince güncellenir.'),
+      await screen.findByText(
+        'Önizleme formdaki sonuca göre yazılır. Sonucu değiştirince önizleme de değişir.',
+      ),
     ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Çekmeceyi kapatın' })).toBeInTheDocument();
+  });
+
+  it('sonuç alanı değişince önizleme kaydetmeden değişir', async () => {
+    render(
+      <AyarCekmecesi
+        blok={kosulluBlok({ '<=': [{ var: 'tiklamadan_satisa_gun' }, 120] })}
+        onKapat={vi.fn()}
+        onKaydet={vi.fn(() => Promise.resolve(null))}
+        kaydediliyor={false}
+      />,
+    );
+    const bolum = await screen.findByRole('region');
+    const once = bolum.textContent;
+    const sayi = screen.getAllByRole('spinbutton').at(-1);
+    expect(sayi).toBeDefined();
+    if (!sayi) return;
+    fireEvent.change(sayi, { target: { value: '0.25' } });
+    await waitFor(() => expect(bolum.textContent).not.toBe(once));
   });
 });
