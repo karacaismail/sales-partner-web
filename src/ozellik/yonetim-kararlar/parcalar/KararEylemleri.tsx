@@ -9,10 +9,12 @@ export interface KararEylemleriOzellikleri {
   karar: KararKartVerisi;
   /** Seçim penceresini açar. */
   secimiAc: (karar: KararKartVerisi, secim: KararSecimi) => void;
+  /** Kartın başlık kimliği. Düğmeler hangi karta ait olduğunu bununla söyler. */
+  baslikKimligi: string;
 }
 
-/** Kartın alt bölümü: neden cümlesi, durum notu ve eylemler. */
-export function KararEylemleri({ karar, secimiAc }: KararEylemleriOzellikleri) {
+/** Kartın alt bölümü: durum notu ve eylemler. Neden cümlesini kart gösterir. */
+export function KararEylemleri({ karar, secimiAc, baslikKimligi }: KararEylemleriOzellikleri) {
   const { t } = useTranslation();
   const kapanis = karar.eylem === 'kapanis';
   let not: string | null = null;
@@ -35,20 +37,30 @@ export function KararEylemleri({ karar, secimiAc }: KararEylemleriOzellikleri) {
   }
   return (
     <div className={stiller.alan}>
-      <p className={stiller.neden}>{karar.neden}</p>
       {not ? <p className={stiller.not}>{not}</p> : null}
       <div className={stiller.eylemler}>
         {karar.eylem === 'sec' ? (
           <>
-            <IkincilDugme onClick={() => secimiAc(karar, 'onayla')}>
+            <IkincilDugme
+              aria-describedby={baslikKimligi}
+              onClick={() => secimiAc(karar, 'onayla')}
+            >
               {t('yonetim-kararlar:kart.onayla')}
             </IkincilDugme>
-            <IkincilDugme onClick={() => secimiAc(karar, 'reddet')}>
+            <IkincilDugme
+              aria-describedby={baslikKimligi}
+              onClick={() => secimiAc(karar, 'reddet')}
+            >
               {t('yonetim-kararlar:kart.reddet')}
             </IkincilDugme>
           </>
         ) : null}
-        <Link to={karar.baglanti.to} search={karar.baglanti.search} className={stiller.baglanti}>
+        <Link
+          to={karar.baglanti.to}
+          search={karar.baglanti.search}
+          className={stiller.baglanti}
+          aria-describedby={baslikKimligi}
+        >
           {kapanis ? t('yonetim-kararlar:kart.kapanisiAc') : t('yonetim-kararlar:kart.incele')}
         </Link>
       </div>

@@ -7,6 +7,8 @@ export const tanim: KatalogTanimi = {
   ozellikler: {
     baslik: 'Kararın adı.',
     aciklama: 'Kararı anlatan yalın cümle.',
+    neden: 'Kararın neden beklediğini anlatan cümle.',
+    baslikKimligi: 'Başlığın kimliği. Düğmeler aria-describedby ile kullanır.',
     tutarCumlesi: 'Tutarı anlatan cümle.',
     sonTarih: 'YYYY-AA-GG biçiminde son gün.',
     eylem: 'Tek ana eylem yuvası.',
@@ -16,7 +18,8 @@ export const tanim: KatalogTanimi = {
   telefon: 'Kart tam genişliktedir. Eylem en altta durur.',
   masaustu: 'Kart kuyruk sütununun genişliğini alır.',
   erisilebilirlik: [
-    'Kart article öğesidir ve başlık taşır.',
+    'Kart article öğesidir. Adını başlığından alır.',
+    'Karttaki düğmeler aria-describedby ile kartın başlığını gösterir.',
     'Durum yalnız renkle değil, yazıyla da verilir.',
     'Renkli kenar çizgisi kullanılmaz.',
   ],

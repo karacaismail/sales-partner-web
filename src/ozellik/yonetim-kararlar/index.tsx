@@ -107,10 +107,18 @@ export default function YonetimKararlarSayfasi({ adresKimligi }: { adresKimligi:
                 <KararKarti
                   baslik={karar.baslik}
                   aciklama={karar.aciklama}
+                  neden={karar.neden}
+                  baslikKimligi={`karar-${karar.no}`}
                   tutarCumlesi={karar.tutarCumlesi}
                   sonTarih={karar.sonTarih}
                   durum={karar.kartDurumu}
-                  eylem={<KararEylemleri karar={karar} secimiAc={secimiAc} />}
+                  eylem={
+                    <KararEylemleri
+                      karar={karar}
+                      secimiAc={secimiAc}
+                      baslikKimligi={`karar-${karar.no}`}
+                    />
+                  }
                 />
               </li>
             ))}
