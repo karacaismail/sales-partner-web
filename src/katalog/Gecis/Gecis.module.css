@@ -15,7 +15,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .kap[data-tur='panel'] > .giren {
-    animation: panelGir var(--sp-sure-sahne-acilis) var(--sp-egri) both;
+    animation: panelGir var(--sp-sure-sahne-acilis) var(--sp-egri) backwards;
   }
 
   .kap[data-tur='panel'] > .cikan {
@@ -24,7 +24,7 @@
   }
 
   .kap[data-tur='icerik'] > .giren {
-    animation: icerikGir var(--sp-sure-sahne-acilis) var(--sp-egri) both;
+    animation: icerikGir var(--sp-sure-sahne-acilis) var(--sp-egri) backwards;
   }
 
   .kap[data-tur='icerik'] > .cikan {

@@ -14,7 +14,7 @@
  */
 @media (prefers-reduced-motion: no-preference) {
   :where(main) :where(section, article, figure, li, tr, [data-katalog]) {
-    animation: sahneGir var(--sp-sure-sahne-acilis) var(--sp-egri) both;
+    animation: sahneGir var(--sp-sure-sahne-acilis) var(--sp-egri) backwards;
   }
 
   /* Kardeşler sırayla girer. Tarayıcı destekliyorsa sıra numarası kullanılır. */
