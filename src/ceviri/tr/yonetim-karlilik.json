@@ -86,5 +86,21 @@
       "ortakMaliyet": "Bu ortağa {{tutar}} ödendi.",
       "eksi": "Katkı payı eksi. Ortaklara ödenen tutar tahsilattan fazla oldu."
     }
+  },
+  "masaustu": {
+    "grafik": {
+      "baslik": "Aylara göre tahsilat ve ödeme",
+      "ozet": "Çizgiler son {{sayi}} ayı gösterir. Düz çizgi müşterilerin ödediği tutardır. Kesik çizgi ortaklara ödenen tutardır.",
+      "ciroAdi": "Tahsilat",
+      "maliyetAdi": "Ortaklara ödenen",
+      "rakamlariGorun": "Ayların rakamlarını görün",
+      "tabloBasligi": "Aylara göre tahsilat, ödeme ve katkı payı"
+    },
+    "turler": {
+      "aciklama": "Her satır bir ortak türüdür. Katkı payı türün adının hemen yanındadır."
+    },
+    "ortaklar": {
+      "aciklama": "Her satır bir ortaktır. Ortağın adına basınca ortağın sayfası açılır."
+    }
   }
 }
