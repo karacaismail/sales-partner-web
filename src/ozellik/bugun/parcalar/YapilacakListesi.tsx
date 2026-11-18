@@ -14,7 +14,7 @@ export function YapilacakListesi({ bolum }: { bolum: OrtakGorunumu['yapilacaklar
       {bolum.isler.length === 0 ? (
         <p className={stiller.bos}>{bolum.bos}</p>
       ) : (
-        <ol className={stiller.liste} aria-labelledby={baslikKimligi}>
+        <ol className={stiller.liste} role="list" aria-labelledby={baslikKimligi}>
           {bolum.isler.map((is) => (
             <li key={is.no} className={stiller.is}>
               <span className={stiller.numara}>{is.no}.</span>

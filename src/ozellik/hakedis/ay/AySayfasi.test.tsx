@@ -3,7 +3,9 @@
  * Ekranın başlığı her durumda "Aylık hakediş" kalır ve soru metni görünür.
  * Ay açılınca ayın adı, kazanç cümlesi ve satır grupları görünür.
  * Geri alma satırı "Düzeltmeler ve geri almalar" bölümünde ayrı durur.
- * Her satırın "Bu tutar neden bu kadar?" bağlantısı tek tutar ekranına gider.
+ * Her satırın "Hesabını görün" bağlantısı tek tutar ekranına gider.
+ * Bağlantının gizli eki müşteriyi, tarihi ve tutarı söyler. Satır numarası görünür.
+ * Durum etiketi koyu bölümün dışında durur. Geri bağlantısı ayın yılını taşır.
  */
 import { screen, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
@@ -42,22 +44,41 @@ describe('AySayfasi', () => {
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Bütün aylara dönün' })).toHaveAttribute(
       'href',
-      '/hakedis',
+      '/hakedis?yil=2026',
     );
+    const ozet = document.querySelector('[data-katalog="cevap-bolumu"]');
+    expect(ozet?.querySelector('[data-ay-durumu]')).toBeNull();
+    expect(
+      document.querySelector('[data-bolum="ay-durumu"] [data-ay-durumu="acik"]'),
+    ).not.toBeNull();
 
     const duzeltme = screen.getByRole('region', { name: 'Düzeltmeler ve geri almalar' });
     expect(within(duzeltme).getByText('Bu satır 14. satırı geri alır.')).toBeInTheDocument();
-    expect(
-      within(duzeltme).getByRole('link', { name: 'Bu tutar neden bu kadar?' }),
-    ).toHaveAttribute('href', '/hakedis/2026-11/satir/15');
+    expect(within(duzeltme).getByText('15. satır')).toBeInTheDocument();
+    expect(within(duzeltme).getByRole('link', { name: '14. satırı görün' })).toHaveAttribute(
+      'href',
+      '/hakedis/2026-11/satir/14',
+    );
+    expect(within(duzeltme).getByRole('link', { name: /^Hesabını görün/ })).toHaveAttribute(
+      'href',
+      '/hakedis/2026-11/satir/15',
+    );
 
     const satirlar = screen.getByRole('region', { name: 'Bu ayın satırları' });
-    expect(
-      within(satirlar).getAllByRole('link', { name: 'Bu tutar neden bu kadar?' }),
-    ).toHaveLength(14);
+    expect(within(satirlar).getAllByRole('link', { name: /^Hesabını görün/ })).toHaveLength(14);
     expect(within(satirlar).getByRole('heading', { name: /Doğan Gıda/ })).toHaveTextContent(
       'İlk 12 ay',
     );
+    expect(within(satirlar).getByText('1. satır')).toBeInTheDocument();
+    expect(
+      within(satirlar).getByRole('link', {
+        name: 'Hesabını görün (Doğan Gıda, 3 Kasım 2026 Salı, 6.620,61 ₺)',
+      }),
+    ).toHaveAttribute('href', '/hakedis/2026-11/satir/1');
+    const adlar = within(satirlar)
+      .getAllByRole('link', { name: /^Hesabını görün/ })
+      .map((b) => b.textContent);
+    expect(new Set(adlar).size).toBe(adlar.length);
   });
 
   it('yönetim ekibi tek ortağı görünce bağlantı ortak kodunu taşır', async () => {
@@ -67,10 +88,40 @@ describe('AySayfasi', () => {
       { name: 'Düzeltmeler ve geri almalar' },
       { timeout: 4000 },
     );
-    expect(
-      within(duzeltme).getByRole('link', { name: 'Bu tutar neden bu kadar?' }),
-    ).toHaveAttribute('href', '/hakedis/2026-11/satir/15?ortak=istoc-cozum-05');
+    expect(within(duzeltme).getByRole('link', { name: /^Hesabını görün/ })).toHaveAttribute(
+      'href',
+      '/hakedis/2026-11/satir/15?ortak=istoc-cozum-05',
+    );
     expect(screen.getByText(/hakediş yazıldı\./)).toBeInTheDocument();
+    expect(within(duzeltme).getByRole('link', { name: '14. satırı görün' })).toHaveAttribute(
+      'href',
+      '/hakedis/2026-11/satir/14?ortak=istoc-cozum-05',
+    );
+  });
+
+  it('yönetim ekibi süzgeçsiz bakınca ortak başlıkları ve ortağın ayı bağlantısı görünür', async () => {
+    adresteCiz('/hakedis/2026-11', 'sahip');
+    const satirlar = await screen.findByRole(
+      'region',
+      { name: 'Bu ayın satırları' },
+      { timeout: 4000 },
+    );
+    const baglanti = within(satirlar).getAllByRole('link', {
+      name: /^Bu ortağın ayını görün/,
+    });
+    expect(baglanti.length).toBeGreaterThan(1);
+    expect(
+      baglanti.some((b) => b.getAttribute('href') === '/hakedis/2026-11?ortak=istoc-cozum-05'),
+    ).toBe(true);
+  });
+
+  it('seçilen ortak bulunmazsa ortak bulunamadı durumu ve geri bağlantısı görünür', async () => {
+    adresteCiz('/hakedis/2026-11?ortak=yok-boyle-ortak', 'sahip');
+    expect(
+      await screen.findByText('Bu ortağı bulamadık.', {}, { timeout: 4000 }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText(/hakediş yazıldı/)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Bütün aylara dönün' })).toBeInTheDocument();
   });
 
   it('satırı olmayan ay boş durumu gösterir', async () => {
@@ -90,6 +141,7 @@ describe('AySayfasi', () => {
             maas: null,
             ucretsiz_ay: null,
           },
+          ortak: { kod: 'istoc-cozum-05', ad: 'Deneme Ortak' },
           satirlar: [],
         }),
       ),
@@ -109,7 +161,7 @@ describe('AySayfasi', () => {
     );
     adresteCiz('/hakedis/2026-11', 'ortak');
     expect(await screen.findByRole('alert', {}, { timeout: 4000 })).toHaveTextContent(
-      'Hakediş bilgileriniz gelmedi.',
+      'Kazanç bilgileriniz gelmedi.',
     );
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Aylık hakediş');
     expect(screen.getByText('Bu ayki hakedişim nereden geldi?')).toBeInTheDocument();

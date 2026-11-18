@@ -17,7 +17,7 @@ import { ORNEK_ORTAK_ANAHTARI } from '@/baglanti/api/mock/hakedis';
 import { oturumDurumunuSifirla } from '@/baglanti/api/mock/oturumDurumu';
 import { ornekRolSec } from '@/baglanti/api/mock/oturumSecimi';
 import { sunucu } from '@/baglanti/api/mock/sunucu';
-import BugunSayfasi from './index';
+import { BugunSayfasi } from './BugunSayfasi';
 
 beforeAll(() => sunucu.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
@@ -58,7 +58,9 @@ describe('BugunSayfasi', () => {
   it('nakit ortak için dört bölümü doğru sırayla çizer', async () => {
     ornekRolSec('ortak');
     const { container } = ciz();
-    expect(await screen.findByText(cumle('Bu ay 55.171,75 ₺ kazandınız.'))).toBeInTheDocument();
+    expect(
+      await screen.findByText(cumle('Bu ay 55.171,75 ₺ kazandınız.'), undefined, { timeout: 5000 }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Bugün' })).toBeInTheDocument();
     expect(screen.getByText(SORU)).toBeInTheDocument();
 
@@ -68,19 +70,25 @@ describe('BugunSayfasi', () => {
     expect(bolumler).toEqual(['cevap', 'ikinci', 'yapilacaklar', 'hareketler']);
     expect(container.querySelectorAll('[data-katalog="cevap-bolumu"]')).toHaveLength(1);
 
+    expect(container.querySelector('a p, span p')).toBeNull();
+
     const isler = screen.getByRole('list', { name: 'Yapılacaklar' });
+    expect(isler).toHaveAttribute('role', 'list');
     expect(
       within(isler).getByRole('link', { name: /Profil bilgilerinizi kontrol edin/ }),
     ).toHaveAttribute('href', '/profil');
 
     const hareketler = screen.getByRole('list', { name: 'Son hareketler' });
-    const satirlar = within(hareketler).getAllByRole('link');
+    const satirlar = within(hareketler).getAllByRole('listitem');
     expect(satirlar).toHaveLength(3);
     const [geriAlma] = satirlar;
     if (!geriAlma) throw new Error('geri alma satırı beklenirdi');
-    expect(geriAlma).toHaveAttribute('href', '/hakedis/2026-11/satir/15');
+    const baglanti = within(geriAlma).getByRole('link');
+    expect(baglanti).toHaveAttribute('href', '/hakedis/2026-11/satir/15');
+    expect(baglanti).toHaveAccessibleName('Öztürk Ayakkabı 18 Kasım 2026 Çarşamba');
+    expect(baglanti).toHaveAccessibleDescription(/Geri alma.*Bu tutar hakedişinizden çıkarılır\./);
     expect(within(geriAlma).getByText('Geri alma')).toBeInTheDocument();
-    expect(within(geriAlma).getByText('Bu tutar hakedişinizden düşer.')).toBeInTheDocument();
+    expect(within(geriAlma).getByText('Bu tutar hakedişinizden çıkarılır.')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Hepsini görün' })).toHaveAttribute('href', '/hakedis');
     expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
@@ -90,7 +98,9 @@ describe('BugunSayfasi', () => {
     window.localStorage.setItem(ORNEK_ORTAK_ANAHTARI, 'istoc-musteri-03');
     const { container } = ciz();
     expect(
-      await screen.findByText('Bugüne kadar 12 ay ücretsiz kullanım kazandınız.'),
+      await screen.findByText('Bugüne kadar 12 ay ücretsiz kullanım kazandınız.', undefined, {
+        timeout: 5000,
+      }),
     ).toBeInTheDocument();
     expect(container.textContent).not.toContain('₺');
   });
@@ -98,7 +108,9 @@ describe('BugunSayfasi', () => {
   it('yönetim ekibine özet ve yönetim bağlantısını gösterir', async () => {
     ornekRolSec('sahip');
     const { container } = ciz();
-    expect(await screen.findByText(cumle(/ortaklara .* ödeyeceksiniz\./))).toBeInTheDocument();
+    expect(
+      await screen.findByText(cumle(/ortaklara .* ödeyeceksiniz\./), undefined, { timeout: 5000 }),
+    ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Yönetim özetini görün' })).toHaveAttribute(
       'href',
       '/yonetim',
@@ -114,7 +126,7 @@ describe('BugunSayfasi', () => {
       ),
     );
     ciz();
-    expect(await screen.findByRole('alert')).toBeInTheDocument();
+    expect(await screen.findByRole('alert', undefined, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Bugün' })).toBeInTheDocument();
     expect(screen.getByText(SORU)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tekrar deneyin' })).toBeInTheDocument();

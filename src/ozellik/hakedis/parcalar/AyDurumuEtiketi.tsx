@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import { DurumEtiketi, type EtiketDurumu } from '@/katalog/DurumEtiketi';
-import { ayDurumuSozu, type AyDurumu } from './sozler';
+import { ayDurumuSozu, type AyDurumu, type OdemeBicimi } from './sozler';
 
 /**
  * Ayın dört durumunu ayrı görünen etiketlerle gösterir.
@@ -14,11 +14,17 @@ const GORUNUM: Record<AyDurumu, EtiketDurumu> = {
   odendi: 'odendi',
 };
 
-export function AyDurumuEtiketi({ durum }: { durum: AyDurumu }) {
+export interface AyDurumuEtiketiOzellikleri {
+  durum: AyDurumu;
+  /** Ücretsiz kullanımda "Ödendi" yerine "Hesaba geçti" yazılır. */
+  odemeBicimi?: OdemeBicimi;
+}
+
+export function AyDurumuEtiketi({ durum, odemeBicimi }: AyDurumuEtiketiOzellikleri) {
   const { t } = useTranslation();
   return (
     <span data-ay-durumu={durum}>
-      <DurumEtiketi durum={GORUNUM[durum]} metin={ayDurumuSozu(t, durum)} />
+      <DurumEtiketi durum={GORUNUM[durum]} metin={ayDurumuSozu(t, durum, odemeBicimi)} />
     </span>
   );
 }

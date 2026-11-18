@@ -61,10 +61,31 @@ export function SatirSayfasi() {
           eylem={<SatirLinki baglanti={model.geri} />}
         />
       ) : null}
+      {model.durum === 'ortakSecin' ? <OrtakSecimi secenekler={model.ortakSecenekleri} /> : null}
       {model.durum === 'hazir' && model.icerik ? (
         <SatirIcerigiBolumu icerik={model.icerik} />
       ) : null}
     </div>
+  );
+}
+
+/** Yönetim ekibi için: aynı numaralı satırların ortakları. Her ortak ayrı bağlantıdır. */
+function OrtakSecimi({ secenekler }: { secenekler: SatirBaglantisi[] }) {
+  const { t } = useTranslation();
+  return (
+    <section className={stiller.bolum} aria-labelledby="satir-ortak-secin-basligi">
+      <h2 id="satir-ortak-secin-basligi" className={stiller.altBaslik}>
+        {t('hakedis:satir.ortakSecin.baslik')}
+      </h2>
+      <p className={stiller.cumle}>{t('hakedis:satir.ortakSecin.aciklama')}</p>
+      <ul className={stiller.secimListesi} aria-label={t('hakedis:satir.ortakSecin.listeBasligi')}>
+        {secenekler.map((secenek) => (
+          <li key={secenek.arama?.ortak ?? secenek.metin}>
+            <SatirLinki baglanti={secenek} />
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -77,6 +98,7 @@ function SatirIcerigiBolumu({ icerik }: { icerik: SatirIcerigi }) {
           <TutarCumlesi deger={icerik.tutar} kalip={icerik.tutarKalibi} />
         </p>
         {icerik.dususCumlesi ? <p>{icerik.dususCumlesi}</p> : null}
+        {icerik.ortakCumlesi ? <p>{icerik.ortakCumlesi}</p> : null}
         <p>{icerik.musteriCumlesi}</p>
         <p>{icerik.tarihCumlesi}</p>
       </CevapBolumu>
@@ -97,6 +119,7 @@ function SatirIcerigiBolumu({ icerik }: { icerik: SatirIcerigi }) {
       <div className={stiller.bolum}>
         <IzAdimlari baslik={icerik.izBasligi} adimlar={icerik.adimlar} />
         <p className={stiller.cumle}>{icerik.surumCumlesi}</p>
+        <p className={stiller.cumle}>{icerik.surumAciklamasi}</p>
       </div>
 
       <section className={stiller.bolum} aria-labelledby="satir-kaynak-basligi">
@@ -113,7 +136,9 @@ function SatirIcerigiBolumu({ icerik }: { icerik: SatirIcerigi }) {
           />
         </p>
         <p className={stiller.cumle}>{icerik.kaynak.tarihCumlesi}</p>
-        <p className={stiller.cumle}>{icerik.kaynak.katkiCumlesi}</p>
+        {icerik.kaynak.katkiCumlesi ? (
+          <p className={stiller.cumle}>{icerik.kaynak.katkiCumlesi}</p>
+        ) : null}
         <p className={stiller.cumle}>{icerik.kaynak.donemCumlesi}</p>
       </section>
     </>

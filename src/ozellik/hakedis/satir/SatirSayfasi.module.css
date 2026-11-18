@@ -17,7 +17,7 @@
 .altBaslik {
   margin: 0;
   color: var(--sp-renk-baslik);
-  font-size: var(--sp-yazi-baslik3);
+  font-size: var(--sp-yazi-baslik-3);
   line-height: var(--sp-satir-baslik);
   font-weight: var(--sp-agirlik-kalin);
 }
@@ -33,6 +33,16 @@
 
 .kutuCumlesi {
   color: inherit;
+}
+
+/* Ortak seçim listesi. Ayrım boşlukla kurulur, kenarlık yoktur. */
+.secimListesi {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b1);
 }
 
 /* Bağlantı satır içi değildir. Dokunma alanı token kadardır. */

@@ -5,7 +5,7 @@ import type { Sema } from '@/baglanti/api';
 import { useOturum, yonetimRoluMu } from '@/baglanti/oturum';
 import { ay as ayBicimi, tarihGunu, tutar } from '@/uygulama/bicim';
 import { useHakedisAylariSorgusu } from '../model';
-import { ayDurumuCumlesi, type AyDurumu } from '../parcalar/sozler';
+import { ayDurumuCumlesi, type AyDurumu, type OdemeBicimi } from '../parcalar/sozler';
 
 /**
  * "Aylar" ekranının görünüm modeli.
@@ -30,6 +30,7 @@ export interface AySatiri {
   ayAdi: string;
   adres: string;
   durum: AyDurumu;
+  odemeBicimi: OdemeBicimi;
   durumCumlesi: string;
   kazanc: KazancCumlesi;
   odemeCumlesi: string;
@@ -107,17 +108,22 @@ function kazancCumlesi(t: TFunction, ay: Sema<'Ay'>, personel: boolean): KazancC
   }
 }
 
-function odemeCumlesi(t: TFunction, ay: Sema<'Ay'>): string {
-  const gun = tarihGunu(ay.odeme_tarihi);
+function odemeCumlesi(t: TFunction, ay: Sema<'Ay'>, personel: boolean): string {
+  const tarih = tarihGunu(ay.odeme_tarihi);
   const yapildi = ay.durum === 'odendi';
   if (ay.odeme_bicimi === 'ucretsiz_kullanim') {
     return yapildi
-      ? t('hakedis:aylar.odeme.ucretsizYazildi', { gun })
-      : t('hakedis:aylar.odeme.ucretsizYazilacak', { gun });
+      ? t('hakedis:aylar.odeme.ucretsizYazildi', { tarih })
+      : t('hakedis:aylar.odeme.ucretsizYazilacak', { tarih });
+  }
+  if (personel) {
+    return yapildi
+      ? t('hakedis:aylar.odeme.personelYapildi', { tarih })
+      : t('hakedis:aylar.odeme.personelYapilacak', { tarih });
   }
   return yapildi
-    ? t('hakedis:aylar.odeme.yapildi', { gun })
-    : t('hakedis:aylar.odeme.yapilacak', { gun });
+    ? t('hakedis:aylar.odeme.yapildi', { tarih })
+    : t('hakedis:aylar.odeme.yapilacak', { tarih });
 }
 
 export function useAylar(): AylarGorunumu {
@@ -141,9 +147,10 @@ export function useAylar(): AylarGorunumu {
             ayAdi: ayBicimi(a.ay),
             adres: `/hakedis/${a.ay}`,
             durum: a.durum,
-            durumCumlesi: ayDurumuCumlesi(t, a.durum),
+            odemeBicimi: a.odeme_bicimi,
+            durumCumlesi: ayDurumuCumlesi(t, a.durum, a.odeme_bicimi),
             kazanc: kazancCumlesi(t, a, personel),
-            odemeCumlesi: odemeCumlesi(t, a),
+            odemeCumlesi: odemeCumlesi(t, a, personel),
           }));
 
   let durum: AylarDurumu = 'hazir';
@@ -152,12 +159,14 @@ export function useAylar(): AylarGorunumu {
   else if (satirlar.length === 0) durum = 'bos';
 
   const yilMetni = yil === null ? '' : String(yil);
+  // Mevcut müşteri yalnız ücretsiz kullanım kazanır. Bu ortağa para sözleri gösterilmez.
+  const ucretsiz = tumAylar.some((a) => a.odeme_bicimi === 'ucretsiz_kullanim');
 
   return {
     durum,
     baslik: t('hakedis:rotalar.hakedis-aylar.baslik'),
     soru: t('hakedis:rotalar.hakedis-aylar.soru'),
-    terim: t('hakedis:ortak.hakedisTerimi'),
+    terim: ucretsiz ? t('hakedis:ortak.ucretsizTerimi') : t('hakedis:ortak.hakedisTerimi'),
     yilEtiketi: t('hakedis:aylar.yilEtiketi'),
     yil,
     yilSecenekleri: yillar.map((y) => ({ value: String(y), label: String(y) })),
@@ -171,8 +180,8 @@ export function useAylar(): AylarGorunumu {
     sutunBasliklari: {
       ay: t('hakedis:aylar.sutun.ay'),
       durum: t('hakedis:aylar.sutun.durum'),
-      kazanc: t('hakedis:aylar.sutun.kazanc'),
-      odeme: t('hakedis:aylar.sutun.odeme'),
+      kazanc: ucretsiz ? t('hakedis:aylar.sutun.ucretsizKazanc') : t('hakedis:aylar.sutun.kazanc'),
+      odeme: ucretsiz ? t('hakedis:aylar.sutun.ucretsizOdeme') : t('hakedis:aylar.sutun.odeme'),
     },
     yukleniyorMetni: t('hakedis:ortak.yukleniyor'),
     hataBaslik: t('hakedis:ortak.hataBaslik'),

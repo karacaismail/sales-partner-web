@@ -117,7 +117,7 @@ function ucretsizOzeti(ortakKodu: string): Sema<'OrtakOzeti'> {
         .reduce((t, o) => t + o.tavsiye_eden_ucretsiz_ay, 0),
       toplam_ucretsiz_ay: kazanilan.reduce((t, o) => t + o.tavsiye_eden_ucretsiz_ay, 0),
       bekleyen_tavsiye: bekleyen,
-      son_oduller: kendi.slice(0, 3),
+      son_oduller: kendi.slice(0, 3).map((o) => ({ ...o, deger: null })),
     },
   };
 }

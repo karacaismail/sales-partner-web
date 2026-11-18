@@ -39,7 +39,7 @@ function veriModeli(g: AylarGorunumu): VeriModeli<AySatiri> {
       {
         anahtar: 'durum',
         baslik: g.sutunBasliklari.durum,
-        deger: (s) => <AyDurumuEtiketi durum={s.durum} />,
+        deger: (s) => <AyDurumuEtiketi durum={s.durum} odemeBicimi={s.odemeBicimi} />,
         tur: 'durum',
       },
       {

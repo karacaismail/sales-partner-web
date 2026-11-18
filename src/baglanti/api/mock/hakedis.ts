@@ -181,13 +181,13 @@ function geriAlmaKaydi(ortakKodu: string): HamKayit | null {
         blok: 'geri-alma',
         girdi: { ilgili_satir: aday.id, hakedis: aday.hakedis },
         sonuc: { hakedis: -aday.hakedis },
-        aciklama: `Bu ödemeden ${tutarMetni(aday.hakedis)} hakediş kazanmıştınız. Ödeme geri alındığı için bu tutar da geri alındı.`,
+        aciklama: `Bu ödemeden ${tutarMetni(aday.hakedis)} hakediş kazandınız. Müşteri ödemeyi geri aldı. Bu yüzden hakedişi de geri aldık.`,
       },
       {
         blok: 'sonuc',
         girdi: { hakedis: aday.hakedis },
         sonuc: { hakedis: -aday.hakedis },
-        aciklama: `Bu satır hakedişinizden ${tutarMetni(aday.hakedis)} düşer. Eski satır silinmez.`,
+        aciklama: `Hakedişinizden ${tutarMetni(aday.hakedis)} çıkarılır. Eski satır silinmez.`,
       },
     ],
   };
@@ -400,8 +400,11 @@ export const hakedisIsleyicileri: HttpHandler[] = [
     const b = baglamAl();
     if (b instanceof HttpResponse) return b;
     const kod = etkinOrtakKodu(b);
+    // Ortak ödülün nakit karşılığını görmez. Bu alanı yalnız yönetim ekibi alır.
     return yanit({
-      oduller: oduller.filter((x) => (kod ? x.ortak_kodu === kod : gorebilir(b, x.ortak_kodu))),
+      oduller: oduller
+        .filter((x) => (kod ? x.ortak_kodu === kod : gorebilir(b, x.ortak_kodu)))
+        .map((x) => (kod ? { ...x, deger: null } : x)),
     } satisfies Sema<'OdulListesi'>);
   }),
 
@@ -430,20 +433,23 @@ export const hakedisIsleyicileri: HttpHandler[] = [
     const kod = etkinOrtakKodu(b);
     let satirlar: Sema<'HakedisSatiri'>[];
     let ayOzeti: Sema<'Ay'>;
+    let ortakBilgisi: Sema<'AyOrtagi'> | null = null;
     if (kod) {
       // Ortağın süzgeci yok sayılır. Ortak yalnız kendi satırlarını alır.
       satirlar = ortakAySatirlari(kod, ay);
       ayOzeti = ortakAyiOzeti(kod, ay);
+      ortakBilgisi = { kod, ad: ortakHaritasi.get(kod)?.ad ?? kod };
     } else {
       const ortak = adres.searchParams.get('ortak');
       if (ortak && ortakHaritasi.has(ortak) && projesi(ortak) === b.proje) {
         satirlar = ortakAySatirlari(ortak, ay);
         ayOzeti = ortakAyiOzeti(ortak, ay);
+        ortakBilgisi = { kod: ortak, ad: ortakHaritasi.get(ortak)?.ad ?? ortak };
       } else {
         satirlar = projeAySatirlariKur(b.proje, ay);
         ayOzeti = personelAyi(b, ay);
       }
     }
-    return yanit({ ay: ayOzeti, satirlar } satisfies Sema<'HakedisAyi'>);
+    return yanit({ ay: ayOzeti, ortak: ortakBilgisi, satirlar } satisfies Sema<'HakedisAyi'>);
   }),
 ];

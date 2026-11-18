@@ -8,7 +8,7 @@ import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { AyOzeti } from './AyOzeti';
 import { BordroBolumu, OdulBolumu } from './OdemeBicimiBolumleri';
 import { DuzeltmeBolumu, SatirBolumu } from './SatirBolumleri';
-import { ayParametresi, ortakParametresi, useAy } from './useAy';
+import { ayParametresi, geriAdresi, ortakParametresi, useAy } from './useAy';
 import stiller from './AySayfasi.module.css';
 
 /**
@@ -21,6 +21,7 @@ export function AySayfasi() {
   const arama: { ortak?: unknown } = useSearch({ strict: false });
   const ay = ayParametresi(parametreler.ay);
   const ortak = ortakParametresi(arama.ortak);
+  const geri = geriAdresi(ay);
 
   return (
     <div className={stiller.kok}>
@@ -28,7 +29,7 @@ export function AySayfasi() {
         baslik={t('hakedis:rotalar.hakedis-ay.baslik')}
         aciklama={t('hakedis:rotalar.hakedis-ay.soru')}
         ust={
-          <Link to="/hakedis" className={stiller.geri}>
+          <Link to={geri.yol} search={geri.arama} className={stiller.geri}>
             <ArrowLeftOutlined aria-hidden="true" />
             <span>{t('hakedis:ay.geriDon')}</span>
           </Link>
@@ -46,6 +47,14 @@ function AyIcerigi({ ay, ortak }: { ay: string; ortak: string | null }) {
   if (model.durum === 'yukleniyor') {
     return <YukleniyorDurumu metin={t('hakedis:ortak.yukleniyor')} />;
   }
+  if (model.durum === 'ortakYok') {
+    return (
+      <BosDurum
+        baslik={t('hakedis:ay.ortakYok.baslik')}
+        aciklama={t('hakedis:ay.ortakYok.aciklama')}
+      />
+    );
+  }
   if (model.durum === 'hata') {
     return (
       <HataDurumu
@@ -62,8 +71,8 @@ function AyIcerigi({ ay, ortak }: { ay: string; ortak: string | null }) {
       {model.bos ? (
         <BosDurum baslik={t('hakedis:ay.bos.baslik')} aciklama={t('hakedis:ay.bos.aciklama')} />
       ) : null}
-      {model.gruplar.length > 0 ? (
-        <SatirBolumu gruplar={model.gruplar} personel={model.personel} />
+      {model.gruplar.length > 0 || (model.ortaklar?.length ?? 0) > 0 ? (
+        <SatirBolumu gruplar={model.gruplar} ortaklar={model.ortaklar} personel={model.personel} />
       ) : null}
       {model.duzeltmeler.length > 0 ? (
         <DuzeltmeBolumu satirlar={model.duzeltmeler} personel={model.personel} />

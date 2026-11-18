@@ -96,7 +96,7 @@ describe('useAylar', () => {
     expect(model().yilSecenekleri.map((s) => s.value)).toEqual(['2026', '2025']);
     expect(model().satirlar.every((s) => s.ay.startsWith('2026-'))).toBe(true);
     expect(model().satirlar[0]?.ay).toBe('2026-11');
-    expect(model().girisCumlesi).toBe('2026 yılında 11 ay var.');
+    expect(model().girisCumlesi).toBe('2026 yılında 11 ayın kaydı var.');
     expect(model().baslik).toBe('Aylar');
     expect(model().terim).toBe('Hakediş, ortak olarak kazandığınız paradır.');
   });
@@ -107,7 +107,7 @@ describe('useAylar', () => {
     await hazirBekle(model);
     expect(model().yil).toBe(2025);
     expect(model().satirlar.every((s) => s.ay.startsWith('2025-'))).toBe(true);
-    expect(model().girisCumlesi).toBe('2025 yılında 10 ay var.');
+    expect(model().girisCumlesi).toBe('2025 yılında 10 ayın kaydı var.');
   });
 
   it('geçersiz yılda çökmez ve en yeni yılı gösterir', async () => {
@@ -134,20 +134,20 @@ describe('useAylar', () => {
     expect(kasim?.ayAdi).toBe('Kasım 2026');
     expect(kasim?.adres).toBe('/hakedis/2026-11');
     expect(kasim?.durum).toBe('acik');
-    expect(kasim?.kazanc.kalip).toBe('Bu ay {{tutar}} kazandınız.');
-    expect(kasim?.kazanc.metin).toBe(`Bu ay ${tutar(kasim?.kazanc.tutar ?? NaN)} kazandınız.`);
-    expect(kasim?.odemeCumlesi).toBe('Ödeme 31 Aralık 2026 Perşembe günü yapılacak.');
-    expect(kasim?.durumCumlesi).toBe('Bu ay sürüyor. Tutar ay sonuna kadar değişebilir.');
+    expect(kasim?.kazanc.kalip).toBe('{{tutar}} kazandınız.');
+    expect(kasim?.kazanc.metin).toBe(`${tutar(kasim?.kazanc.tutar ?? NaN)} kazandınız.`);
+    expect(kasim?.odemeCumlesi).toBe('Ödemenizi 31 Aralık 2026 Perşembe günü yapacağız.');
+    expect(kasim?.durumCumlesi).toBe('Bu ay sürüyor. Kazancınız ay sonuna kadar değişebilir.');
     const eylul = model().satirlar.find((s) => s.ay === '2026-09');
     expect(eylul?.durum).toBe('odendi');
-    expect(eylul?.odemeCumlesi).toBe('Ödeme 31 Ekim 2026 Cumartesi günü yapıldı.');
+    expect(eylul?.odemeCumlesi).toBe('Ödemenizi 31 Ekim 2026 Cumartesi günü yaptık.');
   });
 
   it('kadrolu uzmanda prim cümlesi verir', async () => {
     rolSec('ortak', 'istoc-kadrolu-01');
     const { model } = modeliCalistir('/hakedis');
     await hazirBekle(model);
-    expect(model().satirlar[0]?.kazanc.metin).toBe('Bu ay 20.973,64 ₺ prim kazandınız.');
+    expect(model().satirlar[0]?.kazanc.metin).toBe('20.973,64 ₺ prim kazandınız.');
   });
 
   it('kadrolu uzman prim kazanmadıysa tutarsız cümle verir', async () => {
@@ -155,7 +155,7 @@ describe('useAylar', () => {
     const { model } = modeliCalistir('/hakedis');
     await hazirBekle(model);
     const kasim = model().satirlar[0];
-    expect(kasim?.kazanc.metin).toBe('Bu ay prim kazanmadınız.');
+    expect(kasim?.kazanc.metin).toBe('Prim kazanmadınız.');
     expect(kasim?.kazanc.kalip).toBeNull();
   });
 
@@ -164,13 +164,27 @@ describe('useAylar', () => {
     const { model } = modeliCalistir('/hakedis');
     await hazirBekle(model);
     const mayis = model().satirlar.find((s) => s.ay === '2026-05');
-    expect(mayis?.kazanc.metin).toBe('Bu ay 6 ay ücretsiz kullanım kazandınız.');
+    expect(mayis?.kazanc.metin).toBe('6 ay ücretsiz kullanım kazandınız.');
     expect(mayis?.kazanc.kalip).toBeNull();
     expect(mayis?.odemeCumlesi).toBe(
-      'Ücretsiz aylar 30 Haziran 2026 Salı günü hesabınıza yazıldı.',
+      'Ücretsiz aylarınızı 30 Haziran 2026 Salı günü hesabınıza geçirdik.',
     );
-    const tumMetin = JSON.stringify(model());
+    expect(mayis?.odemeBicimi).toBe('ucretsiz_kullanim');
+    expect(mayis?.durumCumlesi).toBe('Ücretsiz aylarınız hesabınıza geçti.');
+    expect(model().terim).toBe('Ücretsiz kullanım, ürünü bedava kullandığınız aydır.');
+    expect(model().sutunBasliklari.kazanc).toBe('Kazandığınız aylar');
+    expect(model().sutunBasliklari.odeme).toBe('Hesaba geçiş günü');
+    const m = model();
+    const tumMetin = [
+      m.terim,
+      m.girisCumlesi,
+      ...Object.values(m.sutunBasliklari),
+      ...m.satirlar.flatMap((s) => [s.durumCumlesi, s.kazanc.metin, s.odemeCumlesi]),
+    ].join(' ');
     expect(tumMetin).not.toContain('₺');
+    expect(tumMetin).not.toContain('Ödeme');
+    expect(tumMetin).not.toContain('Ödendi');
+    expect(tumMetin).not.toMatch(/tutar/i);
   });
 
   it('yönetim ekibinde ortaklara yazılan hakediş cümlesi verir', async () => {
@@ -178,7 +192,7 @@ describe('useAylar', () => {
     const { model } = modeliCalistir('/hakedis', 'sahip');
     await hazirBekle(model);
     await waitFor(() =>
-      expect(model().satirlar[0]?.kazanc.kalip).toBe('Bu ay ortaklara {{tutar}} hakediş yazıldı.'),
+      expect(model().satirlar[0]?.kazanc.kalip).toBe('Ortaklara {{tutar}} hakediş yazıldı.'),
     );
   });
 
@@ -192,7 +206,9 @@ describe('useAylar', () => {
     await hazirBekle(model);
     expect(model().satirlar[0]?.durum).toBe('on_kapanis');
     expect(model().satirlar[0]?.durumCumlesi).toBe('Ay kapanıyor. Ekibimiz tutarları denetliyor.');
-    expect(model().satirlar[0]?.odemeCumlesi).toBe('Ödeme 31 Aralık 2026 Perşembe günü yapılacak.');
+    expect(model().satirlar[0]?.odemeCumlesi).toBe(
+      'Ödemenizi 31 Aralık 2026 Perşembe günü yapacağız.',
+    );
   });
 
   it('liste boşsa boş durum verir', async () => {
@@ -210,7 +226,7 @@ describe('useAylar', () => {
     const { model } = modeliCalistir('/hakedis');
     await hazirBekle(model);
     expect(model().durum).toBe('hata');
-    expect(model().hataBaslik).toBe('Hakediş bilgileriniz gelmedi.');
+    expect(model().hataBaslik).toBe('Kazanç bilgileriniz gelmedi.');
     expect(model().baslik).toBe('Aylar');
     expect(model().soru).toBe('Hangi ay ne kadar kazandım?');
   });

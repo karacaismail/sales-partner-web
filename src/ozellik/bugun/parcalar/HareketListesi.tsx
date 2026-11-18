@@ -6,32 +6,53 @@ import type { HareketSatiri, OrtakGorunumu } from '../useBugun';
 import { Cumleler } from './Cumleler';
 import stiller from './HareketListesi.module.css';
 
-function SatirIcerigi({ satir }: { satir: HareketSatiri }) {
-  return (
+/**
+ * Tek satır. Bağlantı yalnız kısa kısımdır: müşteri adı ve tarih.
+ * Bağlantının görünmez alanı bütün satırı kaplar. Böylece satırın her yerine dokunulur.
+ * Kalan bilgi bağlantının açıklamasıdır.
+ */
+function Satir({ satir }: { satir: HareketSatiri }) {
+  const ayrintiKimligi = useId();
+  const ad = (
     <>
-      <span className={stiller.ust}>
-        <span className={stiller.baslik}>{satir.baslik}</span>
-        {satir.etiket ? (
-          <DurumEtiketi
-            durum={satir.etiket.tur === 'geri_alma' ? 'uyari' : 'taslak'}
-            metin={satir.etiket.metin}
-          />
-        ) : null}
-      </span>
+      <span className={stiller.baslik}>{satir.baslik}</span>
+      {/* Boşluk erişilebilir adda ad ile tarihi ayırır. */}
+      {satir.tarih ? ' ' : null}
       {satir.tarih ? (
         <span className={stiller.ikincil}>
           <TarihMetni deger={satir.tarih} />
         </span>
       ) : null}
-      {satir.katki ? <span className={stiller.ikincil}>{satir.katki}</span> : null}
-      <span className={stiller.cumleler}>
-        <Cumleler cumleler={satir.cumleler} className={stiller.cumle} />
-      </span>
     </>
+  );
+  return (
+    <li className={stiller.satir} data-tur={satir.etiket?.tur}>
+      {satir.adres ? (
+        <Link to={satir.adres} className={stiller.baglanti} aria-describedby={ayrintiKimligi}>
+          {ad}
+        </Link>
+      ) : (
+        <div className={stiller.ad}>{ad}</div>
+      )}
+      <div id={ayrintiKimligi} className={stiller.ayrinti}>
+        {satir.etiket ? (
+          <div>
+            <DurumEtiketi
+              durum={satir.etiket.tur === 'geri_alma' ? 'uyari' : 'taslak'}
+              metin={satir.etiket.metin}
+            />
+          </div>
+        ) : null}
+        {satir.katki ? <div className={stiller.ikincil}>{satir.katki}</div> : null}
+        <Cumleler cumleler={satir.cumleler} className={stiller.cumle} oge="div" />
+      </div>
+    </li>
   );
 }
 
-/** Son hareketler. Telefonda ve geniş ekranda satır listesidir. En çok üç satır vardır. */
+/**
+ * Son hareketler. Her ekranda satır listesidir. En çok üç satır vardır.
+ */
 export function HareketListesi({ bolum }: { bolum: OrtakGorunumu['hareketler'] }) {
   const baslikKimligi = useId();
   return (
@@ -42,19 +63,9 @@ export function HareketListesi({ bolum }: { bolum: OrtakGorunumu['hareketler'] }
       {bolum.satirlar.length === 0 ? (
         <p className={stiller.bos}>{bolum.bos}</p>
       ) : (
-        <ul className={stiller.liste} aria-labelledby={baslikKimligi}>
+        <ul className={stiller.liste} role="list" aria-labelledby={baslikKimligi}>
           {bolum.satirlar.map((satir) => (
-            <li key={satir.anahtar} className={stiller.satir} data-tur={satir.etiket?.tur}>
-              {satir.adres ? (
-                <Link to={satir.adres} className={stiller.baglanti}>
-                  <SatirIcerigi satir={satir} />
-                </Link>
-              ) : (
-                <div className={stiller.govde}>
-                  <SatirIcerigi satir={satir} />
-                </div>
-              )}
-            </li>
+            <Satir key={satir.anahtar} satir={satir} />
           ))}
         </ul>
       )}

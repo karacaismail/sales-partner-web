@@ -37,13 +37,13 @@ describe('AylarSayfasi', () => {
     );
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Aylar' })).toBeInTheDocument();
-    expect(screen.getByText('2026 yılında 11 ay var.')).toBeInTheDocument();
+    expect(screen.getByText('2026 yılında 11 ayın kaydı var.')).toBeInTheDocument();
     expect(screen.getByText('Hakediş, ortak olarak kazandığınız paradır.')).toBeInTheDocument();
     const kasim = within(liste).getAllByRole('link')[0];
     expect(kasim).toHaveAttribute('href', '/hakedis/2026-11');
     expect(kasim).toHaveTextContent('Kasım 2026');
     expect(kasim).toHaveTextContent('Açık');
-    expect(kasim).toHaveTextContent('Ödeme 31 Aralık 2026 Perşembe günü yapılacak.');
+    expect(kasim).toHaveTextContent('Ödemenizi 31 Aralık 2026 Perşembe günü yapacağız.');
     expect(screen.getByRole('combobox', { name: 'Yıl' })).toBeInTheDocument();
   });
 
@@ -71,7 +71,7 @@ describe('AylarSayfasi', () => {
     sunucu.use(http.get('*/api/v1/hakedis/aylar', () => HttpResponse.json({}, { status: 500 })));
     ciz(320);
     expect(await screen.findByRole('alert', {}, { timeout: 5000 })).toHaveTextContent(
-      'Hakediş bilgileriniz gelmedi.',
+      'Kazanç bilgileriniz gelmedi.',
     );
     expect(screen.getByRole('heading', { level: 1, name: 'Aylar' })).toBeInTheDocument();
     expect(screen.getByText('Hangi ay ne kadar kazandım?')).toBeInTheDocument();

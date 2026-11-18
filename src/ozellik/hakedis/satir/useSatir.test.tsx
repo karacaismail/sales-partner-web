@@ -5,6 +5,8 @@
  * İz adımları sunucunun sırasıyla ve sunucunun cümleleriyle gelir. Model tutar hesaplamaz.
  * Geri alma ve düzeltme satırı eski satıra bağlanır. Sonradan geri alınan satır yeni satıra bağlanır.
  * Satır yoksa ya da açıklama 404 dönerse "bulunamadı" durumu gelir.
+ * Yönetim ekibi ortaksız adreste aynı numaralı birden çok satır görürse ortak seçer.
+ * Yönetim ekibi "kazandınız" sözünü okumaz. Cümleler ortağın adıyla kurulur.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderHook, waitFor } from '@testing-library/react';
@@ -15,6 +17,7 @@ import { api, type Sema } from '@/baglanti/api';
 import { sunucu } from '@/baglanti/api/mock/sunucu';
 import { ornekRolSec } from '@/baglanti/api/mock/oturumSecimi';
 import { oturumDurumunuSifirla } from '@/baglanti/api/mock/oturumDurumu';
+import { OturumPortuSaglayici, type OturumPortu, type Rol } from '@/baglanti/oturum';
 import { useSatir, type SatirGirdisi } from './useSatir';
 
 /** Testte yeniden deneme kapalıdır. Böylece hata hemen görünür. */
@@ -27,12 +30,38 @@ afterEach(() => {
   sunucu.resetHandlers();
   oturumDurumunuSifirla();
   window.localStorage.clear();
-  ornekRolSec('sahip');
+  rolSec('sahip');
 });
 afterAll(() => sunucu.close());
 
+let etkinRol: Rol = 'sahip';
+
+/** Örnek API'nin rolünü ve ekranın oturumunu birlikte seçer. */
+function rolSec(rol: Rol) {
+  etkinRol = rol;
+  ornekRolSec(rol);
+}
+
+const sahtePort: OturumPortu = {
+  mevcutOturum: () =>
+    Promise.resolve({
+      kullanici: { ad: 'Deneme Kişi', eposta: 'deneme@ornek.test' },
+      roller: [etkinRol],
+      aktifRol: etkinRol,
+      ortakKodu: etkinRol === 'ortak' ? 'istoc-cozum-05' : null,
+      proje: 'istoc',
+    }),
+  girisYap: () => Promise.reject(new Error('kullanılmaz')),
+  cikisYap: () => Promise.resolve(),
+  csrfBelirteci: () => null,
+};
+
 function sarmala({ children }: { children: ReactNode }) {
-  return <QueryClientProvider client={testSorguIstemcisi()}>{children}</QueryClientProvider>;
+  return (
+    <QueryClientProvider client={testSorguIstemcisi()}>
+      <OturumPortuSaglayici port={sahtePort}>{children}</OturumPortuSaglayici>
+    </QueryClientProvider>
+  );
 }
 
 function ciz(girdi: SatirGirdisi) {
@@ -53,7 +82,7 @@ async function hazirOlana(sonuc: { current: ReturnType<typeof useSatir> }) {
 
 describe('useSatir', () => {
   it('ortak 1. satırı bulur ve izi sunucunun sırasıyla verir', async () => {
-    ornekRolSec('ortak');
+    rolSec('ortak');
     const veri = await ayVerisi('2026-11');
     const satir = veri.satirlar.find((s) => s.no === 1);
     const { data: aciklama } = await api.GET('/hakedis/{id}/aciklama', {
@@ -73,8 +102,16 @@ describe('useSatir', () => {
     expect(icerik?.tutarKalibi).toBe('Bu satırdan {{tutar}} hakediş kazandınız.');
     expect(icerik?.dususCumlesi).toBeNull();
     expect(icerik?.surumCumlesi).toBe(
-      `Bu hesapta ${String(satir?.kural_surumu)}. sürüm kurallar kullanıldı.`,
+      `Bu hesabı kuralların ${String(satir?.kural_surumu)}. sürümüyle yaptık.`,
     );
+    expect(icerik?.surumAciklamasi).toBe('Kurallar değişince yeni sürüm açılır.');
+    expect(icerik?.kaynak.baslik).toBe('Bu tutarın geldiği ödeme');
+    expect(icerik?.kaynak.cumle).toBe(
+      `Bu satır ${satir?.musteri_adi ?? ''} firmasının ödemesinden geldi.`,
+    );
+    expect(icerik?.ortakCumlesi).toBeNull();
+    // Sunucunun izi katkıyı zaten söyler. Kaynak bölümü aynı cümleyi tekrar etmez.
+    expect(icerik?.kaynak.katkiCumlesi).toBeNull();
     expect(icerik?.musteriCumlesi).toBe(`Bu satırın müşterisi ${satir?.musteri_adi ?? ''}.`);
     expect(icerik?.kaynak.numaraCumlesi).toBe(`Ödemenin numarası ${satir?.odeme_kimligi ?? ''}.`);
     expect(icerik?.kaynak.odemeTutari).toBe(satir?.odeme_tutari);
@@ -86,7 +123,7 @@ describe('useSatir', () => {
   });
 
   it('sunucu izi karışık sırada gönderse de adımlar sıra numarasıyla dizilir', async () => {
-    ornekRolSec('ortak');
+    rolSec('ortak');
     const veri = await ayVerisi('2026-11');
     const satir = veri.satirlar.find((s) => s.no === 2);
     if (!satir) throw new Error('satır yok');
@@ -117,14 +154,14 @@ describe('useSatir', () => {
   });
 
   it('ayda olmayan satır numarasında bulunamadı der', async () => {
-    ornekRolSec('ortak');
+    rolSec('ortak');
     const { result } = ciz({ ay: '2026-11', no: '999' });
     await hazirOlana(result);
     expect(result.current.durum).toBe('bulunamadi');
   });
 
   it('geri alma satırı eski satıra bağlanır ve tutar olduğu gibi gelir', async () => {
-    ornekRolSec('ortak');
+    rolSec('ortak');
     const veri = await ayVerisi('2026-11');
     const geri = veri.satirlar.find((s) => s.no === 15);
     expect(geri?.satir_turu).toBe('geri_alma');
@@ -135,7 +172,8 @@ describe('useSatir', () => {
     const icerik = result.current.icerik;
     expect(icerik?.tutar).toBe(geri?.hakedis);
     expect(icerik?.tutarKalibi).toBe('Bu satırın tutarı {{tutar}}.');
-    expect(icerik?.dususCumlesi).toBe('Bu tutar hakedişinizden düşer.');
+    expect(icerik?.dususCumlesi).toBe('Bu tutar hakedişinizden çıkarılır.');
+    expect(icerik?.kaynak.cumle).toMatch(/firmasının geri aldığı ödemeden geldi\.$/);
     expect(icerik?.ilgili).toEqual({
       tur: 'geri_alma',
       baslik: 'Bu satır bir geri almadır.',
@@ -149,7 +187,7 @@ describe('useSatir', () => {
   });
 
   it('sonradan geri alınan satır geri alma satırına bağlanır', async () => {
-    ornekRolSec('ortak');
+    rolSec('ortak');
     const veri = await ayVerisi('2026-11');
     const eskiNo = veri.satirlar.find((s) => s.no === 15)?.ilgili_satir?.no ?? 0;
 
@@ -163,7 +201,7 @@ describe('useSatir', () => {
   });
 
   it('personel ?ortak ile o ortağın satırını açar ve bağlantılar ortağı taşır', async () => {
-    ornekRolSec('sahip');
+    rolSec('sahip');
     const { result } = ciz({ ay: '2026-11', no: '15', ortak: 'istoc-cozum-05' });
     await hazirOlana(result);
     expect(result.current.durum).toBe('hazir');
@@ -176,20 +214,91 @@ describe('useSatir', () => {
     });
   });
 
-  it('personel ortaksız açınca o numaralı ilk satırı alır', async () => {
-    ornekRolSec('sahip');
+  it('personel ortaksız açınca aynı numaralı satırların ortaklarını seçtirir', async () => {
+    rolSec('sahip');
     const veri = await ayVerisi('2026-11');
-    const ilk = veri.satirlar.find((s) => s.no === 1);
+    const eslesenler = veri.satirlar.filter((s) => s.no === 1);
+    expect(eslesenler.length).toBeGreaterThan(1);
+    const { result } = ciz({ ay: '2026-11', no: '1' });
+    await hazirOlana(result);
+    expect(result.current.durum).toBe('ortakSecin');
+    expect(result.current.icerik).toBeNull();
+    const secenekler = result.current.ortakSecenekleri;
+    expect(secenekler).toHaveLength(eslesenler.length);
+    expect([...secenekler].map((s) => s.arama?.ortak).sort()).toEqual(
+      eslesenler.map((s) => s.ortak_kodu).sort(),
+    );
+    const ilk = eslesenler[0];
+    expect(secenekler).toContainEqual({
+      metin: ilk?.ortak_adi,
+      yol: '/hakedis/2026-11/satir/1',
+      arama: { ortak: ilk?.ortak_kodu },
+    });
+  });
+
+  it('personel ortaksız açınca tek eşleşen satırı doğrudan gösterir', async () => {
+    rolSec('sahip');
+    const veri = await ayVerisi('2026-11');
+    const tek = veri.satirlar.find((s) => s.no === 1);
+    if (!tek) throw new Error('satır yok');
+    sunucu.use(
+      http.get('*/api/v1/hakedis', () =>
+        HttpResponse.json({ ...veri, satirlar: veri.satirlar.filter((s) => s.id === tek.id) }),
+      ),
+    );
     const { result } = ciz({ ay: '2026-11', no: '1' });
     await hazirOlana(result);
     expect(result.current.durum).toBe('hazir');
-    expect(result.current.icerik?.musteriCumlesi).toBe(
-      `Bu satırın müşterisi ${ilk?.musteri_adi ?? ''}.`,
+    expect(result.current.icerik?.musteriCumlesi).toBe(`Bu satırın müşterisi ${tek.musteri_adi}.`);
+  });
+
+  it('yönetim ekibi cümleleri ortağın adıyla okur', async () => {
+    rolSec('sahip');
+    const veri = await ayVerisi('2026-11', 'istoc-cozum-05');
+    const satir = veri.satirlar.find((s) => s.no === 1);
+    const geri = veri.satirlar.find((s) => s.no === 15);
+    if (!satir || !geri) throw new Error('satır yok');
+    const ad = satir.ortak_adi;
+
+    const { result } = ciz({ ay: '2026-11', no: '1', ortak: 'istoc-cozum-05' });
+    await hazirOlana(result);
+    const icerik = result.current.icerik;
+    expect(icerik?.tutarKalibi).toBe(`${ad} bu satırdan {{tutar}} hakediş kazandı.`);
+    expect(icerik?.ortakCumlesi).toBe(`Bu satır ${ad} ortağına aittir.`);
+    expect(icerik?.kaynak.katkiCumlesi).toBe(
+      satir.katki === 'tanistir' ? `Bu müşteriyi ${ad} tanıştırdı.` : `Bu satışı ${ad} kapattı.`,
+    );
+
+    const ikinci = ciz({ ay: '2026-11', no: '15', ortak: 'istoc-cozum-05' });
+    await hazirOlana(ikinci.result);
+    expect(ikinci.result.current.icerik?.dususCumlesi).toBe(
+      `Bu tutar ${ad} hakedişinden çıkarılır.`,
     );
   });
 
+  it.each([
+    ['ilk_12_ay', 'Müşteri bu ödemede ilk yılındaydı.'],
+    ['2_yil', 'Müşteri bu ödemede ikinci yılındaydı.'],
+    ['3_yil', 'Müşteri bu ödemede üçüncü yılındaydı.'],
+    ['4_yil', 'Müşteri bu ödemede dördüncü yılındaydı.'],
+  ] as const)('dönem %s için cümle kurar', async (donem, cumle) => {
+    rolSec('ortak');
+    const veri = await ayVerisi('2026-11');
+    const satir = veri.satirlar.find((s) => s.no === 1);
+    if (!satir) throw new Error('satır yok');
+    const degisen = { ...satir, donem };
+    sunucu.use(
+      http.get('*/api/v1/hakedis/:id/aciklama', () =>
+        HttpResponse.json({ satir: degisen, ozet_cumlesi: '', iz: satir.iz }),
+      ),
+    );
+    const { result } = ciz({ ay: '2026-11', no: '1' });
+    await hazirOlana(result);
+    expect(result.current.icerik?.kaynak.donemCumlesi).toBe(cumle);
+  });
+
   it('düzeltme satırı eski satıra "düzeltir" sözüyle bağlanır', async () => {
-    ornekRolSec('ortak');
+    rolSec('ortak');
     const veri = await ayVerisi('2026-11');
     const eski = veri.satirlar.find((s) => s.no === 1);
     if (!eski) throw new Error('satır yok');
@@ -220,7 +329,7 @@ describe('useSatir', () => {
   });
 
   it('eski satır sonradan düzeltildiyse düzeltme satırına bağlanır', async () => {
-    ornekRolSec('ortak');
+    rolSec('ortak');
     const veri = await ayVerisi('2026-11');
     const eski = veri.satirlar.find((s) => s.no === 1);
     if (!eski) throw new Error('satır yok');
@@ -245,7 +354,7 @@ describe('useSatir', () => {
   });
 
   it('açıklama 404 dönerse bulunamadı der', async () => {
-    ornekRolSec('ortak');
+    rolSec('ortak');
     sunucu.use(
       http.get('*/api/v1/hakedis/:id/aciklama', () =>
         HttpResponse.json({ kod: 'kayit-yok', mesaj: 'Yok.' }, { status: 404 }),
@@ -257,7 +366,7 @@ describe('useSatir', () => {
   });
 
   it('sunucu hatasında hata durumu verir', async () => {
-    ornekRolSec('ortak');
+    rolSec('ortak');
     sunucu.use(
       http.get('*/api/v1/hakedis', () =>
         HttpResponse.json({ kod: 'sunucu-hatasi', mesaj: 'Hata.' }, { status: 500 }),

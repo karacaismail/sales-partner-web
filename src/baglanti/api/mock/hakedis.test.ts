@@ -117,6 +117,42 @@ describe('hakediş örnek API', () => {
   });
 });
 
+describe('hakediş örnek API: süzgeç ve gizlilik', () => {
+  it('uygulanan ortak süzgecini geri bildirir', async () => {
+    const { data: hepsi } = await api.GET('/hakedis', { params: { query: { ay: '2026-11' } } });
+    expect(hepsi?.ortak).toBeNull();
+    const { data: tek } = await api.GET('/hakedis', {
+      params: { query: { ay: '2026-11', ortak: 'istoc-cozum-05' } },
+    });
+    expect(tek?.ortak?.kod).toBe('istoc-cozum-05');
+    const { data: yanlis } = await api.GET('/hakedis', {
+      params: { query: { ay: '2026-11', ortak: 'yok-boyle-biri' } },
+    });
+    expect(yanlis?.ortak).toBeNull();
+  });
+
+  it('ortak kendi satırlarında kendi bilgisini alır', async () => {
+    ortakOl();
+    const { data } = await api.GET('/hakedis', { params: { query: { ay: '2026-11' } } });
+    expect(data?.ortak?.kod).toBe('istoc-cozum-05');
+  });
+
+  it('mevcut müşteri ödülün nakit karşılığını almaz', async () => {
+    ortakOl('istoc-musteri-03');
+    const { data } = await api.GET('/hakedis/oduller');
+    expect(data?.oduller.length).toBeGreaterThan(0);
+    expect(data?.oduller.every((o) => o.deger === null)).toBe(true);
+    const { data: ozet } = await api.GET('/ozet');
+    if (ozet?.tur !== 'ortak') throw new Error('ortak özeti bekleniyordu');
+    expect(ozet.ucretsiz_kullanim?.son_oduller.every((o) => o.deger === null)).toBe(true);
+  });
+
+  it('Sahip ödülün nakit karşılığını görür', async () => {
+    const { data } = await api.GET('/hakedis/oduller');
+    expect(data?.oduller.some((o) => typeof o.deger === 'number')).toBe(true);
+  });
+});
+
 describe('özet örnek API', () => {
   it('nakit ortak son hareketleri numarayla alır', async () => {
     ortakOl();

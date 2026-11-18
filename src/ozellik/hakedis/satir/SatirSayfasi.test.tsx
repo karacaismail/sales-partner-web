@@ -3,6 +3,7 @@
  * Sayfa her durumda "Tek tutar" başlığını ve "Bu tutar neden bu kadar?" sorusunu gösterir.
  * Geri alma satırında koyu cevap, "Uyarı" kutusu, eski satır bağlantısı ve numaralı adımlar görünür.
  * Adres bilgisi yoksa bulunamadı durumu ve dönüş bağlantısı görünür.
+ * Yönetim ekibi ortaksız adreste ortak seçim listesini görür.
  */
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import {
@@ -18,6 +19,7 @@ import { api } from '@/baglanti/api';
 import { sunucu } from '@/baglanti/api/mock/sunucu';
 import { ornekRolSec } from '@/baglanti/api/mock/oturumSecimi';
 import { oturumDurumunuSifirla } from '@/baglanti/api/mock/oturumDurumu';
+import { OturumPortuSaglayici, type OturumPortu, type Rol } from '@/baglanti/oturum';
 import { SatirSayfasi } from './SatirSayfasi';
 
 /** Testte yeniden deneme kapalıdır. Böylece hata hemen görünür. */
@@ -30,9 +32,30 @@ afterEach(() => {
   sunucu.resetHandlers();
   oturumDurumunuSifirla();
   window.localStorage.clear();
-  ornekRolSec('sahip');
+  rolSec('sahip');
 });
 afterAll(() => sunucu.close());
+
+let etkinRol: Rol = 'sahip';
+
+function rolSec(rol: Rol) {
+  etkinRol = rol;
+  ornekRolSec(rol);
+}
+
+const sahtePort: OturumPortu = {
+  mevcutOturum: () =>
+    Promise.resolve({
+      kullanici: { ad: 'Deneme Kişi', eposta: 'deneme@ornek.test' },
+      roller: [etkinRol],
+      aktifRol: etkinRol,
+      ortakKodu: etkinRol === 'ortak' ? 'istoc-cozum-05' : null,
+      proje: 'istoc',
+    }),
+  girisYap: () => Promise.reject(new Error('kullanılmaz')),
+  cikisYap: () => Promise.resolve(),
+  csrfBelirteci: () => null,
+};
 
 function ciz(yol: string) {
   const kok = createRootRoute();
@@ -48,14 +71,16 @@ function ciz(yol: string) {
   });
   return render(
     <QueryClientProvider client={testSorguIstemcisi()}>
-      <RouterProvider router={yonlendirici} />
+      <OturumPortuSaglayici port={sahtePort}>
+        <RouterProvider router={yonlendirici} />
+      </OturumPortuSaglayici>
     </QueryClientProvider>,
   );
 }
 
 describe('SatirSayfasi', () => {
   it('geri alma satırını uyarı, bağlantı ve numaralı adımlarla çizer', async () => {
-    ornekRolSec('ortak');
+    rolSec('ortak');
     const { data } = await api.GET('/hakedis', { params: { query: { ay: '2026-11' } } });
     const eskiNo = data?.satirlar.find((s) => s.no === 15)?.ilgili_satir?.no;
 
@@ -70,9 +95,10 @@ describe('SatirSayfasi', () => {
       'href',
       `/hakedis/2026-11/satir/${String(eskiNo)}`,
     );
-    expect(screen.getByText('Bu tutar hakedişinizden düşer.')).toBeVisible();
+    expect(screen.getByText('Bu tutar hakedişinizden çıkarılır.')).toBeVisible();
     expect(screen.getAllByRole('listitem').length).toBeGreaterThan(0);
-    expect(screen.getByText('Bu hesapta 1. sürüm kurallar kullanıldı.')).toBeVisible();
+    expect(screen.getByText('Bu hesabı kuralların 1. sürümüyle yaptık.')).toBeVisible();
+    expect(screen.getByText('Kurallar değişince yeni sürüm açılır.')).toBeVisible();
     expect(screen.getByRole('link', { name: 'Kasım 2026 hakedişine dönün' })).toHaveAttribute(
       'href',
       '/hakedis/2026-11',
@@ -89,5 +115,20 @@ describe('SatirSayfasi', () => {
       'href',
       '/hakedis',
     );
+  });
+
+  it('yönetim ekibi ortaksız adreste ortak seçim listesini görür', async () => {
+    rolSec('sahip');
+    ciz('/hakedis/2026-11/satir/1');
+    expect(
+      await screen.findByRole('heading', { name: 'Bu numarada birden çok ortağın satırı var.' }),
+    ).toBeVisible();
+    expect(screen.getByRole('heading', { level: 1, name: 'Tek tutar' })).toBeVisible();
+    const baglantilar = within(screen.getByRole('list', { name: 'Ortaklar' })).getAllByRole('link');
+    expect(baglantilar.length).toBeGreaterThan(1);
+    for (const b of baglantilar) {
+      expect(b.getAttribute('href')).toMatch(/^\/hakedis\/2026-11\/satir\/1\?ortak=[a-z0-9-]+$/);
+    }
+    expect(document.querySelector('[data-katalog="cevap-bolumu"]')).toBeNull();
   });
 });

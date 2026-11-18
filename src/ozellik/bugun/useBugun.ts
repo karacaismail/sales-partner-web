@@ -106,12 +106,12 @@ function hareketCumleleri(t: TFunction, h: Sema<'HakedisHareketi'>): Cumle[] {
       return [tutarli(t('bugun:hareketler.kazanc', YER), h.hakedis)];
     case 'geri_alma':
       return [
-        tutarli(t('bugun:hareketler.geriAlindi', YER), h.hakedis),
+        tutarli(t('bugun:hareketler.satirTutari', YER), h.hakedis),
         metin(t('bugun:hareketler.geriAlmaAciklamasi')),
       ];
     case 'duzeltme':
       return [
-        tutarli(t('bugun:hareketler.duzeltmeTutari', YER), h.hakedis),
+        tutarli(t('bugun:hareketler.satirTutari', YER), h.hakedis),
         metin(t('bugun:hareketler.duzeltmeAciklamasi')),
       ];
   }
@@ -168,7 +168,9 @@ function nakitGorunumu(t: TFunction, o: Sema<'OrtakOzeti'>): OrtakGorunumu {
     ],
     ikinci: {
       baslik: t('bugun:seviye.baslik'),
-      aciklama: oranVar ? [t('bugun:seviye.aciklama1'), t('bugun:seviye.aciklama2')] : [],
+      aciklama: oranVar
+        ? [t('bugun:seviye.aciklama1'), t('bugun:seviye.aciklama2'), t('bugun:seviye.aciklama3')]
+        : [],
       cumleler: seviye,
     },
     yapilacaklar: yapilacaklar(t, o),
@@ -284,7 +286,11 @@ function ucretsizGorunumu(
     cevapBasligi: ay(o.ay),
     cevap: [
       metin(t('bugun:ucretsiz.toplam', { sayi: u.toplam_ucretsiz_ay })),
-      metin(t('bugun:ucretsiz.buAy', { sayi: u.bu_ay_ucretsiz_ay })),
+      metin(
+        u.bu_ay_ucretsiz_ay > 0
+          ? t('bugun:ucretsiz.buAy', { sayi: u.bu_ay_ucretsiz_ay })
+          : t('bugun:ucretsiz.buAyYok'),
+      ),
     ],
     ikinci: {
       baslik: t('bugun:ucretsiz.baslik'),

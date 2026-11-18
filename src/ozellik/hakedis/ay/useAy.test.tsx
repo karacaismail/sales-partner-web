@@ -15,7 +15,7 @@ import { oturumDurumunuSifirla } from '@/baglanti/api/mock/oturumDurumu';
 import { sunucu } from '@/baglanti/api/mock/sunucu';
 import type { Rol } from '@/baglanti/oturum';
 import { rolSarmalayicisi } from './testOrtami';
-import { ayParametresi, ortakParametresi, useAy, type AyModeli } from './useAy';
+import { ayParametresi, geriAdresi, ortakParametresi, useAy, type AyModeli } from './useAy';
 
 beforeAll(() => sunucu.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
@@ -133,6 +133,8 @@ describe('useAy', () => {
     expect(model.duzeltmeler[0]).toMatchObject({ no: 15, satirTuru: 'geri_alma', ilgiliNo: 14 });
     expect(model.duzeltmeler[0]?.hakedis).toBeLessThan(0);
     expect(model.duzeltmeler[0]?.adres).toEqual({ yol: '/hakedis/2026-11/satir/15' });
+    expect(model.duzeltmeler[0]?.ilgiliAdres).toEqual({ yol: '/hakedis/2026-11/satir/14' });
+    expect(model.gruplar[0]?.satirlar[0]?.ilgiliAdres).toBeNull();
   });
 
   it('ortağın bağlantısı ortak kodu taşımaz', async () => {
@@ -150,6 +152,7 @@ describe('useAy', () => {
       http.get('*/api/v1/hakedis', () =>
         HttpResponse.json({
           ay: ayOzeti(),
+          ortak: { kod: 'istoc-cozum-05', ad: 'Deneme Ortak' },
           satirlar: [
             satir(1, 'Beta', 'ilk_12_ay'),
             satir(2, 'Alfa', '2_yil'),
@@ -176,18 +179,59 @@ describe('useAy', () => {
     expect(model.ozet.durum).toBe('on_kapanis');
   });
 
-  it('yönetim ekibinin bağlantısı ortak kodunu taşır ve ortak adını gösterir', async () => {
+  it('yönetim ekibi süzgeçsiz bakınca satırlar önce ortağa, sonra müşteriye göre gruplanır', async () => {
     const model = await hazirModel('2026-11', null, 'sahip');
     expect(model.personel).toBe(true);
     expect(model.seviye).toBeNull();
-    const ilk = model.gruplar[0]?.satirlar[0];
-    expect(ilk?.ortakAdi).toBeTruthy();
-    expect(ilk?.adres.arama?.ortak).toMatch(/^istoc-/);
+    expect(model.ortakAdi).toBeNull();
+    expect(model.gruplar).toEqual([]);
+    const ortaklar = model.ortaklar ?? [];
+    expect(ortaklar.length).toBeGreaterThan(1);
+    const kodlar = ortaklar.map((o) => o.kod);
+    expect(new Set(kodlar).size).toBe(kodlar.length);
+    const cozum05 = ortaklar.find((o) => o.kod === 'istoc-cozum-05');
+    expect(cozum05?.adres).toEqual({ yol: '/hakedis/2026-11', arama: { ortak: 'istoc-cozum-05' } });
+    expect(cozum05?.gruplar.flatMap((g) => g.satirlar)).toHaveLength(14);
+    const ilk = ortaklar[0]?.gruplar[0]?.satirlar[0];
+    expect(ilk?.adres.arama?.ortak).toBe(ortaklar[0]?.kod);
+    expect(model.duzeltmeler[0]?.ilgiliAdres).toEqual({
+      yol: '/hakedis/2026-11/satir/14',
+      arama: { ortak: 'istoc-cozum-05' },
+    });
+  });
+
+  it('ortak adı sunucunun uyguladığı süzgeçten gelir, satırdan alınmaz', async () => {
+    sunucu.use(
+      http.get('*/api/v1/hakedis', () =>
+        HttpResponse.json({
+          ay: ayOzeti(),
+          ortak: { kod: 'istoc-cozum-05', ad: 'Süzgeç Adı' },
+          satirlar: [satir(1, 'Beta', 'ilk_12_ay', { ortak_adi: 'Satır Adı' })],
+        } satisfies Sema<'HakedisAyi'>),
+      ),
+    );
+    const model = await hazirModel('2026-11', 'istoc-cozum-05', 'sahip');
+    expect(model.ortakAdi).toBe('Süzgeç Adı');
+    expect(model.ortaklar).toBeNull();
+    expect(model.gruplar).toHaveLength(1);
+  });
+
+  it('seçilen ortak bulunmazsa ortak yok durumuna geçer', async () => {
+    const { result } = renderHook(() => useAy('2026-11', 'yok-boyle-ortak'), {
+      wrapper: rolOl('sahip'),
+    });
+    await waitFor(() => expect(result.current.durum).toBe('ortakYok'), { timeout: 4000 });
+  });
+
+  it('geri bağlantısı ayın yılını taşır', () => {
+    expect(geriAdresi('2026-11')).toEqual({ yol: '/hakedis', arama: { yil: 2026 } });
+    expect(geriAdresi(null)).toEqual({ yol: '/hakedis' });
   });
 
   it('yönetim ekibi tek ortağı seçince yalnız o ortağın satırları gelir', async () => {
     const model = await hazirModel('2026-11', 'istoc-cozum-05', 'sahip');
     expect(model.ortakAdi).toBeTruthy();
+    expect(model.ortaklar).toBeNull();
     expect(model.ozet.satir_sayisi).toBe(15);
     expect(model.duzeltmeler[0]?.adres).toEqual({
       yol: '/hakedis/2026-11/satir/15',
@@ -234,6 +278,7 @@ describe('useAy', () => {
       http.get('*/api/v1/hakedis', () =>
         HttpResponse.json({
           ay: ayOzeti({ satir_sayisi: 0, toplam_hakedis: 0, kota_seviyesi: null }),
+          ortak: { kod: 'istoc-cozum-05', ad: 'Deneme Ortak' },
           satirlar: [],
         } satisfies Sema<'HakedisAyi'>),
       ),

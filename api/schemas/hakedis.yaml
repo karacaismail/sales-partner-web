@@ -66,7 +66,7 @@ Ay:
       $ref: '../openapi.yaml#/components/schemas/OdemeBicimi'
     tahsilat:
       type: [number, 'null']
-      description: Ortağın bu ayki toplam tahsilatı. Yönetim ve bordrolu türde boştur.
+      description: Ortağın bu ayki toplam tahsilatı. Türk lirasıdır. Yönetim ve bordrolu türde boştur.
     kota_seviyesi:
       type: [integer, 'null']
       description: Bu ay ulaşılan seviye. 0 ilk seviyedir. Seviyesi olmayan türde boştur.
@@ -219,14 +219,32 @@ HakedisSatiri:
 HakedisAyi:
   type: object
   description: Bir ayın hakediş satırları.
-  required: [ay, satirlar]
+  required: [ay, ortak, satirlar]
   properties:
     ay:
       $ref: '../openapi.yaml#/components/schemas/Ay'
+    ortak:
+      description: >-
+        Sunucunun uyguladığı ortak süzgeci. Yönetim ekibi geçerli bir ortak kodu verirse dolar.
+        Süzgeç uygulanmadıysa boştur. Ortak rolünde kendi bilgisidir.
+      oneOf:
+        - $ref: '#/AyOrtagi'
+        - type: 'null'
     satirlar:
       type: array
       items:
         $ref: '../openapi.yaml#/components/schemas/HakedisSatiri'
+AyOrtagi:
+  type: object
+  description: Ay bilgisinin ait olduğu ortak.
+  required: [kod, ad]
+  properties:
+    kod:
+      type: string
+      description: Ortağın kodu.
+    ad:
+      type: string
+      description: Ortağın adı.
 HakedisAciklamasi:
   type: object
   description: Bir tutarın açıklaması. Açıklama hesap izinden üretilir. Yapay zekâ kullanılmaz.
@@ -311,7 +329,9 @@ UcretsizKullanimOdulu:
       minimum: 0
       description: Yeni müşterinin kazandığı ücretsiz ay sayısı.
     deger:
-      $ref: '../openapi.yaml#/components/schemas/Tutar'
+      type: [number, 'null']
+      description: >-
+        Ödülün yönetim için nakit karşılığı. Ortak rolünde boştur. Ortak ödülü nakit olarak görmez.
 OdulListesi:
   type: object
   description: Ücretsiz kullanım ödülleri.

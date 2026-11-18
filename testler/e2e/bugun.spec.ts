@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { GENISLIKLER } from '../genislikler';
 import { kucukHedefleriBul, kucukMetinleriBul, yatayTasma } from '../yardimci';
@@ -62,7 +63,7 @@ test.describe('Bugün 320 piksel', () => {
     await ac(page, ROLLER.ortak, DAR);
     await expect(page.getByText('Bu ay 55.171,75 ₺ kazandınız.', { exact: true })).toBeVisible();
     await expect(
-      page.getByText('Ödemeniz 31 Aralık 2026 Perşembe günü yapılacak.', { exact: true }),
+      page.getByText('Ödemenizi 31 Aralık 2026 Perşembe günü yapacağız.', { exact: true }),
     ).toBeVisible();
     await expect(page.getByText('Oranınız %30 oldu.', { exact: true })).toBeVisible();
     await expect(page.getByText('En üst seviyedesiniz.', { exact: true })).toBeVisible();
@@ -70,7 +71,12 @@ test.describe('Bugün 320 piksel', () => {
     const hareketler = page.getByRole('list', { name: 'Son hareketler' }).getByRole('link');
     await expect(hareketler).toHaveCount(3);
     await expect(hareketler.first()).toHaveAttribute('href', '/hakedis/2026-11/satir/15');
-    await expect(hareketler.first()).toContainText('Geri alma');
+    const ilkSatir = page
+      .getByRole('list', { name: 'Son hareketler' })
+      .getByRole('listitem')
+      .first();
+    await expect(ilkSatir).toContainText('Geri alma');
+    await expect(ilkSatir).toContainText('Bu tutar hakedişinizden çıkarılır.');
     await expect(page.getByRole('link', { name: 'Hepsini görün' })).toHaveAttribute(
       'href',
       '/hakedis',
@@ -91,9 +97,11 @@ for (const genislik of GENISLIKLER) {
     test('ağ lideri', async ({ page }) => {
       await ac(page, ROLLER.agLideri, genislik);
       await expect(
-        page.getByText('Sonraki seviyeye 9.656,55 ₺ kaldı.', { exact: true }),
+        page.getByText('Sonraki seviye için 9.656,55 ₺ tahsilat daha gerekiyor.', { exact: true }),
       ).toBeVisible();
-      await expect(page.getByText('O zaman oranınız %30 olur.', { exact: true })).toBeVisible();
+      await expect(
+        page.getByText('Sonraki seviyede oranınız %30 olur.', { exact: true }),
+      ).toBeVisible();
       await ortakDenetimleri(page);
     });
 
@@ -105,7 +113,9 @@ for (const genislik of GENISLIKLER) {
       await expect(
         page.getByText('Bu ay 20.973,64 ₺ prim kazandınız.', { exact: true }),
       ).toBeVisible();
-      await expect(page.getByText('Priminiz bordroya eklenir.', { exact: true })).toBeVisible();
+      await expect(
+        page.getByText('Priminiz maaşınızla birlikte ödenir.', { exact: true }),
+      ).toBeVisible();
       expect(await bolumSirasi(page)).toEqual(['cevap', 'ikinci', 'yapilacaklar', 'hareketler']);
       await expect(
         page.getByRole('list', { name: 'Son aylarınız' }).getByRole('link').first(),
@@ -137,7 +147,7 @@ for (const genislik of GENISLIKLER) {
     test('sahip yönetim özetini görür', async ({ page }) => {
       await ac(page, ROLLER.sahip, genislik);
       await expect(page.getByText(/^Bu ay ortaklara .+ ₺ ödeyeceksiniz\.$/)).toBeVisible();
-      await expect(page.getByText(/^Şirkete .+ ₺ katkı payı kaldı\.$/)).toBeVisible();
+      await expect(page.getByText(/^Ortaklara ödemeden sonra şirkete .+ ₺ kalır\.$/)).toBeVisible();
       await expect(page.getByRole('link', { name: 'Yönetim özetini görün' })).toHaveAttribute(
         'href',
         '/yonetim',
@@ -145,5 +155,54 @@ for (const genislik of GENISLIKLER) {
       await expect(page.locator('main [data-bolum="hareketler"]')).toHaveCount(0);
       await ortakDenetimleri(page);
     });
+  });
+}
+
+/** WCAG 2.2 AA etiketleri. Ciddi ve kritik ihlal testi başarısız yapar. */
+const AXE_ETIKETLERI = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+const AGIR_ETKILER = new Set(['serious', 'critical']);
+/** `@axe-core/playwright` kendi `playwright-core` kopyasının `Page` türünü ister. */
+type AxeSayfasi = ConstructorParameters<typeof AxeBuilder>[0]['page'];
+const AXE_GENISLIKLERI = GENISLIKLER.filter((g) => g.ad === '320' || g.ad === 'masaustu');
+
+for (const genislik of AXE_GENISLIKLERI) {
+  for (const rol of Object.values(ROLLER)) {
+    test(`Bugün ${genislik.ad} ${rol.ad}: axe ciddi ihlal bulmaz`, async ({ page }) => {
+      await ac(page, rol, genislik);
+      const sonuc = await new AxeBuilder({ page: page as unknown as AxeSayfasi })
+        .withTags(AXE_ETIKETLERI)
+        .analyze();
+      const agir = sonuc.violations
+        .filter((ihlal) => AGIR_ETKILER.has(ihlal.impact ?? ''))
+        .map((ihlal) => ({
+          kural: ihlal.id,
+          aciklama: ihlal.help,
+          ogeler: ihlal.nodes.map((n) => n.target.join(' ')),
+        }));
+      expect(agir, 'ciddi ya da kritik axe ihlali olmamalı').toEqual([]);
+    });
+  }
+
+  test(`Bugün ${genislik.ad}: Tab tuşu işlere, hareketlere ve "Hepsini görün" bağlantısına ulaşır`, async ({
+    page,
+    browserName,
+  }) => {
+    await ac(page, ROLLER.ortak, genislik);
+    // Safari bağlantıları Tab sırasına yalnız Option+Tab ile alır. WebKit aynı davranır.
+    const tus = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+    const ulasilan = new Set<string>();
+    for (let i = 0; i < 80 && ulasilan.size < 3; i += 1) {
+      await page.keyboard.press(tus);
+      const odak = await page.evaluate(() => {
+        const oge = document.activeElement;
+        if (!(oge instanceof HTMLAnchorElement) || !oge.closest('main')) return null;
+        return { adres: oge.getAttribute('href'), metin: (oge.textContent ?? '').trim() };
+      });
+      if (!odak) continue;
+      if (odak.adres === '/profil') ulasilan.add('is');
+      if (odak.adres === '/hakedis/2026-11/satir/15') ulasilan.add('hareket');
+      if (odak.adres === '/hakedis' && odak.metin === 'Hepsini görün') ulasilan.add('hepsi');
+    }
+    expect([...ulasilan].sort()).toEqual(['hareket', 'hepsi', 'is']);
   });
 }

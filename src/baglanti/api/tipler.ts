@@ -872,7 +872,7 @@ export interface components {
       odeme_tarihi: components['schemas']['Tarih'];
       durum: components['schemas']['AyDurumu'];
       odeme_bicimi: components['schemas']['OdemeBicimi'];
-      /** @description Ortağın bu ayki toplam tahsilatı. Yönetim ve bordrolu türde boştur. */
+      /** @description Ortağın bu ayki toplam tahsilatı. Türk lirasıdır. Yönetim ve bordrolu türde boştur. */
       tahsilat: number | null;
       /** @description Bu ay ulaşılan seviye. 0 ilk seviyedir. Seviyesi olmayan türde boştur. */
       kota_seviyesi: number | null;
@@ -967,6 +967,8 @@ export interface components {
     /** @description Bir ayın hakediş satırları. */
     HakedisAyi: {
       ay: components['schemas']['Ay'];
+      /** @description Sunucunun uyguladığı ortak süzgeci. Yönetim ekibi geçerli bir ortak kodu verirse dolar. Süzgeç uygulanmadıysa boştur. Ortak rolünde kendi bilgisidir. */
+      ortak: components['schemas']['AyOrtagi'] | null;
       satirlar: components['schemas']['HakedisSatiri'][];
     };
     /** @description Bir tutarın açıklaması. Açıklama hesap izinden üretilir. Yapay zekâ kullanılmaz. */
@@ -1011,7 +1013,8 @@ export interface components {
       tavsiye_eden_ucretsiz_ay: number;
       /** @description Yeni müşterinin kazandığı ücretsiz ay sayısı. */
       yeni_musteri_ucretsiz_ay: number;
-      deger: components['schemas']['Tutar'];
+      /** @description Ödülün yönetim için nakit karşılığı. Ortak rolünde boştur. Ortak ödülü nakit olarak görmez. */
+      deger: number | null;
     };
     /** @description Ücretsiz kullanım ödülleri. */
     OdulListesi: {
@@ -1632,6 +1635,13 @@ export interface components {
       bekleyen_tavsiye: number;
       /** @description En yeni üç tavsiye ödülü. Yeni ödül öncedir. */
       son_oduller: components['schemas']['UcretsizKullanimOdulu'][];
+    };
+    /** @description Ay bilgisinin ait olduğu ortak. */
+    AyOrtagi: {
+      /** @description Ortağın kodu. */
+      kod: string;
+      /** @description Ortağın adı. */
+      ad: string;
     };
     /** @description Düzeltme ya da geri alma satırının bağlı olduğu eski satır. */
     IlgiliSatir: {

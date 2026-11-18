@@ -13,6 +13,9 @@ import { useHakedisAyiSorgusu, useKadroluPrimleriSorgusu, useOdullerSorgusu } fr
 /** Satır ekranına giden bağlantı. Yönetim ekibi ortağın kodunu da taşır. */
 export type SatirAdresi = { yol: string; arama?: { ortak: string } };
 
+/** Ay listesine dönüş. Ayın yılı korunur. */
+export type GeriAdresi = { yol: '/hakedis'; arama?: { yil: number } };
+
 export type SatirModeli = {
   kimlik: string;
   no: number;
@@ -23,8 +26,11 @@ export type SatirModeli = {
   hakedis: number;
   musteriAdi: string;
   ortakAdi: string;
+  ortakKodu: string;
   /** Düzeltme ya da geri alma satırının bağlı olduğu eski satırın numarası. */
   ilgiliNo: number | null;
+  /** Eski satırın ekranı. Normal satırda boştur. */
+  ilgiliAdres: SatirAdresi | null;
   adres: SatirAdresi;
 };
 
@@ -33,6 +39,15 @@ export type SatirGrubu = {
   musteriAdi: string;
   donem: Sema<'Donem'>;
   satirlar: SatirModeli[];
+};
+
+/** Yönetim ekibi süzgeçsiz bakınca satırlar önce ortağa göre gruplanır. */
+export type OrtakGrubu = {
+  kod: string;
+  ad: string;
+  /** Bu ortağın ayına giden bağlantı. */
+  adres: SatirAdresi;
+  gruplar: SatirGrubu[];
 };
 
 export type SeviyeModeli = { tahsilat: number; seviye: number; oran: number };
@@ -45,11 +60,14 @@ export type HazirAy = {
   ay: string;
   /** Sahip, muhasebe ya da operasyon ise doğrudur. */
   personel: boolean;
-  /** Yönetim ekibi tek ortağı seçtiyse ortağın adı. */
+  /** Yönetim ekibi tek ortağı seçtiyse ortağın adı. Ad sunucunun süzgecinden gelir. */
   ortakAdi: string | null;
   ozet: Sema<'Ay'>;
   seviye: SeviyeModeli | null;
+  /** Tek ortağın satırları, müşteri ve döneme göre. */
   gruplar: SatirGrubu[];
+  /** Yalnız süzgeçsiz bakan yönetim ekibinde dolar. O zaman `gruplar` boştur. */
+  ortaklar: OrtakGrubu[] | null;
   duzeltmeler: SatirModeli[];
   /** Nakit ayında hiç satır yoksa doğrudur. */
   bos: boolean;
@@ -60,7 +78,15 @@ export type HazirAy = {
 };
 
 export type AyModeli =
-  { durum: 'yukleniyor' } | { durum: 'hata'; tekrarDene: () => void } | HazirAy;
+  | { durum: 'yukleniyor' }
+  | { durum: 'hata'; tekrarDene: () => void }
+  /** Adresteki ortak kodu bulunmadı. Proje toplamı yanlış adla gösterilmez. */
+  | { durum: 'ortakYok' }
+  | HazirAy;
+
+export function geriAdresi(ay: string | null): GeriAdresi {
+  return ay ? { yol: '/hakedis', arama: { yil: Number(ay.slice(0, 4)) } } : { yol: '/hakedis' };
+}
 
 /** Adresteki ayı okur. Ay yoksa ya da biçimi bozuksa `null` döner. */
 export function ayParametresi(deger: unknown): string | null {
@@ -72,8 +98,14 @@ export function ortakParametresi(deger: unknown): string | null {
   return typeof deger === 'string' && deger.length > 0 ? deger : null;
 }
 
+function satirAdresi(ay: string, no: number, ortakKodu: string, personel: boolean): SatirAdresi {
+  const yol = `/hakedis/${ay}/satir/${no}`;
+  // Satır numarası ortak ve ay içinde verilir. Yönetim ekibi bu yüzden ortağı da bildirir.
+  return personel ? { yol, arama: { ortak: ortakKodu } } : { yol };
+}
+
 function satirModeli(s: Sema<'HakedisSatiri'>, ay: string, personel: boolean): SatirModeli {
-  const yol = `/hakedis/${ay}/satir/${s.no}`;
+  const ilgili = s.ilgili_satir;
   return {
     kimlik: s.id,
     no: s.no,
@@ -84,9 +116,10 @@ function satirModeli(s: Sema<'HakedisSatiri'>, ay: string, personel: boolean): S
     hakedis: s.hakedis,
     musteriAdi: s.musteri_adi,
     ortakAdi: s.ortak_adi,
-    ilgiliNo: s.ilgili_satir?.no ?? null,
-    // Satır numarası ortak ve ay içinde verilir. Yönetim ekibi bu yüzden ortağı da bildirir.
-    adres: personel ? { yol, arama: { ortak: s.ortak_kodu } } : { yol },
+    ilgiliNo: ilgili?.no ?? null,
+    ilgiliAdres: ilgili ? satirAdresi(ilgili.ay, ilgili.no, s.ortak_kodu, personel) : null,
+    ortakKodu: s.ortak_kodu,
+    adres: satirAdresi(ay, s.no, s.ortak_kodu, personel),
   };
 }
 
@@ -107,6 +140,22 @@ export function satirlariGrupla(satirlar: SatirModeli[]): SatirGrubu[] {
     }
   }
   return [...gruplar.values()];
+}
+
+/** Satırları ortağa göre gruplar. Her ortağın içinde müşteri grupları vardır. */
+export function ortaklaraGrupla(satirlar: SatirModeli[], ay: string): OrtakGrubu[] {
+  const ortaklar = new Map<string, { ad: string; satirlar: SatirModeli[] }>();
+  for (const satir of satirlar) {
+    const kayit = ortaklar.get(satir.ortakKodu);
+    if (kayit) kayit.satirlar.push(satir);
+    else ortaklar.set(satir.ortakKodu, { ad: satir.ortakAdi, satirlar: [satir] });
+  }
+  return [...ortaklar.entries()].map(([kod, kayit]) => ({
+    kod,
+    ad: kayit.ad,
+    adres: { yol: `/hakedis/${ay}`, arama: { ortak: kod } },
+    gruplar: satirlariGrupla(kayit.satirlar),
+  }));
 }
 
 function bolumDurumu<T>(sorgu: {
@@ -136,10 +185,14 @@ export function useAy(ay: string, ortak: string | null): AyModeli {
   if (ayi.isPending || oturumYukleniyor) return { durum: 'yukleniyor' };
 
   const personel = oturum ? yonetimRoluMu(oturum.aktifRol) : false;
-  const { ay: ozet, satirlar } = ayi.data;
+  const { ay: ozet, satirlar, ortak: suzgec } = ayi.data;
+  // Ortak istendi ama sunucu süzgeci uygulamadı. Proje toplamını o ortağın adıyla göstermeyiz.
+  if (personel && ortak !== null && suzgec === null) return { durum: 'ortakYok' };
   // Yönetim ekibi başka ortakları da görür. Seçilen ortağın kaydı bu yüzden süzülür.
-  const kod = personel ? ortak : null;
+  const kod = personel ? (suzgec?.kod ?? null) : null;
   const modeller = satirlar.map((s) => satirModeli(s, ay, personel));
+  const normaller = modeller.filter((s) => s.satirTuru === 'hakedis');
+  const suzgecsizPersonel = personel && kod === null;
 
   const seviye =
     ozet.odeme_bicimi === 'nakit' &&
@@ -154,10 +207,11 @@ export function useAy(ay: string, ortak: string | null): AyModeli {
     durum: 'hazir',
     ay,
     personel,
-    ortakAdi: kod ? (satirlar[0]?.ortak_adi ?? kod) : null,
+    ortakAdi: personel ? (suzgec?.ad ?? null) : null,
     ozet,
     seviye,
-    gruplar: satirlariGrupla(modeller.filter((s) => s.satirTuru === 'hakedis')),
+    gruplar: suzgecsizPersonel ? [] : satirlariGrupla(normaller),
+    ortaklar: suzgecsizPersonel ? ortaklaraGrupla(normaller, ay) : null,
     duzeltmeler: modeller.filter((s) => s.satirTuru !== 'hakedis'),
     bos: ozet.odeme_bicimi === 'nakit' && satirlar.length === 0,
     bordro:

@@ -149,9 +149,19 @@ function OdulCumleleri({
         </>
       );
     case 'sinir_doldu':
-      return <p className={stiller.satirMetni}>{t('hakedis:ay.ucretsiz.sinirDoldu')}</p>;
+      return (
+        <p className={stiller.satirMetni}>
+          {personel
+            ? t('hakedis:ay.ucretsiz.personelSinirDoldu')
+            : t('hakedis:ay.ucretsiz.sinirDoldu')}
+        </p>
+      );
     case 'kosul_yok':
-      return <p className={stiller.satirMetni}>{t('hakedis:ay.ucretsiz.kosulYok')}</p>;
+      return (
+        <p className={stiller.satirMetni}>
+          {t('hakedis:ay.ucretsiz.kosulYok', { musteri: odul.musteri_adi })}
+        </p>
+      );
     case 'bekliyor':
       return <p className={stiller.satirMetni}>{t('hakedis:ay.ucretsiz.bekliyor')}</p>;
   }
@@ -173,7 +183,7 @@ export function OdulBolumu({
     <Bolum baslik={t('hakedis:ay.ucretsiz.baslik')} veriBolumu="oduller" bolum={bolum}>
       {(oduller) =>
         oduller.length > 0 ? (
-          <ul className={stiller.satirlar}>
+          <ul className={stiller.odulListesi}>
             {oduller.map((odul) => (
               <li key={`${odul.musteri_kodu}-${odul.tarih}`} className={stiller.odul}>
                 <h3 className={stiller.grupBasligi}>{odul.musteri_adi}</h3>

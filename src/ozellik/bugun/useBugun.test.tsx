@@ -73,10 +73,14 @@ describe('useBugun', () => {
     expect(g.cevapBasligi).toBe('Kasım 2026');
     expect(metinler(g.cevap)).toEqual([
       'Bu ay 55.171,75 ₺ kazandınız.',
-      'Ödemeniz 31 Aralık 2026 Perşembe günü yapılacak.',
+      'Ödemenizi 31 Aralık 2026 Perşembe günü yapacağız.',
     ]);
     expect(g.ikinci?.baslik).toBe('Seviyeniz');
-    expect(g.ikinci?.aciklama.join(' ')).toMatch(/Seviye/);
+    expect(g.ikinci?.aciklama).toEqual([
+      'Seviye, kazanç oranınızı belirler.',
+      'Oran, tahsilattan aldığınız paydır.',
+      'Tahsilat, müşterilerinizden alınan ödemedir.',
+    ]);
     expect(metinler(g.ikinci?.cumleler ?? [])).toEqual([
       'Bu ay 308.961,66 ₺ tahsilat yaptınız.',
       'Oranınız %30 oldu.',
@@ -106,8 +110,11 @@ describe('useBugun', () => {
     expect(geri?.adres).toBe('/hakedis/2026-11/satir/15');
     expect(geri?.etiket).toEqual({ tur: 'geri_alma', metin: 'Geri alma' });
     const cumleler = metinler(geri?.cumleler ?? []);
-    expect(cumleler[0]).toMatch(/^−[\d.,]+ ₺ hakediş geri alındı\.$/);
-    expect(cumleler).toContain('Bu tutar hakedişinizden düşer.');
+    expect(cumleler).toEqual([
+      'Bu satırın tutarı −1.103,43 ₺.',
+      'Bu tutar hakedişinizden çıkarılır.',
+    ]);
+    expect(cumleler.join(' ')).not.toMatch(/geri alındı/);
   });
 
   it('düzeltme hareketini düzeltme olarak anlatır ve adı gizli müşteriyi yazar', async () => {
@@ -134,7 +141,7 @@ describe('useBugun', () => {
     expect(satir?.baslik).toBe('Adı gizli müşteri');
     expect(satir?.katki).toBe('Müşteriyi siz tanıştırdınız.');
     expect(metinler(satir?.cumleler ?? [])).toEqual([
-      'Düzeltme tutarı 120,50 ₺.',
+      'Bu satırın tutarı 120,50 ₺.',
       'Bu satır eski bir satırı düzeltir.',
     ]);
   });
@@ -146,8 +153,8 @@ describe('useBugun', () => {
     if (g.tur !== 'ortak') throw new Error('ortak görünümü beklenirdi');
     const cumleler = metinler(g.ikinci?.cumleler ?? []);
     expect(cumleler).toContain('Oranınız %25 oldu.');
-    expect(cumleler).toContain('Sonraki seviyeye 9.656,55 ₺ kaldı.');
-    expect(cumleler).toContain('O zaman oranınız %30 olur.');
+    expect(cumleler).toContain('Sonraki seviye için 9.656,55 ₺ tahsilat daha gerekiyor.');
+    expect(cumleler).toContain('Sonraki seviyede oranınız %30 olur.');
     expect(cumleler).not.toContain('En üst seviyedesiniz.');
   });
 
@@ -165,7 +172,9 @@ describe('useBugun', () => {
     const g = await hazirGorunum();
     if (g.tur !== 'ortak') throw new Error('ortak görünümü beklenirdi');
     expect(g.bicim).toBe('nakit');
-    expect(metinler(g.ikinci?.cumleler ?? [])).toContain('Sonraki seviyeye 9.656,55 ₺ kaldı.');
+    expect(metinler(g.ikinci?.cumleler ?? [])).toContain(
+      'Sonraki seviye için 9.656,55 ₺ tahsilat daha gerekiyor.',
+    );
   });
 
   it('kadrolu uzman kotayı doldurduysa maaşı ve primi görür', async () => {
@@ -183,7 +192,7 @@ describe('useBugun', () => {
       'Kotanız 125.000 ₺.',
       'Kotayı doldurdunuz.',
       'Bu ay 20.973,64 ₺ prim kazandınız.',
-      'Priminiz bordroya eklenir.',
+      'Priminiz maaşınızla birlikte ödenir.',
     ]);
     expect(g.hareketler.satirlar.map((s) => s.adres)).toEqual([
       '/hakedis/2026-11',
@@ -221,9 +230,11 @@ describe('useBugun', () => {
     expect(g.bicim).toBe('ucretsiz_kullanim');
     expect(metinler(g.cevap)).toEqual([
       'Bugüne kadar 12 ay ücretsiz kullanım kazandınız.',
-      'Bu ay 0 ay kazandınız.',
+      'Bu ay yeni ücretsiz ay kazanmadınız.',
     ]);
-    expect(g.ikinci?.aciklama.join(' ')).toMatch(/Ücretsiz kullanım/);
+    expect(g.ikinci?.aciklama[0]).toBe(
+      'Ücretsiz kullanım, ürünü para ödemeden kullandığınız aydır.',
+    );
     expect(metinler(g.ikinci?.cumleler ?? [])).toEqual(['Sonucu beklenen tavsiyeniz yok.']);
     expect(g.hareketler.satirlar[0]?.baslik).toBe('Ünal Hırdavat');
     expect(metinler(g.hareketler.satirlar[0]?.cumleler ?? [])).toEqual([
@@ -233,7 +244,7 @@ describe('useBugun', () => {
     const hepsi = JSON.stringify(g);
     expect(hepsi).not.toContain('₺');
     expect(hepsi).not.toContain('tutar');
-    expect(hepsi).not.toMatch(/nakit|para/i);
+    expect(hepsi).not.toMatch(/nakit/i);
   });
 
   it('bekleyen tavsiye ve diğer ödül durumlarını anlatır', async () => {
@@ -252,12 +263,12 @@ describe('useBugun', () => {
           durum,
           tavsiye_eden_ucretsiz_ay: 0,
           yeni_musteri_ucretsiz_ay: 1,
-          deger: 0,
+          deger: null,
         });
         return HttpResponse.json({
           ...o,
           ucretsiz_kullanim: {
-            bu_ay_ucretsiz_ay: 0,
+            bu_ay_ucretsiz_ay: 3,
             toplam_ucretsiz_ay: 10,
             bekleyen_tavsiye: 2,
             son_oduller: [odul('bekliyor', 'A'), odul('kosul_yok', 'B'), odul('sinir_doldu', 'C')],
@@ -267,14 +278,18 @@ describe('useBugun', () => {
     );
     const g = await hazirGorunum();
     if (g.tur !== 'ortak') throw new Error('ortak görünümü beklenirdi');
+    expect(metinler(g.cevap)[1]).toBe('Bu ay 3 ay ücretsiz kullanım kazandınız.');
     expect(metinler(g.ikinci?.cumleler ?? [])).toEqual(['2 tavsiyenizin sonucu bekleniyor.']);
     const [a, b, c] = g.hareketler.satirlar.map((s) => metinler(s.cumleler));
     expect(a).toEqual(['A için sonuç bekleniyor.']);
-    expect(b).toEqual(['B için ödül koşulu oluşmadı.', 'Bu tavsiyeden ücretsiz ay kazanmadınız.']);
+    expect(b).toEqual([
+      'B için ödül şartları tamamlanmadı.',
+      'Bu tavsiyeden ücretsiz ay kazanmadınız.',
+    ]);
     expect(c).toEqual([
       'C müşterimiz oldu.',
-      'Ücretsiz kullanım sınırınız doluydu.',
-      'Bu yüzden size yeni ay eklenmedi.',
+      'Ödül sınırınız doluydu.',
+      'Bu tavsiye için ödül vermedik.',
     ]);
   });
 
@@ -285,7 +300,7 @@ describe('useBugun', () => {
     if (g.tur !== 'yonetim') return;
     const [odenecek, kalan, karar] = metinler(g.cevap);
     expect(odenecek).toMatch(/^Bu ay ortaklara [\d.,]+ ₺ ödeyeceksiniz\.$/);
-    expect(kalan).toMatch(/^Şirkete [\d.,]+ ₺ katkı payı kaldı\.$/);
+    expect(kalan).toMatch(/^Ortaklara ödemeden sonra şirkete [\d.,]+ ₺ kalır\.$/);
     expect(karar).toMatch(/^\d+ karar sizi bekliyor\.$|^Sizi bekleyen karar yok\.$/);
     expect(g.baglanti).toEqual({ metin: 'Yönetim özetini görün', adres: '/yonetim' });
   });

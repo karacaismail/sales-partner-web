@@ -12,7 +12,16 @@ export type Katki = Sema<'Katki'>;
 export type Donem = Sema<'Donem'>;
 export type SatirTuru = Sema<'SatirTuru'>;
 
-export function ayDurumuSozu(t: TFunction, durum: AyDurumu): string {
+export type OdemeBicimi = Sema<'OdemeBicimi'>;
+
+/**
+ * Durum sözü. Ücretsiz kullanımda "ödendi" yerine "hesaba geçti" yazılır.
+ * Böylece mevcut müşteri ödülü nakit sanmaz.
+ */
+export function ayDurumuSozu(t: TFunction, durum: AyDurumu, bicim?: OdemeBicimi): string {
+  if (bicim === 'ucretsiz_kullanim' && durum === 'odendi') {
+    return t('hakedis:ortak.durum.ucretsizOdendi');
+  }
   switch (durum) {
     case 'acik':
       return t('hakedis:ortak.durum.acik');
@@ -25,7 +34,13 @@ export function ayDurumuSozu(t: TFunction, durum: AyDurumu): string {
   }
 }
 
-export function ayDurumuCumlesi(t: TFunction, durum: AyDurumu): string {
+export function ayDurumuCumlesi(t: TFunction, durum: AyDurumu, bicim?: OdemeBicimi): string {
+  if (bicim === 'ucretsiz_kullanim' && durum === 'odendi') {
+    return t('hakedis:ortak.durumCumlesi.ucretsizOdendi');
+  }
+  if (bicim === 'ucretsiz_kullanim' && durum === 'onayli') {
+    return t('hakedis:ortak.durumCumlesi.ucretsizOnayli');
+  }
   switch (durum) {
     case 'acik':
       return t('hakedis:ortak.durumCumlesi.acik');

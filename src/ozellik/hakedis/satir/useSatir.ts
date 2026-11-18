@@ -1,8 +1,9 @@
 import { useTranslation } from 'react-i18next';
 import { ApiHatasi, type Sema } from '@/baglanti/api';
+import { useOturum, yonetimRoluMu } from '@/baglanti/oturum';
 import { ay as ayAdi, gecerliAyMi, tarih } from '@/uygulama/bicim';
 import { useHakedisAciklamasiSorgusu, useHakedisAyiSorgusu } from '../model';
-import { donemSozu, katkiCumlesi } from '../parcalar/sozler';
+import { katkiCumlesi } from '../parcalar/sozler';
 
 /**
  * "Bu tutar neden bu kadar?" ekranının görünüm modeli.
@@ -10,6 +11,8 @@ import { donemSozu, katkiCumlesi } from '../parcalar/sozler';
  * Önce ay verisinde satırı numarasıyla bulur. Sonra sunucunun hesap izini alır.
  * Bu dosya tutar hesaplamaz. Cümleleri çeviri kalıplarıyla kurar.
  * İz cümleleri sunucunun yazdığı gibi kalır.
+ * Yönetim ekibi ortaksız adreste aynı numaralı birden çok satır görürse ortak seçer.
+ * Yönetim ekibi için cümleler ortağın adıyla kurulur.
  */
 
 export interface SatirGirdisi {
@@ -46,7 +49,8 @@ export interface KaynakBilgisi {
   odemeTutari: number;
   odemeKalibi: string;
   tarihCumlesi: string;
-  katkiCumlesi: string;
+  /** Sunucunun izi katkıyı zaten söylüyorsa boştur. */
+  katkiCumlesi: string | null;
   donemCumlesi: string;
 }
 
@@ -54,22 +58,27 @@ export interface SatirIcerigi {
   tutar: number;
   tutarKalibi: string;
   dususCumlesi: string | null;
+  /** Yalnız yönetim ekibi için. Satırın hangi ortağa ait olduğunu söyler. */
+  ortakCumlesi: string | null;
   musteriCumlesi: string;
   tarihCumlesi: string;
   izBasligi: string;
   adimlar: Array<{ blok: string; aciklama: string }>;
   surumCumlesi: string;
+  surumAciklamasi: string;
   kaynak: KaynakBilgisi;
   ilgili: IlgiliSatirBilgisi | null;
   sonraki: SonrakiSatirBilgisi | null;
 }
 
-export type SatirDurumu = 'yukleniyor' | 'hata' | 'bulunamadi' | 'hazir';
+export type SatirDurumu = 'yukleniyor' | 'hata' | 'bulunamadi' | 'ortakSecin' | 'hazir';
 
 export interface SatirModeli {
   durum: SatirDurumu;
   geri: SatirBaglantisi;
   icerik: SatirIcerigi | null;
+  /** Durum `ortakSecin` iken her ortağın satırına giden bağlantı. */
+  ortakSecenekleri: SatirBaglantisi[];
   tekrarDene: () => void;
 }
 
@@ -85,6 +94,8 @@ function satirYolu(ay: string, no: number): string {
 
 export function useSatir({ ay, no, ortak }: SatirGirdisi): SatirModeli {
   const { t } = useTranslation();
+  const { oturum, yukleniyor: oturumYukleniyor } = useOturum();
+  const personel = oturum ? yonetimRoluMu(oturum.aktifRol) : false;
   const ayGecerli = typeof ay === 'string' && gecerliAyMi(ay);
   const noGecerli = typeof no === 'string' && SATIR_NO.test(no);
   const sorgulanacakAy = ayGecerli ? ay : '';
@@ -102,7 +113,9 @@ export function useSatir({ ay, no, ortak }: SatirGirdisi): SatirModeli {
   // Adres geçersizse istek atılmaz.
   const aySorgusu = useHakedisAyiSorgusu(sorgulanacakAy, ortak, ayGecerli && noGecerli);
   const satirlar = ayGecerli && noGecerli ? (aySorgusu.data?.satirlar ?? []) : [];
-  const bulunan = satirlar.find((s) => s.no === satirNo) ?? null;
+  const eslesenler = satirlar.filter((s) => s.no === satirNo);
+  // Ortaksız adreste birden çok eşleşme varsa satır seçilmez. Kullanıcı ortağı seçer.
+  const bulunan = eslesenler.length === 1 || ortak ? (eslesenler[0] ?? null) : null;
   const aciklamaSorgusu = useHakedisAciklamasiSorgusu(bulunan?.id ?? null);
 
   const tekrarDene = () => {
@@ -110,18 +123,27 @@ export function useSatir({ ay, no, ortak }: SatirGirdisi): SatirModeli {
     if (bulunan) void aciklamaSorgusu.refetch();
   };
 
-  const sonuc = (durum: SatirDurumu, icerik: SatirIcerigi | null = null): SatirModeli => ({
-    durum,
-    geri,
-    icerik,
-    tekrarDene,
-  });
+  const sonuc = (
+    durum: SatirDurumu,
+    icerik: SatirIcerigi | null = null,
+    ortakSecenekleri: SatirBaglantisi[] = [],
+  ): SatirModeli => ({ durum, geri, icerik, ortakSecenekleri, tekrarDene });
 
   if (!ayGecerli || !noGecerli) return sonuc('bulunamadi');
   if (aySorgusu.isPending) return sonuc('yukleniyor');
   if (aySorgusu.isError) return sonuc('hata');
+  if (eslesenler.length > 1 && !ortak) {
+    const secenekler = [...eslesenler]
+      .sort((a, b) => a.ortak_adi.localeCompare(b.ortak_adi, 'tr-TR'))
+      .map((s) => ({
+        metin: s.ortak_adi,
+        yol: satirYolu(sorgulanacakAy, satirNo),
+        arama: { ortak: s.ortak_kodu },
+      }));
+    return sonuc('ortakSecin', null, secenekler);
+  }
   if (!bulunan) return sonuc('bulunamadi');
-  if (aciklamaSorgusu.isPending) return sonuc('yukleniyor');
+  if (aciklamaSorgusu.isPending || oturumYukleniyor) return sonuc('yukleniyor');
   if (aciklamaSorgusu.isError) {
     const hata = aciklamaSorgusu.error;
     return sonuc(hata instanceof ApiHatasi && hata.durum === 404 ? 'bulunamadi' : 'hata');
@@ -133,17 +155,36 @@ export function useSatir({ ay, no, ortak }: SatirGirdisi): SatirModeli {
   const cokOrtakli = new Set(satirlar.map((s) => s.ortak_kodu)).size > 1;
   const baglantiOrtagi = ortak ?? (cokOrtakli ? satir.ortak_kodu : undefined);
 
+  const adimlar = [...aciklamaSorgusu.data.iz]
+    .sort((a, b) => a.sira - b.sira)
+    .map((a) => ({ blok: a.blok, aciklama: a.aciklama }));
+  const ad = { ortak: satir.ortak_adi };
+  let dususCumlesi: string | null = null;
+  if (satir.satir_turu === 'geri_alma') {
+    dususCumlesi = personel ? t('hakedis:satir.dususPersonel', ad) : t('hakedis:satir.dusus');
+  }
+  let katki: string | null;
+  if (personel) {
+    katki =
+      satir.katki === 'tanistir'
+        ? t('hakedis:satir.kaynak.katkiPersonel.tanistir', ad)
+        : t('hakedis:satir.kaynak.katkiPersonel.kapatir', ad);
+  } else {
+    const cumle = katkiCumlesi(t, satir.katki);
+    katki = adimlar.some((a) => a.aciklama.includes(cumle)) ? null : cumle;
+  }
+
   const icerik: SatirIcerigi = {
     tutar: satir.hakedis,
-    tutarKalibi: tutarKalibi(t, satir.satir_turu),
-    dususCumlesi: satir.satir_turu === 'geri_alma' ? t('hakedis:satir.dusus') : null,
+    tutarKalibi: tutarKalibi(t, satir.satir_turu, personel ? satir.ortak_adi : null),
+    dususCumlesi,
+    ortakCumlesi: personel ? t('hakedis:satir.ortak', ad) : null,
     musteriCumlesi: t('hakedis:satir.musteri', { musteri: satir.musteri_adi }),
     tarihCumlesi: t('hakedis:satir.tarih', { tarih: tarih(satir.tarih) }),
     izBasligi: t('hakedis:satir.izBasligi'),
-    adimlar: [...aciklamaSorgusu.data.iz]
-      .sort((a, b) => a.sira - b.sira)
-      .map((a) => ({ blok: a.blok, aciklama: a.aciklama })),
+    adimlar,
     surumCumlesi: t('hakedis:satir.surum', { surum: satir.kural_surumu }),
+    surumAciklamasi: t('hakedis:satir.surumAciklamasi'),
     kaynak: {
       baslik: t('hakedis:satir.kaynak.baslik'),
       cumle:
@@ -154,10 +195,8 @@ export function useSatir({ ay, no, ortak }: SatirGirdisi): SatirModeli {
       odemeTutari: satir.odeme_tutari,
       odemeKalibi: t('hakedis:satir.kaynak.tutar'),
       tarihCumlesi: t('hakedis:satir.kaynak.tarih', { tarih: tarih(satir.tarih) }),
-      katkiCumlesi: katkiCumlesi(t, satir.katki),
-      donemCumlesi: t('hakedis:satir.kaynak.donem', {
-        donem: donemSozu(t, satir.donem).toLocaleLowerCase('tr-TR'),
-      }),
+      katkiCumlesi: katki,
+      donemCumlesi: donemCumlesi(t, satir.donem),
     },
     ilgili: ilgiliBilgisi(t, satir, sorgulanacakAy, baglantiOrtagi),
     sonraki: sonrakiBilgisi(t, satir, satirlar, baglantiOrtagi),
@@ -167,10 +206,30 @@ export function useSatir({ ay, no, ortak }: SatirGirdisi): SatirModeli {
 
 type Ceviri = ReturnType<typeof useTranslation>['t'];
 
-function tutarKalibi(t: Ceviri, tur: Sema<'SatirTuru'>): string {
+function donemCumlesi(t: Ceviri, donem: Sema<'Donem'>): string {
+  switch (donem) {
+    case 'ilk_12_ay':
+      return t('hakedis:satir.kaynak.donem.ilk_12_ay');
+    case '2_yil':
+      return t('hakedis:satir.kaynak.donem.2_yil');
+    case '3_yil':
+      return t('hakedis:satir.kaynak.donem.3_yil');
+    case '4_yil':
+      return t('hakedis:satir.kaynak.donem.4_yil');
+  }
+}
+
+/** Kalıptaki `{{tutar}}` yeri korunur. TutarCumlesi bu yeri doldurur. */
+function tutarKalibi(t: Ceviri, tur: Sema<'SatirTuru'>, ortakAdi: string | null): string {
   switch (tur) {
     case 'hakedis':
-      return t('hakedis:satir.tutar.hakedis');
+      return ortakAdi
+        ? t('hakedis:satir.tutar.hakedisPersonel', {
+            ortak: ortakAdi,
+            tutar: '{{tutar}}',
+            interpolation: { escapeValue: false },
+          })
+        : t('hakedis:satir.tutar.hakedis');
     case 'duzeltme':
       return t('hakedis:satir.tutar.duzeltme');
     case 'geri_alma':
