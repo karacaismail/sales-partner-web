@@ -158,7 +158,11 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: nowrap;
   gap: var(--sp-oge-arasi);
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 5;
   padding: var(--sp-bosluk-b3) var(--sp-sayfa-kenari);
   background: var(--sp-renk-yuzey);
   box-shadow: var(--sp-golge-cizgi);
@@ -237,4 +241,11 @@
   padding: var(--sp-sayfa-kenari);
   overflow-y: auto;
   background: var(--sp-renk-yuzey);
+}
+
+/* Başlıktaki asistan çubuğu kimlik ile ay seçimi arasındaki alanı doldurur. */
+.basliktakiAsistan {
+  flex: 1 1 24rem;
+  min-inline-size: 0;
+  max-inline-size: 48rem;
 }

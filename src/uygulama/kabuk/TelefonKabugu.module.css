@@ -12,8 +12,8 @@
   inset-block-start: 0;
   z-index: 2;
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
   gap: var(--sp-bosluk-b3);
   padding-block: var(--sp-bosluk-b3);
   padding-inline: max(var(--sp-sayfa-kenari), env(safe-area-inset-left))
@@ -215,5 +215,17 @@
 }
 
 .yuva {
+  min-inline-size: 0;
+}
+
+.ustSatir {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-bosluk-b3);
+  min-inline-size: 0;
+}
+
+.basliktakiAsistan {
   min-inline-size: 0;
 }

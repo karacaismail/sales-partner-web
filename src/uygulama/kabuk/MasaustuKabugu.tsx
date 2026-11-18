@@ -106,6 +106,8 @@ export function MasaustuKabugu({ children }: { children: ReactNode }) {
             </div>
           ) : null}
         </dl>
+        {/* Asistan çubuğu başlıkta durur. Başlık yapışıktır, bu yüzden çubuk her sayfada görünür. */}
+        <IntentSurfaceSlot className={stiller.basliktakiAsistan} />
         <div className={stiller.kapsam}>
           <label htmlFor={aySecimKimligi} className={stiller.kapsamEtiketi}>
             {t('ortak:kabuk.ay')}
@@ -122,7 +124,6 @@ export function MasaustuKabugu({ children }: { children: ReactNode }) {
       </header>
 
       <div className={stiller.orta}>
-        <IntentSurfaceSlot className={stiller.yuva} />
         <KararKuyruguSlot className={stiller.yuva} />
         <main id="ana-icerik" tabIndex={-1} className={stiller.icerik}>
           {children}

@@ -1,0 +1,36 @@
+/*
+ * Ekran içi hareket tasarımı (görünüm geçişleri).
+ *
+ * Bir şeye tıklanınca ekran zıplamaz. Değişen bloklar yeni yerlerine ve boylarına
+ * varsayılan easeInOut eğrisiyle kayarak gider. Saydamlık geçişi kullanılmaz:
+ * eski görüntü hemen kalkar, yeni görüntü bloğun hareket eden kutusunun içinde durur.
+ *
+ * Bloklar: ana içeriğin doğrudan çocukları, bölümler, makaleler, şekiller, yan panel
+ * ve katalog parçaları. Uzun listelerin satırları adlandırılmaz, yoksa geçiş ağırlaşır.
+ * Az hareket tercihinde hiçbir geçiş oynamaz.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  :where(main) > *,
+  :where(main) :where(section, article, figure, aside, [data-katalog]) {
+    view-transition-name: match-element;
+  }
+
+  ::view-transition-group(*) {
+    animation-duration: var(--sp-sure-uzun-acilis);
+    animation-timing-function: var(--sp-egri);
+  }
+
+  ::view-transition-old(*) {
+    animation: none;
+    opacity: 0;
+  }
+
+  ::view-transition-new(*) {
+    animation: none;
+  }
+
+  /* Kökün kendisi hareket etmez. Yalnız içindeki bloklar kayar. */
+  ::view-transition-group(root) {
+    animation: none;
+  }
+}

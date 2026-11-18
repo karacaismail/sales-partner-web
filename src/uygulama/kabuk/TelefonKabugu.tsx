@@ -73,14 +73,17 @@ export function TelefonKabugu({ children }: { children: ReactNode }) {
   return (
     <div className={stiller.kok} style={olcuDegiskenleri}>
       <header className={stiller.ustCubuk}>
-        <p className={stiller.ekranAdi}>{ekranAdi}</p>
-        {rolAdi ? <p className={stiller.rol}>{rolAdi}</p> : null}
+        <div className={stiller.ustSatir}>
+          <p className={stiller.ekranAdi}>{ekranAdi}</p>
+          {rolAdi ? <p className={stiller.rol}>{rolAdi}</p> : null}
+        </div>
+        {/* Asistan çubuğu yapışık başlıktadır. Her ekranda görünür. */}
+        <IntentSurfaceSlot className={stiller.basliktakiAsistan} />
       </header>
 
       <main id="ana-icerik" tabIndex={-1} className={stiller.icerik}>
         {children}
-        {/* Telefonda asistan yuvaları içerikten sonra gelir. Ana düğme ilk görünümde kalır. */}
-        <IntentSurfaceSlot className={stiller.yuva} />
+        {/* Süren işler içerikten sonra gelir. Ana düğme ilk görünümde kalır. */}
         <RunStripSlot className={stiller.yuva} />
       </main>
 

@@ -82,8 +82,17 @@ function rotaKur(adres: AdresTanimi): AnyRoute {
 
 const rotaAgaci = kokRota.addChildren(ADRESLER.map(rotaKur));
 
+/**
+ * Bir yolun "ekran kökü". Aynı kökteki adresler aynı ekranın durumlarıdır.
+ * Örnek: "/yonetim/ortaklar" ve "/yonetim/ortaklar/istoc-cozum-04" aynı ekrandır.
+ */
+export function ekranKoku(yol: string): string {
+  const parcalar = yol.split('/').filter(Boolean);
+  return parcalar[0] === 'yonetim' ? parcalar.slice(0, 2).join('/') : (parcalar[0] ?? '');
+}
+
 export function yonlendiriciOlustur(gecmis?: RouterHistory) {
-  return createRouter({
+  const yonlendirici = createRouter({
     routeTree: rotaAgaci,
     history: gecmis,
     defaultNotFoundComponent: BulunamadiSayfasi,
@@ -91,11 +100,32 @@ export function yonlendiriciOlustur(gecmis?: RouterHistory) {
     defaultPendingComponent: YukleniyorDurumu,
     scrollRestoration: true,
     /*
-     * Kaydırma yeri yola göre saklanır, arama parametrelerine göre değil.
-     * Süzgeç ya da sekme değişince sayfa başa kaymaz. Yeni bir sayfaya geçince başa gider.
+     * Kaydırma yeri ekran köküne göre saklanır.
+     * Süzgeç, sekme ya da seçim değişince sayfa başa kaymaz. Başka bir ekrana geçince başa gider.
      */
-    getScrollRestorationKey: (konum) => konum.pathname,
+    getScrollRestorationKey: (konum) => ekranKoku(konum.pathname),
+    /*
+     * Her geçiş tarayıcının görünüm geçişiyle olur. Bloklar yeni yerlerine ve boylarına
+     * yumuşakça kayar. Saydamlık geçişi yoktur. Ayrıntı: src/tasarim/hareket.css.
+     */
+    defaultViewTransition: true,
   });
+
+  /*
+   * Aynı ekranın içinde bir durum değişince sayfa başa kaymaz.
+   * Örneğin listeden bir kişi seçmek, süzgeç ya da sekme değiştirmek sayfayı zıplatmaz.
+   * Bağlantı kendi isteğini açıkça verirse o geçerlidir.
+   */
+  const asilKayit = yonlendirici.commitLocation;
+  yonlendirici.commitLocation = (sonraki) =>
+    asilKayit({
+      ...sonraki,
+      resetScroll:
+        sonraki.resetScroll ??
+        ekranKoku(yonlendirici.state.location.pathname) !== ekranKoku(sonraki.pathname),
+    });
+
+  return yonlendirici;
 }
 
 export const yonlendirici = yonlendiriciOlustur();
