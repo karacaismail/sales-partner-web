@@ -118,11 +118,14 @@ export function AiKatmani() {
     if (yerlesim !== 'telefon') return undefined;
     let zamanlayici: ReturnType<typeof setTimeout> | null = null;
     let baslangic: { x: number; y: number } | null = null;
+    let uzunBasildi = false;
     const basla = (olay: PointerEvent) => {
+      uzunBasildi = false;
       const yeni = kayitOgesi(olay.target);
       if (!yeni) return;
       baslangic = { x: olay.clientX, y: olay.clientY };
       zamanlayici = setTimeout(() => {
+        uzunBasildi = true;
         aktifAyarla(yeni);
         sayfaAcikAyarla(true);
       }, UZUN_BASMA);
@@ -131,6 +134,16 @@ export function AiKatmani() {
       if (zamanlayici) clearTimeout(zamanlayici);
       zamanlayici = null;
       baslangic = null;
+    };
+    /*
+     * Uzun basmadan sonra parmak kalkınca tarayıcı bir tıklama üretir.
+     * Bu tıklama yeni açılan sayfanın arka planına düşer ve sayfayı kapatırdı. Tek seferlik yutulur.
+     */
+    const tiklamayiYut = (olay: MouseEvent) => {
+      if (!uzunBasildi) return;
+      uzunBasildi = false;
+      olay.preventDefault();
+      olay.stopPropagation();
     };
     // Parmak yalnız gerçekten kayınca uzun basma iptal olur. Küçük titremeler sayılmaz.
     const kaydir = (olay: PointerEvent) => {
@@ -141,7 +154,9 @@ export function AiKatmani() {
     document.addEventListener('pointerup', birak);
     document.addEventListener('pointercancel', birak);
     document.addEventListener('pointermove', kaydir);
+    document.addEventListener('click', tiklamayiYut, true);
     return () => {
+      document.removeEventListener('click', tiklamayiYut, true);
       birak();
       document.removeEventListener('pointerdown', basla);
       document.removeEventListener('pointerup', birak);
@@ -173,6 +188,8 @@ export function AiKatmani() {
       const { nesne, konu: verilenKonu } = aktif.baglam;
       const konu = verilenKonu ?? nesne.kimlik;
       sayfaAcikAyarla(false);
+      // Eylem seçilince çubuk kalkar. Açılan panelin üstünde kalmaz.
+      aktifAyarla(null);
       if (eylem === 'acikla') {
         aciklama
           .eylemler({ nesne: nesne.tur as AciklamaNesnesi, kimlik: nesne.kimlik, konu })
