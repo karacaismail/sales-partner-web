@@ -695,7 +695,8 @@ function veriDizinleri(): Dizinler {
       oduller,
       (o) => o.ortak_kodu,
       (o) => o.tarih.slice(0, 7),
-      (o) => o.deger,
+      // Değeri bilinmeyen ödül toplama eklenmez.
+      (o) => o.deger ?? 0,
     ),
     prim: aylaraGrupla(
       kadrolu,

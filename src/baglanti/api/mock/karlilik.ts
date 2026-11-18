@@ -59,8 +59,10 @@ const ayOdulDegeri = new Map<string, number>();
 for (const h of hakedisKayitlari) ekle(ortakMaliyeti, h.ortak_kodu, h.hakedis);
 for (const k of kadrolu) ekle(ortakMaliyeti, k.ortak_kodu, k.maas + k.prim);
 for (const x of oduller) {
-  ekle(ortakMaliyeti, x.ortak_kodu, x.deger);
-  ekle(ayOdulDegeri, `${projesi(x.ortak_kodu)}|${x.tarih.slice(0, 7)}`, x.deger);
+  // Değeri bilinmeyen ödül maliyete eklenmez.
+  const deger = x.deger ?? 0;
+  ekle(ortakMaliyeti, x.ortak_kodu, deger);
+  ekle(ayOdulDegeri, `${projesi(x.ortak_kodu)}|${x.tarih.slice(0, 7)}`, deger);
 }
 
 function ortakSatirlari(proje: Proje): OrtakKarliligi[] {
