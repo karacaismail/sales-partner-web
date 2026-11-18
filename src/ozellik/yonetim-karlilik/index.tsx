@@ -1,17 +1,6 @@
-import { useTranslation } from 'react-i18next';
-import { BilgiKutusu } from '@/katalog/BilgiKutusu';
-import { SayfaBasligi } from '@/katalog/SayfaBasligi';
+import KarlilikSayfasi from './KarlilikSayfasi';
 
-/** Yer tutucu sayfa. İlgili iş paketi bu dosyayı gerçek ekranla değiştirir. */
+/** Karlılık özelliği tek adresi çizer: `yonetim-karlilik`. */
 export default function YonetimKarlilikSayfasi({ adresKimligi }: { adresKimligi: string }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <SayfaBasligi
-        baslik={t(`yonetim-karlilik:rotalar.${adresKimligi}.baslik`)}
-        aciklama={t(`yonetim-karlilik:rotalar.${adresKimligi}.soru`)}
-      />
-      <BilgiKutusu>{t('yonetim-karlilik:yerTutucu.metin')}</BilgiKutusu>
-    </>
-  );
+  return <KarlilikSayfasi adresKimligi={adresKimligi} />;
 }
