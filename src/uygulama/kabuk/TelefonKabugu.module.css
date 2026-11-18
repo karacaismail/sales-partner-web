@@ -165,3 +165,7 @@
   font-weight: var(--sp-agirlik-kalin);
   background-color: var(--sp-renk-yuzey-ikincil);
 }
+
+.yuva {
+  min-inline-size: 0;
+}

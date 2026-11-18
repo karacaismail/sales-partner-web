@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { BASLIK_BEKLEME } from './yardimci';
+import { BASLIK_BEKLEME, yatayTasma } from './yardimci';
 
 /**
  * Telefonda ilk görünüm işe ayrılmalı. Cevap bölümü ve örnek veri şeridi kısa kalmalı.
@@ -28,4 +28,18 @@ test('320 × 640 ekranda örnek veri şeridi kısa ve okunurdur', async ({ page 
   expect(kutu?.height ?? 999, 'şerit yüksekliği').toBeLessThanOrEqual(112);
   const boyut = await serit.locator('p').evaluate((p) => parseFloat(getComputedStyle(p).fontSize));
   expect(boyut).toBeGreaterThanOrEqual(14);
+});
+
+test('320 genişlikte asistan çekmecesi taşmadan açılır', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  await expect(page.locator('h1')).toBeVisible({ timeout: BASLIK_BEKLEME });
+  const dugme = page.locator('main [data-yuva="niyet-yuzeyi"] button').first();
+  await dugme.scrollIntoViewIfNeeded();
+  await dugme.click();
+  const cekmece = page.getByRole('dialog');
+  await expect(cekmece).toBeVisible();
+  const kutu = await cekmece.boundingBox();
+  expect(kutu?.width ?? 999, 'çekmece genişliği').toBeLessThanOrEqual(320);
+  expect(await yatayTasma(page), 'sayfada yatay taşma olmamalı').toBeNull();
 });

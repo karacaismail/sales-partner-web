@@ -14,6 +14,7 @@ import { yerlesim } from '@/tasarim/tokenlar';
 import type { GezinmeOgesi } from './gezinme';
 import stiller from './TelefonKabugu.module.css';
 import { useKabukModeli } from './useKabukModeli';
+import { IntentSurfaceSlot, RunStripSlot } from './Yuvalar';
 
 const IKONLAR: Record<string, ReactNode> = {
   bugun: <HomeOutlined aria-hidden />,
@@ -63,6 +64,9 @@ export function TelefonKabugu({ children }: { children: ReactNode }) {
 
       <main id="ana-icerik" tabIndex={-1} className={stiller.icerik}>
         {children}
+        {/* Telefonda asistan yuvaları içerikten sonra gelir. Ana düğme ilk görünümde kalır. */}
+        <IntentSurfaceSlot className={stiller.yuva} />
+        <RunStripSlot className={stiller.yuva} />
       </main>
 
       <nav aria-label={t('ortak:kabuk.altSekmeler')} className={stiller.altSekmeler}>

@@ -1,9 +1,14 @@
 import { fireEvent, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { yuvaKaydet, yuvalariSifirla } from '@/uygulama/yuvalar';
 import { yonlendiriciIleCiz } from '@/test/cizim';
 import { matchMediaKur } from '@/test/matchMediaTaklidi';
 import { ornekOturum } from '@/test/sahteOturum';
 import { Kabuk } from './Kabuk';
+
+afterEach(() => {
+  yuvalariSifirla();
+});
 
 describe('Kabuk', () => {
   it('1024 pikselin altında telefon kabuğunu çizer', async () => {
@@ -82,5 +87,22 @@ describe('Kabuk', () => {
     expect(screen.queryByRole('button', { name: 'Çıkış yapın' })).not.toBeInTheDocument();
     fireEvent.click(within(sekmeler).getByRole('button', { name: 'Daha fazla' }));
     expect(await screen.findByRole('button', { name: 'Çıkış yapın' })).toBeInTheDocument();
+  });
+
+  it('telefonda niyet yüzeyi ve süren işler sayfa içeriğinden sonra çizilir', async () => {
+    matchMediaKur(320);
+    yuvaKaydet('niyet-yuzeyi', () => <p>Niyet yüzeyi</p>);
+    yuvaKaydet('calisma-seridi', () => <p>Süren işler</p>);
+    yonlendiriciIleCiz(
+      <Kabuk>
+        <p>Sayfa içeriği</p>
+      </Kabuk>,
+      { oturum: ornekOturum('sahip') },
+    );
+    const ana = await screen.findByRole('main');
+    const metinler = within(ana)
+      .getAllByText(/Sayfa içeriği|Niyet yüzeyi|Süren işler/)
+      .map((o) => o.textContent);
+    expect(metinler).toEqual(['Sayfa içeriği', 'Niyet yüzeyi', 'Süren işler']);
   });
 });
