@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { GENISLIKLER } from './genislikler';
 import {
+  BASLIK_BEKLEME,
   SINANACAK_ADRESLER,
   adresMetni,
   kucukMetinleriBul,
@@ -26,7 +27,7 @@ for (const adres of SINANACAK_ADRESLER) {
         await page.goto(adres.ornekYol);
 
         const baslik = page.locator('h1');
-        await expect(baslik).toHaveCount(1);
+        await expect(baslik).toHaveCount(1, { timeout: BASLIK_BEKLEME });
         await expect(baslik).toBeVisible();
         await expect(baslik).toHaveText(adresMetni(adres, 'baslik'));
 

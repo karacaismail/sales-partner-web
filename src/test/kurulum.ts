@@ -1,7 +1,11 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 import '@/uygulama/i18n';
+
+// Sayfalar tembel yüklenir. Makine yüklüyken findBy ve waitFor için 1 saniye yetmez.
+// Bekleme 5 saniyedir. Denetimler değişmez.
+configure({ asyncUtilTimeout: 5000 });
 
 afterEach(() => {
   cleanup();

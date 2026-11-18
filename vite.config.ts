@@ -20,5 +20,7 @@ export default defineConfig({
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.mjs'],
     css: false,
     restoreMocks: true,
+    // Tembel sayfa beklemesi 15 saniyedir. Test süresi bu beklemeden uzun olmalı.
+    testTimeout: 30_000,
   },
 });

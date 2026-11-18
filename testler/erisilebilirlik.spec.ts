@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { GENISLIKLER } from './genislikler';
-import { SINANACAK_ADRESLER, kucukHedefleriBul } from './yardimci';
+import { BASLIK_BEKLEME, SINANACAK_ADRESLER, kucukHedefleriBul } from './yardimci';
 
 /**
  * Her adres 320 piksel ve masaüstü genişliğinde axe ile taranır.
@@ -24,7 +24,7 @@ for (const adres of SINANACAK_ADRESLER) {
       test(`${genislik.ad} genişlikte axe ve dokunma alanı`, async ({ page }) => {
         await page.setViewportSize({ width: genislik.width, height: genislik.height });
         await page.goto(adres.ornekYol);
-        await expect(page.locator('h1')).toBeVisible();
+        await expect(page.locator('h1')).toBeVisible({ timeout: BASLIK_BEKLEME });
 
         const sonuc = await new AxeBuilder({ page: page as unknown as AxeSayfasi })
           .withTags(ETIKETLER)

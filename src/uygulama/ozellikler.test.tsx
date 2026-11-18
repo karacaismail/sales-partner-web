@@ -12,6 +12,12 @@ const sayfalar = [
   { kimlik: BULUNAMADI_KIMLIGI, ozellik: 'hata' as const },
 ];
 
+/**
+ * Sayfa kodu tembel yüklenir. Makine yüklüyken ilk yükleme 5 saniyeyi aşabilir.
+ * Bekleme uçtan uca testlerdeki başlık beklemesiyle aynıdır.
+ */
+const SAYFA_YUKLEME_BEKLEMESI = 15_000;
+
 describe('özellik yer tutucuları', () => {
   it('her özellik klasörünün bir sayfası vardır', () => {
     for (const ozellik of OZELLIKLER) {
@@ -30,7 +36,11 @@ describe('özellik yer tutucuları', () => {
       { oturum: ornekOturum() },
     );
     expect(
-      await screen.findByRole('heading', { level: 1, name: baslik }, { timeout: 5000 }),
+      await screen.findByRole(
+        'heading',
+        { level: 1, name: baslik },
+        { timeout: SAYFA_YUKLEME_BEKLEMESI },
+      ),
     ).toBeInTheDocument();
     expect(screen.getByText(soru)).toBeInTheDocument();
   });

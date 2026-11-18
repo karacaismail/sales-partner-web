@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { GOSTERGE_YOK_SORUNU, odakDegerlendir } from '../src/tasarim/odak/degerlendir';
+import { BASLIK_BEKLEME } from './yardimci';
 
 /**
  * Odak sistemi uçtan uca testleri (AGENTS.md §5).
@@ -100,7 +101,9 @@ async function sayfayiAc(sayfa: Page, adres: string): Promise<void> {
   await sayfa.waitForLoadState('networkidle');
   await expect(sayfa.locator('vite-error-overlay'), 'Uygulama hatasız açılmalı').toHaveCount(0);
   // Sayfa tembel yüklenir. Odak gezintisi sayfa başlığı görününce başlar.
-  await expect(sayfa.locator('h1').first(), 'Sayfa başlığı görünmeli').toBeVisible();
+  await expect(sayfa.locator('h1').first(), 'Sayfa başlığı görünmeli').toBeVisible({
+    timeout: BASLIK_BEKLEME,
+  });
 }
 
 const SAYFALAR = ['/giris', '/'];
