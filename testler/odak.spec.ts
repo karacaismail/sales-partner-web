@@ -99,6 +99,8 @@ async function sayfayiAc(sayfa: Page, adres: string): Promise<void> {
   await sayfa.goto(adres);
   await sayfa.waitForLoadState('networkidle');
   await expect(sayfa.locator('vite-error-overlay'), 'Uygulama hatasız açılmalı').toHaveCount(0);
+  // Sayfa tembel yüklenir. Odak gezintisi sayfa başlığı görününce başlar.
+  await expect(sayfa.locator('h1').first(), 'Sayfa başlığı görünmeli').toBeVisible();
 }
 
 const SAYFALAR = ['/giris', '/'];
