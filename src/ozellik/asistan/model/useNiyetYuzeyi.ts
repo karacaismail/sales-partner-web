@@ -1,11 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ApiHatasi, ORNEK_VERI_ETKIN, sorguAnahtari } from '@/baglanti/api';
+import { ORNEK_VERI_ETKIN, sorguAnahtari } from '@/baglanti/api';
 import {
   oneriKipi,
+  useAsistanKonusmalari,
   useAsistanPortu,
+  useAsistanSohbeti,
   type AsistanAsamasi,
   type AsistanKipi,
   type KipliOneri,
@@ -16,13 +18,6 @@ import { gecerliAyMi } from '@/uygulama/bicim';
 import { useAdresBasligi } from '@/uygulama/hooks/useAdresBasligi';
 import { useAktifAdres } from '@/uygulama/hooks/useAktifAdres';
 import { useKapsam } from '@/uygulama/hooks/useKapsam';
-import {
-  calismaSuruyorMu,
-  calismayiDurdur,
-  calismayiYurut,
-  kayitliCalismaOku,
-} from './calismaYurutucu';
-import { olayUygula } from './cevapIsle';
 import { baglamKur, kapsamCipleri, type KapsamTuru } from './kapsam';
 import { konusmaDeposu, useKonusmaDeposu, type Mesaj, type NiyetKipi } from './konusmaDeposu';
 import { sayfalariAra, type SayfaSonucu } from './sayfaArama';
@@ -61,6 +56,8 @@ export interface NiyetYuzeyiModeli {
   aktifKonusma: string;
   konusmaSec: (kimlik: string) => void;
   yeniKonusma: () => void;
+  /** Konuşmayı siler. Süren cevap kesilir. */
+  konusmaSil: (kimlik: string) => void;
   mesajlar: Mesaj[];
   yukleniyor: boolean;
   /**
@@ -75,12 +72,11 @@ export interface NiyetYuzeyiModeli {
 
 type Parametreler = Partial<Record<'ay' | 'ortakKodu', string>>;
 
-/** Sayfa yenilenince yarım çalışma bir kez sürdürülür. Anahtar oturumdur. */
-const surdurulenOturumlar = new Set<string>();
-
 /**
  * Niyet yüzeyinin ve asistan panelinin görünüm modeli.
- * Konuşmalar ortak depodadır. Bu yüzden çekmece ve sayfa aynı konuşmayı görür.
+ * Konuşma listesi Ant Design X `useXConversations` ile yönetilir ve ortak depoya yazılır.
+ * Mesajlar Ant Design X `useXChat` ile yönetilir. İkisi de bağlantı katmanının kancasıdır.
+ * Bu yüzden çekmece ve sayfa aynı konuşmayı görür.
  */
 export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
   const { t } = useTranslation();
@@ -133,79 +129,29 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
     [onerilerSorgusu.data],
   );
 
-  const aktif = depo.konusmalar.find((k) => k.kimlik === depo.aktifKimlik);
-  const mesajlar = depoBuOturumun ? (aktif?.mesajlar ?? []) : [];
-  const suren = mesajlar.find((m) => m.durum === 'bekliyor');
-
-  const denetciRef = useRef<AbortController | null>(null);
-  const calismaPortu = port.calisma;
-
-  // Sayfa yenilenmeden önce süren çalışma varsa son sıradan sonra sürdürülür.
-  useEffect(() => {
-    if (!calismaPortu || !oturumAnahtari || !depoBuOturumun) return;
-    if (surdurulenOturumlar.has(oturumAnahtari) || calismaSuruyorMu()) return;
-    surdurulenOturumlar.add(oturumAnahtari);
-    const kayit = kayitliCalismaOku(oturumAnahtari);
-    if (!kayit) return;
-    const mesajKimligi = konusmaDeposu.soruEkle(kayit.soru, kayit.kip);
-    konusmaDeposu.cevapGuncelle(mesajKimligi, () => kayit.cevap);
-    void calismayiYurut(
-      calismaPortu,
-      mesajKimligi,
-      oturumAnahtari,
-      { tur: 'devam', kayit },
-      { durduruldu: t('asistan:niyet.durduruldu') },
-    );
-  }, [calismaPortu, oturumAnahtari, depoBuOturumun, t]);
+  const konusmaYonetimi = useAsistanKonusmalari({ kayit: depo, kaydet: konusmaDeposu.kaydet });
+  const konusmaKodu = konusmaYonetimi.aktif;
+  // Oturum değişince konuşma listesi bir çizim sonra yenilenir. O ana kadar mesaj gösterilmez.
+  const hazir = depoBuOturumun && konusmaKodu === depo.aktif;
+  const sohbet = useAsistanSohbeti({
+    konusmaKodu,
+    oturum: oturumAnahtari,
+    hazir,
+    durdurulduMetni: t('asistan:niyet.durduruldu'),
+    mesajDeposuOku: konusmaYonetimi.mesajDeposuOku,
+  });
+  const mesajlar = hazir ? sohbet.mesajlar : [];
+  const { sor: sohbetSor, durdur } = sohbet;
+  const { baslikVer } = konusmaYonetimi;
 
   const sor = useCallback(
     async (soruMetni: string, kip: AsistanKipi) => {
-      const mesajKimligi = konusmaDeposu.soruEkle(soruMetni, kip);
+      baslikVer(konusmaKodu, soruMetni);
       const soru: KipliSoru = { metin: soruMetni, kip, baglam: baglamKur(ciplerHam, kapali) };
-      if (calismaPortu && oturumAnahtari) {
-        await calismayiYurut(
-          calismaPortu,
-          mesajKimligi,
-          oturumAnahtari,
-          { tur: 'yeni', soru },
-          { durduruldu: t('asistan:niyet.durduruldu') },
-        );
-        return;
-      }
-      const denetci = new AbortController();
-      denetciRef.current = denetci;
-      try {
-        for await (const olay of port.sor(soru, { sinyal: denetci.signal })) {
-          if (denetci.signal.aborted) break;
-          konusmaDeposu.cevapGuncelle(mesajKimligi, (c) => olayUygula(c, olay));
-        }
-        if (denetci.signal.aborted) {
-          konusmaDeposu.mesajDurumu(mesajKimligi, 'hata', t('asistan:niyet.durduruldu'));
-        } else {
-          konusmaDeposu.mesajDurumu(mesajKimligi, 'tamam');
-        }
-      } catch (hata) {
-        konusmaDeposu.mesajDurumu(
-          mesajKimligi,
-          'hata',
-          denetci.signal.aborted
-            ? t('asistan:niyet.durduruldu')
-            : hata instanceof ApiHatasi
-              ? hata.mesaj
-              : undefined,
-        );
-      } finally {
-        if (denetciRef.current === denetci) denetciRef.current = null;
-      }
+      await sohbetSor(soru);
     },
-    [port, calismaPortu, oturumAnahtari, ciplerHam, kapali, t],
+    [baslikVer, konusmaKodu, sohbetSor, ciplerHam, kapali],
   );
-
-  /** Süren cevabı durdurur. Cevap yoksa bir şey yapmaz. */
-  const durdur = useCallback(() => {
-    denetciRef.current?.abort();
-    calismayiDurdur();
-  }, []);
 
   const gonder = useCallback(
     async (girdi?: string) => {
@@ -281,18 +227,20 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
     aramaSonuclari,
     oneriler,
     oneriSec,
-    konusmalar: (depoBuOturumun ? depo.konusmalar : []).map((k) => ({
+    konusmalar: (depoBuOturumun ? konusmaYonetimi.konusmalar : []).map((k) => ({
       kimlik: k.kimlik,
-      baslik:
-        k.mesajlar.find((m) => m.rol === 'kullanici')?.metin ??
-        t('asistan:panel.konusmaAdi', { no: k.no }),
+      baslik: k.baslik ?? t('asistan:panel.konusmaAdi', { no: k.no }),
     })),
-    aktifKonusma: depo.aktifKimlik,
-    konusmaSec: konusmaDeposu.konusmaSec,
-    yeniKonusma: konusmaDeposu.yeniKonusma,
+    aktifKonusma: konusmaKodu,
+    konusmaSec: konusmaYonetimi.sec,
+    // Etkin konuşma boşsa yenisi açılmaz.
+    yeniKonusma: () => {
+      if (mesajlar.length > 0) konusmaYonetimi.yeni();
+    },
+    konusmaSil: konusmaYonetimi.sil,
     mesajlar,
-    yukleniyor: suren !== undefined,
-    calismaAsamasi: suren ? (suren.cevap?.asama ?? 'bilinmiyor') : null,
+    yukleniyor: hazir && sohbet.yukleniyor,
+    calismaAsamasi: hazir ? sohbet.asama : null,
     durdur,
     ornekVeri: ORNEK_VERI_ETKIN,
   };

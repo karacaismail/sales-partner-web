@@ -1,12 +1,14 @@
-import {
-  aracAdimiMi,
-  ayrintiliBittiMi,
-  type AsistanAsamasi,
-  type AsistanCalismaSonucu,
-  type AsistanKararGerekliOlayi,
-  type AsistanOlayi,
-  type AsistanUretimi,
-} from '@/baglanti/asistan';
+/**
+ * Olay akışını tek bir cevap görünümüne çeviren saf işlevler.
+ * Sohbet uyarlayıcısı bu görünümü Ant Design X mesajının ek bilgisi olarak taşır.
+ */
+import { aracAdimiMi, ayrintiliBittiMi, type AsistanUretimi } from '../olaylar';
+import type {
+  AsistanAsamasi,
+  AsistanCalismaSonucu,
+  AsistanKararGerekliOlayi,
+  AsistanOlayi,
+} from '../port';
 
 /** Bir araç çağrısının ekrandaki hali. Özel düşünce değildir. */
 export interface AracGorunumu {

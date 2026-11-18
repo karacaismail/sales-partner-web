@@ -386,6 +386,28 @@ html[data-klavye='acik'] .kip:has(input:focus) {
 }
 
 /*
+ * Ant Design X 2 mesaj listesi kendi içinde kayar. Bunun için açık bir yükseklik ister.
+ * Yükseklik ekranın yüksekliğine göre verilir. Telefonda da soru kutusu görünür kalır.
+ */
+.mesajListesi {
+  block-size: min(64dvh, 44rem);
+}
+
+/* Konuşmanın işlem düğmesi. Her zaman görünür. Dokunma alanı token boyutundadır. */
+.konusmaMenusu {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: var(--sp-dokunma-alani);
+  min-block-size: var(--sp-dokunma-alani);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font-size: var(--sp-yazi-govde);
+  cursor: pointer;
+}
+
+/*
  * Asistan cevabı kartlar taşır. Bu yüzden balon bütün genişliği kullanır.
  * Ant Design X sağda %15 boşluk bırakır. Seçici bu kuralı ezmek için tekrar eder.
  */

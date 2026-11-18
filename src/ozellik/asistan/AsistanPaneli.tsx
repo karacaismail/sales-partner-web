@@ -1,5 +1,7 @@
 import {
+  DeleteOutlined,
   EditOutlined,
+  EllipsisOutlined,
   QuestionCircleOutlined,
   RobotOutlined,
   SearchOutlined,
@@ -169,6 +171,31 @@ export function AsistanPaneli({
                   </button>
                 ),
               }))}
+              // Silme menüsü her konuşmada görünür bir düğmeyle açılır. Fareyle üstüne gelmek gerekmez.
+              menu={(k) => ({
+                items: [
+                  {
+                    key: 'sil',
+                    label: t('asistan:panel.konusmaSil'),
+                    icon: <DeleteOutlined aria-hidden />,
+                    danger: true,
+                  },
+                ],
+                onClick: ({ key, domEvent }) => {
+                  domEvent.stopPropagation();
+                  if (key === 'sil') vm.konusmaSil(String(k.key));
+                },
+                trigger: (
+                  <button
+                    type="button"
+                    className={stiller.konusmaMenusu}
+                    aria-label={t('asistan:panel.konusmaIslemleri')}
+                    aria-haspopup="menu"
+                  >
+                    <EllipsisOutlined aria-hidden />
+                  </button>
+                ),
+              })}
               activeKey={vm.aktifKonusma}
               onActiveChange={(anahtar) => vm.konusmaSec(String(anahtar))}
               creation={{ onClick: vm.yeniKonusma }}
@@ -186,7 +213,12 @@ export function AsistanPaneli({
                   aria-busy={vm.yukleniyor}
                   className={stiller.mesajlar}
                 >
-                  <Bubble.List items={ogeler} autoScroll={false} />
+                  {/* Ant Design X 2: listenin kaydırılması için açık bir yükseklik gerekir. */}
+                  <Bubble.List
+                    items={ogeler}
+                    autoScroll={false}
+                    rootClassName={stiller.mesajListesi}
+                  />
                 </div>
                 <CalismaDurumu asama={vm.calismaAsamasi} durdur={vm.durdur} />
               </>

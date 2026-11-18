@@ -60,6 +60,8 @@
     "konusmalarBasligi": "Konuşmalar",
     "yeniKonusma": "Yeni konuşma",
     "konusmaAdi": "Konuşma {{no}}",
+    "konusmaIslemleri": "Konuşma işlemleri",
+    "konusmaSil": "Konuşmayı silin",
     "bosAciklama": "Hazır sorulardan birini seçin ya da kendi sorunuzu yazın.",
     "siz": "Siz",
     "asistan": "Asistan",

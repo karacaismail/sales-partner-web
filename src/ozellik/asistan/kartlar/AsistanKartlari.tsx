@@ -3,7 +3,7 @@ import { useMemo, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { TaslakDegisiklikKarti } from '@/katalog/TaslakInceleme/xKart';
-import type { KartGorunumu } from '../model/cevapIsle';
+import type { KartGorunumu } from '@/baglanti/asistan';
 import { AsistanKararKarti } from './AsistanKararKarti';
 import { HakedisAciklamaKarti } from './HakedisAciklamaKarti';
 import {

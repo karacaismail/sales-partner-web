@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { KararGorunumu } from '../model/cevapIsle';
+import type { KararGorunumu } from '@/baglanti/asistan';
 import { icYolMu } from '../kartlar/katalog';
 import { IcBaglanti } from './IcBaglanti';
 import stiller from './parcalar.module.css';

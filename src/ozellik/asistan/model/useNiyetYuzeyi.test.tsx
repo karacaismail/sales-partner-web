@@ -113,7 +113,10 @@ describe('useNiyetYuzeyi', () => {
 
   it('oturum gelmeden önceki konuşma yeni oturumda görünmez', async () => {
     konusmaDeposu.oturumAyarla('baska@ornek.com|istoc|sahip');
-    konusmaDeposu.soruEkle('Önceki kişinin sorusu', 'sor');
+    konusmaDeposu.kaydet({
+      konusmalar: [{ kimlik: 'onceki', no: 1, baslik: 'Önceki kişinin sorusu' }],
+      aktif: 'onceki',
+    });
     asistanIleCiz(<Sonda no={testNo} />);
     await waitFor(() => expect(vm.cipler).toHaveLength(3));
     expect(vm.mesajlar).toEqual([]);

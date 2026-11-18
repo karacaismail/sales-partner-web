@@ -1,7 +1,7 @@
 import { ThoughtChain, type ThoughtChainItemType } from '@ant-design/x';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { AracGorunumu } from '../model/cevapIsle';
+import type { AracGorunumu } from '@/baglanti/asistan';
 import stiller from './parcalar.module.css';
 
 const DURUM: Record<AracGorunumu['durum'], ThoughtChainItemType['status']> = {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import type { AsistanOlayi } from '@/baglanti/asistan';
-import { bosCevap, olayUygula } from './cevapIsle';
+import type { AsistanOlayi } from '../port';
+import { bosCevap, olayUygula } from './cevap';
 
 /** Kabul cümlesi: Olay akışı tek bir cevap görünümüne dönüşür. Yalnız gerçek araç adımları listelenir. */
 function uygula(olaylar: AsistanOlayi[]) {
