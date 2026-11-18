@@ -72,6 +72,8 @@ Geliştirici rolü tarayıcıda seçer. Seçim `sp-ornek-rol` anahtarında sakla
 
 Simülasyonda ağ ağacı yoktur. Bu yüzden üretici her projede küçük bir örnek ağ kurar. Ağın tepesinde `cozum-03` kodlu ortak durur. Ortak rolü için `cozum-05` seçildi. Bu ortağın Kasım 2026 ayında 14 hakediş satırı vardır.
 
+Geliştirici Ortak rolü için başka bir ortak da seçebilir. Seçim `sp-ornek-ortak` anahtarında saklanır. Örneğin `istoc-kadrolu-01` değeri bir kadrolu uzmanı seçer. `istoc-elci-01` değeri bir marka elçisini seçer. Kod örnek veride yoksa `cozum-05` kodlu ortak kullanılır. Kod başka projeye aitse de aynı ortak kullanılır. Bu anahtar yalnız Ortak rolünü etkiler.
+
 Proje alan adından seçilir. Alan adında `segika` geçerse proje Segika olur. Diğer durumlarda proje iStoc olur.
 
 ### 7. Örnek verinin "bugünü"

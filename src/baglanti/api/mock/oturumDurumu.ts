@@ -5,7 +5,7 @@
  * `DELETE /oturum` oturumu kapatır, `POST /oturum` yeniden açar.
  * Durum bellekte tutulur. Sayfa yenilenince oturum yeniden açık başlar.
  */
-import { ornekRolSec, seciliOrnekRol } from './oturumSecimi';
+import { ornekRolSec, seciliOrnekOrtak, seciliOrnekRol } from './oturumSecimi';
 import type { Proje, Rol, Sema } from './tipler';
 import { ortakHaritasi } from './veri';
 
@@ -91,11 +91,23 @@ export function ornekProje(): Proje {
   return ad.includes('segika') ? 'segika' : 'istoc';
 }
 
+/**
+ * Ortak rolü `sp-ornek-ortak` anahtarındaki ortağı kullanır.
+ * Kod örnek veride yoksa ya da başka projeye aitse varsayılan ortak kullanılır.
+ */
+function ortakKoduSec(rol: Rol, proje: Proje): string | null {
+  const varsayilan = ORNEK_KULLANICILAR[rol].ortakKodu[proje];
+  if (rol !== 'ortak') return varsayilan;
+  const secilen = seciliOrnekOrtak();
+  if (secilen && secilen.startsWith(`${proje}-`) && ortakHaritasi.has(secilen)) return secilen;
+  return varsayilan;
+}
+
 export function ornekOturum(): Sema<'Oturum'> {
   const rol = seciliOrnekRol();
   const proje = ornekProje();
   const kullanici = ORNEK_KULLANICILAR[rol];
-  const ortakKodu = kullanici.ortakKodu[proje];
+  const ortakKodu = ortakKoduSec(rol, proje);
   const ortak = ortakKodu ? ortakHaritasi.get(ortakKodu) : undefined;
   return {
     kullanici: {
