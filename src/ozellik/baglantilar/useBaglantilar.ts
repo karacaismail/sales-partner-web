@@ -27,6 +27,11 @@ export interface BaglantiSatiri {
   /** Tanıştırma yoksa satış cümlesi yazılmaz. */
   satis: string | null;
   olusturma: string;
+  /**
+   * Masaüstü tablosunun hücre değerleri. Sayılar sunucudan gelir, yalnız biçimlenir.
+   * Tıklama ölçülmüyorsa `tiklama` boştur.
+   */
+  sayilar: { tiklama: string | null; tanistirma: string; satis: string; olusturma: string };
   /** Son kopyalama sonucunun cümlesi. Yoksa boştur. */
   duyuru: string | null;
   duyuruHata: boolean;
@@ -146,6 +151,12 @@ export function useBaglantilar({ pano: verilenPano }: { pano?: Pano } = {}) {
           satis:
             b.tanistirma_sayisi > 0 ? t('baglantilar:satis', { sayi: sayi(b.satis_sayisi) }) : null,
           olusturma: t('baglantilar:olusturma', { tarih: tarihGunu(b.olusturma_tarihi) }),
+          sayilar: {
+            tiklama: b.tiklama_sayisi === null ? null : sayi(b.tiklama_sayisi),
+            tanistirma: sayi(b.tanistirma_sayisi),
+            satis: sayi(b.satis_sayisi),
+            olusturma: tarihGunu(b.olusturma_tarihi),
+          },
           duyuru: sonuc ? duyuruCumlesi(sonuc) : null,
           duyuruHata: sonuc ? !sonuc.basarili : false,
           duyuruHedefi: sonuc?.hedef ?? null,
