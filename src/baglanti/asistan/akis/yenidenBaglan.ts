@@ -30,3 +30,13 @@ export function bekle(ms: number, sinyal?: AbortSignal): Promise<void> {
     sinyal?.addEventListener('abort', bitir, { once: true });
   });
 }
+
+/**
+ * Yoklamada iki istek arasındaki bekleme. Sunucu akış göndermezse kullanılır.
+ * Yeni olay gelince bekleme kısalır. Olay gelmedikçe bekleme iki katına çıkar.
+ * `bosTur` üst üste olaysız geçen tur sayısıdır. Üst sınır 4 saniyedir.
+ * Örnek: 0 tur 500 ms, 1 tur 1 saniye, 3 tur 4 saniye bekler.
+ */
+export function yoklamaAraligi(bosTur: number): number {
+  return Math.min(TAVAN_MS, TABAN_MS * 2 ** Math.max(0, bosTur));
+}

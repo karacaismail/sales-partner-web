@@ -3,6 +3,8 @@
  *
  * 1. `POST /asistan/calismalar` çalışmayı başlatır. Sunucu `202` ve çalışma kodunu döner.
  * 2. `GET /asistan/calismalar/{kod}/olaylar?sonra=` olayları SSE akışı olarak verir.
+ *    Sunucu akış göndermiyorsa uyarlayıcı aynı ucu `Accept: application/json` ile yoklar.
+ *    Yoklama yolu `ASISTAN_TASIMASI` ile seçilir. Akış yerine JSON gelirse de yoklamaya geçilir.
  * 3. `POST /asistan/calismalar/{kod}/iptal` çalışmayı durdurur.
  *
  * Akış koparsa uyarlayıcı son sıradan sonra yeniden bağlanır. Aynı sıra iki kez verilmez.
@@ -12,7 +14,8 @@
 import type { ApiIstemcisi } from '../../api/istemci';
 import { api, ApiHatasi } from '../../api/istemci';
 import type { components } from '../../api/tipler';
-import { beklemeSuresi, bekle, EN_COK_DENEME } from '../akis/yenidenBaglan';
+import { ASISTAN_TASIMASI, type AsistanTasimasi } from '../../api/veriKaynagi';
+import { beklemeSuresi, bekle, EN_COK_DENEME, yoklamaAraligi } from '../akis/yenidenBaglan';
 import { sseCerceveleri } from '../akis/sseCozucu';
 import type { AracAdimiOlayi, AyrintiliBittiOlayi } from '../olaylar';
 import type {
@@ -166,7 +169,26 @@ function akisKoptu(): ApiHatasi {
   return new ApiHatasi('akis-koptu', 'Cevabın bağlantısı koptu. Lütfen yeniden deneyin.', 0);
 }
 
-export function akisCalismasiOlustur(istemci: ApiIstemcisi = api): AsistanCalismaPortu {
+/** Yoklama yanıtını okur. Sözleşmeye uymayan gövde `null` olur. */
+function olayListesiOku(govde: unknown): { olaylar: unknown[]; bitti: boolean } | null {
+  if (!nesneMi(govde) || !Array.isArray(govde.olaylar)) return null;
+  return { olaylar: govde.olaylar, bitti: govde.bitti === true };
+}
+
+function jsonMu(yanit: Response): boolean {
+  return (yanit.headers.get('Content-Type') ?? '').includes('application/json');
+}
+
+export type AkisCalismasiSecenegi = {
+  /** Olayların taşıma yolu. Varsayılan veri kaynağına göre seçilir. */
+  tasima?: AsistanTasimasi;
+};
+
+export function akisCalismasiOlustur(
+  istemci: ApiIstemcisi = api,
+  secenek: AkisCalismasiSecenegi = {},
+): AsistanCalismaPortu {
+  const ilkTasima = secenek.tasima ?? ASISTAN_TASIMASI;
   return {
     async baslat(soru: AsistanSorusu, secenekler?: AsistanSoruSecenekleri) {
       const { data } = await istemci.POST('/asistan/calismalar', {
@@ -180,32 +202,70 @@ export function akisCalismasiOlustur(istemci: ApiIstemcisi = api): AsistanCalism
 
     async *devamEt(calismaKodu: string, sonSira: number, secenekler?: AsistanSoruSecenekleri) {
       const sinyal = secenekler?.sinyal;
+      let tasima = ilkTasima;
       let son = sonSira;
       let deneme = 0;
       let oneri: number | undefined;
+      // Yoklamada üst üste kaç tur yeni olay gelmedi. Bekleme buna göre uzar.
+      let bosTur = 0;
       while (!sinyal?.aborted) {
+        let bekleme: number | null = null;
         try {
-          const { data: govde } = await istemci.GET('/asistan/calismalar/{kod}/olaylar', {
-            params: { path: { kod: calismaKodu }, query: { sonra: son } },
-            headers: { Accept: 'text/event-stream' },
-            parseAs: 'stream',
-            ...(sinyal ? { signal: sinyal } : {}),
-          });
-          if (!govde) throw akisKoptu();
-          for await (const cerceve of sseCerceveleri(govde)) {
-            if (cerceve.yenidenDene !== undefined) oneri = cerceve.yenidenDene;
-            let ham: unknown;
-            try {
-              ham = JSON.parse(cerceve.veri);
-            } catch {
+          if (tasima === 'yoklama') {
+            const { data: govde } = await istemci.GET('/asistan/calismalar/{kod}/olaylar', {
+              params: { path: { kod: calismaKodu }, query: { sonra: son } },
+              headers: { Accept: 'application/json' },
+              ...(sinyal ? { signal: sinyal } : {}),
+            });
+            const liste = olayListesiOku(govde);
+            if (!liste) throw akisKoptu();
+            deneme = 0;
+            let yeniVar = false;
+            for (const ham of liste.olaylar) {
+              const olay = akisOlayiniCevir(ham);
+              if (!olay || olay.sira <= son) continue;
+              son = olay.sira;
+              yeniVar = true;
+              yield olay;
+              if (olay.olay.tur === 'bitti') return;
+            }
+            // Sunucu çalışmanın bittiğini söylerse yoklama durur.
+            if (liste.bitti) return;
+            bosTur = yeniVar ? 0 : bosTur + 1;
+            bekleme = yoklamaAraligi(bosTur);
+          } else {
+            const { data: govde, response } = await istemci.GET(
+              '/asistan/calismalar/{kod}/olaylar',
+              {
+                params: { path: { kod: calismaKodu }, query: { sonra: son } },
+                headers: { Accept: 'text/event-stream' },
+                parseAs: 'stream',
+                ...(sinyal ? { signal: sinyal } : {}),
+              },
+            );
+            if (!govde) throw akisKoptu();
+            if (jsonMu(response)) {
+              // Sunucu akış yerine liste gönderdi. Bu çalışma yoklamayla sürer.
+              // Gelen liste atılır. Aynı olaylar hemen sonraki yoklamada gelir.
+              await govde.cancel().catch(() => undefined);
+              tasima = 'yoklama';
               continue;
             }
-            const olay = akisOlayiniCevir(ham);
-            if (!olay || olay.sira <= son) continue;
-            son = olay.sira;
-            deneme = 0;
-            yield olay;
-            if (olay.olay.tur === 'bitti') return;
+            for await (const cerceve of sseCerceveleri(govde)) {
+              if (cerceve.yenidenDene !== undefined) oneri = cerceve.yenidenDene;
+              let ham: unknown;
+              try {
+                ham = JSON.parse(cerceve.veri);
+              } catch {
+                continue;
+              }
+              const olay = akisOlayiniCevir(ham);
+              if (!olay || olay.sira <= son) continue;
+              son = olay.sira;
+              deneme = 0;
+              yield olay;
+              if (olay.olay.tur === 'bitti') return;
+            }
           }
         } catch (hata) {
           if (sinyal?.aborted) return;
@@ -213,9 +273,12 @@ export function akisCalismasiOlustur(istemci: ApiIstemcisi = api): AsistanCalism
           if (hata instanceof ApiHatasi && hata.durum >= 400 && hata.durum < 500) throw hata;
         }
         if (sinyal?.aborted) return;
-        deneme += 1;
-        if (deneme > EN_COK_DENEME) throw akisKoptu();
-        await bekle(beklemeSuresi(deneme, oneri), sinyal);
+        if (bekleme === null) {
+          deneme += 1;
+          if (deneme > EN_COK_DENEME) throw akisKoptu();
+          bekleme = beklemeSuresi(deneme, oneri);
+        }
+        await bekle(bekleme, sinyal);
       }
     },
 
@@ -228,6 +291,9 @@ export function akisCalismasiOlustur(istemci: ApiIstemcisi = api): AsistanCalism
 }
 
 /** 1. sürüm işlerini ve 2. sürüm çalışmasını birlikte veren uyarlayıcı. */
-export function akisAsistanOlustur(istemci: ApiIstemcisi = api): AsistanPortu {
-  return { ...httpAsistanOlustur(istemci), calisma: akisCalismasiOlustur(istemci) };
+export function akisAsistanOlustur(
+  istemci: ApiIstemcisi = api,
+  secenek: AkisCalismasiSecenegi = {},
+): AsistanPortu {
+  return { ...httpAsistanOlustur(istemci), calisma: akisCalismasiOlustur(istemci, secenek) };
 }
