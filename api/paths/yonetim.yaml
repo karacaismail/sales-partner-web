@@ -1,0 +1,113 @@
+kararlar:
+  get:
+    operationId: kararlariGetir
+    tags: [yonetim]
+    summary: Kararları getirir.
+    description: Onay bekleyen işleri döner. Ortak ve ağ lideri 403 alır.
+    responses:
+      '200':
+        description: Başarılı yanıt.
+        headers:
+          X-Ornek-Veri:
+            $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+        content:
+          application/json:
+            schema:
+              $ref: '../openapi.yaml#/components/schemas/KararListesi'
+      '401':
+        $ref: '../openapi.yaml#/components/responses/Yetkisiz'
+      '403':
+        $ref: '../openapi.yaml#/components/responses/Yasak'
+      '404':
+        $ref: '../openapi.yaml#/components/responses/Bulunamadi'
+ay_kapanisi:
+  get:
+    operationId: ayKapanisiGetir
+    tags: [yonetim]
+    summary: Ay kapanışını getirir.
+    description: Ayın kapanış durumunu ve engelleri döner. Ortak ve ağ lideri 403 alır.
+    parameters:
+      - name: ay
+        in: path
+        required: true
+        description: Ay, `2026-11` biçiminde.
+        schema:
+          $ref: '../openapi.yaml#/components/schemas/AyKodu'
+    responses:
+      '200':
+        description: Başarılı yanıt.
+        headers:
+          X-Ornek-Veri:
+            $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+        content:
+          application/json:
+            schema:
+              $ref: '../openapi.yaml#/components/schemas/AyKapanisi'
+      '400':
+        $ref: '../openapi.yaml#/components/responses/GecersizIstek'
+      '401':
+        $ref: '../openapi.yaml#/components/responses/Yetkisiz'
+      '403':
+        $ref: '../openapi.yaml#/components/responses/Yasak'
+      '404':
+        $ref: '../openapi.yaml#/components/responses/Bulunamadi'
+ay_kapanisi_baslat:
+  post:
+    operationId: ayKapanisiBaslat
+    tags: [yonetim]
+    summary: Ay kapanışını başlatır.
+    description: Ayı ön kapanışa alır. Yalnız Sahip rolü başlatır. Ay açık değilse 409 döner.
+    security: [{ frappeOturumu: [], csrfBelirteci: [] }]
+    parameters:
+      - name: ay
+        in: path
+        required: true
+        description: Ay, `2026-11` biçiminde.
+        schema:
+          $ref: '../openapi.yaml#/components/schemas/AyKodu'
+    responses:
+      '200':
+        description: Başarılı yanıt.
+        headers:
+          X-Ornek-Veri:
+            $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+        content:
+          application/json:
+            schema:
+              $ref: '../openapi.yaml#/components/schemas/AyKapanisi'
+      '400':
+        $ref: '../openapi.yaml#/components/responses/GecersizIstek'
+      '401':
+        $ref: '../openapi.yaml#/components/responses/Yetkisiz'
+      '403':
+        $ref: '../openapi.yaml#/components/responses/Yasak'
+      '404':
+        $ref: '../openapi.yaml#/components/responses/Bulunamadi'
+      '409':
+        $ref: '../openapi.yaml#/components/responses/Cakisma'
+odemeler:
+  get:
+    operationId: odemeTalepleriniGetir
+    tags: [yonetim]
+    summary: Ödeme taleplerini getirir.
+    description: Bütün ortakların ödeme taleplerini döner. Ortak ve ağ lideri 403 alır.
+    parameters:
+      - $ref: '../openapi.yaml#/components/parameters/AySorgusu'
+    responses:
+      '200':
+        description: Başarılı yanıt.
+        headers:
+          X-Ornek-Veri:
+            $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+        content:
+          application/json:
+            schema:
+              $ref: '../openapi.yaml#/components/schemas/OdemeTalebiListesi'
+      '400':
+        $ref: '../openapi.yaml#/components/responses/GecersizIstek'
+      '401':
+        $ref: '../openapi.yaml#/components/responses/Yetkisiz'
+      '403':
+        $ref: '../openapi.yaml#/components/responses/Yasak'
+      '404':
+        $ref: '../openapi.yaml#/components/responses/Bulunamadi'

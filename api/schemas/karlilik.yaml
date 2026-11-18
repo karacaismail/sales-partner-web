@@ -1,0 +1,36 @@
+KarlilikSatiri:
+  type: object
+  description: Bir ortak türünün getirdiği ciro ve maliyeti.
+  required: [tur, tur_adi, musteri_sayisi, ciro, ortak_maliyeti, sirkete_kalan]
+  properties:
+    tur:
+      type: string
+      description: Ortak türünün kısa adı.
+    tur_adi:
+      type: string
+      description: Ortak türünün adı.
+    musteri_sayisi:
+      type: integer
+      minimum: 0
+      description: Bu türün getirdiği müşteri sayısı.
+    ciro:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    ortak_maliyeti:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    sirkete_kalan:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+Karlilik:
+  type: object
+  description: Kanal bazında karlılık.
+  required: [donem_baslangic, donem_bitis, satirlar, toplam]
+  properties:
+    donem_baslangic:
+      $ref: '../openapi.yaml#/components/schemas/AyKodu'
+    donem_bitis:
+      $ref: '../openapi.yaml#/components/schemas/AyKodu'
+    satirlar:
+      type: array
+      items:
+        $ref: '../openapi.yaml#/components/schemas/KarlilikSatiri'
+    toplam:
+      $ref: '../openapi.yaml#/components/schemas/KarlilikSatiri'

@@ -1,0 +1,92 @@
+AgDugumu:
+  type: object
+  description: Ağdaki tek ortak. Görünürlük politikası hangi alanların dolu geleceğini belirler.
+  required:
+    [ortak_kodu, ad, tur, seviye, bu_ay_hakedis, toplam_hakedis, musteri_sayisi, alt_ortaklar]
+  properties:
+    ortak_kodu:
+      type: string
+      description: Ortağın kodu.
+    ad:
+      type: string
+      description: Ortağın adı.
+    tur:
+      type: string
+      description: Ortağın türü, örneğin `marka-elcisi`.
+    seviye:
+      type: integer
+      minimum: 0
+      description: Ağdaki derinlik. Bakan kişi 0 seviyesindedir.
+    bu_ay_hakedis:
+      type: [number, 'null']
+      description: Bu ayki toplam hakediş. Politika gizlerse boştur.
+    toplam_hakedis:
+      type: [number, 'null']
+      description: Bütün zamanların toplam hakedişi. Politika gizlerse boştur.
+    musteri_sayisi:
+      type: [integer, 'null']
+      description: Müşteri sayısı. Politika gizlerse boştur.
+    alt_ortaklar:
+      type: array
+      description: Bu ortağın altındaki ortaklar.
+      items:
+        $ref: '../openapi.yaml#/components/schemas/AgDugumu'
+GorunurlukPolitikasi:
+  type: object
+  description: Ortağın ağında neyi göreceğini söyler. Sunucu uygular.
+  required: [alt_seviye_sayisi, ad_gorunur, toplam_gorunur, musteri_adi_gorunur, aciklama]
+  properties:
+    alt_seviye_sayisi:
+      type: integer
+      minimum: 0
+      description: Ortağın görebildiği alt seviye sayısı.
+    ad_gorunur:
+      type: boolean
+      description: Alt ortakların adları görünürse doğrudur.
+    toplam_gorunur:
+      type: boolean
+      description: Alt ortakların toplam hakedişi görünürse doğrudur.
+    musteri_adi_gorunur:
+      type: boolean
+      description: Alt ortakların müşteri adları görünürse doğrudur.
+    aciklama:
+      type: string
+      description: Politikanın yalın Türkçe anlatımı.
+Ag:
+  type: object
+  description: Kullanıcının görebildiği ağ.
+  required: [dugumler, politika]
+  properties:
+    dugumler:
+      type: array
+      description: Ağın kök düğümleri. Ortak için tek düğümdür.
+      items:
+        $ref: '../openapi.yaml#/components/schemas/AgDugumu'
+    politika:
+      $ref: '../openapi.yaml#/components/schemas/GorunurlukPolitikasi'
+AgOrtakAyrintisi:
+  type: object
+  description: Ağdaki bir ortağın ayrıntısı.
+  required: [dugum, aylar, musteriler]
+  properties:
+    dugum:
+      $ref: '../openapi.yaml#/components/schemas/AgDugumu'
+    aylar:
+      type: array
+      description: Ortağın aylık hakediş toplamları. Yeni ay öncedir.
+      items:
+        $ref: '../openapi.yaml#/components/schemas/AyToplami'
+    musteriler:
+      type: [array, 'null']
+      description: Ortağın müşteri adları. Politika gizlerse boştur.
+      items:
+        type: string
+AyToplami:
+  type: object
+  description: Bir ayın toplam hakedişi.
+  required: [ay, hakedis]
+  properties:
+    ay:
+      $ref: '../openapi.yaml#/components/schemas/AyKodu'
+    hakedis:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'

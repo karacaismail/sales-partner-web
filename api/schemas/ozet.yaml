@@ -1,0 +1,126 @@
+Ozet:
+  description: Rolüne göre ana sayfa özeti. Ortak ve ağ lideri ortak özetini alır. Yönetim ekibi yönetim özetini alır.
+  oneOf:
+    - $ref: '../openapi.yaml#/components/schemas/OrtakOzeti'
+    - $ref: '../openapi.yaml#/components/schemas/YonetimOzeti'
+  discriminator:
+    propertyName: tur
+    mapping:
+      ortak: '../openapi.yaml#/components/schemas/OrtakOzeti'
+      yonetim: '../openapi.yaml#/components/schemas/YonetimOzeti'
+OrtakOzeti:
+  type: object
+  description: Ortağın "Bugün" ekranı için özet.
+  required:
+    - tur
+    - ay
+    - bu_ay_hakedis
+    - odeme_tarihi
+    - tahsilat
+    - oran
+    - kota_seviyesi
+    - sonraki_seviye_kalan
+    - sonraki_oran
+    - yapilacaklar
+    - son_hareketler
+  properties:
+    tur:
+      type: string
+      const: ortak
+      description: Özetin türü.
+    ay:
+      $ref: '../openapi.yaml#/components/schemas/AyKodu'
+    bu_ay_hakedis:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    odeme_tarihi:
+      $ref: '../openapi.yaml#/components/schemas/Tarih'
+    tahsilat:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    oran:
+      description: Bu ayki seviye oranı. Oranı olmayan türde boştur.
+      oneOf:
+        - $ref: '../openapi.yaml#/components/schemas/Oran'
+        - type: 'null'
+    kota_seviyesi:
+      type: [integer, 'null']
+      description: Ulaşılan seviye. 0 ilk seviyedir. Seviyesi olmayan türde boştur.
+    sonraki_seviye_kalan:
+      type: [number, 'null']
+      description: Sonraki seviyeye kalan tahsilat tutarı. En üst seviyede boştur.
+    sonraki_oran:
+      type: [number, 'null']
+      description: Sonraki seviyenin oranı. En üst seviyede boştur.
+    yapilacaklar:
+      type: array
+      description: Ortağın yapması gereken işler, sırasıyla.
+      items:
+        $ref: '../openapi.yaml#/components/schemas/Yapilacak'
+    son_hareketler:
+      type: array
+      description: En yeni üç hakediş satırı.
+      items:
+        $ref: '../openapi.yaml#/components/schemas/HakedisHareketi'
+YonetimOzeti:
+  type: object
+  description: Murat Bey ve yönetim ekibi için özet.
+  required:
+    [
+      tur,
+      ay,
+      ortaklara_odenecek,
+      sirkete_kalan,
+      tahsilat,
+      bekleyen_karar_sayisi,
+      ay_kapanisi_durumu,
+    ]
+  properties:
+    tur:
+      type: string
+      const: yonetim
+      description: Özetin türü.
+    ay:
+      $ref: '../openapi.yaml#/components/schemas/AyKodu'
+    ortaklara_odenecek:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    sirkete_kalan:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    tahsilat:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    bekleyen_karar_sayisi:
+      type: integer
+      minimum: 0
+      description: Onay bekleyen karar sayısı.
+    ay_kapanisi_durumu:
+      $ref: '../openapi.yaml#/components/schemas/AyKapanisiDurumu'
+Yapilacak:
+  type: object
+  description: Ortağın yapacağı tek iş.
+  required: [no, metin, adres]
+  properties:
+    no:
+      type: integer
+      minimum: 1
+      description: İşin sırası.
+    metin:
+      type: string
+      description: İşin yalın Türkçe anlatımı.
+    adres:
+      type: [string, 'null']
+      description: İşin yapılacağı ekranın adresi.
+HakedisHareketi:
+  type: object
+  description: Kısa hakediş hareketi.
+  required: [id, tarih, musteri_adi, katki, hakedis]
+  properties:
+    id:
+      type: string
+      description: Hakediş satırının kimliği.
+    tarih:
+      $ref: '../openapi.yaml#/components/schemas/Tarih'
+    musteri_adi:
+      type: [string, 'null']
+      description: Müşterinin adı. Politika gizlerse boştur.
+    katki:
+      $ref: '../openapi.yaml#/components/schemas/Katki'
+    hakedis:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'

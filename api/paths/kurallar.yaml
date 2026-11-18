@@ -1,0 +1,61 @@
+kural_seti:
+  get:
+    operationId: kuralSetiGetir
+    tags: [kurallar]
+    summary: Bir kural sürümünü getirir.
+    description: Kural sürümünü sıralı bloklarıyla döner.
+    parameters:
+      - name: tur
+        in: path
+        required: true
+        description: Ortak türünün kısa adı, örneğin `cozum-ortagi`.
+        schema:
+          type: string
+          pattern: '^[a-z0-9-]+$'
+      - name: surum
+        in: path
+        required: true
+        description: Kural sürümünün numarası.
+        schema:
+          type: integer
+          minimum: 1
+    responses:
+      '200':
+        description: Başarılı yanıt.
+        headers:
+          X-Ornek-Veri:
+            $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+        content:
+          application/json:
+            schema:
+              $ref: '../openapi.yaml#/components/schemas/KuralSeti'
+      '400':
+        $ref: '../openapi.yaml#/components/responses/GecersizIstek'
+      '401':
+        $ref: '../openapi.yaml#/components/responses/Yetkisiz'
+      '403':
+        $ref: '../openapi.yaml#/components/responses/Yasak'
+      '404':
+        $ref: '../openapi.yaml#/components/responses/Bulunamadi'
+kural_bloklari:
+  get:
+    operationId: kuralBloklariGetir
+    tags: [kurallar]
+    summary: Blok kataloğunu getirir.
+    description: Bütün kural bloğu türlerini ayar şemalarıyla döner.
+    responses:
+      '200':
+        description: Başarılı yanıt.
+        headers:
+          X-Ornek-Veri:
+            $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+        content:
+          application/json:
+            schema:
+              $ref: '../openapi.yaml#/components/schemas/KuralBloguKatalogu'
+      '401':
+        $ref: '../openapi.yaml#/components/responses/Yetkisiz'
+      '403':
+        $ref: '../openapi.yaml#/components/responses/Yasak'
+      '404':
+        $ref: '../openapi.yaml#/components/responses/Bulunamadi'

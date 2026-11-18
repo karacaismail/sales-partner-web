@@ -1,0 +1,92 @@
+Karar:
+  type: object
+  description: Murat Bey'in onayını bekleyen iş.
+  required: [no, tur, baslik, aciklama, durum, olusturma_tarihi, son_tarih, etki_tutari, adres]
+  properties:
+    no:
+      type: string
+      description: Kararın numarası.
+    tur:
+      type: string
+      description: Kararın konusu.
+      enum: [ay_kapanisi, kural_seti, odeme_talebi, politika]
+    baslik:
+      type: string
+      description: Kararın kısa başlığı.
+    aciklama:
+      type: string
+      description: Kararın yalın Türkçe anlatımı.
+    durum:
+      type: string
+      description: Kararın durumu.
+      enum: [bekliyor, onaylandi, reddedildi]
+    olusturma_tarihi:
+      $ref: '../openapi.yaml#/components/schemas/Tarih'
+    son_tarih:
+      oneOf:
+        - $ref: '../openapi.yaml#/components/schemas/Tarih'
+        - type: 'null'
+      description: Kararın en geç verileceği gün.
+    etki_tutari:
+      type: [number, 'null']
+      description: Kararın para etkisi. Bilinmiyorsa boştur.
+    adres:
+      type: string
+      description: Kararın inceleneceği ekranın adresi.
+KararListesi:
+  type: object
+  description: Kararlar. Bekleyenler öncedir.
+  required: [kararlar]
+  properties:
+    kararlar:
+      type: array
+      items:
+        $ref: '../openapi.yaml#/components/schemas/Karar'
+AyKapanisiDurumu:
+  type: string
+  description: Ay kapanışının durumu. Sırası açık, ön kapanış, onaylı ve ödeme talebi açıldı.
+  enum: [acik, on_kapanis, onayli, odeme_talebi_acildi]
+AyKapanisi:
+  type: object
+  description: Bir ayın kapanış bilgisi.
+  required:
+    [
+      ay,
+      durum,
+      ortak_sayisi,
+      toplam_hakedis,
+      duzeltme_toplami,
+      kapatilabilir,
+      engeller,
+      baslatan,
+      baslatma_tarihi,
+    ]
+  properties:
+    ay:
+      $ref: '../openapi.yaml#/components/schemas/AyKodu'
+    durum:
+      $ref: '../openapi.yaml#/components/schemas/AyKapanisiDurumu'
+    ortak_sayisi:
+      type: integer
+      minimum: 0
+      description: Bu ay hakediş alan ortak sayısı.
+    toplam_hakedis:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    duzeltme_toplami:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    kapatilabilir:
+      type: boolean
+      description: Ay şimdi kapatılabiliyorsa doğrudur.
+    engeller:
+      type: array
+      description: Ayı kapatmayı engelleyen durumlar. Her biri yalın bir cümledir.
+      items:
+        type: string
+    baslatan:
+      type: [string, 'null']
+      description: Kapanışı başlatan kişinin adı.
+    baslatma_tarihi:
+      oneOf:
+        - $ref: '../openapi.yaml#/components/schemas/Tarih'
+        - type: 'null'
+      description: Kapanışın başladığı gün.

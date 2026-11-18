@@ -1,0 +1,361 @@
+openapi: 3.1.0
+info:
+  title: Sales Partner API
+  version: 1.0.0
+  summary: Sales Partner ön yüzünün konuştuğu API sözleşmesi.
+  description: |
+    Bu belge Sales Partner API sözleşmesidir. Ön yüz yalnız bu API ile konuşur.
+    Hesap sunucuda yapılır. Ön yüz tutar hesaplamaz.
+
+    Alan adları küçük harf ve alt çizgiyle yazılır. Örneğin `toplam_hakedis`.
+    Ay `2026-11` biçimindedir. Tarih `2026-11-30` biçimindedir.
+    Tutarlar Türk lirasıdır ve kuruşa yuvarlanır.
+
+    Örnek veri: Sunucu yanıtı örnek veriden üretirse `X-Ornek-Veri: 1` başlığını ekler.
+    Ön yüz bu başlığı görünce ekranda "Örnek veri" etiketini gösterir.
+
+    Hata gövdesi her yerde aynıdır: `{ kod, mesaj }`. Mesaj yalın Türkçedir.
+
+    Yetki sunucuda denetlenir. Ortak yalnız kendi verisini alır.
+    Ağ lideri görünürlük politikasının izin verdiği alt ortakları görür.
+    Yönetim uçları ortak ve ağ lideri rolüne 403 döner.
+  contact:
+    name: Sales Partner ekibi
+    email: ekip@sales-partner.test
+  license:
+    name: Lisans henüz seçilmedi
+    identifier: NOASSERTION
+servers:
+  - url: /api/v1
+    description: Ön yüzle aynı alan adındaki API.
+security:
+  - frappeOturumu: []
+tags:
+  - name: oturum
+    description: Giriş, çıkış ve oturum bilgisi.
+  - name: ozet
+    description: Rolüne göre ana sayfa özeti.
+  - name: hakedis
+    description: Aylar, hakediş satırları ve tutar açıklamaları.
+  - name: ag
+    description: Görünürlük politikasına göre ortak ağı.
+  - name: musteriler
+    description: Müşteriler ve müşteri ödemeleri.
+  - name: baglantilar
+    description: Ortağın paylaştığı takip bağlantıları.
+  - name: odemeler
+    description: Ortağın ödeme talepleri.
+  - name: belgeler
+    description: Ortağın kesmesi gereken belgeler.
+  - name: profil
+    description: Kullanıcının ve ortağın kendi bilgileri.
+  - name: yonetim
+    description: Murat Bey ve ekibinin yönetim uçları.
+  - name: ortaklar
+    description: Yönetim için ortak listesi ve ayrıntısı.
+  - name: turler
+    description: Ortak türleri.
+  - name: kurallar
+    description: Kural setleri ve kural blokları.
+  - name: senaryolar
+    description: Taslak kuralı geçmiş veriyle deneme.
+  - name: karlilik
+    description: Kanal ve tür bazında karlılık.
+  - name: vergi
+    description: Vergi profilleri.
+  - name: asistan
+    description: Asistan önerileri ve yapılandırılmış cevaplar.
+  - name: sema
+    description: Formların çizildiği JSON Schema belgeleri.
+paths:
+  /oturum:
+    $ref: ./paths/oturum.yaml#/oturum
+  /ozet:
+    $ref: ./paths/ozet.yaml#/ozet
+  /hakedis:
+    $ref: ./paths/hakedis.yaml#/hakedis
+  /hakedis/aylar:
+    $ref: ./paths/hakedis.yaml#/aylar
+  /hakedis/prim:
+    $ref: ./paths/hakedis.yaml#/prim
+  /hakedis/oduller:
+    $ref: ./paths/hakedis.yaml#/oduller
+  /hakedis/{id}/aciklama:
+    $ref: ./paths/hakedis.yaml#/aciklama
+  /ag:
+    $ref: ./paths/ag.yaml#/ag
+  /ag/{ortak_kodu}:
+    $ref: ./paths/ag.yaml#/ag_ortak
+  /musteriler:
+    $ref: ./paths/musteriler.yaml#/musteriler
+  /musteriler/{kod}/odemeler:
+    $ref: ./paths/musteriler.yaml#/musteri_odemeleri
+  /baglantilar:
+    $ref: ./paths/baglantilar.yaml#/baglantilar
+  /odemeler:
+    $ref: ./paths/odemeler.yaml#/odemeler
+  /belgeler:
+    $ref: ./paths/belgeler.yaml#/belgeler
+  /profil:
+    $ref: ./paths/profil.yaml#/profil
+  /yonetim/kararlar:
+    $ref: ./paths/yonetim.yaml#/kararlar
+  /yonetim/ay-kapanisi/{ay}:
+    $ref: ./paths/yonetim.yaml#/ay_kapanisi
+  /ay-kapanisi/{ay}/baslat:
+    $ref: ./paths/yonetim.yaml#/ay_kapanisi_baslat
+  /yonetim/odemeler:
+    $ref: ./paths/yonetim.yaml#/odemeler
+  /ortaklar:
+    $ref: ./paths/ortaklar.yaml#/ortaklar
+  /ortaklar/{kod}:
+    $ref: ./paths/ortaklar.yaml#/ortak
+  /turler:
+    $ref: ./paths/turler.yaml#/turler
+  /turler/{tur}:
+    $ref: ./paths/turler.yaml#/tur
+  /turler/{tur}/kurallar/{surum}:
+    $ref: ./paths/kurallar.yaml#/kural_seti
+  /kural-bloklari:
+    $ref: ./paths/kurallar.yaml#/kural_bloklari
+  /senaryolar:
+    $ref: ./paths/senaryolar.yaml#/senaryolar
+  /senaryolar/{no}:
+    $ref: ./paths/senaryolar.yaml#/senaryo
+  /karlilik:
+    $ref: ./paths/karlilik.yaml#/karlilik
+  /vergi/profiller:
+    $ref: ./paths/vergi.yaml#/profiller
+  /asistan/oneriler:
+    $ref: ./paths/asistan.yaml#/oneriler
+  /asistan/sor:
+    $ref: ./paths/asistan.yaml#/sor
+  /sema/ortak-turu/{tur}:
+    $ref: ./paths/sema.yaml#/ortak_turu
+  /sema/kural-blogu/{tur}:
+    $ref: ./paths/sema.yaml#/kural_blogu
+components:
+  securitySchemes:
+    frappeOturumu:
+      type: apiKey
+      in: cookie
+      name: sid
+      description: Frappe oturum çerezi. Ön yüz ve API aynı alan adındadır.
+    csrfBelirteci:
+      type: apiKey
+      in: header
+      name: X-Frappe-CSRF-Token
+      description: Veri değiştiren isteklerde gönderilen CSRF belirteci.
+  headers:
+    OrnekVeri:
+      description: Yanıt örnek veriden geldiyse değeri `1` olur. Gerçek veride bu başlık gelmez.
+      required: false
+      schema:
+        type: string
+        enum: ['1']
+  parameters:
+    AySorgusu:
+      name: ay
+      in: query
+      required: false
+      description: Ay, `2026-11` biçiminde. Verilmezse içinde bulunulan ay kullanılır.
+      schema:
+        $ref: '#/components/schemas/AyKodu'
+  responses:
+    GecersizIstek:
+      description: İstek eksik ya da yanlış.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Hata'
+    Yetkisiz:
+      description: Oturum açılmamış.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Hata'
+    Yasak:
+      description: Bu rolün bu veriyi görme izni yok.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Hata'
+    Bulunamadi:
+      description: Kayıt bulunamadı.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Hata'
+    Cakisma:
+      description: Kaydın durumu bu işleme uygun değil.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Hata'
+  schemas:
+    Hata:
+      $ref: ./schemas/ortak.yaml#/Hata
+    AyKodu:
+      $ref: ./schemas/ortak.yaml#/AyKodu
+    Tarih:
+      $ref: ./schemas/ortak.yaml#/Tarih
+    Tutar:
+      $ref: ./schemas/ortak.yaml#/Tutar
+    Oran:
+      $ref: ./schemas/ortak.yaml#/Oran
+    Rol:
+      $ref: ./schemas/ortak.yaml#/Rol
+    Proje:
+      $ref: ./schemas/ortak.yaml#/Proje
+    Katki:
+      $ref: ./schemas/ortak.yaml#/Katki
+    OdemeBicimi:
+      $ref: ./schemas/ortak.yaml#/OdemeBicimi
+    JsonSemasi:
+      $ref: ./schemas/ortak.yaml#/JsonSemasi
+    Kullanici:
+      $ref: ./schemas/ortak.yaml#/Kullanici
+    Oturum:
+      $ref: ./schemas/oturum.yaml#/Oturum
+    OturumAcIstegi:
+      $ref: ./schemas/oturum.yaml#/OturumAcIstegi
+    Ozet:
+      $ref: ./schemas/ozet.yaml#/Ozet
+    OrtakOzeti:
+      $ref: ./schemas/ozet.yaml#/OrtakOzeti
+    YonetimOzeti:
+      $ref: ./schemas/ozet.yaml#/YonetimOzeti
+    Yapilacak:
+      $ref: ./schemas/ozet.yaml#/Yapilacak
+    HakedisHareketi:
+      $ref: ./schemas/ozet.yaml#/HakedisHareketi
+    AyDurumu:
+      $ref: ./schemas/hakedis.yaml#/AyDurumu
+    Donem:
+      $ref: ./schemas/hakedis.yaml#/Donem
+    Ay:
+      $ref: ./schemas/hakedis.yaml#/Ay
+    AyListesi:
+      $ref: ./schemas/hakedis.yaml#/AyListesi
+    IzAdimi:
+      $ref: ./schemas/hakedis.yaml#/IzAdimi
+    HakedisSatiri:
+      $ref: ./schemas/hakedis.yaml#/HakedisSatiri
+    HakedisAyi:
+      $ref: ./schemas/hakedis.yaml#/HakedisAyi
+    HakedisAciklamasi:
+      $ref: ./schemas/hakedis.yaml#/HakedisAciklamasi
+    KadroluAyi:
+      $ref: ./schemas/hakedis.yaml#/KadroluAyi
+    KadroluListesi:
+      $ref: ./schemas/hakedis.yaml#/KadroluListesi
+    UcretsizKullanimOdulu:
+      $ref: ./schemas/hakedis.yaml#/UcretsizKullanimOdulu
+    OdulListesi:
+      $ref: ./schemas/hakedis.yaml#/OdulListesi
+    AgDugumu:
+      $ref: ./schemas/ag.yaml#/AgDugumu
+    GorunurlukPolitikasi:
+      $ref: ./schemas/ag.yaml#/GorunurlukPolitikasi
+    Ag:
+      $ref: ./schemas/ag.yaml#/Ag
+    AgOrtakAyrintisi:
+      $ref: ./schemas/ag.yaml#/AgOrtakAyrintisi
+    AyToplami:
+      $ref: ./schemas/ag.yaml#/AyToplami
+    Musteri:
+      $ref: ./schemas/musteriler.yaml#/Musteri
+    MusteriListesi:
+      $ref: ./schemas/musteriler.yaml#/MusteriListesi
+    MusteriOdemesi:
+      $ref: ./schemas/musteriler.yaml#/MusteriOdemesi
+    MusteriOdemeListesi:
+      $ref: ./schemas/musteriler.yaml#/MusteriOdemeListesi
+    Baglanti:
+      $ref: ./schemas/baglantilar.yaml#/Baglanti
+    BaglantiListesi:
+      $ref: ./schemas/baglantilar.yaml#/BaglantiListesi
+    OdemeTalebi:
+      $ref: ./schemas/odemeler.yaml#/OdemeTalebi
+    OdemeTalebiListesi:
+      $ref: ./schemas/odemeler.yaml#/OdemeTalebiListesi
+    Belge:
+      $ref: ./schemas/belgeler.yaml#/Belge
+    BelgeListesi:
+      $ref: ./schemas/belgeler.yaml#/BelgeListesi
+    Profil:
+      $ref: ./schemas/profil.yaml#/Profil
+    OrtakProfili:
+      $ref: ./schemas/profil.yaml#/OrtakProfili
+    ProfilGuncelleme:
+      $ref: ./schemas/profil.yaml#/ProfilGuncelleme
+    Karar:
+      $ref: ./schemas/yonetim.yaml#/Karar
+    KararListesi:
+      $ref: ./schemas/yonetim.yaml#/KararListesi
+    AyKapanisiDurumu:
+      $ref: ./schemas/yonetim.yaml#/AyKapanisiDurumu
+    AyKapanisi:
+      $ref: ./schemas/yonetim.yaml#/AyKapanisi
+    Ortak:
+      $ref: ./schemas/ortaklar.yaml#/Ortak
+    OrtakListeSatiri:
+      $ref: ./schemas/ortaklar.yaml#/OrtakListeSatiri
+    OrtakListesi:
+      $ref: ./schemas/ortaklar.yaml#/OrtakListesi
+    OrtakAyrintisi:
+      $ref: ./schemas/ortaklar.yaml#/OrtakAyrintisi
+    OrtakTuru:
+      $ref: ./schemas/turler.yaml#/OrtakTuru
+    OrtakTuruListesi:
+      $ref: ./schemas/turler.yaml#/OrtakTuruListesi
+    OrtakTuruAyrintisi:
+      $ref: ./schemas/turler.yaml#/OrtakTuruAyrintisi
+    KuralSetiDurumu:
+      $ref: ./schemas/kurallar.yaml#/KuralSetiDurumu
+    KuralBloguTuru:
+      $ref: ./schemas/kurallar.yaml#/KuralBloguTuru
+    KuralSetiOzeti:
+      $ref: ./schemas/kurallar.yaml#/KuralSetiOzeti
+    KuralSeti:
+      $ref: ./schemas/kurallar.yaml#/KuralSeti
+    KuralBlogu:
+      $ref: ./schemas/kurallar.yaml#/KuralBlogu
+    KuralBloguTanimi:
+      $ref: ./schemas/kurallar.yaml#/KuralBloguTanimi
+    KuralBloguKatalogu:
+      $ref: ./schemas/kurallar.yaml#/KuralBloguKatalogu
+    SenaryoSatiri:
+      $ref: ./schemas/senaryolar.yaml#/SenaryoSatiri
+    Senaryo:
+      $ref: ./schemas/senaryolar.yaml#/Senaryo
+    SenaryoOzeti:
+      $ref: ./schemas/senaryolar.yaml#/SenaryoOzeti
+    SenaryoListesi:
+      $ref: ./schemas/senaryolar.yaml#/SenaryoListesi
+    SenaryoIstegi:
+      $ref: ./schemas/senaryolar.yaml#/SenaryoIstegi
+    KarlilikSatiri:
+      $ref: ./schemas/karlilik.yaml#/KarlilikSatiri
+    Karlilik:
+      $ref: ./schemas/karlilik.yaml#/Karlilik
+    BelgeTuru:
+      $ref: ./schemas/vergi.yaml#/BelgeTuru
+    VergiProfili:
+      $ref: ./schemas/vergi.yaml#/VergiProfili
+    VergiProfiliListesi:
+      $ref: ./schemas/vergi.yaml#/VergiProfiliListesi
+    AsistanOnerisi:
+      $ref: ./schemas/asistan.yaml#/AsistanOnerisi
+    AsistanOneriListesi:
+      $ref: ./schemas/asistan.yaml#/AsistanOneriListesi
+    AsistanSorusu:
+      $ref: ./schemas/asistan.yaml#/AsistanSorusu
+    AsistanKaynagi:
+      $ref: ./schemas/asistan.yaml#/AsistanKaynagi
+    AracAdimi:
+      $ref: ./schemas/asistan.yaml#/AracAdimi
+    AsistanCevabi:
+      $ref: ./schemas/asistan.yaml#/AsistanCevabi
+    SemaBelgesi:
+      $ref: ./schemas/sema.yaml#/SemaBelgesi
