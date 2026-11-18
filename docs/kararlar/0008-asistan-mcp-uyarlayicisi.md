@@ -262,7 +262,6 @@ Bağlantı noktasında `calisma` yoksa ekran 1. sürümün `sor` işini kullanı
 - Yarım çalışma yalnız aynı sekmede sürer. Başka sekme ya da cihaz çalışmayı görmez.
 - Kararı yanıtlama işi (`kararVer`) henüz yoktur. Karar noktası yalnız normal ekranın bağlantısını verir.
 - Gerçek sunucuda akışın nasıl taşınacağı henüz seçilmedi. Seçim 3. aşamada ayrı bir kararla yapılacak.
-- 2. aşama sunucusu akış göndermez. Uyarlayıcı olayları yoklamayla alır. Ayrıntı [0010 numaralı kararda](0010-veri-kaynagi.md) yazılıdır.
 
 ## Sonuçlar
 

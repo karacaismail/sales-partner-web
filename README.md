@@ -36,52 +36,7 @@ Gerçek sunucu henüz hazır değil. Bu yüzden uygulama örnek veriyle çalış
 
 Örnek veri açıkken ekranın üstünde "Örnek veri" bandı görünür. Bu bant, verinin gerçek olmadığını söyler.
 
-Örnek veriyi kapatmak isterseniz şunu yazın: `VITE_API_KAYNAGI=sunucu npm run dev`. Bu durumda uygulama gerçek API'yi arar. Eski `VITE_ORNEK_VERI=kapali` ayarı da aynı işi yapar.
-
-## Veri kaynağı: örnek, karma ve sunucu
-
-`VITE_API_KAYNAGI` değişkeni verinin nereden geleceğini seçer:
-
-| Değer    | Ne olur                                                                                                       |
-| -------- | ------------------------------------------------------------------------------------------------------------- |
-| `ornek`  | Bütün veri örnek veriden gelir. Değişken yoksa bu değer kullanılır.                                           |
-| `karma`  | Asistan, taslaklar, kararlar, yetkiler ve giriş Frappe sunucusundan gelir. Diğer veriler örnek veriden gelir. |
-| `sunucu` | Bütün veri Frappe sunucusundan gelir.                                                                         |
-
-Karma kipi açmak için şu adımları izleyin:
-
-1. Frappe sunucusunu çalıştırın. Varsayılan adres `http://127.0.0.1:8510` olur.
-2. Şu komutu çalıştırın: `npm run dev:karma`.
-3. Tarayıcıda `http://localhost:5601` adresini açın.
-4. Sunucu ekibinin verdiği kullanıcıyla giriş yapın.
-
-Karma kipte şerit hangi bölümün sunucudan geldiğini yazar. Örnek rol seçimi bu kipte görünmez.
-
-Ayarları şu değişkenler değiştirir:
-
-| Değişken              | Varsayılan              | Anlamı                                            |
-| --------------------- | ----------------------- | ------------------------------------------------- |
-| `PORT`                | `5601`                  | Karma sunucunun kapısı.                           |
-| `SP_API_HEDEFI`       | `http://127.0.0.1:8510` | Frappe sunucusunun adresi.                        |
-| `SP_API_SITESI`       | yok                     | Frappe sitesinin adı.                             |
-| `VITE_ASISTAN_TASIMA` | kipe göre               | Asistan olaylarının yolu: `akis` ya da `yoklama`. |
-
-Karma sunucu 5600 kapısındaki sunucuyu değiştirmez. İki sunucu aynı anda çalışabilir.
-
-Tarayıcı testleri de 5601 kapısını kullanır. Karma sunucu açıkken testlere başka kapı verin. Örnek: `E2E_PORT=5650 npm run test:e2e`.
-
-Önizleme panelinde açmak için `.claude/launch.json` dosyasına şu kaydı ekleyebilirsiniz:
-
-```json
-{
-  "name": "karma",
-  "runtimeExecutable": "npm",
-  "runtimeArgs": ["run", "dev:karma"],
-  "port": 5601
-}
-```
-
-Ayrıntı [0010 numaralı kararda](docs/kararlar/0010-veri-kaynagi.md) yazılıdır.
+Örnek veriyi kapatmak isterseniz şunu yazın: `VITE_ORNEK_VERI=kapali npm run dev`. Bu durumda uygulama gerçek API'yi arar.
 
 ## Testler
 
