@@ -1,0 +1,86 @@
+/*
+ * Temel stiller. main.tsx bu dosyayı bir kez içe aktarır.
+ * Bütün değerler CSS değişkenlerinden gelir. Değişkenleri TasarimSaglayici ekler.
+ * Sayfa açıktır. Genel koyu mod yoktur. Koyu bölüm yalnız .sp-koyu sınıfıyla açılır.
+ */
+
+/* Outfit yazı tipi kendi sunucumuzdan gelir. Bu dosyalar latin ve latin-ext alt kümelerini içerir. */
+@import '@fontsource/outfit/400.css';
+@import '@fontsource/outfit/500.css';
+@import '@fontsource/outfit/600.css';
+@import './odak/odak.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* Kök yazı boyutu tarayıcı ve kullanıcı tercihinde kalır. html font-size değiştirilmez. */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  font-family: var(--sp-yazi-aile);
+  font-size: var(--sp-yazi-govde);
+  font-weight: var(--sp-agirlik-normal);
+  line-height: var(--sp-satir-govde);
+  color: var(--sp-renk-metin);
+  background: var(--sp-renk-zemin);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-weight: var(--sp-agirlik-kalin);
+  line-height: var(--sp-satir-baslik);
+  color: var(--sp-renk-baslik);
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--sp-yazi-aile-kod);
+  font-size: max(var(--sp-yazi-taban), 1em);
+}
+
+a {
+  color: var(--sp-renk-baglanti);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+/* Koyu bölüm. Değişkenler .sp-koyu içinde koyu değerleri taşır. */
+.sp-koyu {
+  color: var(--sp-renk-metin);
+  background: var(--sp-renk-zemin);
+}
+
+.sp-koyu :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--sp-renk-baslik);
+}
+
+/* Az hareket isteyen kullanıcı. Süre değişkenleri burada 0ms olur. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: var(--sp-sure-kisa-acilis) !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: var(--sp-sure-kisa-acilis) !important;
+  }
+}

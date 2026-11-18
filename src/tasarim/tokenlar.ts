@@ -194,6 +194,8 @@ export const yerlesim = {
   solMenuGenisligi: 264,
   denetciGenisligi: 360,
   altSekmeYuksekligi: 64,
+  /** Bu genişlikten sonra sayfa kenarı tablet değerini alır (CSS piksel). */
+  tabletEsigi: 768,
   /** İçerik yeterince genişse masaüstü kabuğu açılır (CSS piksel). */
   masaustuEsigi: 1024,
 } as const;
