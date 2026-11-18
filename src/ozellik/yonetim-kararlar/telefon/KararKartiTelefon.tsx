@@ -17,7 +17,7 @@ import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { tarih, tarihGunu } from '@/uygulama/bicim';
 import type { KararKartVerisi } from '../useKararlar';
-import { durumAdi, konuAdi, type KartDurumu } from './metinler';
+import { durumAdi, konuAdi, type KartDurumu } from '../parcalar/metinler';
 import stiller from './KararKartiTelefon.module.css';
 
 const KONU_SIMGESI: Record<KararKartVerisi['tur'], ReactNode> = {
