@@ -2,6 +2,7 @@ import { XCard } from '@ant-design/x-card';
 import { useMemo, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
+import { TaslakDegisiklikKarti } from '@/katalog/TaslakInceleme/xKart';
 import type { KartGorunumu } from '../model/cevapIsle';
 import { AsistanKararKarti } from './AsistanKararKarti';
 import { HakedisAciklamaKarti } from './HakedisAciklamaKarti';
@@ -17,7 +18,7 @@ import { SenaryoKarsilastirmaKarti } from './SenaryoKarsilastirmaKarti';
 import stiller from './kartlar.module.css';
 
 /**
- * X Cards bileşen haritası. Yalnız onaylı dört kart buradadır.
+ * X Cards bileşen haritası. Yalnız onaylı beş kart buradadır.
  * Haritada olmayan bir bileşen adı X Cards tarafından çizilmez.
  */
 const BILESENLER: Record<
@@ -28,6 +29,7 @@ const BILESENLER: Record<
   SenaryoKarsilastirmaKarti,
   KararKarti: AsistanKararKarti,
   KaynakKarti,
+  TaslakDegisiklikKarti,
 };
 
 /**

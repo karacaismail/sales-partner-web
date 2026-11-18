@@ -5,11 +5,16 @@
  * Katalogda olmayan kart ya da bozuk veri çizilmez. Kart asla JSX, HTML ya da CSS taşımaz.
  * Çizimi X Cards yapar (`@ant-design/x-card`, A2UI v0.9 komutları).
  */
-import { registerCatalog, type Catalog, type XAgentCommand_v0_9 } from '@ant-design/x-card';
+import { type Catalog, type XAgentCommand_v0_9 } from '@ant-design/x-card';
+import {
+  taslakDegisiklikKartiniKaydet,
+  taslakKartAlanlariMi,
+} from '@/katalog/TaslakInceleme/xKart';
 
 export const KATALOG_KIMLIGI = 'local://sp-asistan-kartlari';
 
-export type KartKimligi = 'hakedis-aciklama' | 'senaryo-karsilastirma' | 'karar' | 'kaynak';
+export type KartKimligi =
+  'hakedis-aciklama' | 'senaryo-karsilastirma' | 'karar' | 'kaynak' | 'taslak-degisiklik';
 
 export interface KartOrtakAlanlari {
   baslik: string;
@@ -111,6 +116,7 @@ const DOGRULAYICILAR: Record<KartKimligi, (a: Nesne) => boolean> = {
   kaynak: (a) =>
     Array.isArray(a.kaynaklar) &&
     a.kaynaklar.every((k: unknown) => nesne(k) && metin(k.tur) && baglantiMi(k)),
+  'taslak-degisiklik': (a) => taslakKartAlanlariMi(a),
 };
 
 function kartKimligiMi(d: string): d is KartKimligi {
@@ -132,12 +138,13 @@ export function kartiDogrula(katalogKimligi: string, veri: unknown): Dogrulanmis
   } as unknown as DogrulanmisKart;
 }
 
-/** Kart kimliğinden X Cards bileşen adına. Yalnız bu dört ad çizilir. */
+/** Kart kimliğinden X Cards bileşen adına. Yalnız bu beş ad çizilir. */
 export const BILESEN_ADLARI = {
   'hakedis-aciklama': 'HakedisAciklamaKarti',
   'senaryo-karsilastirma': 'SenaryoKarsilastirmaKarti',
   karar: 'KararKarti',
   kaynak: 'KaynakKarti',
+  'taslak-degisiklik': 'TaslakDegisiklikKarti',
 } as const satisfies Record<KartKimligi, string>;
 
 const kartOzelligi = {
@@ -158,7 +165,7 @@ export const KART_KATALOGU: Catalog = {
   },
 };
 
-registerCatalog(KART_KATALOGU);
+taslakDegisiklikKartiniKaydet(KART_KATALOGU);
 
 /**
  * Doğrulanmış kartlar için A2UI v0.9 komutları.
@@ -213,7 +220,7 @@ function veriGecerliMi(d: unknown): boolean {
  * Kurallar:
  * 1. Sürüm yalnız `v0.9` olur.
  * 2. Yüzey yalnız bizim katalog kimliğimizle kurulur.
- * 3. Bileşen adı yalnız onaylı dört karttan biri olur.
+ * 3. Bileşen adı yalnız onaylı beş karttan biri olur.
  * 4. Veri modeli yalnız `/kart` yoluna yazılır ve kart katalogla yeniden doğrulanır.
  * 5. Kurulmamış yüzeye gelen komut atılır.
  *
