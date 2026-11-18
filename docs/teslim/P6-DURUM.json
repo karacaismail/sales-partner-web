@@ -7,7 +7,7 @@
     "3. X Cards (@ant-design/x-card 2.10.0, A2UI v0.9 komutları) ile onaylı dört kart: hakedis-aciklama, senaryo-karsilastirma, karar, kaynak. Katalog dışı kart ve bozuk veri çizilmez. Her kart kaynak ve zaman gösterir. Kart bağlantısı yalnız uygulama içi yol olabilir.",
     "4. Örnek asistan çalışma ortamı (src/baglanti/api/mock/asistan.ts): yapay zekâ yok, belirlenimci, uretim kural. Dört araç: ozet_getir, hakedis_acikla, senaryo_calistir, kural_taslagi_hazirla. Yayınlama, ödeme ve onay aracı yok. Bu tür emirler araç çalıştırmadan reddedilir. Taslak kaydedilmez. Ekran 'Örnek asistan' ve 'Kurallı cevap' etiketlerini gösterir.",
     "5. Süren işler şeridi: ay kapanışı, senaryo ve aktarım işleri sunucudaki durumlarıyla gösterilir. Her iş kendi ekranına bağlanır. Bir iş çalışırken şerit 15 saniyede bir yenilenir. Ortak için şerit görünmez.",
-    "6. HTTP asistan uyarlayıcısı, ayrıntılı olay tipleri, AsistanPortuSaglayici ve useAsistanPortu. MCP bağlantısı, araç kapsamları ve insan onayı sınırı docs/kararlar/0007-asistan-mcp-uyarlayicisi.md belgesinde.",
+    "6. HTTP asistan uyarlayıcısı, ayrıntılı olay tipleri, AsistanPortuSaglayici ve useAsistanPortu. MCP bağlantısı, araç kapsamları ve insan onayı sınırı docs/kararlar/0008-asistan-mcp-uyarlayicisi.md belgesinde.",
     "7. Konuşmalar oturuma bağlıdır. Kullanıcı, proje ya da rol değişince silinir. Geç gelen cevap silinen konuşmaya yazılmaz.",
     "8. Ağır X ve X Cards parçası tembel yüklenir. Masaüstü sayfaları bu parçayı çekmece açılmadan indirmez (Playwright ağ testi)."
   ],
@@ -49,7 +49,7 @@
       "not": "@ant-design/x ve @ant-design/x-card AsistanPaneli parçasındadır. Giriş parçasında değildir."
     },
     {
-      "komut": "node ~/.claude/skills/coding-standards/scripts/yalin-turkce-denetim.mjs docs/kararlar/0007-asistan-mcp-uyarlayicisi.md",
+      "komut": "node ~/.claude/skills/coding-standards/scripts/yalin-turkce-denetim.mjs docs/kararlar/0008-asistan-mcp-uyarlayicisi.md",
       "sonuc": "pass",
       "not": "0 hata, 1 uyarı (uzun kelimeler)."
     },

@@ -4,7 +4,7 @@
  * Sunucunun `/asistan/sor` ucunu çağırır. Yapılı cevabı port olaylarına çevirir.
  * Örnek veri açıkken cevabı MSW üzerindeki örnek asistan verir.
  * Gerçek sunucu gelince bu uyarlayıcı değişmez. MCP uyarlayıcısı için
- * `docs/kararlar/0007-asistan-mcp-uyarlayicisi.md` belgesine bakın.
+ * `docs/kararlar/0008-asistan-mcp-uyarlayicisi.md` belgesine bakın.
  *
  * Uyarlayıcı sahte ilerleme üretmez. Yalnız sunucunun bildirdiği adımlar olay olur.
  */
@@ -13,7 +13,13 @@ import { api } from '../../api/istemci';
 import type { components } from '../../api/tipler';
 import type { AracAdimiOlayi, AyrintiliBittiOlayi, KipliOneri } from '../olaylar';
 import { soruKipi } from '../olaylar';
-import type { AsistanBaglami, AsistanOlayi, AsistanPortu, AsistanSorusu } from '../port';
+import type {
+  AsistanSoruSecenekleri,
+  AsistanBaglami,
+  AsistanOlayi,
+  AsistanPortu,
+  AsistanSorusu,
+} from '../port';
 
 type Cevap = components['schemas']['AsistanCevabi'];
 
@@ -69,8 +75,14 @@ export function httpAsistanOlustur(istemci: ApiIstemcisi = api): AsistanPortu {
       }));
     },
 
-    async *sor(soru: AsistanSorusu): AsyncIterable<AsistanOlayi> {
-      const { data } = await istemci.POST('/asistan/sor', { body: istekGovdesi(soru) });
+    async *sor(
+      soru: AsistanSorusu,
+      secenekler?: AsistanSoruSecenekleri,
+    ): AsyncIterable<AsistanOlayi> {
+      const { data } = await istemci.POST('/asistan/sor', {
+        body: istekGovdesi(soru),
+        ...(secenekler?.sinyal ? { signal: secenekler.sinyal } : {}),
+      });
       if (!data) {
         throw new Error('Asistan boş cevap döndü.');
       }
