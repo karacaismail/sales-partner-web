@@ -21,7 +21,8 @@ interface AgMasaustuOzellikleri {
 
 /**
  * Masaüstünde ağ ekranının gövdesi. Yalnız çizer.
- * Solda özet ve ağaç durur. Sağda seçili kişinin paneli durur.
+ * Üstte özet, solda ağaç, sağda seçili kişinin paneli durur.
+ * Bir kişi seçiliyse özet gizlenir. Böylece panel ilk ekranda görünür.
  */
 export function AgMasaustu({ ekran, seciliKod, panel }: AgMasaustuOzellikleri) {
   const { t } = useTranslation();
@@ -45,24 +46,26 @@ export function AgMasaustu({ ekran, seciliKod, panel }: AgMasaustuOzellikleri) {
 
   return (
     <div className={stiller.kap}>
-      <div className={stiller.ozet}>
-        {ekran.cevap ? (
-          <CevapBolumu>
-            <p>{ekran.cevap}</p>
-            {ekran.cevapAciklamasi ? <p>{ekran.cevapAciklamasi}</p> : null}
-            {ekran.seviyeCumleleri.length > 0 ? (
-              <ul className={stiller.seviyeler} aria-label={t('ag:agac.seviyelerBaslik')}>
-                {ekran.seviyeCumleleri.map((cumle) => (
-                  <li key={cumle}>{cumle}</li>
-                ))}
-              </ul>
-            ) : null}
-          </CevapBolumu>
-        ) : null}
-        {ekran.politikaAciklamasi ? (
-          <BilgiKutusu baslik={t('ag:politika.baslik')}>{ekran.politikaAciklamasi}</BilgiKutusu>
-        ) : null}
-      </div>
+      {seciliKod ? null : (
+        <div className={stiller.ozet}>
+          {ekran.cevap ? (
+            <CevapBolumu>
+              <p>{ekran.cevap}</p>
+              {ekran.cevapAciklamasi ? <p>{ekran.cevapAciklamasi}</p> : null}
+              {ekran.seviyeCumleleri.length > 0 ? (
+                <ul className={stiller.seviyeler} aria-label={t('ag:agac.seviyelerBaslik')}>
+                  {ekran.seviyeCumleleri.map((cumle) => (
+                    <li key={cumle}>{cumle}</li>
+                  ))}
+                </ul>
+              ) : null}
+            </CevapBolumu>
+          ) : null}
+          {ekran.politikaAciklamasi ? (
+            <BilgiKutusu baslik={t('ag:politika.baslik')}>{ekran.politikaAciklamasi}</BilgiKutusu>
+          ) : null}
+        </div>
+      )}
       <div className={stiller.duzen} data-secim={seciliKod ? 'var' : undefined}>
         <div className={stiller.ana}>
           <AgacMasaustu

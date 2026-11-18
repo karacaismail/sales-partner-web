@@ -94,3 +94,9 @@
     border-radius: var(--sp-yaricap-buyuk);
   }
 }
+
+@container ag-duzen (inline-size >= 60rem) {
+  .duzen {
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 0.75fr);
+  }
+}
