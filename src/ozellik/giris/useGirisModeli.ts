@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate, useRouterState } from '@tanstack/react-router';
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ORNEK_OTURUM } from '@/baglanti/api/veriKaynagi';
+import { ORNEK_VERI_ETKIN } from '@/baglanti/api/ornekVeri';
 import {
   OTURUM_SORGU_ANAHTARI,
   useCikisYap,
@@ -25,12 +25,12 @@ import { hataMetni, hedefAdresiSec } from './girisModeli';
 const KEYCLOAK_MODU: boolean = import.meta.env.VITE_OTURUM_UYARLAYICI === 'keycloak';
 
 /**
- * Örnek kişi listesi yalnız geliştirmede ve `ornek` veri kaynağında görünür.
- * `karma` ve `sunucu` kipinde kişi gerçek sunucuya kendi hesabıyla girer.
+ * Örnek kişi listesi yalnız geliştirmede ve örnek veriyle görünür.
  * Yayın derlemesinde `import.meta.env.DEV` yanlıştır. Liste hiç çizilmez.
  * Derleme denetimi örnek kişilerin yayın paketinde olmadığını gösterir.
  */
-export const ORNEK_KISI_LISTESI: boolean = import.meta.env.DEV && ORNEK_OTURUM && !KEYCLOAK_MODU;
+export const ORNEK_KISI_LISTESI: boolean =
+  import.meta.env.DEV && ORNEK_VERI_ETKIN && !KEYCLOAK_MODU;
 
 export interface OrnekKisiSecenegi {
   kimlik: string;

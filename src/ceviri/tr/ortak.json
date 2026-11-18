@@ -50,7 +50,6 @@
   "ornekVeri": {
     "etiket": "Bilgi",
     "metin": "Bu ekranda örnek veri var. Sayılar gerçek değildir.",
-    "metinKarma": "Asistan, taslaklar ve kararlar sunucudan geliyor. Diğer sayılar örnek veridir. Örnek sayılar gerçek değildir.",
     "rolSecimi": "Örnek rol"
   }
 }
