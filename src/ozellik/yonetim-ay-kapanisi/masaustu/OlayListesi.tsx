@@ -1,0 +1,113 @@
+import {
+  CalendarOutlined,
+  HourglassOutlined,
+  LinkOutlined,
+  LockOutlined,
+  WalletOutlined,
+} from '@ant-design/icons';
+import { Link } from '@tanstack/react-router';
+import { Avatar, Tag } from 'antd';
+import type { TFunction } from 'i18next';
+import { forwardRef } from 'react';
+import { useTranslation } from 'react-i18next';
+import { sayi, tarih } from '@/uygulama/bicim';
+import type { TakvimOlayi } from '../model';
+import { kumeAdi, olayBasligi, olayCumleleri } from '../parcalar/takvimSozleri';
+import { olayKumesi, type AjandaGunu } from '../useTakvim';
+import stiller from './masaustu.module.css';
+
+function OlayIkonu({ olay }: { olay: TakvimOlayi }) {
+  switch (olay.tur) {
+    case 'odeme_gunu':
+      return <WalletOutlined />;
+    case 'ay_sonu':
+      return <CalendarOutlined />;
+    case 'kapanis_adimi':
+      return <LockOutlined />;
+    case 'kapanis_bekliyor':
+      return <HourglassOutlined />;
+    case 'baglanti_bitisi':
+      return <LinkOutlined />;
+  }
+}
+
+function OlayBaglantisi({ olay, t }: { olay: TakvimOlayi; t: TFunction }) {
+  if (olay.tur === 'odeme_gunu' && olay.ilgili_ay) {
+    return (
+      <Link className={stiller.baglanti} to="/yonetim/odemeler" search={{ ay: olay.ilgili_ay }}>
+        {t('yonetim-ay-kapanisi:takvim.odemelereGit')}
+      </Link>
+    );
+  }
+  if (olay.tur === 'baglanti_bitisi') {
+    return (
+      <Link className={stiller.baglanti} to="/baglantilar">
+        {t('yonetim-ay-kapanisi:takvim.baglantilaraGit')}
+      </Link>
+    );
+  }
+  return null;
+}
+
+function OlaySatiri({ olay, t }: { olay: TakvimOlayi; t: TFunction }) {
+  const kume = olayKumesi(olay);
+  return (
+    <li className={stiller.olay} data-kume={kume}>
+      <Avatar
+        className={stiller.olayIkonu}
+        size={44}
+        icon={<OlayIkonu olay={olay} />}
+        aria-hidden="true"
+      />
+      <div className={stiller.olayGovdesi}>
+        <div className={stiller.olayUst}>
+          <h4 className={stiller.olayBasligi}>{olayBasligi(t, olay)}</h4>
+          <Tag className={stiller.kumeEtiketi}>
+            <span className={stiller.nokta} aria-hidden="true" />
+            {kumeAdi(t, kume)}
+          </Tag>
+          {olay.zaman === 'gecti' ? (
+            <Tag className={stiller.zamanEtiketi}>{t('yonetim-ay-kapanisi:takvim.gecti')}</Tag>
+          ) : null}
+        </div>
+        {olayCumleleri(t, olay).map((cumle) => (
+          <p key={cumle} className={stiller.cumle}>
+            {cumle}
+          </p>
+        ))}
+        <OlayBaglantisi olay={olay} t={t} />
+      </div>
+    </li>
+  );
+}
+
+/**
+ * Bir günün olayları. Gün başlığı odak alabilir.
+ * Takvimde gün seçilince odak bu başlığa taşınır.
+ */
+export const GunGrubu = forwardRef<HTMLHeadingElement, { gun: AjandaGunu }>(function GunGrubu(
+  { gun },
+  baslikRef,
+) {
+  const { t } = useTranslation();
+  return (
+    <li className={stiller.gunGrubu} data-tarih={gun.tarih}>
+      <h3 ref={baslikRef} tabIndex={-1} className={stiller.gunBasligi}>
+        <span>{tarih(gun.tarih)}</span>
+        {gun.bugun ? (
+          <Tag className={stiller.bugunEtiketi}>{t('yonetim-ay-kapanisi:takvim.bugun')}</Tag>
+        ) : null}
+        {gun.olaylar.length > 1 ? (
+          <span className={stiller.ikincil}>
+            {t('yonetim-ay-kapanisi:takvim.gunOlaylari', { sayi: sayi(gun.olaylar.length) })}
+          </span>
+        ) : null}
+      </h3>
+      <ul className={stiller.olaylar}>
+        {gun.olaylar.map((olay) => (
+          <OlaySatiri key={olay.kimlik} olay={olay} t={t} />
+        ))}
+      </ul>
+    </li>
+  );
+});
