@@ -1,0 +1,73 @@
+/* Önce 320 piksel: bölümler alt alta durur ve boşlukla ayrılır. */
+.kok {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bolum-arasi);
+  min-width: 0;
+}
+
+.ikili {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bolum-arasi);
+  min-width: 0;
+}
+
+/* Geniş alanda seviye ve yapılacaklar yan yana durur. Okuma sırası değişmez. */
+@container (min-width: 720px) {
+  .ikili {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+
+.bolum {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b3);
+  min-width: 0;
+}
+
+.bolumBasligi {
+  margin: 0;
+  font-size: var(--sp-yazi-baslik-3);
+  font-weight: var(--sp-agirlik-kalin);
+  line-height: var(--sp-satir-baslik);
+  color: var(--sp-renk-baslik);
+}
+
+.cumleler,
+.aciklama {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b1);
+  font-size: var(--sp-yazi-govde);
+  line-height: var(--sp-satir-govde);
+  color: var(--sp-renk-metin);
+}
+
+.cumleler {
+  font-size: var(--sp-yazi-buyuk);
+}
+
+.aciklama {
+  color: var(--sp-renk-metin-ikincil);
+}
+
+.cumle {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+/* Koyu bölümdeki bağlantı. Renk koyu bölümün değişkeninden gelir. */
+.koyuBaglanti {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sp-dokunma-alani);
+  color: var(--sp-renk-baglanti);
+  font-weight: var(--sp-agirlik-orta);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

@@ -1,9 +1,21 @@
+import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 
-/** Yer tutucu sayfa. İlgili iş paketi bu dosyayı gerçek ekranla değiştirir. */
-export default function HakedisSayfasi({ adresKimligi }: { adresKimligi: string }) {
+/**
+ * Hakediş özelliğinin giriş noktası.
+ * Üç adres aynı özelliği açar. Hangi ekranın çizileceğini adres kimliği seçer.
+ * Her ekran ayrı iner. Başlık ve soru bu sırada hemen görünür.
+ */
+const AylarSayfasi = lazy(() =>
+  import('./aylar/AylarSayfasi').then((m) => ({ default: m.AylarSayfasi })),
+);
+const AySayfasi = lazy(() => import('./ay/AySayfasi').then((m) => ({ default: m.AySayfasi })));
+const SatirSayfasi = lazy(() =>
+  import('./satir/SatirSayfasi').then((m) => ({ default: m.SatirSayfasi })),
+);
+
+function Bekleme({ adresKimligi }: { adresKimligi: string }) {
   const { t } = useTranslation();
   return (
     <>
@@ -11,7 +23,20 @@ export default function HakedisSayfasi({ adresKimligi }: { adresKimligi: string 
         baslik={t(`hakedis:rotalar.${adresKimligi}.baslik`)}
         aciklama={t(`hakedis:rotalar.${adresKimligi}.soru`)}
       />
-      <BilgiKutusu>{t('hakedis:yerTutucu.metin')}</BilgiKutusu>
     </>
+  );
+}
+
+export default function HakedisSayfasi({ adresKimligi }: { adresKimligi: string }) {
+  const kimlik =
+    adresKimligi === 'hakedis-ay' || adresKimligi === 'hakedis-satir'
+      ? adresKimligi
+      : 'hakedis-aylar';
+  const Sayfa =
+    kimlik === 'hakedis-ay' ? AySayfasi : kimlik === 'hakedis-satir' ? SatirSayfasi : AylarSayfasi;
+  return (
+    <Suspense fallback={<Bekleme adresKimligi={kimlik} />}>
+      <Sayfa />
+    </Suspense>
   );
 }

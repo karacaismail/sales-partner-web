@@ -23,6 +23,9 @@ OrtakOzeti:
     - sonraki_oran
     - yapilacaklar
     - son_hareketler
+    - odeme_bicimi
+    - bordro
+    - ucretsiz_kullanim
   properties:
     tur:
       type: string
@@ -57,9 +60,67 @@ OrtakOzeti:
         $ref: '../openapi.yaml#/components/schemas/Yapilacak'
     son_hareketler:
       type: array
-      description: En yeni üç hakediş satırı.
+      description: En yeni üç hakediş satırı. Bordrolu ve ücretsiz kullanım türünde boştur.
       items:
         $ref: '../openapi.yaml#/components/schemas/HakedisHareketi'
+    odeme_bicimi:
+      $ref: '../openapi.yaml#/components/schemas/OdemeBicimi'
+    bordro:
+      description: Kadrolu uzmanın maaş, kota ve prim bilgisi. Diğer türlerde boştur.
+      oneOf:
+        - $ref: '#/BordroOzeti'
+        - type: 'null'
+    ucretsiz_kullanim:
+      description: Mevcut müşterinin ücretsiz kullanım bilgisi. Diğer türlerde boştur.
+      oneOf:
+        - $ref: '#/UcretsizKullanimOzeti'
+        - type: 'null'
+BordroOzeti:
+  type: object
+  description: Kadrolu uzmanın bu ayki maaş, kota ve prim bilgisi. Prim bordroya eklenir.
+  required: [maas, kota, ciro, kota_tamam, prim, kotaya_kalan, son_aylar]
+  properties:
+    maas:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    kota:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    ciro:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    kota_tamam:
+      type: boolean
+      description: Uzman bu ay kotayı doldurduysa doğrudur.
+    prim:
+      $ref: '../openapi.yaml#/components/schemas/Tutar'
+    kotaya_kalan:
+      type: [number, 'null']
+      description: Kotanın dolması için kalan satış tutarı. Kota dolduysa boştur.
+    son_aylar:
+      type: array
+      description: En yeni üç ayın maaş ve prim bilgisi. Yeni ay öncedir.
+      items:
+        $ref: '../openapi.yaml#/components/schemas/KadroluAyi'
+UcretsizKullanimOzeti:
+  type: object
+  description: Mevcut müşterinin ücretsiz kullanım bilgisi. Ödül nakit değildir.
+  required: [bu_ay_ucretsiz_ay, toplam_ucretsiz_ay, bekleyen_tavsiye, son_oduller]
+  properties:
+    bu_ay_ucretsiz_ay:
+      type: integer
+      minimum: 0
+      description: Bu ay kazanılan ücretsiz ay sayısı.
+    toplam_ucretsiz_ay:
+      type: integer
+      minimum: 0
+      description: Bugüne kadar kazanılan toplam ücretsiz ay sayısı.
+    bekleyen_tavsiye:
+      type: integer
+      minimum: 0
+      description: Sonucu henüz belli olmayan tavsiye sayısı.
+    son_oduller:
+      type: array
+      description: En yeni üç tavsiye ödülü. Yeni ödül öncedir.
+      items:
+        $ref: '../openapi.yaml#/components/schemas/UcretsizKullanimOdulu'
 YonetimOzeti:
   type: object
   description: Murat Bey ve yönetim ekibi için özet.
@@ -110,11 +171,19 @@ Yapilacak:
 HakedisHareketi:
   type: object
   description: Kısa hakediş hareketi.
-  required: [id, tarih, musteri_adi, katki, hakedis]
+  required: [id, ay, no, satir_turu, tarih, musteri_adi, katki, hakedis]
   properties:
     id:
       type: string
       description: Hakediş satırının kimliği.
+    ay:
+      $ref: '../openapi.yaml#/components/schemas/AyKodu'
+    no:
+      type: integer
+      minimum: 1
+      description: Satırın kendi ayındaki sıra numarası. Açıklama adresinde kullanılır.
+    satir_turu:
+      $ref: './hakedis.yaml#/SatirTuru'
     tarih:
       $ref: '../openapi.yaml#/components/schemas/Tarih'
     musteri_adi:

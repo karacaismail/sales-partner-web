@@ -1,17 +1,31 @@
+import { lazy, Suspense } from 'react';
 import { useTranslation } from 'react-i18next';
-import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 
-/** Yer tutucu sayfa. İlgili iş paketi bu dosyayı gerçek ekranla değiştirir. */
-export default function BugunSayfasi({ adresKimligi }: { adresKimligi: string }) {
+/**
+ * "Bugün" ekranının giriş noktası. Adres tablosu bu dosyayı yükler.
+ * Ekranın ağır parçaları ayrı iner. Başlık ve soru bu sırada hemen görünür.
+ */
+const BugunSayfasi = lazy(() =>
+  import('./BugunSayfasi').then((m) => ({ default: m.BugunSayfasi })),
+);
+
+function Bekleme() {
   const { t } = useTranslation();
   return (
     <>
       <SayfaBasligi
-        baslik={t(`bugun:rotalar.${adresKimligi}.baslik`)}
-        aciklama={t(`bugun:rotalar.${adresKimligi}.soru`)}
+        baslik={t('bugun:rotalar.bugun.baslik')}
+        aciklama={t('bugun:rotalar.bugun.soru')}
       />
-      <BilgiKutusu>{t('bugun:yerTutucu.metin')}</BilgiKutusu>
     </>
+  );
+}
+
+export default function BugunGirisi({ adresKimligi }: { adresKimligi: string }) {
+  return (
+    <Suspense fallback={<Bekleme />}>
+      <BugunSayfasi adresKimligi={adresKimligi} />
+    </Suspense>
   );
 }

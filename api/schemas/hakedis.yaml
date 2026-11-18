@@ -1,7 +1,29 @@
 AyDurumu:
   type: string
-  description: Ayın hakediş durumu. `acik` ay sürüyor, `kapandi` ay kapandı, `odendi` ödeme yapıldı.
-  enum: [acik, kapandi, odendi]
+  description: >-
+    Ayın hakediş durumu. `acik` ay sürüyor. `on_kapanis` ay kapanıyor ve tutarlar denetleniyor.
+    `onayli` tutarlar onaylandı ve ödeme bekleniyor. `odendi` ödeme yapıldı.
+  enum: [acik, on_kapanis, onayli, odendi]
+SatirTuru:
+  type: string
+  description: >-
+    Satırın türü. `hakedis` normal kazançtır. `duzeltme` eski bir satırı düzeltir.
+    `geri_alma` eski bir satırı ters kayıtla geri alır. Defter silinmez.
+  enum: [hakedis, duzeltme, geri_alma]
+IlgiliSatir:
+  type: object
+  description: Düzeltme ya da geri alma satırının bağlı olduğu eski satır.
+  required: [id, ay, no]
+  properties:
+    id:
+      type: string
+      description: Eski satırın kimliği.
+    ay:
+      $ref: '../openapi.yaml#/components/schemas/AyKodu'
+    no:
+      type: integer
+      minimum: 1
+      description: Eski satırın kendi ayındaki sıra numarası.
 Donem:
   type: string
   description: Müşterinin kaçıncı yılında olduğu. İlk yıl `ilk_12_ay` olarak yazılır.
@@ -9,20 +31,54 @@ Donem:
 Ay:
   type: object
   description: Bir ayın hakediş özeti.
-  required: [ay, toplam_hakedis, satir_sayisi, odeme_tarihi, durum]
+  required:
+    [
+      ay,
+      toplam_hakedis,
+      satir_sayisi,
+      odeme_tarihi,
+      durum,
+      odeme_bicimi,
+      tahsilat,
+      kota_seviyesi,
+      oran,
+      maas,
+      ucretsiz_ay,
+    ]
   properties:
     ay:
       $ref: '../openapi.yaml#/components/schemas/AyKodu'
     toplam_hakedis:
-      $ref: '../openapi.yaml#/components/schemas/Tutar'
+      description: >-
+        Ayın toplam kazancı. Nakit ödenen türde hakediştir. Bordrolu türde primdir.
+        Ücretsiz kullanım türünde 0 olur.
+      allOf:
+        - $ref: '../openapi.yaml#/components/schemas/Tutar'
     satir_sayisi:
       type: integer
       minimum: 0
-      description: Aydaki hakediş satırı sayısı.
+      description: Aydaki hakediş satırı sayısı. Düzeltme ve geri alma satırları da sayılır.
     odeme_tarihi:
       $ref: '../openapi.yaml#/components/schemas/Tarih'
     durum:
       $ref: '../openapi.yaml#/components/schemas/AyDurumu'
+    odeme_bicimi:
+      $ref: '../openapi.yaml#/components/schemas/OdemeBicimi'
+    tahsilat:
+      type: [number, 'null']
+      description: Ortağın bu ayki toplam tahsilatı. Türk lirasıdır. Yönetim ve bordrolu türde boştur.
+    kota_seviyesi:
+      type: [integer, 'null']
+      description: Bu ay ulaşılan seviye. 0 ilk seviyedir. Seviyesi olmayan türde boştur.
+    oran:
+      type: [number, 'null']
+      description: Bu ay ulaşılan seviyenin oranı. Seviyesi olmayan türde boştur.
+    maas:
+      type: [number, 'null']
+      description: Bordrolu türde aylık maaş. Diğer türlerde boştur.
+    ucretsiz_ay:
+      type: [integer, 'null']
+      description: Ücretsiz kullanım türünde bu ay kazanılan ücretsiz ay sayısı. Diğer türlerde boştur.
 AyListesi:
   type: object
   description: Kullanıcının görebildiği aylar. En yeni ay öncedir.
@@ -79,6 +135,9 @@ HakedisSatiri:
   description: Tek bir hakediş satırı. Tutarlar sunucuda hesaplanır.
   required:
     - id
+    - no
+    - satir_turu
+    - ilgili_satir
     - ortak_kodu
     - ortak_adi
     - proje
@@ -101,6 +160,17 @@ HakedisSatiri:
       type: string
       description: Satırın kimliği.
       examples: [HS-000004]
+    no:
+      type: integer
+      minimum: 1
+      description: Satırın kendi ayındaki sıra numarası. Adreste kullanılır.
+    satir_turu:
+      $ref: '#/SatirTuru'
+    ilgili_satir:
+      description: Düzeltme ya da geri alma satırının bağlı olduğu eski satır. Normal satırda boştur.
+      oneOf:
+        - $ref: '#/IlgiliSatir'
+        - type: 'null'
     ortak_kodu:
       type: string
       description: Hakedişi kazanan ortağın kodu.
@@ -149,14 +219,32 @@ HakedisSatiri:
 HakedisAyi:
   type: object
   description: Bir ayın hakediş satırları.
-  required: [ay, satirlar]
+  required: [ay, ortak, satirlar]
   properties:
     ay:
       $ref: '../openapi.yaml#/components/schemas/Ay'
+    ortak:
+      description: >-
+        Sunucunun uyguladığı ortak süzgeci. Yönetim ekibi geçerli bir ortak kodu verirse dolar.
+        Süzgeç uygulanmadıysa boştur. Ortak rolünde kendi bilgisidir.
+      oneOf:
+        - $ref: '#/AyOrtagi'
+        - type: 'null'
     satirlar:
       type: array
       items:
         $ref: '../openapi.yaml#/components/schemas/HakedisSatiri'
+AyOrtagi:
+  type: object
+  description: Ay bilgisinin ait olduğu ortak.
+  required: [kod, ad]
+  properties:
+    kod:
+      type: string
+      description: Ortağın kodu.
+    ad:
+      type: string
+      description: Ortağın adı.
 HakedisAciklamasi:
   type: object
   description: Bir tutarın açıklaması. Açıklama hesap izinden üretilir. Yapay zekâ kullanılmaz.
@@ -241,7 +329,9 @@ UcretsizKullanimOdulu:
       minimum: 0
       description: Yeni müşterinin kazandığı ücretsiz ay sayısı.
     deger:
-      $ref: '../openapi.yaml#/components/schemas/Tutar'
+      type: [number, 'null']
+      description: >-
+        Ödülün yönetim için nakit karşılığı. Ortak rolünde boştur. Ortak ödülü nakit olarak görmez.
 OdulListesi:
   type: object
   description: Ücretsiz kullanım ödülleri.
