@@ -26,7 +26,7 @@ export function KapsamCipleri({
       <p id={baslik} className={stiller.kapsamBasligi}>
         {t('asistan:niyet.kapsamBasligi')}
       </p>
-      <p id={aciklama} className={stiller.gizli}>
+      <p id={aciklama} className={stiller.aciklama}>
         {t('asistan:niyet.kapsamAciklamasi')}
       </p>
       <ul className={stiller.cipListesi}>

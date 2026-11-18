@@ -70,9 +70,15 @@ const metin = (d: unknown): d is string => typeof d === 'string';
 const sayi = (d: unknown): d is number => typeof d === 'number' && Number.isFinite(d);
 const metinYaDaYok = (d: unknown) => d === undefined || metin(d);
 const TARIH = /^\d{4}-\d{2}-\d{2}$/;
+/** Yalnız uygulama içi yol. "//" ve "/\\" başka siteye gidebilir. Boşluk da kabul edilmez. */
+const IC_YOL = /^\/(?![/\\])[^\s\\]*$/;
+
+export function icYolMu(d: unknown): d is string {
+  return typeof d === 'string' && IC_YOL.test(d);
+}
 
 function baglantiMi(d: unknown): d is { baslik: string; adres: string } {
-  return nesne(d) && metin(d.baslik) && metin(d.adres) && d.adres.startsWith('/');
+  return nesne(d) && metin(d.baslik) && icYolMu(d.adres);
 }
 
 function senaryoSatiriMi(d: unknown): d is SenaryoSatiri {
@@ -100,8 +106,7 @@ const DOGRULAYICILAR: Record<KartKimligi, (a: Nesne) => boolean> = {
     (a.durum === 'taslak' || a.durum === 'bekliyor') &&
     metinYaDaYok(a.tutar_cumlesi) &&
     (a.son_tarih === undefined || (metin(a.son_tarih) && TARIH.test(a.son_tarih))) &&
-    metin(a.adres) &&
-    a.adres.startsWith('/') &&
+    icYolMu(a.adres) &&
     metin(a.eylem_metni),
   kaynak: (a) =>
     Array.isArray(a.kaynaklar) &&

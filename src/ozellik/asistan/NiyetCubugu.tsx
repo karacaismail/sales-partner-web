@@ -30,6 +30,8 @@ export function NiyetCubugu() {
   const ac = useCallback(() => {
     yuklendiAyarla(true);
     acikAyarla(true);
+    // Çekmece zaten açıksa odak soru kutusuna döner.
+    girdi.current?.focus();
   }, []);
   useKisayol(ac, sayfadaGorunur);
   if (!sayfadaGorunur) return null;
@@ -48,6 +50,7 @@ export function NiyetCubugu() {
         <MessageOutlined aria-hidden />
         <span>{t('asistan:niyet.acDugmesi')}</span>
         <kbd className={stiller.kisayol}>Ctrl K</kbd>
+        <kbd className={stiller.kisayol}>⌘ K</kbd>
       </button>
       {ORNEK_VERI_ETKIN ? (
         <span className={stiller.cubukEtiketi}>{t('asistan:etiket.ornek')}</span>

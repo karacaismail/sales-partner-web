@@ -1,6 +1,7 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import { useEffect } from 'react';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { ApiHatasi } from '@/baglanti/api';
 import { asistanIleCiz, sahteAsistan, testOturumu } from '../test/ciz';
 import { konusmaDeposu } from './konusmaDeposu';
 import { useNiyetYuzeyi, type NiyetYuzeyiModeli } from './useNiyetYuzeyi';
@@ -97,13 +98,22 @@ describe('useNiyetYuzeyi', () => {
   it('"Ara" kipi sayfaları bulur ve asistana gitmez', async () => {
     const { port, sor } = sahteAsistan();
     asistanIleCiz(<Sonda no={testNo} />, { port });
-    await screen.findByText('hazır');
+    await waitFor(() => expect(vm.cipler).toHaveLength(3));
     act(() => vm.kipSec('ara'));
     await act(async () => {
       await vm.gonder('ödeme');
     });
     expect(sor).not.toHaveBeenCalled();
     expect(vm.aramaSonuclari?.map((s) => s.yol)).toContain('/odemeler');
+  });
+
+  it('oturum gelmeden önceki konuşma yeni oturumda görünmez', async () => {
+    konusmaDeposu.oturumAyarla('baska@ornek.com|istoc|sahip');
+    konusmaDeposu.soruEkle('Önceki kişinin sorusu', 'sor');
+    asistanIleCiz(<Sonda no={testNo} />);
+    await waitFor(() => expect(vm.cipler).toHaveLength(3));
+    expect(vm.mesajlar).toEqual([]);
+    expect(vm.konusmalar.map((k) => k.baslik)).not.toContain('Önceki kişinin sorusu');
   });
 
   it('kipli öneri kipi de seçer', async () => {
@@ -128,7 +138,8 @@ describe('useNiyetYuzeyi', () => {
       },
     };
     asistanIleCiz(<Sonda no={testNo} />, { port });
-    await screen.findByText('hazır');
+    // Oturum gelince depo yeni oturuma geçer. Soru bundan sonra sorulur.
+    await waitFor(() => expect(vm.cipler).toHaveLength(3));
     await act(async () => {
       await vm.gonder('Soru');
     });
@@ -144,5 +155,22 @@ describe('useNiyetYuzeyi', () => {
       await vm.gonder('   ');
     });
     expect(sor).not.toHaveBeenCalled();
+  });
+
+  it('sunucunun hata mesajını mesajda tutar', async () => {
+    const port = {
+      oneriler: () => Promise.resolve([]),
+      // eslint-disable-next-line require-yield
+      sor: async function* () {
+        throw new ApiHatasi('oturum-yok', 'Oturumunuz kapalı. Lütfen giriş yapın.', 401);
+      },
+    };
+    asistanIleCiz(<Sonda no={testNo} />, { port });
+    // Oturum gelince depo yeni oturuma geçer. Soru bundan sonra sorulur.
+    await waitFor(() => expect(vm.cipler).toHaveLength(3));
+    await act(async () => {
+      await vm.gonder('Soru');
+    });
+    expect(vm.mesajlar[1]?.hataMetni).toBe('Oturumunuz kapalı. Lütfen giriş yapın.');
   });
 });

@@ -57,7 +57,9 @@ describe('AsistanKartlari', () => {
       />,
     );
     expect(
-      await screen.findByText('Bu kart onaylı listede yok. Bu yüzden gösterilmedi.'),
+      await screen.findByText(
+        'Bir kart gösterilemedi. Kart onaylı listede yok ya da verisi eksik.',
+      ),
     ).toBeInTheDocument();
     expect(screen.queryByRole('article')).not.toBeInTheDocument();
     expect(screen.queryByText('Kötü kart')).not.toBeInTheDocument();

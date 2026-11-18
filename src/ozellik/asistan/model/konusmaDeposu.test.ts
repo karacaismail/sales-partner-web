@@ -50,4 +50,23 @@ describe('konusmaDeposu', () => {
     konusmaDeposu.kipSec('ara');
     expect(konusmaDeposu.durum().kip).toBe('ara');
   });
+
+  it('oturum değişince konuşmaları siler ve geç gelen cevabı yazmaz', () => {
+    konusmaDeposu.oturumAyarla('murat|istoc|sahip');
+    const kimlik = konusmaDeposu.soruEkle('Bu ay ne ödeyeceğim?', 'sor');
+    konusmaDeposu.oturumAyarla('ayse|istoc|ortak');
+    konusmaDeposu.cevapGuncelle(kimlik, (c) => ({ ...c, metin: 'Gizli tutar' }));
+    const d = konusmaDeposu.durum();
+    expect(d.oturum).toBe('ayse|istoc|ortak');
+    expect(d.konusmalar).toHaveLength(1);
+    expect(d.konusmalar[0]?.mesajlar).toEqual([]);
+    expect(JSON.stringify(d)).not.toContain('Gizli tutar');
+  });
+
+  it('aynı oturumda konuşmaları korur', () => {
+    konusmaDeposu.oturumAyarla('murat|istoc|sahip');
+    konusmaDeposu.soruEkle('Soru', 'sor');
+    konusmaDeposu.oturumAyarla('murat|istoc|sahip');
+    expect(konusmaDeposu.durum().konusmalar[0]?.mesajlar).toHaveLength(2);
+  });
 });

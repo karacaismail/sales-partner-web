@@ -91,7 +91,20 @@ export function AsistanPaneli({
           </h2>
           {vm.konusmalar.length > 1 || vm.mesajlar.length > 0 ? (
             <Conversations
-              items={vm.konusmalar.map((k) => ({ key: k.kimlik, label: k.baslik }))}
+              items={vm.konusmalar.map((k) => ({
+                key: k.kimlik,
+                // X öğeyi tıklanan bir li olarak çizer. Klavye için içine gerçek düğme konur.
+                // Düğmenin tıklaması li öğesine ulaşır ve konuşmayı seçer.
+                label: (
+                  <button
+                    type="button"
+                    className={stiller.konusmaDugmesi}
+                    aria-current={k.kimlik === vm.aktifKonusma ? 'true' : undefined}
+                  >
+                    {k.baslik}
+                  </button>
+                ),
+              }))}
               activeKey={vm.aktifKonusma}
               onActiveChange={(anahtar) => vm.konusmaSec(String(anahtar))}
               creation={{ onClick: vm.yeniKonusma }}

@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ORNEK_VERI_ETKIN, sorguAnahtari } from '@/baglanti/api';
+import { ApiHatasi, ORNEK_VERI_ETKIN, sorguAnahtari } from '@/baglanti/api';
 import {
   oneriKipi,
   useAsistanPortu,
@@ -82,6 +82,12 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
   const [aramaSorgusu, aramaSorgusuAyarla] = useState<string | null>(null);
 
   const personel = oturum ? yonetimRoluMu(oturum.aktifRol) : false;
+  const oturumAnahtari = oturum
+    ? `${oturum.kullanici.eposta}|${oturum.proje}|${oturum.aktifRol}`
+    : null;
+  useEffect(() => konusmaDeposu.oturumAyarla(oturumAnahtari), [oturumAnahtari]);
+  // Depo yeni oturuma geçmeden önceki çizimde eski konuşma gösterilmez.
+  const depoBuOturumun = depo.oturum === oturumAnahtari;
   const ay = parametreler.ay && gecerliAyMi(parametreler.ay) ? parametreler.ay : secilenAy;
   const ortakKodu = personel ? (parametreler.ortakKodu ?? null) : (oturum?.ortakKodu ?? null);
   const ekranKimligi = kimlik ?? 'genel';
@@ -100,7 +106,7 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
   });
 
   const onerilerSorgusu = useQuery({
-    queryKey: [...sorguAnahtari.asistanOnerileri(ekranKimligi), oturum?.aktifRol ?? null],
+    queryKey: [...sorguAnahtari.asistanOnerileri(ekranKimligi), ay, oturumAnahtari],
     queryFn: () => port.oneriler({ ekranKimligi, ay }),
     enabled: oturum !== null,
     staleTime: 5 * 60 * 1000,
@@ -111,7 +117,7 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
   );
 
   const aktif = depo.konusmalar.find((k) => k.kimlik === depo.aktifKimlik);
-  const mesajlar = aktif?.mesajlar ?? [];
+  const mesajlar = depoBuOturumun ? (aktif?.mesajlar ?? []) : [];
 
   const sor = useCallback(
     async (soruMetni: string, kip: AsistanKipi) => {
@@ -122,8 +128,12 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
           konusmaDeposu.cevapGuncelle(mesajKimligi, (c) => olayUygula(c, olay));
         }
         konusmaDeposu.mesajDurumu(mesajKimligi, 'tamam');
-      } catch {
-        konusmaDeposu.mesajDurumu(mesajKimligi, 'hata');
+      } catch (hata) {
+        konusmaDeposu.mesajDurumu(
+          mesajKimligi,
+          'hata',
+          hata instanceof ApiHatasi ? hata.mesaj : undefined,
+        );
       }
     },
     [port, ciplerHam, kapali],
@@ -203,7 +213,7 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
     aramaSonuclari,
     oneriler,
     oneriSec,
-    konusmalar: depo.konusmalar.map((k) => ({
+    konusmalar: (depoBuOturumun ? depo.konusmalar : []).map((k) => ({
       kimlik: k.kimlik,
       baslik:
         k.mesajlar.find((m) => m.rol === 'kullanici')?.metin ??

@@ -72,8 +72,7 @@ export function httpAsistanOlustur(istemci: ApiIstemcisi = api): AsistanPortu {
     async *sor(soru: AsistanSorusu): AsyncIterable<AsistanOlayi> {
       const { data } = await istemci.POST('/asistan/sor', { body: istekGovdesi(soru) });
       if (!data) {
-        yield { tur: 'bitti' };
-        return;
+        throw new Error('Asistan boş cevap döndü.');
       }
       yield* cevabiOlaylaraCevir(data);
     },

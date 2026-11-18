@@ -7,6 +7,8 @@ import { bosCevap, type CevapGorunumu } from './cevapIsle';
  *
  * Konuşmalar bellekte durur. Kullanıcı sayfa değiştirince kaybolmaz.
  * Sayfa yenilenince silinir. Kimlikler sırayla verilir. Rastgele değer kullanılmaz.
+ * Konuşmalar bir oturuma aittir. Kullanıcı, proje ya da rol değişince silinir.
+ * Böylece ortak cihazda sonraki kişi önceki kişinin cevaplarını görmez.
  */
 export type NiyetKipi = 'ara' | AsistanKipi;
 
@@ -17,6 +19,8 @@ export interface Mesaj {
   kip: AsistanKipi;
   durum: 'bekliyor' | 'tamam' | 'hata';
   cevap?: CevapGorunumu;
+  /** Sunucunun yalın hata cümlesi. Yoksa genel hata metni gösterilir. */
+  hataMetni?: string;
 }
 
 export interface Konusma {
@@ -29,6 +33,8 @@ export interface DepoDurumu {
   konusmalar: Konusma[];
   aktifKimlik: string;
   kip: NiyetKipi;
+  /** Konuşmaların ait olduğu oturum. Örnek: `murat@ornek.test|istoc|sahip`. */
+  oturum: string | null;
 }
 
 let sayac = 0;
@@ -41,9 +47,9 @@ function yeniKonusmaKur(no: number): Konusma {
   return { kimlik: kimlikVer('konusma'), no, mesajlar: [] };
 }
 
-function ilkDurum(): DepoDurumu {
+function ilkDurum(oturum: string | null = null): DepoDurumu {
   const ilk = yeniKonusmaKur(1);
-  return { konusmalar: [ilk], aktifKimlik: ilk.kimlik, kip: 'sor' };
+  return { konusmalar: [ilk], aktifKimlik: ilk.kimlik, kip: 'sor', oturum };
 }
 
 let durum: DepoDurumu = ilkDurum();
@@ -80,6 +86,15 @@ export const konusmaDeposu = {
     return () => {
       dinleyiciler.delete(dinleyici);
     };
+  },
+
+  /**
+   * Oturumu bildirir. Oturum değişirse bütün konuşmalar silinir.
+   * Silinen mesaja geç gelen cevap yazılmaz. Çünkü mesaj kimliği artık yoktur.
+   */
+  oturumAyarla(oturum: string | null): void {
+    if (durum.oturum === oturum) return;
+    degistir(ilkDurum(oturum));
   },
 
   kipSec(kip: NiyetKipi): void {
@@ -125,8 +140,8 @@ export const konusmaDeposu = {
     mesajaUygula(kimlik, (m) => ({ ...m, cevap: islev(m.cevap ?? bosCevap()) }));
   },
 
-  mesajDurumu(kimlik: string, yeniDurum: Mesaj['durum']): void {
-    mesajaUygula(kimlik, (m) => ({ ...m, durum: yeniDurum }));
+  mesajDurumu(kimlik: string, yeniDurum: Mesaj['durum'], hataMetni?: string): void {
+    mesajaUygula(kimlik, (m) => ({ ...m, durum: yeniDurum, ...(hataMetni ? { hataMetni } : {}) }));
   },
 
   /** Yalnız testler için. */

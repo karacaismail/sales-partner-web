@@ -156,6 +156,21 @@ test.describe('masaüstü niyet yüzeyi', () => {
     await expect(ac).toBeFocused();
   });
 
+  test('ağır asistan parçası çekmece açılmadan inmez', async ({ page }) => {
+    const istekler: string[] = [];
+    page.on('request', (istek) => istekler.push(istek.url()));
+    await rolSec(page, 'sahip');
+    await page.goto('/yonetim');
+    await expect(page.locator('[data-yuva="niyet-yuzeyi"]').getByRole('button')).toBeVisible();
+    const agir = (adres: string) => /AsistanPaneli|@ant-design_x(-card)?\.js/.test(adres);
+    expect(istekler.filter(agir), 'çekmece açılmadan istek olmamalı').toEqual([]);
+    await page.keyboard.press('ControlOrMeta+k');
+    await expect(
+      page.getByRole('dialog', { name: 'Asistan' }).getByText('Örnek asistan').first(),
+    ).toBeVisible();
+    expect(istekler.some(agir), 'çekmece açılınca parça inmeli').toBe(true);
+  });
+
   test('süren işler şeridi yönetim sayfasında görünür', async ({ page }) => {
     await rolSec(page, 'sahip');
     await page.goto('/yonetim');
@@ -169,5 +184,56 @@ test.describe('masaüstü niyet yüzeyi', () => {
     await page.goto('/');
     await expect(page.locator('[data-yuva="niyet-yuzeyi"]')).toBeVisible();
     await expect(page.getByRole('region', { name: 'Süren işler' })).toHaveCount(0);
+  });
+});
+
+test.describe('asistan klavye ve koyu bölüm', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+  });
+
+  test('kip seçimi klavyeyle değişir ve odak alt çizgiyle görünür', async ({ page }) => {
+    await rolSec(page, 'ortak');
+    await page.goto('/asistan');
+    const sor = page.locator('main').getByRole('radio', { name: 'Sor' });
+    await expect(sor).toBeChecked();
+    // Tab klavye modunu açar. WebKit radyo düğmesine Tab ile gitmez. Bu yüzden odak doğrudan verilir.
+    await page.locator('main').getByRole('textbox', { name: 'Sorunuz' }).focus();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('html')).toHaveAttribute('data-klavye', 'acik');
+    await sor.focus();
+    await expect(sor).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    const taslak = page.locator('main').getByRole('radio', { name: 'Taslak hazırla' });
+    await expect(taslak).toBeChecked();
+    const stil = await taslak.evaluate((girdi) => {
+      const etiket = girdi.closest('label');
+      const s = etiket ? getComputedStyle(etiket) : null;
+      return { golge: s?.boxShadow ?? '', cizgi: s?.outlineStyle ?? '' };
+    });
+    expect(stil.cizgi).toBe('none');
+    expect(stil.golge, 'alt çizgi gölgesi').toMatch(/0px 3px 0px 0px/);
+  });
+
+  test('konuşmalar klavyeyle değişir ve tek koyu bölüm kalır', async ({ page }) => {
+    await rolSec(page, 'ortak');
+    await page.goto('/asistan');
+    const ana = page.locator('main');
+    await ana.getByRole('button', { name: 'Bu ay ne kadar kazandım?' }).click();
+    await expect(ana.getByRole('region', { name: 'Asistanın cevabı' })).toBeVisible();
+    await ana.getByRole('textbox', { name: 'Sorunuz' }).fill('Ödemem ne zaman yapılacak?');
+    await ana.getByRole('textbox', { name: 'Sorunuz' }).press('Enter');
+    await expect(ana.getByRole('region', { name: 'Asistanın cevabı' })).toHaveCount(2);
+    expect(await ana.locator('.sp-koyu').count(), 'en çok bir koyu bölüm').toBe(1);
+
+    await ana.getByRole('button', { name: 'Yeni konuşma' }).click();
+    await expect(ana.getByRole('region', { name: 'Asistanın cevabı' })).toHaveCount(0);
+    const ilk = ana
+      .getByRole('region', { name: 'Konuşmalar' })
+      .getByRole('button', { name: 'Bu ay ne kadar kazandım?' });
+    await ilk.focus();
+    await page.keyboard.press('Enter');
+    await expect(ana.getByRole('region', { name: 'Asistanın cevabı' })).toHaveCount(2);
+    await sayfaDenetimleri(page);
   });
 });

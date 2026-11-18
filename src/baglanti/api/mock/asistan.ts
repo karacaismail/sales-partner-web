@@ -67,8 +67,9 @@ const YONETIM_ONERILERI: Sema<'AsistanOnerisi'>[] = [
   },
 ];
 
+/** Yalnız sahip, muhasebe ve operasyon personeldir. Kodsuz ortak personel sayılmaz. */
 function personelMi(b: Baglam): boolean {
-  return b.personel || !b.ortakKodu;
+  return b.personel;
 }
 
 function kucuk(metin: string): string {
@@ -379,8 +380,30 @@ function kuralTaslagiHazirla(b: Baglam, soru: string): Cevap {
 
 // Yönlendirme
 
-const YASAK_ISLER = ['öde', 'yayınla', 'onayla', 'gönder', 'sil'];
+/**
+ * Asistanın yapamayacağı işlerin emir kipleri. Tam kelime olarak aranır.
+ * Böylece "kesildi" ya da "onaylandı mı" gibi sorular yanlışlıkla reddedilmez.
+ */
+const YASAK_EMIRLER = new Set([
+  'öde',
+  'ödeyin',
+  'ödesin',
+  'yayınla',
+  'yayınlayın',
+  'onayla',
+  'onaylayın',
+  'gönder',
+  'gönderin',
+  'sil',
+  'silin',
+  'kapat',
+  'kapatın',
+]);
 const ODEME_SORULARI = ['ödeme', 'ödeyeceğim', 'ne zaman', 'ödendi'];
+
+function kelimeler(metin: string): string[] {
+  return metin.split(/[^\p{L}]+/u).filter(Boolean);
+}
 
 function reddet(metin: string): Cevap {
   return cevapKur(metin, [], [], []);
@@ -388,8 +411,7 @@ function reddet(metin: string): Cevap {
 
 function cevapla(b: Baglam, soru: string, kip: Kip, kapsam: Kapsam): Cevap {
   const s = kucuk(soru);
-  const yasakIs = iceriyor(s, YASAK_ISLER) && !iceriyor(s, ODEME_SORULARI);
-  if (yasakIs || (kip !== 'sor' && iceriyor(s, ['onay', 'öde']))) {
+  if (kelimeler(s).some((k) => YASAK_EMIRLER.has(k))) {
     return reddet(
       'Asistan ödeme yapamaz, kural yayınlayamaz ve onay veremez. Bu işleri ilgili ekranda siz yaparsınız.',
     );
@@ -411,7 +433,12 @@ function cevapla(b: Baglam, soru: string, kip: Kip, kapsam: Kapsam): Cevap {
       'Örnek asistan yalnız senaryo karşılaştırması başlatabilir. Örneğin "Prim senaryosunu karşılaştırın." yazın.',
     );
   }
-  if (iceriyor(s, ['neden', 'açıkla', 'nereden', 'nasıl hesap'])) return hakedisAcikla(b, kapsam);
+  if (!personelMi(b) && !b.ortakKodu) {
+    return reddet('Bu oturumda ortak kodu yok. Bu yüzden cevap verilemez.');
+  }
+  if (iceriyor(s, ['neden', 'açıkla', 'nereden', 'nasıl hesap', 'nasil hesap'])) {
+    return hakedisAcikla(b, kapsam);
+  }
   if (personelMi(b) && iceriyor(s, ['senaryo', 'karşılaştır'])) return senaryoCalistir(b);
   if (iceriyor(s, ['kazan', 'seviye', 'özet', 'ne kadar', 'karar', ...ODEME_SORULARI])) {
     return ozetGetir(b, kapsam, s);

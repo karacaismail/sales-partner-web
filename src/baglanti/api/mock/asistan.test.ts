@@ -143,4 +143,32 @@ describe('örnek asistan', () => {
     const yanit = await fetch('http://localhost/api/v1/asistan/isler');
     expect(await yanit.json()).toEqual({ isler: [] });
   });
+
+  it('ortak kapsamı başka bir ortağa genişletemez', async () => {
+    ornekRolSec('ortak');
+    const { data } = await api.POST('/asistan/sor', {
+      body: { soru: 'Bu tutar neden bu kadar?', kapsam: { ortak_kodu: 'istoc-cozum-01' } },
+    });
+    expect(JSON.stringify(data)).not.toContain('istoc-cozum-01');
+    expect(data?.adimlar[0]?.girdi).not.toHaveProperty('ortak_kodu');
+  });
+
+  it.each([
+    'Hakedişim neden kesildi?',
+    'Bu tutar nasil hesaplandi?',
+    'Kural onaylandı mı?',
+    'Fatura gönderildi mi?',
+  ])('"%s" sorusunu yanlışlıkla reddetmez', async (soru) => {
+    const cevap = await sor(soru);
+    expect(cevap.cevap).not.toContain('Asistan ödeme yapamaz');
+  });
+
+  it.each(['Ödemeyi onaylayın.', 'Kuralı yayınlayın.', 'Bu kaydı silin.'])(
+    '"%s" isteğini reddeder',
+    async (soru) => {
+      const cevap = await sor(soru, 'islem');
+      expect(cevap.adimlar).toEqual([]);
+      expect(cevap.cevap).toContain('Asistan ödeme yapamaz');
+    },
+  );
 });

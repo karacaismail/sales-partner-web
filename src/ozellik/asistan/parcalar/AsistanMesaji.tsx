@@ -28,7 +28,7 @@ export function AsistanMesaji({ mesaj, son }: { mesaj: Mesaj; son: boolean }) {
     );
   }
   if (mesaj.durum === 'hata' || !mesaj.cevap) {
-    return <UyariKutusu>{t('asistan:panel.hata')}</UyariKutusu>;
+    return <UyariKutusu>{mesaj.hataMetni ?? t('asistan:panel.hata')}</UyariKutusu>;
   }
   const cevap = mesaj.cevap;
   const uretim =

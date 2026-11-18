@@ -77,4 +77,14 @@ describe('httpAsistan', () => {
     const adim = olaylar.find(aracAdimiMi);
     expect(adim?.girdi.ortak_kodu).toBe('istoc-cozum-05');
   });
+
+  it('boş cevapta hata fırlatır', async () => {
+    const bos = httpAsistanOlustur({
+      POST: () => Promise.resolve({ data: undefined }),
+    } as unknown as Parameters<typeof httpAsistanOlustur>[0]);
+    const akis = bos.sor({ metin: 'Soru', baglam: { ekranKimligi: 'bugun' } });
+    await expect(async () => {
+      for await (const olay of akis) void olay;
+    }).rejects.toThrow();
+  });
 });

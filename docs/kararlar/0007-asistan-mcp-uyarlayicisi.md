@@ -132,6 +132,7 @@ Kart kuralları şunlardır:
 3. Koruyucular `src/ozellik/asistan/kartlar/katalog.ts` dosyasındadır.
 4. Kart hiçbir zaman JSX, HTML ya da CSS taşımaz.
 5. Her kart kaynağını ve zamanını gösterir.
+6. Karttaki bağlantı yalnız uygulama içi bir yol olabilir. Yol `/` ile başlar. `//` ve `/\` ile başlayan yol atılır. Böylece kart başka siteye bağlantı veremez.
 
 ### 8. Süren işler şeridi geçici tiple çalışır
 
@@ -157,7 +158,27 @@ CalismaIsiListesi:
   $ref: ./schemas/asistan.yaml#/CalismaIsiListesi
 ```
 
-### 9. Dosya ekleme henüz yoktur
+### 9. Konuşmalar oturuma aittir
+
+Konuşmalar tarayıcının belleğinde durur. Kullanıcı sayfa değiştirince konuşma kaybolmaz.
+
+Oturum değişince konuşmalar silinir. Oturum değişikliği şunlardan biridir:
+
+- Kullanıcı çıkış yapar ve başka kişi girer.
+- Proje değişir.
+- Rol değişir.
+
+Silinen mesaja geç gelen cevap yazılmaz. Böylece ortak cihazda sonraki kişi önceki cevabı görmez.
+
+### 10. Ret cevaplarında kaynak yoktur
+
+Port her cevapta en az bir kaynak ister. Bu kuralın bir istisnası vardır.
+
+Asistan bazı isteklere araç çalıştırmadan "yapamam" der. Örneğin ödeme onayı istenirse asistan reddeder. Bu cevap veri okumaz. Bu yüzden kaynağı yoktur.
+
+Ekran bu cevabı yine "Kurallı cevap" diye etiketler.
+
+### 11. Dosya ekleme henüz yoktur
 
 Ant Design X içinde dosya ekleme parçası vardır. Parçanın adı Attachments olur. Bu parça henüz kullanılmaz.
 
@@ -182,6 +203,7 @@ Kullanıcı bir soru sorunca şu adımlar olur:
 - `GET /asistan/isler` ucu kök belgeye bağlanana kadar elle yazılmış tiple çalışır.
 - Dosya ekleme yoktur.
 - Örnek asistan yeni senaryo hesaplamaz.
+- Soru gönderildikten sonra durdurulamaz. Durdurma için port bir iptal sinyali almalıdır. Port P0 paketine aittir. Bu iş sonraya kaldı.
 
 ## Sonuçlar
 

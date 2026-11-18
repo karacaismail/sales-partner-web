@@ -48,7 +48,11 @@ export function NiyetYuzeyi({
         classNames={{ input: stiller.senderGirdi }}
         suffix={(_, { components: { SendButton, LoadingButton } }) =>
           vm.yukleniyor ? (
-            <LoadingButton className={stiller.gonder} aria-label={t('asistan:panel.calisiyor')} />
+            <LoadingButton
+              className={stiller.gonder}
+              disabled
+              aria-label={t('asistan:panel.calisiyor')}
+            />
           ) : (
             <SendButton className={stiller.gonder} aria-label={t('asistan:niyet.gonder')} />
           )

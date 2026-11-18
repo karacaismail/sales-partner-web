@@ -59,4 +59,23 @@ describe('kart kataloğu', () => {
       },
     ]);
   });
+
+  it.each(['//kotu.example', '/\\kotu.example', 'https://kotu.example', '/ yol'])(
+    '"%s" bağlantısını reddeder',
+    (adres) => {
+      expect(
+        kartiDogrula('kaynak', {
+          ...ortak,
+          kaynak: { baslik: 'K', adres },
+          alanlar: { kaynaklar: [] },
+        }),
+      ).toBeNull();
+      expect(
+        kartiDogrula('kaynak', {
+          ...ortak,
+          alanlar: { kaynaklar: [{ tur: 'ay', baslik: 'K', adres }] },
+        }),
+      ).toBeNull();
+    },
+  );
 });
