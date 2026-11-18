@@ -35,6 +35,8 @@ export interface TurKarti {
   blokCumlesi: string;
   uygulananlar: MatrisBlogu[];
   uygulanmayanlar: MatrisBlogu[];
+  /** Bütün bloklar, sunucunun tablo sırasıyla. Matris tablosu bu sırayı kullanır. */
+  bloklar: MatrisBlogu[];
   kademeler: KademeTablosu[];
 }
 
@@ -89,6 +91,7 @@ export function turKarti(t: TFunction, matris: KuralMatrisi, tur: KuralMatrisiTu
           }),
     uygulananlar,
     uygulanmayanlar: bloklar.filter((b) => !b.uygulanir),
+    bloklar,
     kademeler: tur.kademeler,
   };
 }
@@ -133,6 +136,8 @@ function karsilastir(
 export interface TurMatrisiGorunumu {
   durum: EkranDurumu;
   kartlar: TurKarti[];
+  /** Matrisin satırları: bloğun türü, adı ve görevi. Sunucunun sırasıyla. */
+  matrisBloklari: { tur: string; ad: string; gorev: string }[];
   secenekler: { value: string; label: string }[];
   karsilastirma: Karsilastirma | null;
   /** Adresteki seçim geçersizse kullanılan türler. */
@@ -155,7 +160,14 @@ export function useTurMatrisi({
   const durum = ekranDurumu([sorgu]);
   const matris = sorgu.data;
   if (!matris) {
-    return { durum, kartlar: [], secenekler: [], karsilastirma: null, secili: null };
+    return {
+      durum,
+      kartlar: [],
+      matrisBloklari: [],
+      secenekler: [],
+      karsilastirma: null,
+      secili: null,
+    };
   }
   const turler = matris.turler;
   const bul = (kod: string | undefined) => turler.find((x) => x.kod === kod);
@@ -164,6 +176,7 @@ export function useTurMatrisi({
   return {
     durum,
     kartlar: turler.map((tur) => turKarti(t, matris, tur)),
+    matrisBloklari: matris.bloklar.map((b) => ({ tur: b.tur, ad: b.ad, gorev: b.gorev })),
     secenekler: turler.map((tur) => ({ value: tur.kod, label: tur.ad })),
     karsilastirma: solTur && sagTur ? karsilastir(t, matris, solTur, sagTur) : null,
     secili: solTur && sagTur ? { sol: solTur.kod, sag: sagTur.kod } : null,
