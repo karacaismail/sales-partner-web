@@ -534,16 +534,17 @@ function kapanisAciklamasi(b: Baglam, ay: string): Aciklama | null {
           : `Ön kapanıştaki düzeltmeler toplama ${tutarMetni(kapanis.duzeltme_toplami)} ekledi.`,
     });
   }
-  adimlar.push({
-    blok: 'sonuc',
-    sonuc: { toplam_hakedis: kapanis.toplam_hakedis, ortak_sayisi: kapanis.ortak_sayisi },
-    aciklama: `Bu ay ${kapanis.ortak_sayisi} ortağa toplam ${tutarMetni(kapanis.toplam_hakedis)} ödenecek.`,
-  });
   const durum = `Kapanış şu an “${KAPANIS_DURUM_SOZU[kapanis.durum]}” durumunda.`;
   adimlar.push({ blok: 'durum', sonuc: { durum: kapanis.durum }, aciklama: durum });
   for (const engel of kapanis.engeller) {
     adimlar.push({ blok: 'engel', aciklama: engel });
   }
+  // Sonuç her zaman son adımdır. Ekran son adımı "Sonuç" diye gösterir.
+  adimlar.push({
+    blok: 'sonuc',
+    sonuc: { toplam_hakedis: kapanis.toplam_hakedis, ortak_sayisi: kapanis.ortak_sayisi },
+    aciklama: `Bu ay ${kapanis.ortak_sayisi} ortağa toplam ${tutarMetni(kapanis.toplam_hakedis)} ödenecek.`,
+  });
   const ozet =
     kapanis.engeller[0] ??
     `Bu ay ${kapanis.ortak_sayisi} ortağa toplam ${tutarMetni(kapanis.toplam_hakedis)} ödenecek.`;

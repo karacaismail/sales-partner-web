@@ -3,6 +3,7 @@ import { Timeline } from 'antd';
 import type { TFunction } from 'i18next';
 import { useCallback, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AiEylemleri, type AiEylemleriOzellikleri } from '@/katalog/AiEylemleri';
 import { AnaDugme } from '@/katalog/AnaDugme';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
@@ -44,7 +45,16 @@ function KapanisDurumu({ durum, t }: { durum: KapanisAsamasi; t: TFunction }) {
  * Masaüstünde kapanışın sol sütunu. Sıra şöyledir: özet, engel, sıradaki adım, adımlar
  * ve yapılanlar. Farklar takvimin altında tam genişlikte durur.
  */
-export function KapanisSutunu({ vm, kapanis }: { vm: KapanisGorunumu; kapanis: AyKapanisi }) {
+export function KapanisSutunu({
+  vm,
+  kapanis,
+  eylemler,
+}: {
+  vm: KapanisGorunumu;
+  kapanis: AyKapanisi;
+  /** Özetin "Açıklayın" ve "Asistana sorun" eylemleri. Ayı kapatmak bu eylemlerde yoktur. */
+  eylemler?: AiEylemleriOzellikleri;
+}) {
   const { t } = useTranslation();
   const ozetKimligi = useId();
   const eylemKimligi = useId();
@@ -84,6 +94,7 @@ export function KapanisSutunu({ vm, kapanis }: { vm: KapanisGorunumu; kapanis: A
           <span>{t('yonetim-ay-kapanisi:ozet.durumGiris')}</span>
           <KapanisDurumu durum={kapanis.durum} t={t} />
         </p>
+        {eylemler ? <AiEylemleri {...eylemler} /> : null}
       </section>
 
       {kapanis.engeller.length > 0 ? (

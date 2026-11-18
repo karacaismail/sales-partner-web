@@ -1,10 +1,13 @@
 import { useNavigate, useParams } from '@tanstack/react-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
 import { BosDurum } from '@/katalog/BosDurum';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { ay as ayMetni } from '@/uygulama/bicim';
+import { useAciklama } from '@/uygulama/hooks/useAciklama';
 import { FarkBolumu, KapanisSutunu } from './masaustu/KapanisSutunu';
 import { TakvimPaneli } from './masaustu/TakvimPaneli';
 import { useAyKapanisi } from './useAyKapanisi';
@@ -21,6 +24,7 @@ export default function YonetimAyKapanisiMasaustu({ adresKimligi }: { adresKimli
   const navigate = useNavigate();
   const { ay = '' } = useParams({ strict: false });
   const vm = useAyKapanisi(ay);
+  const aciklama = useAciklama();
 
   useEffect(() => {
     if (vm.yetkiYok) void navigate({ to: '/yetki-yok', replace: true });
@@ -29,7 +33,17 @@ export default function YonetimAyKapanisiMasaustu({ adresKimligi }: { adresKimli
   const { kapanis } = vm;
   let kapanisIcerigi: React.ReactNode;
   if (kapanis) {
-    kapanisIcerigi = <KapanisSutunu vm={vm} kapanis={kapanis} />;
+    kapanisIcerigi = (
+      <KapanisSutunu
+        vm={vm}
+        kapanis={kapanis}
+        eylemler={aciklama.eylemler({
+          nesne: 'ay-kapanisi',
+          kimlik: kapanis.ay,
+          konu: t('aciklama:konu.ayKapanisi', { ay: ayMetni(kapanis.ay) }),
+        })}
+      />
+    );
   } else if (vm.kayitYok) {
     kapanisIcerigi = (
       <BosDurum
@@ -56,6 +70,7 @@ export default function YonetimAyKapanisiMasaustu({ adresKimligi }: { adresKimli
         </div>
       </div>
       {kapanis ? <FarkBolumu vm={vm} kapanis={kapanis} /> : null}
+      <AciklamaPaneli {...aciklama.panel} />
     </div>
   );
 }
