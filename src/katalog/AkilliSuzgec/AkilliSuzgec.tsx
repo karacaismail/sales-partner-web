@@ -16,6 +16,7 @@ import {
 } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Gecis } from '@/katalog/Gecis';
+import { useYerlesim } from '@/uygulama/hooks/useYerlesim';
 import {
   adrestekiParcalar,
   mevcutSuzgec,
@@ -93,6 +94,56 @@ const SuzgecAlani = forwardRef<TextAreaRef, ComponentProps<typeof Input.TextArea
   },
 );
 
+/**
+ * Öneri listesi alanın altında açılır. Ant Design X listeyi her zaman üstte açar.
+ * Üstte açılan liste telefonda sayfa başlığını ve yapışkan üst çubuğu örter.
+ * Bu yüzden "topLeft" ve "topRight" yerleşimleri alta açılacak biçimde yeniden tanımlanır.
+ * Liste altta yer yoksa yukarı dönmez. Bunun yerine sayfa kayar ve alana yer açılır.
+ */
+const ALTTA_ACILIM = {
+  topLeft: { points: ['tl', 'bl'], offset: [0, 4], overflow: { adjustX: true, adjustY: false } },
+  topRight: { points: ['tr', 'br'], offset: [0, 4], overflow: { adjustX: true, adjustY: false } },
+};
+
+/** Öneri listesinin en büyük yüksekliği: altı satır ve iç boşluk. Değer CSS ile aynıdır. */
+function listeYuksekligi(ogeSayisi: number, satir: number): number {
+  return Math.min(ogeSayisi, 6) * satir + 16;
+}
+
+/** Verilen yükseklikteki yapışkan ya da sabit çubuğun kutusu. Çubuk yoksa `null` döner. */
+function yapiskanCubuk(y: number): DOMRect | null {
+  const x = Math.round(window.innerWidth / 2);
+  for (const oge of document.elementsFromPoint(x, y)) {
+    let gezen: Element | null = oge;
+    while (gezen && gezen !== document.body) {
+      const konum = getComputedStyle(gezen).position;
+      if (konum === 'sticky' || konum === 'fixed') return gezen.getBoundingClientRect();
+      gezen = gezen.parentElement;
+    }
+  }
+  return null;
+}
+
+/**
+ * Telefonda liste açılınca altta yer yoksa sayfa yukarı kayar.
+ * Alan yapışkan üst çubuğun altında kalır. Odak alandan çıkmaz.
+ */
+function listeyeYerAc(alan: HTMLElement | null, ogeSayisi: number): void {
+  if (!alan) return;
+  const kutu = alan.getBoundingClientRect();
+  const gorunur = window.visualViewport;
+  const gorunurAlt = gorunur ? gorunur.offsetTop + gorunur.height : window.innerHeight;
+  // Alttaki sekme çubuğu listeyi örtmesin diye çubuğun üst kenarı alt sınır sayılır.
+  const altCubuk = yapiskanCubuk(gorunurAlt - 2);
+  const altKenar = altCubuk ? Math.min(gorunurAlt, altCubuk.top) : gorunurAlt;
+  const satir = parseFloat(getComputedStyle(alan).getPropertyValue('--sp-dokunma-alani')) || 44;
+  const eksik = kutu.bottom + listeYuksekligi(ogeSayisi, satir) + 8 - altKenar;
+  if (eksik <= 0) return;
+  const pay = Math.max(0, kutu.top - (yapiskanCubuk(2)?.bottom ?? 0) - 8);
+  const kayma = Math.min(eksik, pay);
+  if (kayma > 0) window.scrollBy({ top: kayma, behavior: 'instant' });
+}
+
 function hataMesaji(hata: unknown): string | null {
   if (typeof hata === 'object' && hata !== null && 'mesaj' in hata) {
     const { mesaj } = hata as { mesaj: unknown };
@@ -133,6 +184,8 @@ export function AkilliSuzgec({
   });
   const [durum, setDurum] = useState<Durum>({ tur: 'bos' });
   const iptal = useRef<AbortController | null>(null);
+  const alanKutusu = useRef<HTMLDivElement>(null);
+  const telefon = useYerlesim() === 'telefon';
 
   useEffect(() => () => iptal.current?.abort(), []);
 
@@ -145,6 +198,10 @@ export function AkilliSuzgec({
   function listeyiAc() {
     setEtkinDurumu({ liste: ogeler, sira: 0 });
     setAcik(true);
+    if (telefon) {
+      const sayi = ogeler.length;
+      requestAnimationFrame(() => listeyeYerAc(alanKutusu.current, sayi));
+    }
   }
 
   const suzgec = mevcutSuzgec(mevcut, izinliAnahtarlar);
@@ -237,51 +294,54 @@ export function AkilliSuzgec({
         </p>
       </div>
       <AlanBaglami.Provider value={{ etiketKimligi, ipucuKimligi, acik }}>
-        <Suggestion<string>
-          items={ogeler}
-          open={acik}
-          onOpenChange={setAcik}
-          onSelect={sec}
-          block
-          classNames={{ popup: stiller.acilir }}
-        >
-          {({ onKeyDown }) => (
-            <Sender
-              value={metin}
-              onChange={(deger) => {
-                setMetin(deger);
-                // Yazarken liste kapanır. Böylece Enter yazılan cümleyi gönderir.
-                setAcik(false);
-              }}
-              onFocus={() => {
-                if (!metin && ogeler.length > 0 && !bekliyor) listeyiAc();
-              }}
-              onKeyDown={(olay) => tusBasildi(olay, onKeyDown)}
-              onSubmit={(deger) => void gonder(deger)}
-              onCancel={durdur}
-              loading={bekliyor}
-              submitType="enter"
-              placeholder={yerTutucu ?? t('katalog:akilliSuzgec.yerTutucu')}
-              autoSize={{ minRows: 1, maxRows: 3 }}
-              components={{ input: SuzgecAlani }}
-              rootClassName={stiller.sender}
-              classNames={{ input: stiller.girdi }}
-              suffix={(_, { components: { SendButton, LoadingButton } }) =>
-                bekliyor ? (
-                  <LoadingButton
-                    className={stiller.dugme}
-                    aria-label={t('katalog:akilliSuzgec.durdurun')}
-                  />
-                ) : (
-                  <SendButton
-                    className={stiller.dugme}
-                    aria-label={t('katalog:akilliSuzgec.gonderin')}
-                  />
-                )
-              }
-            />
-          )}
-        </Suggestion>
+        <div ref={alanKutusu} className={stiller.alanKutusu}>
+          <Suggestion<string>
+            items={ogeler}
+            open={acik}
+            onOpenChange={setAcik}
+            onSelect={sec}
+            block
+            builtinPlacements={ALTTA_ACILIM}
+            classNames={{ popup: stiller.acilir }}
+          >
+            {({ onKeyDown }) => (
+              <Sender
+                value={metin}
+                onChange={(deger) => {
+                  setMetin(deger);
+                  // Yazarken liste kapanır. Böylece Enter yazılan cümleyi gönderir.
+                  setAcik(false);
+                }}
+                onFocus={() => {
+                  if (!metin && ogeler.length > 0 && !bekliyor) listeyiAc();
+                }}
+                onKeyDown={(olay) => tusBasildi(olay, onKeyDown)}
+                onSubmit={(deger) => void gonder(deger)}
+                onCancel={durdur}
+                loading={bekliyor}
+                submitType="enter"
+                placeholder={yerTutucu ?? t('katalog:akilliSuzgec.yerTutucu')}
+                autoSize={{ minRows: 1, maxRows: 3 }}
+                components={{ input: SuzgecAlani }}
+                rootClassName={stiller.sender}
+                classNames={{ input: stiller.girdi }}
+                suffix={(_, { components: { SendButton, LoadingButton } }) =>
+                  bekliyor ? (
+                    <LoadingButton
+                      className={stiller.dugme}
+                      aria-label={t('katalog:akilliSuzgec.durdurun')}
+                    />
+                  ) : (
+                    <SendButton
+                      className={stiller.dugme}
+                      aria-label={t('katalog:akilliSuzgec.gonderin')}
+                    />
+                  )
+                }
+              />
+            )}
+          </Suggestion>
+        </div>
       </AlanBaglami.Provider>
 
       <div className={stiller.sonucAlani} role="status" aria-live="polite" aria-busy={bekliyor}>

@@ -11,10 +11,7 @@
     "hataBaslik": "Açıklama yüklenemedi.",
     "hataAciklama": "Bağlantınızı kontrol edin. Sonra yeniden deneyin.",
     "adimlarBasligi": "Hesabın adımları",
-    "kaynaklar": "Kaynaklar",
-    "veriZamani": "Bu veri {{tarih}} gününe aittir.",
-    "uretim": "Bu açıklamayı sistemin kuralları hazırladı. Yapay zekâ tutar üretmedi.",
-    "ornekVeri": "Örnek veri"
+    "kaynaklar": "Kaynaklar"
   },
   "asistan": {
     "soru": "{{konu}} neden böyle? Bana açıklayın."

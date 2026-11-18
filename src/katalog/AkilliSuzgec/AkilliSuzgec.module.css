@@ -207,3 +207,8 @@
 .kaldir:hover {
   color: var(--sp-renk-baslik);
 }
+
+/* Alanın kutusu. Liste açılınca sayfa kayarsa alan yapışkan üst çubuğun altında kalır. */
+.alanKutusu {
+  min-inline-size: 0;
+}

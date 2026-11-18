@@ -2,14 +2,14 @@ import { CheckOutlined, LinkOutlined, RobotOutlined } from '@ant-design/icons';
 import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnaDugme } from '@/katalog/AnaDugme';
-import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { Gecis } from '@/katalog/Gecis';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
+import { UretimEtiketi } from '@/katalog/UretimEtiketi';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import stiller from './TaslakInceleme.module.css';
-import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { aiOznitelikleri, type AiBaglami, type AiUretim } from '@/katalog/ai';
 import { tanim } from './tanim';
 
 export interface TaslakAlani {
@@ -54,8 +54,12 @@ export interface TaslakIncelemeOzellikleri {
   retSuruyor?: boolean;
   /** İncelemedeki sorun. Örneğin "Taslak değişti. Yeni hâlini inceleyin." */
   uyari?: string | null;
-  /** Taslak örnek asistandan geliyorsa doğrudur. "Örnek" etiketi görünür. */
+  /** Taslak örnek asistandan geliyorsa doğrudur. "Örnek veri" etiketi görünür. */
   ornek?: boolean;
+  /** Taslağı kim üretti. Sunucu taslağı kurallarla kurar. Varsayılan `kural`. */
+  uretim?: AiUretim;
+  /** Taslağın oluşturulma zamanı. Üretim etiketinin yanında yazılır. */
+  veriZamani?: string;
   /** Kaynak bağlantısını çizer. Verilmezse düz bağlantı çizilir. */
   kaynakBaglantisi?: (kaynak: { adres: string; baslik: string }) => ReactNode;
   /** Başlık seviyesi. Varsayılan 2. */
@@ -126,6 +130,8 @@ export function TaslakInceleme({
   retSuruyor = false,
   uyari = null,
   ornek = false,
+  uretim = 'kural',
+  veriZamani,
   kaynakBaglantisi,
   seviye = 2,
   ai,
@@ -306,11 +312,12 @@ export function TaslakInceleme({
       <header className={stiller.ust}>
         <p className={stiller.koken}>
           <RobotOutlined aria-hidden /> {t('taslak:inceleme.asistanTaslagi')}
-          {ornek ? <DurumEtiketi durum="taslak" metin={t('taslak:inceleme.ornek')} /> : null}
           <span className={stiller.surum}>
             {t('taslak:inceleme.surum', { surum: taslak.surum })}
           </span>
         </p>
+        <UretimEtiketi uretim={uretim} veriZamani={veriZamani} />
+        {ornek && uretim !== 'ornek' ? <UretimEtiketi uretim="ornek" /> : null}
         <Baslik id={baslikKimligi} className={stiller.baslik}>
           {taslak.baslik}
         </Baslik>

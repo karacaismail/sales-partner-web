@@ -19,7 +19,6 @@
   "inceleme": {
     "yukleniyor": "Taslak hazırlanıyor",
     "asistanTaslagi": "Asistan taslağı",
-    "ornek": "Örnek",
     "surum": "Sürüm {{surum}}",
     "istek": "İsteğiniz şuydu: {{istek}}",
     "istekYok": "İstek yazılmadı. Taslağı sunucu kuralları seçti.",

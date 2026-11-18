@@ -1,4 +1,4 @@
-import { ExperimentOutlined, FileTextOutlined, MessageOutlined } from '@ant-design/icons';
+import { FileTextOutlined, MessageOutlined } from '@ant-design/icons';
 import { Sources } from '@ant-design/x';
 import { Drawer } from 'antd';
 import { useEffect, useId, useRef, type MouseEvent } from 'react';
@@ -7,11 +7,11 @@ import { Gecis } from '@/katalog/Gecis';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { IzAdimlari, type IzAdimi } from '@/katalog/IzAdimlari';
+import { UretimEtiketi } from '@/katalog/UretimEtiketi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
-import { tarih } from '@/uygulama/bicim';
 import { useYerlesim } from '@/uygulama/hooks/useYerlesim';
 import stiller from './AciklamaPaneli.module.css';
-import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { aiOznitelikleri, type AiBaglami, type AiUretim } from '@/katalog/ai';
 import { tanim } from './tanim';
 
 export interface AciklamaKaynagi {
@@ -34,8 +34,10 @@ export interface AciklamaPaneliOzellikleri {
   /** Sunucunun hesap izi. Cümleler olduğu gibi yazılır. */
   adimlar?: IzAdimi[];
   kaynaklar?: AciklamaKaynagi[];
-  /** Verinin ait olduğu gün, `2026-11-18` biçiminde. */
+  /** Verinin zamanı, `2026-11-18` ya da `2026-11-18T02:10:00` biçiminde. */
   veriZamani?: string;
+  /** Açıklamayı kim üretti. Sunucu açıklamaları kurallarla üretir. Varsayılan `kural`. */
+  uretim?: AiUretim;
   /** Yanıt örnek veriden geldiyse doğrudur. Ekranda "Örnek veri" yazar. */
   ornekVeri?: boolean;
   tekrarDene?: () => void;
@@ -66,6 +68,7 @@ export function AciklamaPaneli({
   adimlar = [],
   kaynaklar = [],
   veriZamani,
+  uretim = 'kural',
   ornekVeri = false,
   tekrarDene,
   kaynakSecildi,
@@ -166,16 +169,8 @@ export function AciklamaPaneli({
                 </Sources>
               ) : null}
               <div className={stiller.bilgi}>
-                {veriZamani ? (
-                  <p>{t('aciklama:panel.veriZamani', { tarih: tarih(veriZamani) })}</p>
-                ) : null}
-                <p>{t('aciklama:panel.uretim')}</p>
-                {ornekVeri ? (
-                  <p className={stiller.ornek}>
-                    <ExperimentOutlined aria-hidden />
-                    <span>{t('aciklama:panel.ornekVeri')}</span>
-                  </p>
-                ) : null}
+                <UretimEtiketi uretim={uretim} veriZamani={veriZamani} />
+                {ornekVeri && uretim !== 'ornek' ? <UretimEtiketi uretim="ornek" /> : null}
               </div>
             </div>
           )}

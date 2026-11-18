@@ -134,14 +134,3 @@
   line-height: var(--sp-satir-govde);
   color: var(--sp-renk-metin-ikincil);
 }
-
-.bilgi p {
-  margin: 0;
-}
-
-.ornek {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--sp-bosluk-b2);
-  font-weight: var(--sp-agirlik-orta);
-}
