@@ -4,8 +4,8 @@ import { describe, expect, it } from 'vitest';
 import i18n from '@/uygulama/i18n';
 import { ADRESLER, BULUNAMADI_KIMLIGI, OZELLIKLER } from '@/uygulama/adresler';
 import { ozellikBileseni } from './ozellikYukleyici';
-import { yonlendiriciIleCiz } from './test/cizim';
-import { ornekOturum } from './test/sahteOturum';
+import { yonlendiriciIleCiz } from '@/test/cizim';
+import { ornekOturum } from '@/test/sahteOturum';
 
 const sayfalar = [
   ...ADRESLER.map((a) => ({ kimlik: a.kimlik, ozellik: a.ozellik })),

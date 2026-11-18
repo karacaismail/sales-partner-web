@@ -8,7 +8,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { sunucu } from '@/baglanti/api/mock/sunucu';
 import { ornekRolSec } from '@/baglanti/api/mock/oturumSecimi';
 import type { Rol } from '@/baglanti/oturum';
-import { sarmalayici } from './test/sarmalayici';
+import { sarmalayici } from '@/test/sarmalayici';
 import { useAgEkrani, type AgSatiri } from './useAgEkrani';
 
 beforeAll(() => sunucu.listen({ onUnhandledFrame: 'error' }));

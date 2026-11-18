@@ -30,7 +30,10 @@ function sabitOturumPortu(oturum: Oturum): OturumPortu {
   };
 }
 
-/** Görünüm modeli testleri için sorgu istemcisi ve sahte oturum. */
+/**
+ * Görünüm modeli testleri için sorgu istemcisi ve sahte oturum.
+ * Ortak kodları örnek API ile aynıdır. Özellik testleri bu dosyayı kullanabilir.
+ */
 export function sarmalayici(rol: Rol) {
   const istemci = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const port = sabitOturumPortu(rolOturumu(rol));

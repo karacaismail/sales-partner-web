@@ -1,8 +1,8 @@
 import { fireEvent, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { yonlendiriciIleCiz } from '../test/cizim';
-import { matchMediaKur } from '../test/matchMediaTaklidi';
-import { ornekOturum } from '../test/sahteOturum';
+import { yonlendiriciIleCiz } from '@/test/cizim';
+import { matchMediaKur } from '@/test/matchMediaTaklidi';
+import { ornekOturum } from '@/test/sahteOturum';
 import { Kabuk } from './Kabuk';
 
 describe('Kabuk', () => {

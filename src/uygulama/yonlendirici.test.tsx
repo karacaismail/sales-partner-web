@@ -5,9 +5,9 @@ import { describe, expect, it } from 'vitest';
 import { ApiHatasi } from '@/baglanti/api/istemci';
 import { OturumPortuSaglayici, type Oturum, type OturumPortu } from '@/baglanti/oturum';
 import { ADRESLER } from './adresler';
-import { testSorguIstemcisi } from './test/cizim';
-import { matchMediaKur } from './test/matchMediaTaklidi';
-import { ornekOturum, sahteOturumPortu } from './test/sahteOturum';
+import { testSorguIstemcisi } from '@/test/cizim';
+import { matchMediaKur } from '@/test/matchMediaTaklidi';
+import { ornekOturum, sahteOturumPortu } from '@/test/sahteOturum';
 import { yonlendiriciOlustur } from './yonlendirici';
 
 function ac(

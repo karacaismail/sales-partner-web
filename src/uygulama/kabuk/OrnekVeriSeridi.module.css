@@ -12,11 +12,8 @@
   color: var(--sp-durum-bilgi-metin);
 }
 
+/* Metin düz akar. Böylece "Bilgi:" ve cümle aynı satırı paylaşır ve şerit kısa kalır. */
 .metin {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: var(--sp-bosluk-b1) var(--sp-bosluk-b2);
   margin: 0;
   min-inline-size: 0;
   font-size: var(--sp-yazi-taban);
@@ -24,6 +21,7 @@
 }
 
 .ikon {
+  margin-inline-end: var(--sp-bosluk-b1);
   color: var(--sp-durum-bilgi-ikon);
 }
 

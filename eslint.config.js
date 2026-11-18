@@ -18,6 +18,8 @@ const kaynak = path.join(kok, 'src');
  * - tasarim: yalnız tasarim.
  * - baglanti: yalnız baglanti.
  * - uygulama: her şey (kabuk özellikleri yükler).
+ * - test: ortak test yardımcıları. Yalnız test dosyaları içe aktarır.
+ *   Test dosyası adı `.test.` içerir ya da dosya bir `test/` klasöründedir.
  * Ekranlar uyarlayıcıyı doğrudan içe aktarmaz: `baglanti/oturum/uyarlayicilar/` yalnız
  * `baglanti/` içinden içe aktarılır.
  */
@@ -39,11 +41,19 @@ function cozumle(dosya, kaynakMetni) {
   return null;
 }
 
+function testDosyasiMi(parcalar) {
+  const ad = parcalar[parcalar.length - 1] ?? '';
+  return /\.test\.[cm]?[jt]sx?$/.test(ad) || parcalar.slice(0, -1).includes('test');
+}
+
 function izinliMi(kimden, kime) {
   const [kKatman, kAlt] = kimden;
   const [hKatman, hAlt] = kime;
   if (kKatman === 'test' || kKatman === 'uygulama') {
     return true;
+  }
+  if (hKatman === 'test') {
+    return testDosyasiMi(kimden);
   }
   if (hKatman === 'baglanti' && kime.includes('uyarlayicilar') && kKatman !== 'baglanti') {
     return false;
