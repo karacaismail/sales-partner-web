@@ -5,6 +5,7 @@
  * `DELETE /oturum` oturumu kapatır, `POST /oturum` yeniden açar.
  * Durum bellekte tutulur. Sayfa yenilenince oturum yeniden açık başlar.
  */
+import { seciliOrnekOrtak } from './oturumOrtakSecimi';
 import { ornekRolSec, seciliOrnekRol } from './oturumSecimi';
 import type { Proje, Rol, Sema } from './tipler';
 import { ortakHaritasi } from './veri';
@@ -95,7 +96,12 @@ export function ornekOturum(): Sema<'Oturum'> {
   const rol = seciliOrnekRol();
   const proje = ornekProje();
   const kullanici = ORNEK_KULLANICILAR[rol];
-  const ortakKodu = kullanici.ortakKodu[proje];
+  // Ortak rolünde geliştirici başka bir ortak türünü seçmiş olabilir.
+  const seciliOrtak = rol === 'ortak' ? seciliOrnekOrtak() : null;
+  const ortakKodu =
+    seciliOrtak && seciliOrtak.startsWith(`${proje}-`) && ortakHaritasi.has(seciliOrtak)
+      ? seciliOrtak
+      : kullanici.ortakKodu[proje];
   const ortak = ortakKodu ? ortakHaritasi.get(ortakKodu) : undefined;
   return {
     kullanici: {

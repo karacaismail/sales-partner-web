@@ -1,128 +1,103 @@
+import { GIRIS_HATA_KODLARI } from '../girisHatalari';
+import { OturumHatasi, type GirisBilgisi, type OturumPortu } from '../port';
 import {
-  OTURUM_HATA_KODLARI,
-  OturumHatasi,
-  PROJELER,
-  rolMu,
-  type GirisBilgisi,
-  type Oturum,
-  type OturumPortu,
-  type Proje,
-} from '../port';
+  istekci,
+  oturumuOku,
+  sayfadakiCsrf,
+  sunucuHatasi,
+  tarayiciKonumu,
+  type KonumPortu,
+} from './ortak';
 
 /**
  * Frappe oturum uyarlayıcısı.
  *
- * Ön yüz ve API aynı alan adındadır. Oturum çerezi tarayıcıda kalır.
- * Frappe sayfaya `window.csrf_token` yazar. Değiştiren isteklerde bu belirteç
- * `X-Frappe-CSRF-Token` başlığıyla gönderilir.
+ * Ön yüz ve API aynı alan adındadır. Oturum çerezi (`sid`) tarayıcıda kalır.
+ * Ön yüz çereze dokunmaz. Her istek `credentials: "include"` ile gider.
+ *
+ * Uçlar:
+ * - Giriş: `POST /api/method/login`, gövde `{ usr, pwd }`. Frappe'nin kendi ucudur.
+ * - Oturumdaki kullanıcı: `GET /api/v1/oturum`. Kullanıcıyı, rolleri, projeyi ve
+ *   CSRF belirtecini döndürür. Oturum yoksa 401 döner.
+ * - Çıkış: `POST /api/method/logout`. CSRF belirteci gönderilir.
+ *
+ * CSRF düzeni TradeHub yönetim panelindeki gibidir. Belirteç yalnız bellekte tutulur.
+ * Tarayıcı deposuna yazılmaz. Sayfayı Frappe sunduysa `window.csrf_token` yedek olarak okunur.
  */
 export type FrappeOturumSecenegi = {
+  /** Uygulama API'sinin kökü. Varsayılan `/api/v1`. */
   tabanAdres?: string;
+  /** Frappe'nin kökü. `/api/method/...` buna eklenir. Varsayılan aynı alan adıdır. */
+  frappeAdresi?: string;
   fetchFn?: typeof fetch;
+  konum?: KonumPortu;
 };
 
-const CSRF_BASLIGI = 'X-Frappe-CSRF-Token';
-
-function nesneMi(deger: unknown): deger is Record<string, unknown> {
-  return typeof deger === 'object' && deger !== null && !Array.isArray(deger);
-}
-
-function gecersizYanit(): OturumHatasi {
-  return new OturumHatasi(
-    OTURUM_HATA_KODLARI.gecersizYanit,
-    'Sunucudan gelen oturum bilgisi okunamadı.',
-  );
-}
-
-function projeMi(deger: unknown): deger is Proje {
-  return typeof deger === 'string' && (PROJELER as readonly string[]).includes(deger);
-}
-
-/** Sunucunun snake_case biçimini denetler ve bağlantı noktası modeline çevirir. */
-function oturumaCevir(govde: unknown): Oturum {
-  if (!nesneMi(govde) || !nesneMi(govde.kullanici)) throw gecersizYanit();
-  const { ad, eposta } = govde.kullanici;
-  const roller: unknown = govde.roller;
-  const aktifRol: unknown = govde.aktif_rol;
-  const ortakKodu: unknown = govde.ortak_kodu;
-  const proje: unknown = govde.proje;
-  if (typeof ad !== 'string' || typeof eposta !== 'string') throw gecersizYanit();
-  if (!Array.isArray(roller) || roller.length === 0 || !roller.every(rolMu)) throw gecersizYanit();
-  if (!rolMu(aktifRol) || !roller.includes(aktifRol)) throw gecersizYanit();
-  if (ortakKodu !== null && typeof ortakKodu !== 'string') throw gecersizYanit();
-  if (!projeMi(proje)) throw gecersizYanit();
-  return { kullanici: { ad, eposta }, roller: [...roller], aktifRol, ortakKodu, proje };
-}
-
-async function hataOlustur(yanit: Response): Promise<OturumHatasi> {
-  const govde: unknown = await yanit.json().catch(() => null);
-  if (nesneMi(govde) && typeof govde.kod === 'string' && typeof govde.mesaj === 'string') {
-    return new OturumHatasi(govde.kod, govde.mesaj, yanit.status);
+/** Frappe giriş yanıtının durum kodunu yalın Türkçe hataya çevirir. */
+export function girisHatasi(durum: number): OturumHatasi {
+  if (durum === 429) {
+    return new OturumHatasi(
+      GIRIS_HATA_KODLARI.cokDeneme,
+      'Çok sayıda deneme yaptınız. Biraz bekleyip yeniden deneyin.',
+      durum,
+    );
   }
-  return new OturumHatasi(
-    OTURUM_HATA_KODLARI.sunucuHatasi,
-    'Sunucu isteği tamamlayamadı. Biraz sonra yeniden deneyin.',
-    yanit.status,
-  );
+  // Frappe yanlış bilgide 401, eksik bilgide 417, kapalı hesapta 403 döndürür.
+  if (durum === 401 || durum === 403 || durum === 417) {
+    return new OturumHatasi(
+      GIRIS_HATA_KODLARI.girisHatali,
+      'E-posta ya da parola yanlış. İkisini kontrol edin.',
+      durum,
+    );
+  }
+  return sunucuHatasi(durum);
 }
 
-function csrfOku(): string | null {
-  const pencere = globalThis as { csrf_token?: unknown; document?: Document };
-  if (typeof pencere.csrf_token === 'string' && pencere.csrf_token !== '') {
-    return pencere.csrf_token;
-  }
-  const meta = pencere.document?.querySelector<HTMLMetaElement>('meta[name="csrf-token"]');
-  return meta?.content ? meta.content : null;
+export function oturumAcilamadi(): OturumHatasi {
+  return new OturumHatasi(
+    GIRIS_HATA_KODLARI.oturumAcilamadi,
+    'Giriş kabul edildi ama oturum açılamadı. Tarayıcı çerezleri engelliyor olabilir.',
+  );
 }
 
 export function frappeOturumUyarlayicisi(secenek: FrappeOturumSecenegi = {}): OturumPortu {
   const tabanAdres = secenek.tabanAdres ?? '/api/v1';
-  const adres = `${tabanAdres}/oturum`;
+  const frappeAdresi = secenek.frappeAdresi ?? '';
+  const konum = secenek.konum ?? tarayiciKonumu;
   const getir: typeof fetch = secenek.fetchFn ?? ((...a) => fetch(...a));
+  const istek = istekci(getir);
+  let bellektekiCsrf: string | null = null;
 
-  async function istek(yontem: 'GET' | 'POST' | 'DELETE', govde?: unknown): Promise<Response> {
-    const basliklar = new Headers({ Accept: 'application/json' });
-    if (govde !== undefined) basliklar.set('Content-Type', 'application/json');
-    if (yontem !== 'GET') {
-      const belirtec = csrfOku();
-      if (belirtec) basliklar.set(CSRF_BASLIGI, belirtec);
-    }
-    try {
-      return await getir(adres, {
-        method: yontem,
-        credentials: 'include',
-        headers: basliklar,
-        body: govde === undefined ? undefined : JSON.stringify(govde),
-      });
-    } catch {
-      throw new OturumHatasi(
-        OTURUM_HATA_KODLARI.baglantiYok,
-        'Sunucuya bağlanılamadı. İnternet bağlantınızı kontrol edin.',
-      );
-    }
-  }
-
-  async function oturumOku(yanit: Response): Promise<Oturum> {
-    const govde: unknown = await yanit.json().catch(() => null);
-    return oturumaCevir(govde);
+  async function oku() {
+    const okunan = await oturumuOku(istek, tabanAdres, konum);
+    bellektekiCsrf = okunan?.csrf ?? null;
+    return okunan?.oturum ?? null;
   }
 
   return {
-    async mevcutOturum() {
-      const yanit = await istek('GET');
-      if (yanit.status === 401) return null;
-      if (!yanit.ok) throw await hataOlustur(yanit);
-      return oturumOku(yanit);
-    },
+    mevcutOturum: oku,
+
     async girisYap(bilgi: GirisBilgisi) {
-      const yanit = await istek('POST', { eposta: bilgi.eposta, parola: bilgi.parola });
-      if (!yanit.ok) throw await hataOlustur(yanit);
-      return oturumOku(yanit);
+      const yanit = await istek(`${frappeAdresi}/api/method/login`, 'POST', {
+        govde: { usr: bilgi.eposta.trim(), pwd: bilgi.parola },
+        // Eski bir oturum çerezi kaldıysa Frappe bu isteği de CSRF ile denetler.
+        csrf: bellektekiCsrf ?? sayfadakiCsrf(),
+      });
+      if (!yanit.ok) throw girisHatasi(yanit.status);
+      const oturum = await oku();
+      if (!oturum) throw oturumAcilamadi();
+      return oturum;
     },
+
     async cikisYap() {
-      const yanit = await istek('DELETE');
-      if (!yanit.ok) throw await hataOlustur(yanit);
+      const yanit = await istek(`${frappeAdresi}/api/method/logout`, 'POST', {
+        csrf: bellektekiCsrf ?? sayfadakiCsrf(),
+      });
+      // 401: oturum zaten kapanmış. Kullanıcı için sonuç aynıdır.
+      if (!yanit.ok && yanit.status !== 401) throw sunucuHatasi(yanit.status);
+      bellektekiCsrf = null;
     },
-    csrfBelirteci: csrfOku,
+
+    csrfBelirteci: () => bellektekiCsrf ?? sayfadakiCsrf(),
   };
 }
