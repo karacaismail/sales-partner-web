@@ -4,6 +4,7 @@ import {
   CloseCircleOutlined,
   EditOutlined,
   FolderOpenOutlined,
+  HourglassOutlined,
   LockOutlined,
   SafetyCertificateOutlined,
   WarningOutlined,
@@ -14,7 +15,15 @@ import type { TFunction } from 'i18next';
 import stiller from './DurumEtiketi.module.css';
 
 export type EtiketDurumu =
-  'bekliyor' | 'odendi' | 'iptal' | 'taslak' | 'onayli' | 'acik' | 'kapandi' | 'uyari';
+  | 'bekliyor'
+  | 'odendi'
+  | 'iptal'
+  | 'taslak'
+  | 'onayli'
+  | 'on-kapanis'
+  | 'acik'
+  | 'kapandi'
+  | 'uyari';
 
 export interface DurumEtiketiOzellikleri {
   durum: EtiketDurumu;
@@ -33,6 +42,7 @@ const DURUMLAR: Record<
   iptal: { ikon: CloseCircleOutlined, ton: 'hata' },
   taslak: { ikon: EditOutlined, ton: 'notr' },
   onayli: { ikon: SafetyCertificateOutlined, ton: 'basari' },
+  'on-kapanis': { ikon: HourglassOutlined, ton: 'uyari' },
   acik: { ikon: FolderOpenOutlined, ton: 'bilgi' },
   kapandi: { ikon: LockOutlined, ton: 'notr' },
   uyari: { ikon: WarningOutlined, ton: 'uyari' },
@@ -51,6 +61,8 @@ function durumSozu(t: TFunction, durum: EtiketDurumu): string {
       return t('katalog:durum.taslak');
     case 'onayli':
       return t('katalog:durum.onayli');
+    case 'on-kapanis':
+      return t('katalog:durum.onKapanis');
     case 'acik':
       return t('katalog:durum.acik');
     case 'kapandi':
@@ -60,7 +72,10 @@ function durumSozu(t: TFunction, durum: EtiketDurumu): string {
   }
 }
 
-/** Durumu ikon ve sözle gösterir. Yalnız renge dayanmaz. */
+/**
+ * Durumu ikon ve sözle gösterir. Yalnız renge dayanmaz.
+ * Koyu bölümde ayrı ayar gerekmez. Renkler `--sp-durum-*` tokenlarıdır ve koyu bölümde koyu değeri alır.
+ */
 export function DurumEtiketi({ durum, metin }: DurumEtiketiOzellikleri) {
   const { t } = useTranslation();
   const { ikon: Ikon, ton } = DURUMLAR[durum];

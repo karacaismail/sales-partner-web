@@ -4,12 +4,11 @@ import { ayDurumuSozu, type AyDurumu, type OdemeBicimi } from './sozler';
 
 /**
  * Ayın dört durumunu ayrı görünen etiketlerle gösterir.
- * Katalogda "ön kapanış" durumu yok. Bu yüzden saat ikonlu "bekliyor" görünümü kullanılır.
  * Her etiketin kendi sözü ve ikonu vardır. Etiket yalnız renge dayanmaz.
  */
 const GORUNUM: Record<AyDurumu, EtiketDurumu> = {
   acik: 'acik',
-  on_kapanis: 'bekliyor',
+  on_kapanis: 'on-kapanis',
   onayli: 'onayli',
   odendi: 'odendi',
 };

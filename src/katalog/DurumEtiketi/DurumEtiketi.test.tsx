@@ -8,6 +8,7 @@ const beklenen: Record<EtiketDurumu, string> = {
   iptal: 'İptal edildi',
   taslak: 'Taslak',
   onayli: 'Onaylandı',
+  'on-kapanis': 'Ön kapanış',
   acik: 'Açık',
   kapandi: 'Kapandı',
   uyari: 'Dikkat edin',
@@ -29,5 +30,12 @@ describe('DurumEtiketi', () => {
   it('ikon ekran okuyucudan gizlenir', () => {
     const { container } = render(<DurumEtiketi durum="odendi" />);
     expect(container.querySelector('.anticon')).toHaveAttribute('aria-hidden', 'true');
+  });
+
+  it('ön kapanış bekliyor durumundan ayrı bir ikonla görünür', () => {
+    const { container: bekliyor } = render(<DurumEtiketi durum="bekliyor" />);
+    const { container: onKapanis } = render(<DurumEtiketi durum="on-kapanis" />);
+    const ikon = (k: HTMLElement) => k.querySelector('.anticon')?.getAttribute('aria-label');
+    expect(ikon(onKapanis)).not.toBe(ikon(bekliyor));
   });
 });
