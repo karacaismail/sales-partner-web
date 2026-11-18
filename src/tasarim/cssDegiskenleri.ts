@@ -28,9 +28,12 @@ export type CssDegiskenHaritasi = Record<string, string>;
 /** Koyu bölümün sınıf adı. KoyuBolum bu sınıfı kullanır. */
 export const KOYU_SINIF = 'sp-koyu';
 
-/** "birincilUstuMetin" yazımını "birincil-ustu-metin" yapar. */
+/**
+ * "birincilUstuMetin" yazımını "birincil-ustu-metin" yapar.
+ * Rakamın önüne tire konmaz. Örneğin "baslik1" adı "--sp-yazi-baslik1" olur.
+ */
 export function kebab(ad: string): string {
-  return ad.replace(/[A-Z0-9]/g, (harf) => `-${harf.toLowerCase()}`);
+  return ad.replace(/[A-Z]/g, (harf) => `-${harf.toLowerCase()}`);
 }
 
 const px = (deger: number): string => `${deger}px`;

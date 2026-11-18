@@ -1,3 +1,5 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cssDegiskenleri, cssMetni, kebab } from './cssDegiskenleri';
 import {
@@ -14,6 +16,11 @@ describe('kebab', () => {
   it('deve yazımını tireli yazıma çevirir', () => {
     expect(kebab('birincilUstuMetin')).toBe('birincil-ustu-metin');
     expect(kebab('zemin')).toBe('zemin');
+  });
+
+  it('rakamın önüne tire koymaz', () => {
+    expect(kebab('baslik1')).toBe('baslik1');
+    expect(kebab('baslik3')).toBe('baslik3');
   });
 });
 
@@ -123,5 +130,39 @@ describe('cssMetni', () => {
 
   it('geçiş bildirimi içermez', () => {
     expect(metin).not.toMatch(/transition\s*:/);
+  });
+});
+
+/** Klasördeki bütün CSS, TS ve TSX dosyalarını bulur. Test dosyalarını atlar. */
+function kaynakDosyalari(klasor: string): string[] {
+  const sonuc: string[] = [];
+  for (const oge of readdirSync(klasor, { withFileTypes: true })) {
+    const yol = join(klasor, oge.name);
+    if (oge.isDirectory()) {
+      sonuc.push(...kaynakDosyalari(yol));
+    } else if (/\.(css|ts|tsx)$/.test(oge.name) && !/\.test\.tsx?$/.test(oge.name)) {
+      sonuc.push(yol);
+    }
+  }
+  return sonuc;
+}
+
+describe('kullanılan CSS değişkenleri', () => {
+  it('kaynakta kullanılan her var(--sp-...) değişkeni tanımlıdır', () => {
+    const tanimli = new Set([
+      ...Object.keys(cssDegiskenleri('istoc', 'acik')),
+      ...Object.keys(cssDegiskenleri('istoc', 'koyu')),
+    ]);
+    const tanimsiz: string[] = [];
+    for (const dosya of kaynakDosyalari('src')) {
+      const metin = readFileSync(dosya, 'utf8');
+      for (const eslesme of metin.matchAll(/var\(\s*(--sp-[a-z0-9-]+)/g)) {
+        const ad = eslesme[1];
+        if (ad !== undefined && !tanimli.has(ad)) {
+          tanimsiz.push(`${dosya}: ${ad}`);
+        }
+      }
+    }
+    expect(tanimsiz).toEqual([]);
   });
 });
