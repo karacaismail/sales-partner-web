@@ -477,6 +477,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/ortaklar/{kod}/odemeler': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Bir ortağın ödeme taleplerini getirir.
+     * @description Ortağın bütün ödeme taleplerini döner. Yeni ay öncedir. Ortak ve ağ lideri 403 alır.
+     */
+    get: operations['ortakOdemeleriGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/turler': {
     parameters: {
       query?: never;
@@ -3036,6 +3056,34 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['OrtakAyrintisi'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  ortakOdemeleriGetir: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Ortağın kodu. */
+        kod: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['OdemeTalebiListesi'];
         };
       };
       400: components['responses']['GecersizIstek'];

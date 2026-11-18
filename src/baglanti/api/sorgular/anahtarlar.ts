@@ -24,6 +24,7 @@ export const sorguAnahtari = {
   odemeTalepleri: (ay?: string) => ['yonetim', 'odemeler', ay ?? null] as const,
   ortaklar: (tur?: string, durum?: string) => ['ortaklar', tur ?? null, durum ?? null] as const,
   ortak: (kod: string) => ['ortaklar', kod] as const,
+  ortakOdemeleri: (kod: string) => ['ortaklar', kod, 'odemeler'] as const,
   turler: () => ['turler'] as const,
   tur: (tur: string) => ['turler', tur] as const,
   kuralSeti: (tur: string, surum: number) => ['turler', tur, 'kurallar', surum] as const,

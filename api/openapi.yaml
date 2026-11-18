@@ -112,6 +112,8 @@ paths:
     $ref: ./paths/ortaklar.yaml#/ortaklar
   /ortaklar/{kod}:
     $ref: ./paths/ortaklar.yaml#/ortak
+  /ortaklar/{kod}/odemeler:
+    $ref: ./paths/ortaklar.yaml#/ortak_odemeleri
   /turler:
     $ref: ./paths/turler.yaml#/turler
   /turler/{tur}:
