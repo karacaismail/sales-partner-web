@@ -1,8 +1,8 @@
+import { yuvaKaydet } from '@/uygulama/yuvalar';
+import { KararKuyrugu } from './parcalar/KararKuyrugu';
+
 /**
  * Kararlar özelliğinin kabuk yuvaları.
- *
- * Karar kuyruğu hazır olunca bu dosya `karar-kuyrugu` yuvasına kaydolur:
- * `yuvaKaydet('karar-kuyrugu', KararKuyrugu)`.
- * Şimdilik kayıt yoktur. Bu yüzden kabukta karar kuyruğu görünmez.
+ * Karar kuyruğu masaüstü kabuğunda ana içeriğin üstünde durur.
  */
-export {};
+yuvaKaydet('karar-kuyrugu', KararKuyrugu);

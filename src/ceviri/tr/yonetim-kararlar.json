@@ -5,7 +5,37 @@
       "soru": "Onay bekleyen işler hangileri?"
     }
   },
-  "yerTutucu": {
-    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
+  "liste": {
+    "bekleyenSayisi": "{{count}} karar sizi bekliyor.",
+    "bolumEtiketi": "Karar kuyruğu",
+    "bosBaslik": "Sizi bekleyen karar yok.",
+    "bosAciklama": "Yeni bir karar gelince burada görünür."
+  },
+  "kart": {
+    "incele": "İnceleyin",
+    "kapanisiAc": "Kapanışı açın",
+    "kapanisNotu": "Bu kararı ay kapanışı ekranında verin.",
+    "sahipVerir": "Bu kararı Sahip verir.",
+    "onaylandi": "Bu kararı onayladınız.",
+    "reddedildi": "Bu kararı reddettiniz.",
+    "onayla": "Onaylayın",
+    "reddet": "Reddedin"
+  },
+  "pencere": {
+    "onayBasligi": "Bu kararı onaylıyor musunuz?",
+    "retBasligi": "Bu kararı reddediyor musunuz?",
+    "kararAdi": "{{baslik}}.",
+    "geriAlinamaz": "Bu işlem geri alınamaz.",
+    "vazgec": "Vazgeçin"
+  },
+  "sonuc": {
+    "onaylandi": "Kararı onayladınız.",
+    "reddedildi": "Kararı reddettiniz.",
+    "hata": "Karar kaydedilemedi. Lütfen yeniden deneyin."
+  },
+  "kuyruk": {
+    "etiket": "Bekleyen kararlar",
+    "bekleyenSayisi": "{{count}} karar sizi bekliyor.",
+    "baglanti": "Kararları görün"
   }
 }

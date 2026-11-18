@@ -21,6 +21,23 @@ VergiProfili:
     aciklama:
       type: string
       description: Profilin yalın Türkçe anlatımı.
+VergiProfiliAyrintisi:
+  description: Yönetim ekibinin gördüğü vergi profili. Yasal biçimi ve KDV oranını da taşır.
+  allOf:
+    - $ref: '../openapi.yaml#/components/schemas/VergiProfili'
+    - type: object
+      required: [hukuki_bicim, kdv_orani, ortak_sayisi]
+      properties:
+        hukuki_bicim:
+          type: string
+          description: Ortağın yasal biçimi. Örneğin şirket ya da serbest meslek sahibi kişi.
+        kdv_orani:
+          type: [number, 'null']
+          description: KDV oranı. Belgede KDV yoksa 0 olur. Muhasebe belirlemediyse boştur.
+        ortak_sayisi:
+          type: integer
+          minimum: 0
+          description: Bu profili kullanan ortak sayısı.
 VergiProfiliListesi:
   type: object
   description: Vergi profilleri.
@@ -29,4 +46,4 @@ VergiProfiliListesi:
     profiller:
       type: array
       items:
-        $ref: '../openapi.yaml#/components/schemas/VergiProfili'
+        $ref: './vergi.yaml#/VergiProfiliAyrintisi'
