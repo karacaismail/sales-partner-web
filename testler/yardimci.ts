@@ -9,6 +9,13 @@ import {
   type OzellikAdi,
 } from '../src/uygulama/adresler';
 
+/**
+ * Sayfa başlığını bekleme süresi, milisaniye.
+ * Sayfalar tembel yüklenir. Makine yüklüyken ilk çizim 5 saniyeyi aşabilir.
+ * Bu süre yalnız beklemeyi uzatır. Denetimin kendisi değişmez.
+ */
+export const BASLIK_BEKLEME = 15_000;
+
 const KOK = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 export interface SinanacakAdres {
@@ -145,6 +152,9 @@ export interface KucukHedef {
  * 44 × 44 CSS pikselden küçük olanları döndürür.
  * Paragraf içindeki satır içi bağlantı sayılmaz (WCAG 2.5.8 satır içi istisnası).
  * Gizli yerel giriş alanında, onu saran görünür kutunun alanı ölçülür.
+ * Öğenin `::before` ya da `::after` sözde öğesi de dokunma alanına sayılır.
+ * Örneğin antd Switch görünür boyu 48 × 24 olsa da `::after` ile 44 × 44 alan alır.
+ * Sözde öğe tıklanamıyorsa (`pointer-events: none`) alanı sayılmaz.
  */
 export async function kucukHedefleriBul(page: Page, enAz = 44): Promise<KucukHedef[]> {
   return page.evaluate((sinir) => {
@@ -196,6 +206,21 @@ export async function kucukHedefleriBul(page: Page, enAz = 44): Promise<KucukHed
       return getComputedStyle(oge).display === 'inline' && ustMetin.length > kendiMetni.length;
     }
 
+    /** Tıklanabilir sözde öğelerin en büyük genişliğini ve yüksekliğini verir. */
+    function sozdeAlan(oge: Element): { genislik: number; yukseklik: number } {
+      let genislik = 0;
+      let yukseklik = 0;
+      for (const sozde of ['::before', '::after']) {
+        const stil = getComputedStyle(oge, sozde);
+        if (stil.content === 'none' || stil.content === 'normal') continue;
+        if (stil.display === 'none' || stil.visibility === 'hidden') continue;
+        if (stil.pointerEvents === 'none') continue;
+        genislik = Math.max(genislik, parseFloat(stil.width) || 0);
+        yukseklik = Math.max(yukseklik, parseFloat(stil.height) || 0);
+      }
+      return { genislik, yukseklik };
+    }
+
     const sonuc: { etiket: string; ad: string; genislik: number; yukseklik: number }[] = [];
     for (const oge of Array.from(document.querySelectorAll(SECICI))) {
       if ((oge as HTMLElement).closest('[disabled], [aria-disabled="true"]')) continue;
@@ -205,8 +230,9 @@ export async function kucukHedefleriBul(page: Page, enAz = 44): Promise<KucukHed
       if (satirIciBaglanti(oge)) continue;
       const kutu = olculen.getBoundingClientRect();
       const kendiKutusu = oge.getBoundingClientRect();
-      const genislik = Math.max(kutu.width, kendiKutusu.width);
-      const yukseklik = Math.max(kutu.height, kendiKutusu.height);
+      const sozde = sozdeAlan(oge);
+      const genislik = Math.max(kutu.width, kendiKutusu.width, sozde.genislik);
+      const yukseklik = Math.max(kutu.height, kendiKutusu.height, sozde.yukseklik);
       if (genislik + 0.5 < sinir || yukseklik + 0.5 < sinir) {
         const ad =
           oge.getAttribute('aria-label') ??
