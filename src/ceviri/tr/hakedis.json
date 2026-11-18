@@ -24,7 +24,7 @@
       "acik": "Bu ay sürüyor. Tutar ay sonuna kadar değişebilir.",
       "onKapanis": "Ay kapanıyor. Ekibimiz tutarları denetliyor.",
       "onayli": "Tutar onaylandı. Ödeme günü bekleniyor.",
-      "odendi": "Bu ayın ödemesi yapıldı."
+      "odendi": "Bu ayın kazancı size verildi."
     },
     "katki": {
       "tanistir": "Tanıştırma",
@@ -50,7 +50,157 @@
     "hataBaslik": "Hakediş bilgileriniz gelmedi.",
     "hataAciklama": "Bağlantınızı kontrol edin. Sonra yeniden deneyin."
   },
-  "aylar": {},
-  "ay": {},
-  "satir": {}
+  "aylar": {
+    "yilEtiketi": "Yıl",
+    "giris": "{{yil}} yılında {{sayi}} ay var.",
+    "listeBasligi": "{{yil}} yılının ayları",
+    "sutun": {
+      "ay": "Ay",
+      "durum": "Durum",
+      "kazanc": "Kazanç",
+      "odeme": "Ödeme günü"
+    },
+    "kazanc": {
+      "nakit": "Bu ay {{tutar}} kazandınız.",
+      "personel": "Bu ay ortaklara {{tutar}} hakediş yazıldı.",
+      "bordro": "Bu ay {{tutar}} prim kazandınız.",
+      "bordroYok": "Bu ay prim kazanmadınız.",
+      "ucretsiz": "Bu ay {{sayi}} ay ücretsiz kullanım kazandınız.",
+      "ucretsizYok": "Bu ay ücretsiz kullanım kazanmadınız."
+    },
+    "odeme": {
+      "yapilacak": "Ödeme {{gun}} yapılacak.",
+      "yapildi": "Ödeme {{gun}} yapıldı.",
+      "ucretsizYazilacak": "Ücretsiz aylar {{gun}} hesabınıza yazılacak.",
+      "ucretsizYazildi": "Ücretsiz aylar {{gun}} hesabınıza yazıldı."
+    },
+    "bos": {
+      "baslik": "Henüz bir ayınız yok.",
+      "aciklama": "İlk hakedişiniz yazılınca aylar burada görünür."
+    }
+  },
+  "ay": {
+    "geriDon": "Bütün aylara dönün",
+    "ozet": {
+      "nakit": "{{ay}} ayında {{tutar}} kazandınız.",
+      "personel": "{{ay}} ayında ortaklara {{tutar}} hakediş yazıldı.",
+      "personelOrtak": "{{ay}} ayında {{ortak}} için {{tutar}} hakediş yazıldı.",
+      "odemeYapilacak": "Ödemeniz {{tarih}} yapılacak.",
+      "odemeYapildi": "Ödemeniz {{tarih}} yapıldı.",
+      "personelOdemeYapilacak": "Ödeme {{tarih}} yapılacak.",
+      "personelOdemeYapildi": "Ödeme {{tarih}} yapıldı.",
+      "satirSayisi": "Bu ayda {{adet}} satır var."
+    },
+    "seviye": {
+      "tahsilat": "Bu ay {{tutar}} tahsilat yaptınız.",
+      "seviye": "Bu ay {{seviye}}. seviyeye ulaştınız.",
+      "oran": "Oranınız {{oran}} oldu.",
+      "personelTahsilat": "Ortak bu ay {{tutar}} tahsilat yaptı.",
+      "personelSeviye": "Ortak bu ay {{seviye}}. seviyeye ulaştı.",
+      "personelOran": "Ortağın oranı {{oran}} oldu."
+    },
+    "satirlar": {
+      "baslik": "Bu ayın satırları",
+      "aciklama": "Her satır bir müşteri ödemesidir. Satırlar müşteriye göre gruplandı.",
+      "tutar": "Bu ödemeden {{tutar}} kazandınız.",
+      "personelTutar": "{{ortak}} bu ödemeden {{tutar}} kazandı.",
+      "neden": "Bu tutar neden bu kadar?"
+    },
+    "duzeltmeler": {
+      "baslik": "Düzeltmeler ve geri almalar",
+      "aciklama": "Bu satırlar eski satırları değiştirir. Eski satırlar silinmez.",
+      "geriAlir": "Bu satır {{no}}. satırı geri alır.",
+      "duzeltir": "Bu satır {{no}}. satırı düzeltir.",
+      "ortak": "Bu satır {{ortak}} ortağına aittir.",
+      "tutar": "Bu satırın tutarı {{tutar}}."
+    },
+    "bos": {
+      "baslik": "Bu ayda satır yok.",
+      "aciklama": "Müşteri ödeme yapınca satırlar burada görünür."
+    },
+    "bordro": {
+      "baslik": "Maaş ve prim",
+      "ozet": "{{ay}} ayında {{tutar}} prim kazandınız.",
+      "personelOzet": "{{ay}} ayında {{ortak}} için {{tutar}} prim yazıldı.",
+      "kotaTerimi": "Kota, bir ayda ulaşılması gereken satış tutarıdır.",
+      "maas": "Bu ay maaşınız {{tutar}}.",
+      "kota": "Bu ayki kotanız {{tutar}}.",
+      "ciro": "Bu ay {{tutar}} satış yaptınız.",
+      "kotaTamam": "Bu ay kotanızı doldurdunuz.",
+      "kotaEksik": "Bu ay kotanızı dolduramadınız.",
+      "prim": "Bu ayki priminiz {{tutar}}.",
+      "bordroya": "Priminiz bordroya eklenir.",
+      "personelMaas": "Ortağın bu ayki maaşı {{tutar}}.",
+      "personelKota": "Ortağın bu ayki kotası {{tutar}}.",
+      "personelCiro": "Ortak bu ay {{tutar}} satış yaptı.",
+      "personelKotaTamam": "Ortak bu ay kotasını doldurdu.",
+      "personelKotaEksik": "Ortak bu ay kotasını dolduramadı.",
+      "personelPrim": "Ortağın bu ayki primi {{tutar}}.",
+      "personelBordroya": "Prim bordroya eklenir.",
+      "yok": "Bu ay için maaş ve prim bilgisi yok."
+    },
+    "ucretsiz": {
+      "baslik": "Bu ayın tavsiye ödülleri",
+      "ozet": "{{ay}} ayında {{adet}} ay ücretsiz kullanım kazandınız.",
+      "ozetYok": "{{ay}} ayında ücretsiz kullanım kazanmadınız.",
+      "personelOzet": "{{ay}} ayında {{ortak}} {{adet}} ay ücretsiz kullanım kazandı.",
+      "personelOzetYok": "{{ay}} ayında {{ortak}} ücretsiz kullanım kazanmadı.",
+      "aciklama": "Ödülünüz nakit değildir. Ödülünüz ücretsiz kullanım ayıdır.",
+      "personelAciklama": "Bu ortağın ödülü nakit değildir. Ödül ücretsiz kullanım ayıdır.",
+      "geldi": "Bu müşteri sizin tavsiyenizle geldi.",
+      "kazandi": "Siz {{adet}} ay ücretsiz kullanım kazandınız.",
+      "personelGeldi": "Bu müşteri ortağın tavsiyesiyle geldi.",
+      "personelKazandi": "Ortak {{adet}} ay ücretsiz kullanım kazandı.",
+      "yeniMusteri": "Yeni müşteri {{adet}} ay ücretsiz kullanım kazandı.",
+      "sinirDoldu": "Ödül sınırı doldu. Bu tavsiyeden ödül çıkmadı.",
+      "kosulYok": "Bu tavsiye ödül koşulunu karşılamadı.",
+      "bekliyor": "Bu ödül henüz kesinleşmedi.",
+      "bos": "Bu ayda tavsiye ödülü yok."
+    }
+  },
+  "satir": {
+    "geriDon": "{{ay}} hakedişine dönün",
+    "aylaraDon": "Hakediş aylarına dönün",
+    "yukleniyor": "Satırın açıklaması geliyor.",
+    "hataBaslik": "Satırın açıklaması gelmedi.",
+    "bulunamadiBaslik": "Bu satırı bulamadık.",
+    "bulunamadiAciklama": "Satır numarası yanlış olabilir. Aylık listeye dönün ve satırı oradan seçin.",
+    "cevapBasligi": "Kısa cevap",
+    "tutar": {
+      "hakedis": "Bu satırdan {{tutar}} hakediş kazandınız.",
+      "duzeltme": "Bu düzeltme satırının tutarı {{tutar}}.",
+      "geriAlma": "Bu satırın tutarı {{tutar}}."
+    },
+    "dusus": "Bu tutar hakedişinizden düşer.",
+    "musteri": "Bu satırın müşterisi {{musteri}}.",
+    "tarih": "Satırın tarihi {{tarih}}.",
+    "izBasligi": "Hesap adım adım",
+    "surum": "Bu hesapta {{surum}}. sürüm kurallar kullanıldı.",
+    "kaynak": {
+      "baslik": "Bu tutarı başlatan ödeme",
+      "odeme": "Bu satırı {{musteri}} ödemesi başlattı.",
+      "iade": "Bu satırı {{musteri}} ödemesinin iadesi başlattı.",
+      "numara": "Ödemenin numarası {{kimlik}}.",
+      "tutar": "Kayıttaki ödeme tutarı {{tutar}}.",
+      "tarih": "Ödemenin tarihi {{tarih}}.",
+      "donem": "Müşteri bu ödemede {{donem}} dönemindeydi."
+    },
+    "ilgili": {
+      "geriAlmaBaslik": "Bu satır bir geri almadır.",
+      "duzeltmeBaslik": "Bu satır bir düzeltmedir.",
+      "geriAlmaAyni": "Bu satır bu ayın {{no}}. satırını geri alır.",
+      "geriAlmaBaska": "Bu satır {{ay}} ayının {{no}}. satırını geri alır.",
+      "duzeltmeAyni": "Bu satır bu ayın {{no}}. satırını düzeltir.",
+      "duzeltmeBaska": "Bu satır {{ay}} ayının {{no}}. satırını düzeltir.",
+      "geriAlmaBilinmiyor": "Bu satır eski bir satırı geri alır.",
+      "duzeltmeBilinmiyor": "Bu satır eski bir satırı düzeltir.",
+      "eskiSatiriGorun": "{{no}}. satırı görün"
+    },
+    "sonraki": {
+      "geriAlindi": "Bu satır daha sonra geri alındı.",
+      "duzeltildi": "Bu satır daha sonra düzeltildi.",
+      "geriAlmaGorun": "Geri alma satırını görün",
+      "duzeltmeGorun": "Düzeltme satırını görün"
+    }
+  }
 }

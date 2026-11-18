@@ -1,0 +1,115 @@
+.kok {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b3);
+  min-width: 0;
+}
+
+.bolumBasligi {
+  margin: 0;
+  font-size: var(--sp-yazi-baslik3);
+  font-weight: var(--sp-agirlik-kalin);
+  line-height: var(--sp-satir-baslik);
+  color: var(--sp-renk-baslik);
+}
+
+.bos {
+  margin: 0;
+  font-size: var(--sp-yazi-govde);
+  color: var(--sp-renk-metin);
+}
+
+/* Satırlar kenarlıkla değil, yüzey tonu ve boşlukla ayrılır. */
+.liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b2);
+  min-width: 0;
+}
+
+.satir {
+  background: var(--sp-renk-yuzey);
+  border-radius: var(--sp-yaricap-orta);
+  min-width: 0;
+}
+
+.govde,
+.baglanti {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b1);
+  min-height: var(--sp-dokunma-alani);
+  padding: var(--sp-bosluk-b4);
+  color: var(--sp-renk-metin);
+  font-size: var(--sp-yazi-govde);
+  line-height: var(--sp-satir-govde);
+}
+
+.baglanti {
+  text-decoration: none;
+  border-radius: var(--sp-yaricap-orta);
+  transition: background-color var(--sp-sure-kisa-kapanis) var(--sp-egri);
+}
+
+@media (hover: hover) {
+  .baglanti:hover {
+    background: var(--sp-renk-yuzey-ikincil);
+    transition-duration: var(--sp-sure-kisa-acilis);
+  }
+}
+
+.ust {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-bosluk-b2);
+  min-width: 0;
+}
+
+.baslik {
+  color: var(--sp-renk-baslik);
+  font-size: var(--sp-yazi-buyuk);
+  font-weight: var(--sp-agirlik-kalin);
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+
+.baglanti .baslik {
+  color: var(--sp-renk-baglanti);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.ikincil {
+  color: var(--sp-renk-metin-ikincil);
+  font-size: var(--sp-yazi-govde);
+}
+
+.cumleler {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b1);
+}
+
+.cumle {
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+.hepsi {
+  margin: 0;
+}
+
+.hepsiBaglantisi {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sp-dokunma-alani);
+  font-size: var(--sp-yazi-govde);
+  font-weight: var(--sp-agirlik-orta);
+  color: var(--sp-renk-baglanti);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

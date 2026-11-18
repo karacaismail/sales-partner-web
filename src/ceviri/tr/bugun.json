@@ -5,7 +5,82 @@
       "soru": "Bu ay ne kadar kazandım? Ne zaman ödenecek?"
     }
   },
-  "yerTutucu": {
-    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
+  "yukleniyor": "Bu ayın bilgileri yükleniyor.",
+  "nakit": {
+    "kazanc": "Bu ay {{tutar}} kazandınız.",
+    "odemeGunu": "Ödemeniz {{tarih}} yapılacak."
+  },
+  "seviye": {
+    "baslik": "Seviyeniz",
+    "aciklama1": "Seviye, oranınızı belirleyen basamaktır.",
+    "aciklama2": "Tahsilatınız arttıkça bir üst seviyeye çıkarsınız.",
+    "tahsilat": "Bu ay {{tutar}} tahsilat yaptınız.",
+    "oran": "Oranınız {{oran}} oldu.",
+    "sonrakiKalan": "Sonraki seviyeye {{tutar}} kaldı.",
+    "sonrakiOran": "O zaman oranınız {{oran}} olur.",
+    "enUst": "En üst seviyedesiniz."
+  },
+  "bordro": {
+    "maas": "Bu ay {{tutar}} maaş alacaksınız.",
+    "odemeGunu": "Maaşınız {{tarih}} ödenecek.",
+    "kotaBasligi": "Kotanız",
+    "kotaAciklamasi": "Kota, bu ay yapmanız gereken satış tutarıdır.",
+    "ciro": "Bu ay {{tutar}} satış yaptınız.",
+    "kota": "Kotanız {{tutar}}.",
+    "kotaTamam": "Kotayı doldurdunuz.",
+    "prim": "Bu ay {{tutar}} prim kazandınız.",
+    "primBordroda": "Priminiz bordroya eklenir.",
+    "kotayaKalan": "Kotanın dolmasına {{tutar}} kaldı.",
+    "kotaDolarsa": "Kotayı doldurursanız prim kazanırsınız.",
+    "sonAylarBasligi": "Son aylarınız",
+    "ayMaasi": "Maaşınız {{tutar}}.",
+    "ayPrimi": "Priminiz {{tutar}}.",
+    "yokBaslik": "Bu ayın maaş bilgisi henüz yok.",
+    "yokAciklama": "Bilgi gelince bu ekranda görünecek."
+  },
+  "ucretsiz": {
+    "toplam": "Bugüne kadar {{sayi}} ay ücretsiz kullanım kazandınız.",
+    "buAy": "Bu ay {{sayi}} ay kazandınız.",
+    "baslik": "Tavsiyeleriniz",
+    "aciklama1": "Ücretsiz kullanım, ürünü ücret ödemeden kullandığınız aydır.",
+    "aciklama2": "Tavsiye ettiğiniz firma müşterimiz olursa ücretsiz ay kazanırsınız.",
+    "bekleyen": "{{sayi}} tavsiyenizin sonucu bekleniyor.",
+    "bekleyenYok": "Sonucu beklenen tavsiyeniz yok.",
+    "sonBasligi": "Son tavsiyeleriniz",
+    "kazandi1": "{{musteri}} müşterimiz oldu.",
+    "kazandi2": "Siz {{sayi}} ay ücretsiz kullanım kazandınız.",
+    "kosulYok1": "{{musteri}} için ödül koşulu oluşmadı.",
+    "kosulYok2": "Bu tavsiyeden ücretsiz ay kazanmadınız.",
+    "sinirDoldu1": "{{musteri}} müşterimiz oldu.",
+    "sinirDoldu2": "Ücretsiz kullanım sınırınız doluydu.",
+    "sinirDoldu3": "Bu yüzden size yeni ay eklenmedi.",
+    "bekliyor": "{{musteri}} için sonuç bekleniyor.",
+    "bos": "Henüz tavsiyeniz yok."
+  },
+  "yonetim": {
+    "odenecek": "Bu ay ortaklara {{tutar}} ödeyeceksiniz.",
+    "sirketeKalan": "Şirkete {{tutar}} katkı payı kaldı.",
+    "kararlar": "{{sayi}} karar sizi bekliyor.",
+    "kararYok": "Sizi bekleyen karar yok.",
+    "baglanti": "Yönetim özetini görün"
+  },
+  "yapilacaklar": {
+    "baslik": "Yapılacaklar",
+    "bos": "Şimdi yapmanız gereken bir iş yok."
+  },
+  "hareketler": {
+    "baslik": "Son hareketler",
+    "bos": "Bu ay henüz hareket yok.",
+    "hepsi": "Hepsini görün",
+    "gizliMusteri": "Adı gizli müşteri",
+    "tanistir": "Müşteriyi siz tanıştırdınız.",
+    "kapatir": "Satışı siz kapattınız.",
+    "geriAlma": "Geri alma",
+    "duzeltme": "Düzeltme",
+    "kazanc": "{{tutar}} hakediş kazandınız.",
+    "geriAlindi": "{{tutar}} hakediş geri alındı.",
+    "geriAlmaAciklamasi": "Bu tutar hakedişinizden düşer.",
+    "duzeltmeTutari": "Düzeltme tutarı {{tutar}}.",
+    "duzeltmeAciklamasi": "Bu satır eski bir satırı düzeltir."
   }
 }

@@ -20,10 +20,14 @@ export function useHakedisAylariSorgusu() {
   });
 }
 
-/** Bir ayın satırları. Yönetim ekibi `ortak` süzgecini verebilir. */
-export function useHakedisAyiSorgusu(ay: string, ortak?: string) {
+/**
+ * Bir ayın satırları. Yönetim ekibi `ortak` süzgecini verebilir.
+ * `etkin` yanlışsa istek atılmaz. Örneğin adres geçersizse.
+ */
+export function useHakedisAyiSorgusu(ay: string, ortak?: string, etkin = true) {
   return useQuery({
     queryKey: sorguAnahtari.hakedisAyi(ay, ortak),
+    enabled: etkin,
     queryFn: async () => {
       const { data } = await api.GET('/hakedis', {
         params: { query: ortak ? { ay, ortak } : { ay } },

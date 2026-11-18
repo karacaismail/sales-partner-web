@@ -1,0 +1,103 @@
+import { useTranslation } from 'react-i18next';
+import { CevapBolumu } from '@/katalog/CevapBolumu';
+import { TutarCumlesi } from '@/katalog/TutarCumlesi';
+import { ay as ayAdi, sayi, tarihGunu, yuzde } from '@/uygulama/bicim';
+import { AyDurumuEtiketi } from '../parcalar/AyDurumuEtiketi';
+import { ayDurumuCumlesi } from '../parcalar/sozler';
+import type { HazirAy } from './useAy';
+import stiller from './AySayfasi.module.css';
+
+/** TutarCumlesi kalıbındaki tutar yeri. Çeviri bu yeri olduğu gibi bırakır. */
+const TUTAR = '{{tutar}}';
+
+/** Ayın koyu cevap bölümü. Ekrandaki tek koyu bölümdür. */
+export function AyOzeti({ model }: { model: HazirAy }) {
+  const { t } = useTranslation();
+  const { ozet, personel, ortakAdi, seviye } = model;
+  const ad = ayAdi(model.ay);
+  const tarih = tarihGunu(ozet.odeme_tarihi);
+  const odendi = ozet.durum === 'odendi';
+
+  if (ozet.odeme_bicimi === 'ucretsiz_kullanim') {
+    const adet = ozet.ucretsiz_ay ?? 0;
+    const ortak = ortakAdi ?? '';
+    return (
+      <CevapBolumu baslik={ad}>
+        <p>
+          {personel
+            ? adet > 0
+              ? t('hakedis:ay.ucretsiz.personelOzet', { ay: ad, ortak, adet: sayi(adet) })
+              : t('hakedis:ay.ucretsiz.personelOzetYok', { ay: ad, ortak })
+            : adet > 0
+              ? t('hakedis:ay.ucretsiz.ozet', { ay: ad, adet: sayi(adet) })
+              : t('hakedis:ay.ucretsiz.ozetYok', { ay: ad })}
+        </p>
+        <p>
+          {personel ? t('hakedis:ay.ucretsiz.personelAciklama') : t('hakedis:ay.ucretsiz.aciklama')}
+        </p>
+      </CevapBolumu>
+    );
+  }
+
+  let ilkCumle: string;
+  if (ozet.odeme_bicimi === 'bordro') {
+    ilkCumle = personel
+      ? t('hakedis:ay.bordro.personelOzet', { ay: ad, ortak: ortakAdi ?? '', tutar: TUTAR })
+      : t('hakedis:ay.bordro.ozet', { ay: ad, tutar: TUTAR });
+  } else if (personel) {
+    ilkCumle = ortakAdi
+      ? t('hakedis:ay.ozet.personelOrtak', { ay: ad, ortak: ortakAdi, tutar: TUTAR })
+      : t('hakedis:ay.ozet.personel', { ay: ad, tutar: TUTAR });
+  } else {
+    ilkCumle = t('hakedis:ay.ozet.nakit', { ay: ad, tutar: TUTAR });
+  }
+
+  return (
+    <CevapBolumu baslik={ad}>
+      <p>
+        <TutarCumlesi deger={ozet.toplam_hakedis} kalip={ilkCumle} />
+      </p>
+      <p className={stiller.durum}>
+        <AyDurumuEtiketi durum={ozet.durum} />
+        <span>{ayDurumuCumlesi(t, ozet.durum)}</span>
+      </p>
+      <p>
+        {personel
+          ? odendi
+            ? t('hakedis:ay.ozet.personelOdemeYapildi', { tarih })
+            : t('hakedis:ay.ozet.personelOdemeYapilacak', { tarih })
+          : odendi
+            ? t('hakedis:ay.ozet.odemeYapildi', { tarih })
+            : t('hakedis:ay.ozet.odemeYapilacak', { tarih })}
+      </p>
+      {ozet.odeme_bicimi === 'nakit' ? (
+        <p>{t('hakedis:ay.ozet.satirSayisi', { adet: sayi(ozet.satir_sayisi) })}</p>
+      ) : null}
+      {seviye ? (
+        <>
+          <p>
+            <TutarCumlesi
+              deger={seviye.tahsilat}
+              vurgu={false}
+              kalip={
+                personel
+                  ? t('hakedis:ay.seviye.personelTahsilat', { tutar: TUTAR })
+                  : t('hakedis:ay.seviye.tahsilat', { tutar: TUTAR })
+              }
+            />
+          </p>
+          <p>
+            {personel
+              ? t('hakedis:ay.seviye.personelSeviye', { seviye: seviye.seviye })
+              : t('hakedis:ay.seviye.seviye', { seviye: seviye.seviye })}
+          </p>
+          <p>
+            {personel
+              ? t('hakedis:ay.seviye.personelOran', { oran: yuzde(seviye.oran) })
+              : t('hakedis:ay.seviye.oran', { oran: yuzde(seviye.oran) })}
+          </p>
+        </>
+      ) : null}
+    </CevapBolumu>
+  );
+}
