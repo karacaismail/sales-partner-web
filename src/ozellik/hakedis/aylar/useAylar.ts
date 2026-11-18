@@ -15,6 +15,8 @@ import { ayDurumuCumlesi, type AyDurumu, type OdemeBicimi } from '../parcalar/so
  */
 
 const YER_TUTUCU = '{{tutar}}';
+/** Grafikte gösterilen en çok ay sayısı. */
+export const GRAFIK_AY_SAYISI = 12;
 const YIL_DESENI = /^\d{4}$/;
 
 export interface KazancCumlesi {
@@ -37,6 +39,26 @@ export interface AySatiri {
   odemeCumlesi: string;
 }
 
+/** Grafikteki tek ay. Değer sunucudan gelir. */
+export interface GrafikAyi {
+  ay: string;
+  /** "Kasım 2026". */
+  ayAdi: string;
+  /** Eksen için kısa ad, örneğin "Kas". */
+  kisaAd: string;
+  /** Para türünde sunucunun tutarı. Ücretsiz kullanımda kazanılan ay sayısı. */
+  deger: number;
+}
+
+export interface AylarGrafigi {
+  /** `tutar` ise değerler Türk lirasıdır. `ay` ise ücretsiz ay sayısıdır. */
+  birim: 'tutar' | 'ay';
+  /** Grafiğin düz cümlesi. */
+  ozet: string;
+  /** Eski ay önce gelir. En çok 12 ay vardır. */
+  aylar: GrafikAyi[];
+}
+
 export type AylarDurumu = 'yukleniyor' | 'hata' | 'bos' | 'hazir';
 
 export interface YilSecenegi {
@@ -56,6 +78,8 @@ export interface AylarGorunumu {
   girisCumlesi: string;
   listeBasligi: string;
   satirlar: AySatiri[];
+  /** Son 12 ayın grafiği. Yılın süzgecinden bağımsızdır. Ay yoksa `null`. */
+  grafik: AylarGrafigi | null;
   sutunBasliklari: { ay: string; durum: string; kazanc: string; odeme: string };
   yukleniyorMetni: string;
   hataBaslik: string;
@@ -127,6 +151,45 @@ function odemeCumlesi(t: TFunction, ay: Sema<'Ay'>, personel: boolean): string {
     : t('hakedis:aylar.odeme.yapilacak', { tarih });
 }
 
+function grafikDegeri(ay: Sema<'Ay'>): number {
+  return ay.odeme_bicimi === 'ucretsiz_kullanim' ? (ay.ucretsiz_ay ?? 0) : ay.toplam_hakedis;
+}
+
+/**
+ * Son 12 ayın grafiği. Sunucu listesi yeni ayı önce verir.
+ * Grafik eski ayı solda gösterir. Bu yüzden sıra ters çevrilir.
+ * En yüksek ayı seçmek yalnız sunumdur. Tutar hesaplanmaz.
+ */
+function grafikKur(
+  t: TFunction,
+  aylar: readonly Sema<'Ay'>[],
+  personel: boolean,
+  ucretsiz: boolean,
+): AylarGrafigi | null {
+  const secilen = aylar.slice(0, GRAFIK_AY_SAYISI).reverse();
+  if (secilen.length === 0) return null;
+  const grafikAylari: GrafikAyi[] = secilen.map((a) => {
+    const ayAdi = ayBicimi(a.ay);
+    return { ay: a.ay, ayAdi, kisaAd: ayAdi.slice(0, 3), deger: grafikDegeri(a) };
+  });
+  const enYuksek = grafikAylari.reduce((en, a) => (a.deger > en.deger ? a : en));
+  const sayi = grafikAylari.length;
+  const bordro = aylar.some((a) => a.odeme_bicimi === 'bordro');
+  let ozet: string;
+  if (enYuksek.deger <= 0) {
+    ozet = t('hakedis:aylar.grafik.bos', { sayi });
+  } else if (ucretsiz) {
+    ozet = t('hakedis:aylar.grafik.ucretsiz', { sayi, ay: enYuksek.ayAdi });
+  } else if (personel) {
+    ozet = t('hakedis:aylar.grafik.personel', { sayi, ay: enYuksek.ayAdi });
+  } else if (bordro) {
+    ozet = t('hakedis:aylar.grafik.bordro', { sayi, ay: enYuksek.ayAdi });
+  } else {
+    ozet = t('hakedis:aylar.grafik.nakit', { sayi, ay: enYuksek.ayAdi });
+  }
+  return { birim: ucretsiz ? 'ay' : 'tutar', ozet, aylar: grafikAylari };
+}
+
 export function useAylar(): AylarGorunumu {
   const { t } = useTranslation();
   const { soru } = useAdresBasligi('hakedis-aylar');
@@ -150,7 +213,10 @@ export function useAylar(): AylarGorunumu {
             adres: `/hakedis/${a.ay}`,
             durum: a.durum,
             odemeBicimi: a.odeme_bicimi,
-            durumCumlesi: ayDurumuCumlesi(t, a.durum, a.odeme_bicimi),
+            durumCumlesi:
+              personel && a.durum === 'acik'
+                ? t('hakedis:aylar.durumPersonelAcik')
+                : ayDurumuCumlesi(t, a.durum, a.odeme_bicimi),
             kazanc: kazancCumlesi(t, a, personel),
             odemeCumlesi: odemeCumlesi(t, a, personel),
           }));
@@ -168,7 +234,11 @@ export function useAylar(): AylarGorunumu {
     durum,
     baslik: t('hakedis:rotalar.hakedis-aylar.baslik'),
     soru,
-    terim: ucretsiz ? t('hakedis:ortak.ucretsizTerimi') : t('hakedis:ortak.hakedisTerimi'),
+    terim: ucretsiz
+      ? t('hakedis:ortak.ucretsizTerimi')
+      : personel
+        ? t('hakedis:ortak.hakedisTerimiPersonel')
+        : t('hakedis:ortak.hakedisTerimi'),
     yilEtiketi: t('hakedis:aylar.yilEtiketi'),
     yil,
     yilSecenekleri: yillar.map((y) => ({ value: String(y), label: String(y) })),
@@ -179,6 +249,7 @@ export function useAylar(): AylarGorunumu {
     girisCumlesi: t('hakedis:aylar.giris', { yil: yilMetni, sayi: satirlar.length }),
     listeBasligi: t('hakedis:aylar.listeBasligi', { yil: yilMetni }),
     satirlar,
+    grafik: grafikKur(t, tumAylar, personel, ucretsiz),
     sutunBasliklari: {
       ay: t('hakedis:aylar.sutun.ay'),
       durum: t('hakedis:aylar.sutun.durum'),

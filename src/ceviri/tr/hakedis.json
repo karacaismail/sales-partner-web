@@ -54,7 +54,8 @@
     "yukleniyor": "Kazanç bilgileriniz geliyor.",
     "hataBaslik": "Kazanç bilgileriniz gelmedi.",
     "hataAciklama": "Bağlantınızı kontrol edin. Sonra yeniden deneyin.",
-    "ucretsizTerimi": "Ücretsiz kullanım, ürünü bedava kullandığınız aydır."
+    "ucretsizTerimi": "Ücretsiz kullanım, ürünü bedava kullandığınız aydır.",
+    "hakedisTerimiPersonel": "Hakediş, ortakların kazandığı paradır."
   },
   "aylar": {
     "yilEtiketi": "Yıl",
@@ -87,7 +88,20 @@
     "bos": {
       "baslik": "Henüz bir ayınız yok.",
       "aciklama": "İlk kazancınız yazılınca aylar burada görünür."
-    }
+    },
+    "grafik": {
+      "nakit": "Çubuklar son {{sayi}} ayda kazandığınız parayı gösterir. En çok {{ay}} ayında kazandınız.",
+      "bordro": "Çubuklar son {{sayi}} ayda kazandığınız primi gösterir. En çok primi {{ay}} ayında kazandınız.",
+      "personel": "Çubuklar son {{sayi}} ayda ortaklara yazılan hakedişi gösterir. En çok hakediş {{ay}} ayında yazıldı.",
+      "ucretsiz": "Çubuklar son {{sayi}} ayda kazandığınız ücretsiz ayları gösterir. En çok {{ay}} ayında kazandınız.",
+      "bos": "Son {{sayi}} ayda bir kazanç yazılmadı."
+    },
+    "telefon": {
+      "grafikBasligi": "Aylara göre kazanç",
+      "aySayisi": "{{sayi}} ay",
+      "ayrintiyiGorun": "Ayın ayrıntısını görün"
+    },
+    "durumPersonelAcik": "Bu ay sürüyor. Ortakların kazancı ay sonuna kadar değişebilir."
   },
   "ay": {
     "geriDon": "Bütün aylara dönün",
