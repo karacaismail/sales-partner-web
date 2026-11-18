@@ -84,3 +84,8 @@ a {
     transition-duration: var(--sp-sure-kisa-acilis) !important;
   }
 }
+
+/* Kabuk yuvası boş kalırsa kutusu çizilmez. Böylece düzende boş aralık kalmaz. */
+[data-yuva]:empty {
+  display: none;
+}

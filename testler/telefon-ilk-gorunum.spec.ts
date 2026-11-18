@@ -43,3 +43,15 @@ test('320 genişlikte asistan çekmecesi taşmadan açılır', async ({ page }) 
   expect(kutu?.width ?? 999, 'çekmece genişliği').toBeLessThanOrEqual(320);
   expect(await yatayTasma(page), 'sayfada yatay taşma olmamalı').toBeNull();
 });
+
+test('boş kalan yuva masaüstünde yer kaplamaz', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/asistan');
+  await expect(page.locator('h1')).toBeVisible({ timeout: BASLIK_BEKLEME });
+  const yuva = page.locator('[data-yuva="niyet-yuzeyi"]');
+  for (const oge of await yuva.all()) {
+    await expect(oge).toBeEmpty();
+    // Boş kutu da düzende aralık bırakır. Bu yüzden kutu hiç çizilmemeli.
+    expect(await oge.evaluate((o) => getComputedStyle(o).display)).toBe('none');
+  }
+});

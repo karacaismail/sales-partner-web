@@ -2,8 +2,9 @@ import { createElement } from 'react';
 import { useYuva, type YuvaAdi } from '@/uygulama/yuvalar';
 
 /**
- * Masaüstü kabuğunun yuvaları.
+ * Kabuğun yuvaları.
  * Yuvaya kayıtlı bileşen yoksa hiçbir şey çizilmez.
+ * Bileşen boş dönerse sarmalayıcı `temel.css` kuralıyla gizlenir.
  */
 function Yuva({ ad, className }: { ad: YuvaAdi; className?: string }) {
   const Bilesen = useYuva(ad);
