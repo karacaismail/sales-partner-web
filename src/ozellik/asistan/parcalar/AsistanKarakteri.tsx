@@ -1,10 +1,26 @@
 import { useEffect, useState } from 'react';
 import stiller from './AsistanKarakteri.module.css';
 
-/** Yakınlaşmalar arasındaki bekleme, milisaniye. Her seferinde bu aralıkta rastgele seçilir. */
+/** İki dikkat hareketi arasındaki bekleme, milisaniye. Her seferinde bu aralıkta rastgele seçilir. */
 const ARA = { en_az: 1000, en_cok: 4000 } as const;
 /** Yakın durma süresi, milisaniye. Her seferinde bu aralıkta rastgele seçilir. */
 const YAKIN = { en_az: 500, en_cok: 1000 } as const;
+
+/**
+ * Dikkat hareketleri ve süreleri (milisaniye).
+ * - yakin: yüz büyür, bekler, küçülür.
+ * - dalga: sarı halkalar dışa yayılıp kaybolur.
+ * - kalp: daire iki kez kalp gibi atar.
+ * - titre: daire kısa süre sağa sola titrer.
+ * Süreler CSS'teki animasyon süreleriyle aynıdır.
+ */
+export type DikkatHareketi = 'yakin' | 'dalga' | 'kalp' | 'titre';
+const HAREKETLER: readonly DikkatHareketi[] = ['yakin', 'dalga', 'kalp', 'titre'];
+const SURE: Record<Exclude<DikkatHareketi, 'yakin'>, number> = {
+  dalga: 1440,
+  kalp: 1080,
+  titre: 540,
+};
 
 function rastgele(aralik: { en_az: number; en_cok: number }): number {
   return aralik.en_az + Math.random() * (aralik.en_cok - aralik.en_az);
@@ -19,27 +35,29 @@ function azHareketMi(): boolean {
 }
 
 /**
- * Yüz arada bir yakınlaşır, kısa bekler, sonra uzaklaşır.
- * Bekleme ve yakın durma süreleri her seferinde rastgeledir.
- * Az hareket tercihinde hiç yakınlaşmaz.
+ * Arada bir rastgele bir dikkat hareketi seçer ve oynatır.
+ * Bekleme süresi her seferinde 1 ile 4 saniye arasında rastgeledir.
+ * Az hareket tercihinde hiç hareket oynatılmaz.
  */
-function useYakinlasma(): boolean {
-  const [yakin, setYakin] = useState(false);
+export function useDikkatHareketi(): DikkatHareketi | null {
+  const [hareket, setHareket] = useState<DikkatHareketi | null>(null);
   useEffect(() => {
     if (azHareketMi()) return undefined;
     let zamanlayici: ReturnType<typeof setTimeout>;
-    const yakinlas = () => {
-      setYakin(true);
-      zamanlayici = setTimeout(uzaklas, rastgele(YAKIN));
+    const oynat = () => {
+      const secilen = HAREKETLER[Math.floor(Math.random() * HAREKETLER.length)] ?? 'yakin';
+      setHareket(secilen);
+      const sure = secilen === 'yakin' ? rastgele(YAKIN) : SURE[secilen];
+      zamanlayici = setTimeout(bitir, sure);
     };
-    const uzaklas = () => {
-      setYakin(false);
-      zamanlayici = setTimeout(yakinlas, rastgele(ARA));
+    const bitir = () => {
+      setHareket(null);
+      zamanlayici = setTimeout(oynat, rastgele(ARA));
     };
-    zamanlayici = setTimeout(yakinlas, rastgele(ARA));
+    zamanlayici = setTimeout(oynat, rastgele(ARA));
     return () => clearTimeout(zamanlayici);
   }, []);
-  return yakin;
+  return hareket;
 }
 
 /** Karakterin "bakma" anında gözlerini çevirdiği yön. Soru kutusu bu yöndedir. */
@@ -55,12 +73,15 @@ export type AsistanBakisi = 'sag' | 'asagi';
 export function AsistanKarakteri({
   bakis,
   bakiyor = false,
+  hareket = null,
 }: {
   bakis: AsistanBakisi;
   /** Doğruysa gözler sürekli soru kutusuna bakar. Örneğin asistan düşünürken. */
   bakiyor?: boolean;
+  /** Dışarıdan verilen dikkat hareketi. Daireyi taşıyan bileşen aynı hareketi kullanır. */
+  hareket?: DikkatHareketi | null;
 }) {
-  const yakin = useYakinlasma();
+  const yakin = hareket === 'yakin';
   return (
     <svg
       className={stiller.kok}
