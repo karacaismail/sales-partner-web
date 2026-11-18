@@ -139,6 +139,12 @@
       "baglantiKodu": "Bağlantının kodu {{kod}}."
     },
     "odemelereGit": "Ödeme taleplerini görün",
-    "baglantilaraGit": "Bağlantıları görün"
+    "baglantilaraGit": "Bağlantıları görün",
+    "masaustu": {
+      "ipucu": "Bir güne tıklayın. O günün olayları takvimin altında görünür.",
+      "secilenGun": "{{tarih}} olayları",
+      "gunBos": "{{tarih}} günü olay yok.",
+      "butunAy": "Bütün ayın olaylarını görün"
+    }
   }
 }
