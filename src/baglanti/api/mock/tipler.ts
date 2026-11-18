@@ -17,7 +17,13 @@ export type HakedisKaydi = Omit<
   Sema<'HakedisSatiri'>,
   'ortak_adi' | 'proje' | 'musteri_adi' | 'kural_surumu' | 'iz'
 > & { iz: IzKaydi[] };
-export type MusteriKaydi = Omit<Sema<'Musteri'>, 'toplam_hakedis'>;
+/** Dosyada olmayan alanları işleyici ekler. */
+export type MusteriKaydi = Omit<
+  Sema<'Musteri'>,
+  'toplam_hakedis' | 'toplam_odeme' | 'tanistirma_bitis_tarihi'
+>;
+/** Takip süresini işleyici tanıştıranın türünden ekler. */
+export type BaglantiKaydi = Omit<Sema<'Baglanti'>, 'takip_suresi'>;
 export type MusteriOdemesiKaydi = Omit<Sema<'MusteriOdemesi'>, 'ay'>;
 export type OrtakAyKaydi = {
   ortak_kodu: string;

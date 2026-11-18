@@ -12,6 +12,7 @@ import type {
   KarlilikKaydi,
   KuralSetiKaydi,
   Meta,
+  BaglantiKaydi,
   MusteriKaydi,
   MusteriOdemesiKaydi,
   OrtakAyKaydi,
@@ -45,7 +46,7 @@ export const aylikOzetler = dosya<AylikOzetler>('aylik-ozetler');
 export const kararlar = dosya<KararKaydi[]>('kararlar');
 export const odemeTalepleri = dosya<Sema<'OdemeTalebi'>[]>('odeme-talepleri');
 export const vergiProfilleri = dosya<Sema<'VergiProfili'>[]>('vergi-profilleri');
-export const baglantilar = dosya<Sema<'Baglanti'>[]>('baglantilar');
+export const baglantilar = dosya<BaglantiKaydi[]>('baglantilar');
 export const senaryolar = dosya<SenaryoKaydi[]>('senaryolar');
 export const karlilik = dosya<KarlilikKaydi[]>('karlilik');
 export const ayKapanislari = dosya<AyKapanisiKaydi[]>('ay-kapanislari');
