@@ -3,10 +3,11 @@
  * Renk yuvadan gelir (currentColor). Yuva rengi --sp-renk-vurgu-ustu-metin tokenıdır.
  * Varsayılan yüz durağandır. Hareket yalnız az hareket tercihi yoksa açılır.
  */
+/* Yüz kalıcı olarak önceki 1.3em boyuttan yüzde 10 büyüktür. */
 .kok {
   display: block;
-  inline-size: 1.3em;
-  block-size: 1.3em;
+  inline-size: 1.43em;
+  block-size: 1.43em;
   overflow: visible;
   color: inherit;
 }
@@ -36,6 +37,16 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  /* Yakınlaşma: yüz büyür, bekler, sonra eski boyuta döner. Zamanı bileşen seçer. */
+  .kok {
+    transition: transform var(--sp-sure-orta-kapanis) var(--sp-egri);
+  }
+
+  .kok[data-yakin] {
+    transform: scale(1.25);
+    transition-duration: var(--sp-sure-orta-acilis);
+  }
+
   /* Baş çok yavaş ve hafifçe sağa sola eğilir. */
   .kafa {
     animation: kafaEgilir calc(var(--sp-sure-uzun-acilis) * 31) var(--sp-egri) infinite;
