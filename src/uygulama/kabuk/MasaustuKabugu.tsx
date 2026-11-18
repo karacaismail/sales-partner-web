@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { Select } from 'antd';
 import { useId, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { CikisDugmesi } from '@/ozellik/giris/CikisDugmesi';
 import { useMarka } from '@/tasarim';
 import { markalar, yerlesim } from '@/tasarim/tokenlar';
 import { ay as ayMetni } from '@/uygulama/bicim';
@@ -69,6 +70,9 @@ export function MasaustuKabugu({ children }: { children: ReactNode }) {
           </h2>
           <MenuListesi ogeler={gezinme.genel} />
         </section>
+        <div className={stiller.menuGrubu}>
+          <CikisDugmesi block />
+        </div>
       </nav>
 
       <header className={stiller.ustCubuk}>

@@ -1,11 +1,13 @@
 import {
   ApartmentOutlined,
   AppstoreOutlined,
+  CreditCardOutlined,
   HomeOutlined,
   WalletOutlined,
 } from '@ant-design/icons';
 import { Link } from '@tanstack/react-router';
 import { Drawer } from 'antd';
+import { CikisDugmesi } from '@/ozellik/giris/CikisDugmesi';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { yerlesim } from '@/tasarim/tokenlar';
@@ -17,6 +19,7 @@ const IKONLAR: Record<string, ReactNode> = {
   bugun: <HomeOutlined aria-hidden />,
   'hakedis-aylar': <WalletOutlined aria-hidden />,
   ag: <ApartmentOutlined aria-hidden />,
+  odemeler: <CreditCardOutlined aria-hidden />,
 };
 
 const olcuDegiskenleri = {
@@ -110,6 +113,9 @@ export function TelefonKabugu({ children }: { children: ReactNode }) {
               <BaglantiListesi ogeler={gezinme.yonetim} kapat={kapat} />
             </section>
           ) : null}
+          <div className={stiller.cekmeceGrubu}>
+            <CikisDugmesi block />
+          </div>
         </nav>
       </Drawer>
     </div>

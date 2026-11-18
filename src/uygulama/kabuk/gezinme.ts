@@ -1,4 +1,5 @@
 import { yonetimRoluMu, type Rol } from '@/baglanti/oturum';
+import { adresGorunurMu } from '@/ozellik/giris/rolGezinmesi';
 import { adresBul } from '@/uygulama/adresler';
 
 /**
@@ -6,6 +7,8 @@ import { adresBul } from '@/uygulama/adresler';
  *
  * Yollar yalnız `adresler.ts` tablosundan okunur.
  * Etiket anahtarları açık yazılır. Böylece çeviri denetimi her anahtarı görür.
+ * Menü yalnız rolün görebileceği adresleri gösterir. Bu bir kolaylıktır.
+ * Yetkiyi sunucu denetler. Rol listesi `src/ozellik/giris/rolGezinmesi.ts` dosyasındadır.
  */
 
 export type Cevirmen = (anahtar: string) => string;
@@ -76,8 +79,12 @@ export function gezinmeModeli(rol: Rol, t: Cevirmen, ay: string): GezinmeModeli 
   const odemeler = oge('odemeler', t('ortak:gezinme.odemeler'), ay);
   const belgeler = oge('belgeler', t('ortak:gezinme.belgeler'), ay);
 
+  const gorunur = <T extends { kimlik: string }>(ogeler: T[]): T[] =>
+    ogeler.filter((o) => adresGorunurMu(rol, o.kimlik));
+  const ag = gorunur([oge('ag', t('ortak:gezinme.ag'), ay)]);
+
   const yonetim = personelMi(rol)
-    ? [
+    ? gorunur([
         oge('yonetim-ozet', t('ortak:gezinme.yonetimOzet'), ay),
         oge('yonetim-kararlar', t('ortak:gezinme.yonetimKararlar'), ay),
         oge('yonetim-ay-kapanisi', t('ortak:gezinme.yonetimAyKapanisi'), ay),
@@ -87,32 +94,30 @@ export function gezinmeModeli(rol: Rol, t: Cevirmen, ay: string): GezinmeModeli 
         oge('yonetim-turler', t('ortak:gezinme.yonetimTurler'), ay),
         oge('yonetim-senaryolar', t('ortak:gezinme.yonetimSenaryolar'), ay),
         oge('yonetim-karlilik', t('ortak:gezinme.yonetimKarlilik'), ay),
-      ]
+      ])
     : [];
 
-  const genel = [
+  const genel = gorunur([
     oge('asistan', t('ortak:gezinme.asistan'), ay),
     oge('yardim', t('ortak:gezinme.yardim'), ay),
     oge('profil', t('ortak:gezinme.profil'), ay),
-  ];
+  ]);
+
+  // Ağı görmeyen rolde telefonun üçüncü sekmesi "Ödemeler" olur.
+  const ucuncuSekme: GezinmeOgesi | undefined = ag[0]
+    ? oge('ag', t('ortak:gezinme.agim'), ay)
+    : gorunur([odemeler])[0];
+  const isler = gorunur([musteriler, baglantilar, odemeler, belgeler]);
 
   return {
     telefonSekmeleri: [
       bugun,
       hakedis,
-      oge('ag', t('ortak:gezinme.agim'), ay),
+      ...(ucuncuSekme ? [ucuncuSekme] : []),
       { kimlik: DAHA_FAZLA_KIMLIGI, yol: null, etiket: t('ortak:kabuk.dahaFazla') },
     ],
-    dahaFazla: [musteriler, baglantilar, odemeler, belgeler, ...yonetim, ...genel],
-    masaustuAna: [
-      bugun,
-      hakedis,
-      oge('ag', t('ortak:gezinme.ag'), ay),
-      musteriler,
-      baglantilar,
-      odemeler,
-      belgeler,
-    ],
+    dahaFazla: [...isler.filter((o) => o.kimlik !== ucuncuSekme?.kimlik), ...yonetim, ...genel],
+    masaustuAna: [...gorunur([bugun, hakedis]), ...ag, ...isler],
     yonetim,
     genel,
   };

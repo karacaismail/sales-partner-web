@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import i18n from '@/uygulama/i18n';
 import { ADRESLER } from '@/uygulama/adresler';
+import type { Rol } from '@/baglanti/oturum';
+import { adresGorunurMu } from '@/ozellik/giris/rolGezinmesi';
 import { gezinmeModeli, personelMi } from './gezinme';
+
+const ROLLER: readonly Rol[] = ['sahip', 'muhasebe', 'operasyon', 'ag-lideri', 'ortak'];
 
 const t = i18n.getFixedT('tr');
 
 describe('gezinme modeli', () => {
   it('telefonda sırayla dört sekme vardır', () => {
-    const model = gezinmeModeli('ortak', t, '2026-11');
+    const model = gezinmeModeli('ag-lideri', t, '2026-11');
     expect(model.telefonSekmeleri.map((s) => s.etiket)).toEqual([
       'Bugün',
       'Hakediş',
@@ -53,5 +57,42 @@ describe('gezinme modeli', () => {
     const kimlikler = model.dahaFazla.map((o) => o.kimlik);
     expect(kimlikler).toEqual(expect.arrayContaining(['yardim', 'profil', 'asistan']));
     expect(kimlikler).not.toContain('bugun');
+  });
+
+  it.each(ROLLER)('%s yalnız rolünün görebileceği adresleri görür', (rol) => {
+    const model = gezinmeModeli(rol, t, '2026-11');
+    const ogeler = [
+      ...model.telefonSekmeleri.filter((s) => s.yol !== null),
+      ...model.masaustuAna,
+      ...model.yonetim,
+      ...model.genel,
+      ...model.dahaFazla,
+    ];
+    for (const oge of ogeler) {
+      expect(adresGorunurMu(rol, oge.kimlik), `${rol}: ${oge.kimlik}`).toBe(true);
+    }
+  });
+
+  it('ortak Ağım sekmesini görmez, üçüncü sekmesi Ödemeler olur', () => {
+    const model = gezinmeModeli('ortak', t, '2026-11');
+    expect(model.telefonSekmeleri.map((s) => s.kimlik)).toEqual([
+      'bugun',
+      'hakedis-aylar',
+      'odemeler',
+      'daha-fazla',
+    ]);
+    expect(model.dahaFazla.map((o) => o.kimlik)).not.toContain('odemeler');
+    expect(model.masaustuAna.map((o) => o.kimlik)).not.toContain('ag');
+  });
+
+  it('yönetim ekibi ortağa özel ekranları görmez', () => {
+    const model = gezinmeModeli('muhasebe', t, '2026-11');
+    const kimlikler = [...model.masaustuAna, ...model.dahaFazla, ...model.genel].map(
+      (o) => o.kimlik,
+    );
+    for (const kimlik of ['baglantilar', 'odemeler', 'belgeler', 'profil']) {
+      expect(kimlikler).not.toContain(kimlik);
+    }
+    expect(model.yonetim.map((o) => o.kimlik)).not.toContain('yonetim-turler');
   });
 });
