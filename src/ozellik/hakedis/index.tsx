@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { useTranslation } from 'react-i18next';
+import { useAdresBasligi } from '@/uygulama/hooks/useAdresBasligi';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 
 /**
@@ -16,13 +16,10 @@ const SatirSayfasi = lazy(() =>
 );
 
 function Bekleme({ adresKimligi }: { adresKimligi: string }) {
-  const { t } = useTranslation();
+  const { baslik, soru } = useAdresBasligi(adresKimligi);
   return (
     <>
-      <SayfaBasligi
-        baslik={t(`hakedis:rotalar.${adresKimligi}.baslik`)}
-        aciklama={t(`hakedis:rotalar.${adresKimligi}.soru`)}
-      />
+      <SayfaBasligi baslik={baslik} aciklama={soru} />
     </>
   );
 }

@@ -17,6 +17,7 @@ import {
   type YonetimGorunumu,
 } from './useBugun';
 import stiller from './BugunSayfasi.module.css';
+import { useAdresBasligi } from '@/uygulama/hooks/useAdresBasligi';
 
 function IkinciBolumu({ bolum }: { bolum: IkinciBolum }) {
   const baslikKimligi = useId();
@@ -88,12 +89,10 @@ function Icerik({ gorunum }: { gorunum: BugunGorunumu }) {
 export function BugunSayfasi({ adresKimligi }: { adresKimligi: string }) {
   const { t } = useTranslation();
   const durum = useBugun();
+  const { baslik, soru } = useAdresBasligi(adresKimligi);
   return (
     <div className={stiller.kok}>
-      <SayfaBasligi
-        baslik={t(`bugun:rotalar.${adresKimligi}.baslik`)}
-        aciklama={t(`bugun:rotalar.${adresKimligi}.soru`)}
-      />
+      <SayfaBasligi baslik={baslik} aciklama={soru} />
       {durum.durum === 'yukleniyor' ? <YukleniyorDurumu metin={t('bugun:yukleniyor')} /> : null}
       {durum.durum === 'hata' ? <HataDurumu tekrarDene={durum.tekrarDene} /> : null}
       {durum.durum === 'hazir' ? <Icerik gorunum={durum.gorunum} /> : null}

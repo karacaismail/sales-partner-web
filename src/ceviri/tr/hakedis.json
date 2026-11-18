@@ -2,11 +2,13 @@
   "rotalar": {
     "hakedis-aylar": {
       "baslik": "Aylar",
-      "soru": "Hangi ay ne kadar kazandım?"
+      "soru": "Hangi ay ne kadar kazandım?",
+      "soruPersonel": "Ortaklar hangi ay ne kazandı?"
     },
     "hakedis-ay": {
       "baslik": "Aylık hakediş",
-      "soru": "Bu ayki hakedişim nereden geldi?"
+      "soru": "Bu ayki hakedişim nereden geldi?",
+      "soruPersonel": "Bu ayki hakediş nereden geldi?"
     },
     "hakedis-satir": {
       "baslik": "Tek tutar",

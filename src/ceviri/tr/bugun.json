@@ -2,7 +2,8 @@
   "rotalar": {
     "bugun": {
       "baslik": "Bugün",
-      "soru": "Bu ay ne kadar kazandım? Ne zaman ödenecek?"
+      "soru": "Bu ay ne kadar kazandım? Ne zaman ödenecek?",
+      "soruPersonel": "Bu ay ortaklar ne kazandı? Ödemeler ne zaman?"
     }
   },
   "yukleniyor": "Bu ayın bilgileri yükleniyor.",

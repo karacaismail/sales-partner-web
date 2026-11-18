@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { Sema } from '@/baglanti/api';
 import { useOturum, yonetimRoluMu } from '@/baglanti/oturum';
 import { ay as ayBicimi, tarihGunu, tutar } from '@/uygulama/bicim';
+import { useAdresBasligi } from '@/uygulama/hooks/useAdresBasligi';
 import { useHakedisAylariSorgusu } from '../model';
 import { ayDurumuCumlesi, type AyDurumu, type OdemeBicimi } from '../parcalar/sozler';
 
@@ -128,6 +129,7 @@ function odemeCumlesi(t: TFunction, ay: Sema<'Ay'>, personel: boolean): string {
 
 export function useAylar(): AylarGorunumu {
   const { t } = useTranslation();
+  const { soru } = useAdresBasligi('hakedis-aylar');
   const arama: Record<string, unknown> = useSearch({ strict: false });
   const navigate = useNavigate();
   const { oturum } = useOturum();
@@ -165,7 +167,7 @@ export function useAylar(): AylarGorunumu {
   return {
     durum,
     baslik: t('hakedis:rotalar.hakedis-aylar.baslik'),
-    soru: t('hakedis:rotalar.hakedis-aylar.soru'),
+    soru,
     terim: ucretsiz ? t('hakedis:ortak.ucretsizTerimi') : t('hakedis:ortak.hakedisTerimi'),
     yilEtiketi: t('hakedis:aylar.yilEtiketi'),
     yil,

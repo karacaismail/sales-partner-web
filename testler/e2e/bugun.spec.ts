@@ -38,9 +38,12 @@ async function ac(page: Page, rol: Rol, genislik: { width: number; height: numbe
   await page.goto('/', { timeout: 90_000 });
   await expect(page.locator('h1')).toHaveText('Bugün', { timeout: 60_000 });
   await expect(page.locator('main [data-bolum="cevap"]')).toBeVisible({ timeout: 30_000 });
-  await expect(
-    page.getByText('Bu ay ne kadar kazandım? Ne zaman ödenecek?', { exact: true }),
-  ).toBeVisible();
+  // Yönetim ekibi ortağa yazılmış soruyu görmez. Kendi sorusunu görür.
+  const soru =
+    rol.rol === 'sahip' || rol.rol === 'muhasebe' || rol.rol === 'operasyon'
+      ? 'Bu ay ortaklar ne kazandı? Ödemeler ne zaman?'
+      : 'Bu ay ne kadar kazandım? Ne zaman ödenecek?';
+  await expect(page.getByText(soru, { exact: true })).toBeVisible();
 }
 
 async function bolumSirasi(page: Page): Promise<string[]> {

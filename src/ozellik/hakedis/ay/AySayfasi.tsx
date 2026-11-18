@@ -10,6 +10,7 @@ import { BordroBolumu, OdulBolumu } from './OdemeBicimiBolumleri';
 import { DuzeltmeBolumu, SatirBolumu } from './SatirBolumleri';
 import { ayParametresi, geriAdresi, ortakParametresi, useAy } from './useAy';
 import stiller from './AySayfasi.module.css';
+import { useAdresBasligi } from '@/uygulama/hooks/useAdresBasligi';
 
 /**
  * Aylık hakediş ekranı. Yalnız çizer.
@@ -22,12 +23,13 @@ export function AySayfasi() {
   const ay = ayParametresi(parametreler.ay);
   const ortak = ortakParametresi(arama.ortak);
   const geri = geriAdresi(ay);
+  const { soru } = useAdresBasligi('hakedis-ay');
 
   return (
     <div className={stiller.kok}>
       <SayfaBasligi
         baslik={t('hakedis:rotalar.hakedis-ay.baslik')}
-        aciklama={t('hakedis:rotalar.hakedis-ay.soru')}
+        aciklama={soru}
         ust={
           <Link to={geri.yol} search={geri.arama} className={stiller.geri}>
             <ArrowLeftOutlined aria-hidden="true" />
