@@ -13,6 +13,7 @@ import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { MusterilerAkilliSuzgec } from '../parcalar/MusterilerAkilliSuzgec';
 import type { SecimDegeri } from '../useMusteriler';
 import {
   useMusteriListesi,
@@ -210,6 +211,7 @@ export default function MusteriListesi({ adresKimligi }: { adresKimligi: string 
           ))}
         </CevapBolumu>
       ) : null}
+      {model.yetkiYok || model.hata ? null : <MusterilerAkilliSuzgec model={model} />}
       {model.yetkiYok || model.hata ? null : <Suzgec key={model.suzgec.ara ?? ''} model={model} />}
       {govde}
       {model.kartlar.length > 0 ? (

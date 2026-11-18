@@ -13,6 +13,7 @@ import { Gecis } from '@/katalog/Gecis';
 import { tutar } from '@/uygulama/bicim';
 import type { OrtakListeSatiri } from '../sorgular';
 import { sekmeOku, type SekmeAdi } from '../useOrtakSekmeleri';
+import { OrtaklarAkilliSuzgec } from '../parcalar/OrtaklarAkilliSuzgec';
 import {
   HEPSI,
   suzgeciOku,
@@ -45,7 +46,13 @@ function useBolunmusAdres() {
   const suzgec = suzgeciOku(arama);
   const panel: PanelAdresi = { sekme: sekmeOku(arama.sekme), butunAylar: arama.aylar === 'hepsi' };
 
-  function yaz(kod: string | undefined, yeniSuzgec: OrtaklarSuzgeci, yeniPanel: PanelAdresi) {
+  /** `adimEkle` doğruysa geçmişe yeni adım eklenir. Düz cümleli süzgeç bunu kullanır. */
+  function yaz(
+    kod: string | undefined,
+    yeniSuzgec: OrtaklarSuzgeci,
+    yeniPanel: PanelAdresi,
+    adimEkle = false,
+  ) {
     return gezin({
       to: kod ? `${LISTE_ADRESI}/${kod}` : LISTE_ADRESI,
       search: {
@@ -53,7 +60,7 @@ function useBolunmusAdres() {
         ...(yeniPanel.sekme === 'ozet' ? {} : { sekme: yeniPanel.sekme }),
         ...(yeniPanel.butunAylar ? { aylar: 'hepsi' } : {}),
       },
-      replace: kod === seciliKod,
+      replace: !adimEkle && kod === seciliKod,
     });
   }
 
@@ -62,6 +69,7 @@ function useBolunmusAdres() {
     suzgec,
     panel,
     suzgeciDegistir: (yeni: OrtaklarSuzgeci) => void yaz(seciliKod, yeni, panel),
+    akilliSuzgeciUygula: (yeni: OrtaklarSuzgeci) => void yaz(seciliKod, yeni, panel, true),
     panelDegistir: (yeni: PanelAdresi) => void yaz(seciliKod, suzgec, yeni),
     ortakSec: (kod: string) => void yaz(kod, suzgec, { sekme: panel.sekme, butunAylar: false }),
     ortakAdresi: (kod: string) => ({
@@ -310,6 +318,7 @@ export default function OrtaklarBolunmus() {
         <HataDurumu baslik={t('yonetim-ortaklar:hata.yasakBaslik')} aciklama={model.hataMesaji} />
       ) : (
         <>
+          <OrtaklarAkilliSuzgec suzgec={adres.suzgec} uygula={adres.akilliSuzgeciUygula} />
           <Suzgec key={adres.suzgec.ara ?? ''} model={model} />
           <div className={stiller.bolunmus}>
             <div className={stiller.sol}>

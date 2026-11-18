@@ -16,6 +16,7 @@ import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { tarihGunu, tutar } from '@/uygulama/bicim';
 import type { TalepIslemi } from '../model';
 import { basHarfler } from '../parcalar/metinler';
+import { OdemelerAkilliSuzgec } from '../parcalar/OdemelerAkilliSuzgec';
 import { Suzgecler } from '../parcalar/Suzgecler';
 import {
   aramayiGuncelle,
@@ -219,6 +220,14 @@ export function OdemelerMasaustu({ adresKimligi }: { adresKimligi: string }) {
   return (
     <div className={stiller.kok}>
       {baslik}
+
+      <OdemelerAkilliSuzgec
+        suzgec={model.suzgec}
+        uygula={(yeni) => {
+          setSeciliNolar([]);
+          void navigate({ to: EKRAN_YOLU, search: yeni });
+        }}
+      />
 
       <div className={stiller.cubuk}>
         <Suzgecler

@@ -32,7 +32,8 @@
   "liste": {
     "baslik": "Müşteriler",
     "sayfa": "Listede {{gosterilen}} müşteri görünüyor. {{kalan}} müşteri daha var.",
-    "dahaFazla": "Daha fazla müşteri gösterin"
+    "dahaFazla": "Daha fazla müşteri gösterin",
+    "akilliYerTutucu": "Örneğin: ayrılan müşteriler"
   },
   "satir": {
     "beriOrtak": "{{tarih}} gününden beri müşteriniz.",

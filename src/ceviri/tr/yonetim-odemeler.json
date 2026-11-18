@@ -11,7 +11,8 @@
     "durum": "Durum",
     "belge": "Belge",
     "hepsi": "Hepsi",
-    "temizle": "Süzgeçleri temizleyin"
+    "temizle": "Süzgeçleri temizleyin",
+    "akilliYerTutucu": "Örneğin: onay bekleyen talepler"
   },
   "durum": {
     "bekliyor": "Onay bekliyor",

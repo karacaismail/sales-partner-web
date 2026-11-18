@@ -11,6 +11,7 @@ import { MarkaliSecim } from '@/katalog/MarkaliSecim';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { OrtaklarAkilliSuzgec } from '../parcalar/OrtaklarAkilliSuzgec';
 import type { OrtakListeSatiri } from '../sorgular';
 import {
   HEPSI,
@@ -228,6 +229,7 @@ export default function OrtaklarListesi({ adresKimligi }: { adresKimligi: string
         <HataDurumu baslik={t('yonetim-ortaklar:hata.yasakBaslik')} aciklama={model.hataMesaji} />
       ) : (
         <>
+          <OrtaklarAkilliSuzgec suzgec={suzgec} uygula={degistir} />
           <Suzgec key={suzgec.ara ?? ''} model={model} />
           <Sonuclar model={model} />
         </>

@@ -34,7 +34,8 @@
       "baslangic": "Başlangıç",
       "buAy": "Bu ay hakediş",
       "toplam": "Toplam hakediş"
-    }
+    },
+    "akilliYerTutucu": "Örneğin: pasif çözüm ortakları"
   },
   "durum": {
     "etkin": "Etkin",

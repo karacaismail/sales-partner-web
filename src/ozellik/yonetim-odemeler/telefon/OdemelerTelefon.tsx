@@ -19,6 +19,7 @@ import {
   useOdemeTalepleri,
   type TalepSatiri,
 } from '../useOdemeTalepleri';
+import { OdemelerAkilliSuzgec } from '../parcalar/OdemelerAkilliSuzgec';
 import { useTalepIslemi } from '../useTalepIslemi';
 import { grupBasligi, grupCumlesi } from '../parcalar/metinler';
 import { OnayCekmecesi } from './OnayCekmecesi';
@@ -123,6 +124,11 @@ export function OdemelerTelefon({ adresKimligi }: { adresKimligi: string }) {
   return (
     <div className={stiller.kok}>
       {baslik}
+
+      <OdemelerAkilliSuzgec
+        suzgec={model.suzgec}
+        uygula={(yeni) => void navigate({ to: EKRAN_YOLU, search: yeni })}
+      />
 
       <MarkaliSecim
         etiket={t('yonetim-odemeler:suzgec.ay')}

@@ -10,15 +10,44 @@ export interface SenaryoListeSatiri {
   ozetCumlesi: string;
 }
 
+/**
+ * Senaryo listesinin adres süzgeci. Süzgeç adres sorgusunda durur.
+ * Süzgeç yalnız sunucunun döndürdüğü listeyi daraltır. Bu bir gösterim işidir, iş kuralı değildir.
+ */
+export interface SenaryolarSuzgeci {
+  tur?: string;
+  durum?: SenaryoOzeti['durum'];
+}
+
+const DURUMLAR: readonly SenaryoOzeti['durum'][] = ['sirada', 'calisiyor', 'tamamlandi', 'hata'];
+
+/** Adres sorgusunu okur. Tanınmayan değerler yok sayılır. */
+export function suzgeciOku(arama: Record<string, unknown>): SenaryolarSuzgeci {
+  const tur = typeof arama.tur === 'string' ? arama.tur.trim() : '';
+  const durum = DURUMLAR.find((d) => d === arama.durum);
+  return {
+    ...(tur && /^[a-z0-9-]+$/.test(tur) ? { tur } : {}),
+    ...(durum ? { durum } : {}),
+  };
+}
+
 export type SenaryolarGorunumu =
   | { durum: 'yukleniyor' }
   | { durum: 'yasak'; mesaj: string | undefined }
   | { durum: 'hata'; tekrarDene: () => void }
   | { durum: 'bos' }
-  | { durum: 'hazir'; sayi: number; satirlar: SenaryoListeSatiri[] };
+  | {
+      durum: 'hazir';
+      /** Süzgece uyan senaryo sayısı. */
+      sayi: number;
+      /** Sunucunun döndürdüğü bütün senaryoların sayısı. */
+      toplam: number;
+      suzgecVar: boolean;
+      satirlar: SenaryoListeSatiri[];
+    };
 
-/** Senaryo listesi ekranının ViewModel kancası. */
-export function useSenaryolarSayfasi(): SenaryolarGorunumu {
+/** Senaryo listesi ekranının ViewModel kancası. Süzgeç verilmezse bütün liste görünür. */
+export function useSenaryolarSayfasi(suzgec: SenaryolarSuzgeci = {}): SenaryolarGorunumu {
   const sorgu = useSenaryolar();
   const turAdlari = useTurAdlari();
 
@@ -33,10 +62,17 @@ export function useSenaryolarSayfasi(): SenaryolarGorunumu {
   if (senaryolar.length === 0) return { durum: 'bos' };
 
   const adlar = turAdlari.data ?? {};
+  const uyanlar = senaryolar.filter(
+    (s) =>
+      (suzgec.tur === undefined || s.tur === suzgec.tur) &&
+      (suzgec.durum === undefined || s.durum === suzgec.durum),
+  );
   return {
     durum: 'hazir',
-    sayi: senaryolar.length,
-    satirlar: senaryolar.map((s) => ({
+    sayi: uyanlar.length,
+    toplam: senaryolar.length,
+    suzgecVar: suzgec.tur !== undefined || suzgec.durum !== undefined,
+    satirlar: uyanlar.map((s) => ({
       no: s.no,
       baslik: s.baslik,
       turAdi: adlar[s.tur] ?? s.tur,

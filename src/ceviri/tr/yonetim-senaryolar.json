@@ -17,7 +17,12 @@
     "sutunDurum": "Durum",
     "sutunSonuc": "Sonuç",
     "bosBaslik": "Henüz senaryo denenmedi.",
-    "bosAciklama": "Senaryoyu bir kuralın taslak sürümünden başlatırsınız. Taslağı açın ve geçmiş veriyle deneyin."
+    "bosAciklama": "Senaryoyu bir kuralın taslak sürümünden başlatırsınız. Taslağı açın ve geçmiş veriyle deneyin.",
+    "akilliYerTutucu": "Örneğin: tamamlanan senaryolar",
+    "suzgecSayi": "{{toplam}} senaryodan {{sayi}} tanesi süzgece uyuyor.",
+    "suzgecBosBaslik": "Bu süzgece uyan senaryo yok.",
+    "suzgecBosAciklama": "Süzgeci temizleyin. Sonra bütün senaryoları görürsünüz.",
+    "temizle": "Süzgeci temizleyin"
   },
   "durum": {
     "sirada": "Sırada",

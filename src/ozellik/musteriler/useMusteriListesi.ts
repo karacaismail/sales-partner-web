@@ -174,6 +174,11 @@ export function useMusteriListesi(hedef = '/musteriler', korunan: Record<string,
         false,
       ),
     aramaYap: (ara: string) => yaz({ durum: suzgec.durum, ara }, false),
+    /** Düz cümleli süzgecin sonucu. Bütün süzgeç yenisiyle değişir ve geçmişe adım eklenir. */
+    suzgecUygula: (arama: Record<string, string>) => {
+      const yeni = musteriSuzgeciOku(arama);
+      yaz({ durum: yeni.durum, ara: yeni.ara }, false);
+    },
     temizle: () => yaz({}, false),
   };
 }

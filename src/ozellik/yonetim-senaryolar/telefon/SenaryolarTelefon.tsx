@@ -3,17 +3,20 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
 import { HataDurumu } from '@/katalog/HataDurumu';
+import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { sayi as sayiYaz } from '@/uygulama/bicim';
 import { SenaryoDurumu } from '../parcalar/SenaryoDurumu';
+import { SenaryolarAkilliSuzgec, useSenaryoSuzgeci } from '../parcalar/SenaryolarSuzgeci';
 import { useSenaryolarSayfasi, type SenaryoListeSatiri } from '../useSenaryolarSayfasi';
 import stiller from './telefon.module.css';
 
 /** Denenen senaryolar. Telefonda her senaryo ayrı bir karttır. */
 export default function SenaryolarTelefon({ adresKimligi }: { adresKimligi: string }) {
   const { t } = useTranslation();
-  const g = useSenaryolarSayfasi();
+  const [suzgec, suzgeciDegistir] = useSenaryoSuzgeci();
+  const g = useSenaryolarSayfasi(suzgec);
 
   return (
     <div className={stiller.sayfa}>
@@ -33,12 +36,31 @@ export default function SenaryolarTelefon({ adresKimligi }: { adresKimligi: stri
         />
       ) : null}
       {g.durum === 'hazir' ? (
+        <SenaryolarAkilliSuzgec suzgec={suzgec} uygula={suzgeciDegistir} />
+      ) : null}
+      {g.durum === 'hazir' && g.sayi === 0 ? (
+        <BosDurum
+          baslik={t('yonetim-senaryolar:liste.suzgecBosBaslik')}
+          aciklama={t('yonetim-senaryolar:liste.suzgecBosAciklama')}
+          eylem={
+            <IkincilDugme onClick={() => suzgeciDegistir({})}>
+              {t('yonetim-senaryolar:liste.temizle')}
+            </IkincilDugme>
+          }
+        />
+      ) : null}
+      {g.durum === 'hazir' && g.sayi > 0 ? (
         <section className={stiller.bolum} aria-labelledby="senaryo-kartlari">
           <h2 id="senaryo-kartlari" className={stiller.bolumBasligi}>
             {t('yonetim-senaryolar:liste.tabloBasligi')}
           </h2>
-          <p className={stiller.metin}>
-            {t('yonetim-senaryolar:liste.sayi', { sayi: sayiYaz(g.sayi) })}
+          <p className={stiller.metin} aria-live="polite">
+            {g.suzgecVar
+              ? t('yonetim-senaryolar:liste.suzgecSayi', {
+                  sayi: sayiYaz(g.sayi),
+                  toplam: sayiYaz(g.toplam),
+                })
+              : t('yonetim-senaryolar:liste.sayi', { sayi: sayiYaz(g.sayi) })}
           </p>
           <ul className={stiller.liste}>
             {g.satirlar.map((s) => (

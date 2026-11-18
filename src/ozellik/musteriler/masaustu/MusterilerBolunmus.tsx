@@ -13,6 +13,7 @@ import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { Gecis } from '@/katalog/Gecis';
 import { tutar } from '@/uygulama/bicim';
+import { MusterilerAkilliSuzgec } from '../parcalar/MusterilerAkilliSuzgec';
 import type { SecimDegeri } from '../useMusteriler';
 import {
   musteriSuzgeciOku,
@@ -290,6 +291,7 @@ export default function MusterilerBolunmus() {
         <BilgiKutusu>{t('musteriler:durum.yetkiYok')}</BilgiKutusu>
       ) : (
         <>
+          {model.hata ? null : <MusterilerAkilliSuzgec model={model} />}
           {model.hata ? null : <Suzgec key={model.suzgec.ara ?? ''} model={model} />}
           <div className={stiller.bolunmus}>
             <div className={stiller.sol}>
