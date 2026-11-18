@@ -209,7 +209,7 @@ export default function YonetimAyKapanisiSayfasi({ adresKimligi }: { adresKimlig
           <p className={stiller.cumle}>{t('yonetim-ay-kapanisi:farklar.yok')}</p>
         ) : null}
         {vm.farkGorunumu === 'liste' ? (
-          <FarkGorunumu farklar={kapanis.farklar} ayAdi={ayAdi} />
+          <FarkGorunumu farklar={kapanis.farklar} ay={kapanis.ay} ayAdi={ayAdi} />
         ) : null}
       </section>
     </div>

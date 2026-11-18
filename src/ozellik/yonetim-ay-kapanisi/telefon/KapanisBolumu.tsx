@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { Timeline } from 'antd';
 import type { TFunction } from 'i18next';
+import type { AiBaglami } from '@/katalog/ai';
 import { useCallback, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AiEylemleri, type AiEylemleriOzellikleri } from '@/katalog/AiEylemleri';
@@ -8,11 +9,13 @@ import { AnaDugme } from '@/katalog/AnaDugme';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { NumaraliAdimlar } from '@/katalog/NumaraliAdimlar';
+import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
-import { ay as ayMetni, sayi, tarihGunu, tutar } from '@/uygulama/bicim';
+import { ay as ayMetni, sayi, tarihGunu } from '@/uygulama/bicim';
 import type { AyKapanisi } from '../model';
 import { FarkGorunumu } from '../parcalar/FarkGorunumu';
 import { OnayPenceresi } from '../parcalar/OnayPenceresi';
+import { ayKapanisiAi } from '../parcalar/ai';
 import {
   adimSozu,
   basariSozu,
@@ -26,17 +29,30 @@ import stiller from './telefon.module.css';
 
 type KapanisGorunumu = ReturnType<typeof useAyKapanisi>;
 
-function KapanisDurumu({ durum, t }: { durum: KapanisAsamasi; t: TFunction }) {
+/** TutarCumlesi tutarın yerini bu yer tutucuyla bulur. */
+const TUTAR_YERI = '{{tutar}}';
+
+function KapanisDurumu({ durum, t, ai }: { durum: KapanisAsamasi; t: TFunction; ai: AiBaglami }) {
   switch (durum) {
     case 'acik':
-      return <DurumEtiketi durum="acik" />;
+      return <DurumEtiketi durum="acik" ai={ai} />;
     case 'on_kapanis':
-      return <DurumEtiketi durum="bekliyor" metin={t('yonetim-ay-kapanisi:ozet.durumOnKapanis')} />;
+      return (
+        <DurumEtiketi
+          durum="bekliyor"
+          metin={t('yonetim-ay-kapanisi:ozet.durumOnKapanis')}
+          ai={ai}
+        />
+      );
     case 'onayli':
-      return <DurumEtiketi durum="onayli" />;
+      return <DurumEtiketi durum="onayli" ai={ai} />;
     case 'odeme_talebi_acildi':
       return (
-        <DurumEtiketi durum="kapandi" metin={t('yonetim-ay-kapanisi:ozet.durumOdemeTalebi')} />
+        <DurumEtiketi
+          durum="kapandi"
+          metin={t('yonetim-ay-kapanisi:ozet.durumOdemeTalebi')}
+          ai={ai}
+        />
       );
   }
 }
@@ -65,6 +81,9 @@ export function KapanisBolumu({
   const durumRef = useRef<HTMLParagraphElement>(null);
   const ayAdi = ayMetni(kapanis.ay);
   const { eylem } = vm;
+  const kapanisAi = ayKapanisiAi(t, kapanis.ay);
+  /** Özetin yanında satır içi eylemler vardır. Özetteki tutarlar yalnız ekran bağlamına girer. */
+  const ozetAi = ayKapanisiAi(t, kapanis.ay, []);
 
   /** Adım bittiyse odak sonuç cümlesine, yoksa açan düğmeye döner. */
   const adimBitti = vm.diyalogIslemi !== null && kapanis.sonraki_islem !== vm.diyalogIslemi;
@@ -81,25 +100,35 @@ export function KapanisBolumu({
           {t('yonetim-ay-kapanisi:ozet.baslik', { ay: ayAdi })}
         </h2>
         <p className={stiller.cumle}>
-          {t('yonetim-ay-kapanisi:ozet.hakedis', {
-            sayi: sayi(kapanis.ortak_sayisi),
-            tutar: tutar(kapanis.toplam_hakedis),
-          })}
+          <TutarCumlesi
+            deger={kapanis.toplam_hakedis}
+            vurgu={false}
+            ai={ozetAi}
+            kalip={t('yonetim-ay-kapanisi:ozet.hakedis', {
+              sayi: sayi(kapanis.ortak_sayisi),
+              tutar: TUTAR_YERI,
+            })}
+          />
         </p>
         {kapanis.duzeltme_toplami !== 0 ? (
           <p className={stiller.cumle}>
-            {t('yonetim-ay-kapanisi:ozet.duzeltme', { tutar: tutar(kapanis.duzeltme_toplami) })}
+            <TutarCumlesi
+              deger={kapanis.duzeltme_toplami}
+              vurgu={false}
+              ai={ozetAi}
+              kalip={t('yonetim-ay-kapanisi:ozet.duzeltme', { tutar: TUTAR_YERI })}
+            />
           </p>
         ) : null}
         <p className={stiller.durumSatiri}>
           <span>{t('yonetim-ay-kapanisi:ozet.durumGiris')}</span>
-          <KapanisDurumu durum={kapanis.durum} t={t} />
+          <KapanisDurumu durum={kapanis.durum} t={t} ai={kapanisAi} />
         </p>
         {eylemler ? <AiEylemleri {...eylemler} /> : null}
       </section>
 
       {kapanis.engeller.length > 0 ? (
-        <UyariKutusu baslik={t('yonetim-ay-kapanisi:engel.baslik')}>
+        <UyariKutusu baslik={t('yonetim-ay-kapanisi:engel.baslik')} ai={kapanisAi}>
           <ul className={stiller.liste}>
             {kapanis.engeller.map((engel) => (
               <li key={engel}>{engel}</li>
@@ -159,6 +188,7 @@ export function KapanisBolumu({
           {t('yonetim-ay-kapanisi:adimlar.baslik')}
         </h2>
         <NumaraliAdimlar
+          ai={kapanisAi}
           adimlar={vm.adimlar.map((a) => ({ metin: adimSozu(t, a.asama), durum: a.durum }))}
         />
       </section>
@@ -187,7 +217,7 @@ export function KapanisBolumu({
           <p className={stiller.cumle}>{t('yonetim-ay-kapanisi:farklar.yok')}</p>
         ) : null}
         {vm.farkGorunumu === 'liste' ? (
-          <FarkGorunumu farklar={kapanis.farklar} ayAdi={ayAdi} yuzey="yok" />
+          <FarkGorunumu farklar={kapanis.farklar} ay={kapanis.ay} ayAdi={ayAdi} yuzey="yok" />
         ) : null}
       </section>
     </>
