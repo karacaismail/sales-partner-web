@@ -4,6 +4,7 @@ import { Flex } from 'antd';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ORNEK_VERI_ETKIN } from '@/baglanti/api/ornekVeri';
+import { VERI_KAYNAGI, type VeriKaynagi } from '@/baglanti/api/veriKaynagi';
 import { ORNEK_ROLLER, ornekRolSec, seciliOrnekRol } from '@/baglanti/api/mock/oturumSecimi';
 import type { Rol } from '@/baglanti/oturum';
 import { MarkaliSecim } from '@/katalog/MarkaliSecim';
@@ -41,12 +42,23 @@ function OrnekRolSecimi() {
 /**
  * Örnek veri şeridi. Sahte API açıkken her ekranda görünür.
  * Bu bir bilgidir, uyarı değildir.
+ *
+ * `karma` kipinde şerit hangi bölümün sunucudan geldiğini söyler. Örnek veri gerçek
+ * diye yazılmaz. Örnek rol seçimi yalnız `ornek` kipinde vardır. Çünkü `karma` kipinde
+ * kişi gerçek sunucuya giriş yapar.
  */
-export function OrnekVeriSeridi({ rolSecimi = import.meta.env.DEV }: { rolSecimi?: boolean }) {
+export function OrnekVeriSeridi({
+  rolSecimi = import.meta.env.DEV,
+  kaynak = VERI_KAYNAGI,
+}: {
+  rolSecimi?: boolean;
+  kaynak?: VeriKaynagi;
+}) {
   const { t } = useTranslation();
-  if (!ORNEK_VERI_ETKIN) {
+  if (!ORNEK_VERI_ETKIN || kaynak === 'sunucu') {
     return null;
   }
+  const karma = kaynak === 'karma';
   return (
     <aside className={stiller.kok} aria-label={t('ortak:ornekVeri.etiket')}>
       <Flex
@@ -60,9 +72,9 @@ export function OrnekVeriSeridi({ rolSecimi = import.meta.env.DEV }: { rolSecimi
         <p className={stiller.metin}>
           <InfoCircleFilled aria-hidden className={stiller.ikon} />
           <strong className={stiller.etiket}>{t('ortak:ornekVeri.etiket')}:</strong>{' '}
-          {t('ortak:ornekVeri.metin')}
+          {karma ? t('ortak:ornekVeri.metinKarma') : t('ortak:ornekVeri.metin')}
         </p>
-        {rolSecimi ? <OrnekRolSecimi /> : null}
+        {rolSecimi && !karma ? <OrnekRolSecimi /> : null}
       </Flex>
     </aside>
   );
