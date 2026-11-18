@@ -28,6 +28,18 @@ export interface AgSatiri {
   /** Politika bir bilgiyi gizlerse satır başına tek cümle. */
   gizliMetni: string | null;
   altlar: AgSatiri[];
+  /** Ağdaki derinlik sayısı. Ortakta 0 bakan kişidir. Yönetimde en üst 1'dir. */
+  seviye: number;
+  /** Politika adı gizlerse doğrudur. Telefon bu durumda baş harf yerine simge çizer. */
+  adGizli: boolean;
+  /** Avatarda gösterilen en çok iki baş harf. */
+  basHarfler: string;
+  /** Bu kişinin kimin altında olduğunu söyleyen cümle. Bakan kişinin kendi satırında boştur. */
+  ustMetni: string | null;
+  /** Doğrudan altındaki kişi sayısının kısa sözü, örneğin "Altında 3 kişi". */
+  altSayisiMetni: string | null;
+  /** Doğrudan altındakiler dışında daha derindeki kişiler için cümle. */
+  derinMetni: string | null;
 }
 
 export interface AgEkrani {
@@ -46,9 +58,21 @@ export interface AgEkrani {
   gosterilenMetni: string | null;
   /** Son açılan parçanın ilk satırı. Odak buraya taşınır. */
   yeniIlkSira: number | null;
+  /** Her seviyede kaç kişi olduğunu söyleyen cümleler. Sayılar listeden sayılır. */
+  seviyeCumleleri: string[];
 }
 
 type Dugum = Sema<'AgDugumu'>;
+
+/** Adın ilk iki kelimesinin baş harfleri. Yalnız görünüm içindir. */
+export function basHarfleri(ad: string): string {
+  return ad
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((kelime) => kelime.charAt(0).toLocaleUpperCase('tr'))
+    .join('');
+}
 
 function kisiSayisi(dugum: Dugum): number {
   return dugum.alt_ortaklar.reduce((toplam, alt) => toplam + 1 + kisiSayisi(alt), 0);
@@ -66,8 +90,19 @@ export function useAgEkrani(): AgEkrani {
     const veri = sorgu.data;
     if (!veri) return null;
 
-    function satir(dugum: Dugum): AgSatiri {
+    const adlarGorunur = veri.politika.ad_gorunur;
+
+    function ustCumlesi(ust: Dugum | null, ustKendisi: boolean, ustAdGizli: boolean): string {
+      if (!ust) return t('ag:agac.enUstte');
+      if (ustKendisi) return t('ag:agac.sizinAltinizda');
+      if (ustAdGizli) return t('ag:agac.gizliAltinda');
+      return t('ag:agac.altinda', { ad: ust.ad });
+    }
+
+    function satir(dugum: Dugum, ust: Dugum | null = null): AgSatiri {
       const kendisi = !personel && dugum.ortak_kodu === kendiKodu;
+      const ustKendisi = Boolean(ust && !personel && ust.ortak_kodu === kendiKodu);
+      const adGizli = !kendisi && !adlarGorunur;
       const tutarlar: TutarliCumle[] = [];
       const yer = { tutar: '{{tutar}}' };
       if (dugum.bu_ay_hakedis !== null) {
@@ -110,7 +145,19 @@ export function useAgEkrani(): AgEkrani {
         tutarlar,
         musteriMetni,
         gizliMetni,
-        altlar: dugum.alt_ortaklar.map(satir),
+        altlar: dugum.alt_ortaklar.map((alt) => satir(alt, dugum)),
+        seviye: gorunenSeviye,
+        adGizli,
+        basHarfler: adGizli ? '' : basHarfleri(dugum.ad),
+        ustMetni: kendisi ? null : ustCumlesi(ust, ustKendisi, !ustKendisi && !adlarGorunur),
+        altSayisiMetni:
+          dugum.alt_ortaklar.length > 0
+            ? t('ag:agac.altSayisi', { sayi: sayi(dugum.alt_ortaklar.length) })
+            : null,
+        derinMetni:
+          kisiSayisi(dugum) > dugum.alt_ortaklar.length
+            ? t('ag:agac.derin', { sayi: sayi(kisiSayisi(dugum) - dugum.alt_ortaklar.length) })
+            : null,
       };
     }
 
@@ -133,13 +180,34 @@ export function useAgEkrani(): AgEkrani {
           : t('ag:cevap.altinizda', { sayi: sayi(altSayisi) });
       if (altSayisi > 0) cevapAciklamasi = t('ag:cevap.seviyeAciklamasi');
     }
-    return { kokler, satir, cevap, cevapAciklamasi, politika: veri.politika.aciklama };
+    // Her seviyedeki kişiler sayılır. Bakan ortağın kendi satırı sayılmaz.
+    const seviyeler = new Map<number, number>();
+    function say(dugum: Dugum) {
+      const kendisi = !personel && dugum.ortak_kodu === kendiKodu;
+      if (!kendisi) {
+        const seviye = personel ? dugum.seviye + 1 : dugum.seviye;
+        seviyeler.set(seviye, (seviyeler.get(seviye) ?? 0) + 1);
+      }
+      dugum.alt_ortaklar.forEach(say);
+    }
+    veri.dugumler.forEach(say);
+    const seviyeCumleleri = [...seviyeler.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([seviye, adet]) => t('ag:agac.seviyede', { seviye, sayi: sayi(adet) }));
+    return {
+      kokler,
+      satir,
+      cevap,
+      cevapAciklamasi,
+      politika: veri.politika.aciklama,
+      seviyeCumleleri,
+    };
   }, [sorgu.data, personel, kendiKodu, t]);
 
   const kokler = hazir?.kokler ?? [];
   const gorunenSayisi = Math.min(kokler.length, acik);
   const satirlar = useMemo(
-    () => (hazir ? hazir.kokler.slice(0, acik).map(hazir.satir) : []),
+    () => (hazir ? hazir.kokler.slice(0, acik).map((kok) => hazir.satir(kok)) : []),
     [hazir, acik],
   );
   const dahaFazlaVar = kokler.length > acik;
@@ -160,5 +228,6 @@ export function useAgEkrani(): AgEkrani {
       ? t('ag:liste.gosterilen', { toplam: sayi(kokler.length), gorunen: sayi(gorunenSayisi) })
       : null,
     yeniIlkSira: acik > SAYFA_BOYU ? acik - SAYFA_BOYU : null,
+    seviyeCumleleri: hazir?.seviyeCumleleri ?? [],
   };
 }
