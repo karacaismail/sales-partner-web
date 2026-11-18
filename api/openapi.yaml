@@ -39,6 +39,8 @@ tags:
     description: Ekranlarda rolüne göre görünen bölüm, blok ve alanlar.
   - name: hakedis
     description: Aylar, hakediş satırları ve tutar açıklamaları.
+  - name: aciklama
+    description: Tutar ve durumların "Bu neden böyle?" açıklamaları.
   - name: ag
     description: Görünürlük politikasına göre ortak ağı.
   - name: musteriler
@@ -92,6 +94,8 @@ paths:
     $ref: ./paths/hakedis.yaml#/oduller
   /hakedis/{id}/aciklama:
     $ref: ./paths/hakedis.yaml#/aciklama
+  /aciklama/{nesne}/{kimlik}:
+    $ref: ./paths/aciklama.yaml#/aciklama
   /ag:
     $ref: ./paths/ag.yaml#/ag
   /ag/{ortak_kodu}:
@@ -283,6 +287,14 @@ components:
       $ref: ./schemas/hakedis.yaml#/HakedisAyi
     HakedisAciklamasi:
       $ref: ./schemas/hakedis.yaml#/HakedisAciklamasi
+    AciklamaNesnesi:
+      $ref: ./schemas/aciklama.yaml#/AciklamaNesnesi
+    AciklamaAdimi:
+      $ref: ./schemas/aciklama.yaml#/AciklamaAdimi
+    AciklamaKaynagi:
+      $ref: ./schemas/aciklama.yaml#/AciklamaKaynagi
+    Aciklama:
+      $ref: ./schemas/aciklama.yaml#/Aciklama
     KadroluAyi:
       $ref: ./schemas/hakedis.yaml#/KadroluAyi
     KadroluListesi:

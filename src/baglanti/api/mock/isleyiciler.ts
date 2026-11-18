@@ -4,6 +4,7 @@
  * Her alanın kendi dosyası vardır. Yeni bir alan eklenince buraya da eklenir.
  */
 import type { HttpHandler } from 'msw';
+import { aciklamaIsleyicileri } from './aciklama';
 import { agIsleyicileri } from './ag';
 import { asistanIsleyicileri } from './asistan';
 import { baglantilarIsleyicileri } from './baglantilar';
@@ -32,6 +33,7 @@ export const isleyiciler: HttpHandler[] = [
   ...ozetIsleyicileri,
   ...yetkilerIsleyicileri,
   ...hakedisIsleyicileri,
+  ...aciklamaIsleyicileri,
   ...agIsleyicileri,
   ...musterilerIsleyicileri,
   ...baglantilarIsleyicileri,

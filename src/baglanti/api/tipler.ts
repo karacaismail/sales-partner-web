@@ -195,6 +195,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/aciklama/{nesne}/{kimlik}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Bir tutarın ya da durumun açıklamasını getirir.
+     * @description "Bu neden böyle?" sorusunun tek ucudur. Sunucu hesap izini, kaynak kayıtları ve tek bir yalın cümleyi döner. Açıklama kurallardan ve kayıtlardan üretilir. Yapay zekâ tutar üretmez. Kullanıcı nesneyi göremiyorsa sunucu 404 döner. Böylece kaydın varlığı da sızmaz.
+     */
+    get: operations['aciklamaGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/ag': {
     parameters: {
       query?: never;
@@ -1279,6 +1299,101 @@ export interface components {
       ozet_cumlesi: string;
       /** @description Hesap izi. Adımlar sırasıyla gelir. */
       iz: components['schemas']['IzAdimi'][];
+    };
+    /**
+     * @description Açıklanabilen nesne türleri. Şimdilik örnek sunucu hakediş satırını, hakediş ayını, ödeme talebini, kârlılık satırını ve ay kapanışını açıklar. Diğer türler 404 döner.
+     * @enum {string}
+     */
+    AciklamaNesnesi:
+      | 'hakedis-satiri'
+      | 'hakedis-ayi'
+      | 'odeme'
+      | 'odeme-talebi'
+      | 'karar'
+      | 'ay-kapanisi'
+      | 'kapanis-adimi'
+      | 'seviye'
+      | 'ag-payi'
+      | 'karlilik-satiri'
+      | 'vergi-profili'
+      | 'belge-eslesmesi'
+      | 'huni-adimi';
+    /** @description Açıklama izinin tek adımı. Hakediş izindeki adımla aynı biçimdedir. Blok adı serbesttir, çünkü her nesnenin kendi blokları vardır. */
+    AciklamaAdimi: {
+      /** @description Adımın sırası. */
+      sira: number;
+      /**
+       * @description Çalışan kural bloğunun ya da kaydın adı. Ekranda gösterilmez.
+       * @example olay
+       */
+      blok: string;
+      /** @description Kullanılan kural seti sürümü. Kural dışı adımda boştur. */
+      kural_surumu: number | null;
+      /** @description Adıma giren değerler. */
+      girdi: {
+        [key: string]: unknown;
+      };
+      /** @description Adımın çıkardığı değerler. */
+      sonuc: {
+        [key: string]: unknown;
+      };
+      /**
+       * @description Adımın yalın Türkçe cümlesi. Sunucu üretir.
+       * @example Bu müşteriyi siz getirdiniz.
+       */
+      aciklama: string;
+    };
+    /** @description Açıklamanın dayandığı kayıt. Örneğin kural seti, ödeme talebi ya da ay kapanışı. */
+    AciklamaKaynagi: {
+      /**
+       * @description Kaydın türü.
+       * @enum {string}
+       */
+      tur:
+        | 'kural-seti'
+        | 'hakedis-satiri'
+        | 'hakedis-ayi'
+        | 'odeme-talebi'
+        | 'ay-kapanisi'
+        | 'karlilik'
+        | 'vergi-profili'
+        | 'musteri-odemesi';
+      /** @description Kaydın kimliği. */
+      kimlik: string;
+      /** @description Kaydın sürümü. Sürümü olmayan kayıtta boştur. */
+      surum: number | null;
+      /**
+       * @description Kaydın yalın adı. Ekranda bağlantı yazısı olur.
+       * @example Kural seti 1. sürüm
+       */
+      baslik: string;
+      /**
+       * @description Kaydın ön yüzdeki adresi. Kullanıcı bu kaydı açamıyorsa boştur.
+       * @example /hakedis/2026-11
+       */
+      adres: string | null;
+    };
+    /** @description Bir tutarın ya da durumun açıklaması. Açıklama hesap izinden ve kayıtlardan üretilir. Yapay zekâ kullanılmaz. Tutarların hepsi sunucudan gelir. */
+    Aciklama: {
+      nesne: components['schemas']['AciklamaNesnesi'];
+      /** @description Açıklanan nesnenin kimliği. */
+      kimlik: string;
+      /** @description Sonucu anlatan tek yalın cümle. */
+      ozet_cumlesi: string;
+      /** @description Hesap izi. Adımlar sırasıyla gelir. */
+      iz: components['schemas']['AciklamaAdimi'][];
+      /** @description Açıklamanın dayandığı kayıtlar. */
+      kaynaklar: components['schemas']['AciklamaKaynagi'][];
+      /**
+       * Format: date
+       * @description Verinin hangi güne ait olduğu. `2026-11-18` biçimindedir.
+       */
+      veri_zamani: string;
+      /**
+       * @description Açıklamayı kimin ürettiği. Şimdilik yalnız `kural` vardır.
+       * @enum {string}
+       */
+      uretim: 'kural';
     };
     /** @description Kadrolu uzmanın bir aylık maaş, kota ve prim bilgisi. */
     KadroluAyi: {
@@ -2952,6 +3067,39 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['HakedisAciklamasi'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  aciklamaGetir: {
+    parameters: {
+      query?: {
+        /** @description Yönetim ekibi için ortak süzgeci. Hakediş ayında kullanılır. Ortak rolünde yok sayılır. */
+        ortak?: string;
+      };
+      header?: never;
+      path: {
+        /** @description Açıklanan nesnenin türü. */
+        nesne: components['schemas']['AciklamaNesnesi'];
+        /** @description Nesnenin kimliği. Hakediş satırında satır kimliği, ayda `2026-11`, ödemede talep numarası, kârlılık satırında ortak türü, ay kapanışında `2026-11` olur. */
+        kimlik: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Aciklama'];
         };
       };
       400: components['responses']['GecersizIstek'];

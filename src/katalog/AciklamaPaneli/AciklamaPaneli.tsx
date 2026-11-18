@@ -1,0 +1,181 @@
+import { ExperimentOutlined, FileTextOutlined, MessageOutlined } from '@ant-design/icons';
+import { Sources } from '@ant-design/x';
+import { Drawer } from 'antd';
+import { useEffect, useId, useRef, type MouseEvent } from 'react';
+import { useTranslation } from 'react-i18next';
+import { Gecis } from '@/katalog/Gecis';
+import { HataDurumu } from '@/katalog/HataDurumu';
+import { IkincilDugme } from '@/katalog/IkincilDugme';
+import { IzAdimlari, type IzAdimi } from '@/katalog/IzAdimlari';
+import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { tarihGunu } from '@/uygulama/bicim';
+import { useYerlesim } from '@/uygulama/hooks/useYerlesim';
+import stiller from './AciklamaPaneli.module.css';
+
+export interface AciklamaKaynagi {
+  /** Kaydın kimliği. Ekranda gösterilmez. */
+  kimlik: string;
+  /** Kaydın yalın adı. Bağlantı yazısı olur. */
+  baslik: string;
+  /** Kaydın uygulamadaki adresi. Kullanıcı açamıyorsa `null` olur. */
+  adres: string | null;
+}
+
+export interface AciklamaPaneliOzellikleri {
+  acik: boolean;
+  kapat: () => void;
+  /** Açıklanan şeyin yalın adı. Örneğin "Kasım 2026 hakedişi". */
+  konu: string;
+  durum: 'yukleniyor' | 'hata' | 'hazir';
+  /** Sunucunun yazdığı tek cümle. */
+  ozetCumlesi?: string;
+  /** Sunucunun hesap izi. Cümleler olduğu gibi yazılır. */
+  adimlar?: IzAdimi[];
+  kaynaklar?: AciklamaKaynagi[];
+  /** Verinin ait olduğu gün, `2026-11-18` biçiminde. */
+  veriZamani?: string;
+  /** Yanıt örnek veriden geldiyse doğrudur. Ekranda "Örnek veri" yazar. */
+  ornekVeri?: boolean;
+  tekrarDene?: () => void;
+  /** Verilirse kaynak bağlantısı sayfayı yenilemeden bu işlevle açılır. */
+  kaynakSecildi?: (adres: string) => void;
+  /** Verilirse altta "Asistana sorun" düğmesi çizilir. */
+  asistanaSorun?: () => void;
+}
+
+/** Sol tık ve değiştirici tuş yoksa bağlantı uygulama içinde açılır. */
+function uygulamaIciTiklamaMi(olay: MouseEvent<HTMLAnchorElement>): boolean {
+  return olay.button === 0 && !olay.metaKey && !olay.ctrlKey && !olay.shiftKey && !olay.altKey;
+}
+
+/**
+ * "Bu neden böyle?" paneli. Telefonda alttan açılan çekmecedir. Masaüstünde sağdan açılır.
+ * Önce iskelet parıltısı görünür. Sonra özet cümlesi, numaralı hesap adımları ve kaynaklar gelir.
+ * Bu parça hesap yapmaz. Cümleler ve tutarlar sunucunun hesap izinden gelir.
+ */
+export function AciklamaPaneli({
+  acik,
+  kapat,
+  konu,
+  durum,
+  ozetCumlesi,
+  adimlar = [],
+  kaynaklar = [],
+  veriZamani,
+  ornekVeri = false,
+  tekrarDene,
+  kaynakSecildi,
+  asistanaSorun,
+}: AciklamaPaneliOzellikleri) {
+  const { t } = useTranslation();
+  const yerlesim = useYerlesim();
+  const telefon = yerlesim === 'telefon';
+  const baslikKimligi = useId();
+  // Panel kapanınca odak paneli açan düğmeye döner.
+  const acan = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    if (acik && document.activeElement instanceof HTMLElement) {
+      acan.current = document.activeElement;
+    }
+  }, [acik]);
+
+  const kaynakTiklandi = (olay: MouseEvent<HTMLAnchorElement>, adres: string) => {
+    if (!kaynakSecildi || !uygulamaIciTiklamaMi(olay)) return;
+    olay.preventDefault();
+    kapat();
+    kaynakSecildi(adres);
+  };
+
+  return (
+    <Drawer
+      open={acik}
+      onClose={kapat}
+      placement={telefon ? 'bottom' : 'right'}
+      size={telefon ? 'auto' : 480}
+      destroyOnHidden={false}
+      rootClassName={stiller.cekmece}
+      classNames={{ body: stiller.govde, footer: stiller.alt }}
+      title={
+        <span className={stiller.baslik} id={baslikKimligi}>
+          <span>{t('aciklama:panel.baslik')}</span>
+          <span className={stiller.konu}>{konu}</span>
+        </span>
+      }
+      afterOpenChange={(gorunur) => {
+        if (!gorunur && acan.current?.isConnected) acan.current.focus();
+      }}
+      footer={
+        asistanaSorun ? (
+          <IkincilDugme icon={<MessageOutlined aria-hidden />} onClick={asistanaSorun}>
+            {t('aciklama:eylem.asistanaSorun')}
+          </IkincilDugme>
+        ) : null
+      }
+      data-katalog="aciklama-paneli"
+    >
+      <div aria-busy={durum === 'yukleniyor'} aria-live="polite" className={stiller.icerik}>
+        <Gecis anahtar={`${konu}|${durum}`} tur="icerik">
+          {durum === 'yukleniyor' ? (
+            <YukleniyorDurumu metin={t('aciklama:panel.yukleniyor')} />
+          ) : durum === 'hata' ? (
+            <HataDurumu
+              baslik={t('aciklama:panel.hataBaslik')}
+              aciklama={t('aciklama:panel.hataAciklama')}
+              tekrarDene={tekrarDene}
+            />
+          ) : (
+            <div className={stiller.hazir}>
+              {ozetCumlesi ? <p className={stiller.ozet}>{ozetCumlesi}</p> : null}
+              {adimlar.length > 0 ? (
+                <IzAdimlari
+                  adimlar={adimlar}
+                  baslik={t('aciklama:panel.adimlarBasligi')}
+                  seviye={3}
+                  yuzey="yok"
+                />
+              ) : null}
+              {kaynaklar.length > 0 ? (
+                <Sources
+                  className={stiller.kaynaklar}
+                  title={<h3 className={stiller.altBaslik}>{t('aciklama:panel.kaynaklar')}</h3>}
+                  expanded
+                >
+                  <ul className={stiller.kaynakListesi}>
+                    {kaynaklar.map((kaynak) => (
+                      <li key={kaynak.kimlik} className={stiller.kaynak}>
+                        <FileTextOutlined aria-hidden className={stiller.kaynakIkonu} />
+                        {kaynak.adres ? (
+                          <a
+                            href={kaynak.adres}
+                            className={stiller.kaynakBaglantisi}
+                            onClick={(olay) => kaynakTiklandi(olay, kaynak.adres ?? '')}
+                          >
+                            {kaynak.baslik}
+                          </a>
+                        ) : (
+                          <span>{kaynak.baslik}</span>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                </Sources>
+              ) : null}
+              <div className={stiller.bilgi}>
+                {veriZamani ? (
+                  <p>{t('aciklama:panel.veriZamani', { tarih: tarihGunu(veriZamani) })}</p>
+                ) : null}
+                <p>{t('aciklama:panel.uretim')}</p>
+                {ornekVeri ? (
+                  <p className={stiller.ornek}>
+                    <ExperimentOutlined aria-hidden />
+                    <span>{t('aciklama:panel.ornekVeri')}</span>
+                  </p>
+                ) : null}
+              </div>
+            </div>
+          )}
+        </Gecis>
+      </div>
+    </Drawer>
+  );
+}

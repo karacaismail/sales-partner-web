@@ -1,0 +1,31 @@
+{
+  "eylem": {
+    "grup": "{{konu}} için eylemler",
+    "aciklayin": "Açıklayın",
+    "asistanaSorun": "Asistana sorun",
+    "taslakHazirlayin": "Taslak hazırlayın"
+  },
+  "panel": {
+    "baslik": "Bu neden böyle?",
+    "yukleniyor": "Açıklama yükleniyor.",
+    "hataBaslik": "Açıklama yüklenemedi.",
+    "hataAciklama": "Bağlantınızı kontrol edin. Sonra yeniden deneyin.",
+    "adimlarBasligi": "Hesabın adımları",
+    "kaynaklar": "Kaynaklar",
+    "veriZamani": "Bu veri {{tarih}} gününe aittir.",
+    "uretim": "Bu açıklamayı sistemin kuralları hazırladı. Yapay zekâ tutar üretmedi.",
+    "ornekVeri": "Örnek veri"
+  },
+  "asistan": {
+    "soru": "{{konu}} neden böyle? Bana açıklayın."
+  },
+  "konu": {
+    "hakedisAyi": "{{ay}} hakedişi",
+    "ortakHakedisAyi": "{{ortak}} için {{ay}} hakedişi",
+    "hakedisSatiri": "{{no}}. satırın hakedişi",
+    "odeme": "{{ay}} ödemesi",
+    "karlilikSatiri": "{{tur}} kârlılığı",
+    "karlilikToplami": "Toplam kârlılık",
+    "ayKapanisi": "{{ay}} kapanışı"
+  }
+}
