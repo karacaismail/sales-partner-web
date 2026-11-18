@@ -19,6 +19,8 @@ export interface TurSatiri {
   etiket: string;
   eski: number;
   yeni: number;
+  /** Sunucunun yazdığı fark. İşaretlidir. Grafik bu değeri çizer. */
+  fark: number;
   yon: FarkYonu;
 }
 
@@ -84,6 +86,7 @@ export function useSenaryoSayfasi({
       etiket: t.etiket,
       eski: t.eski_tutar,
       yeni: t.yeni_tutar,
+      fark: t.fark,
       yon: farkYonu(t.fark),
     })),
     sirketYonu: farkYonu(s.sirket_toplami.fark),
