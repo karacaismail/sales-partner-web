@@ -1,0 +1,37 @@
+import { screen } from '@testing-library/react';
+import { Suspense, createElement } from 'react';
+import { describe, expect, it } from 'vitest';
+import i18n from '@/uygulama/i18n';
+import { ADRESLER, BULUNAMADI_KIMLIGI, OZELLIKLER } from '@/uygulama/adresler';
+import { ozellikBileseni } from './ozellikYukleyici';
+import { yonlendiriciIleCiz } from './test/cizim';
+import { ornekOturum } from './test/sahteOturum';
+
+const sayfalar = [
+  ...ADRESLER.map((a) => ({ kimlik: a.kimlik, ozellik: a.ozellik })),
+  { kimlik: BULUNAMADI_KIMLIGI, ozellik: 'hata' as const },
+];
+
+describe('özellik yer tutucuları', () => {
+  it('her özellik klasörünün bir sayfası vardır', () => {
+    for (const ozellik of OZELLIKLER) {
+      expect(ozellikBileseni(ozellik), ozellik).toBeTruthy();
+    }
+  });
+
+  it.each(sayfalar)('$kimlik başlığını ve sorusunu gösterir', async ({ kimlik, ozellik }) => {
+    const baslik = i18n.t(`${ozellik}:rotalar.${kimlik}.baslik`);
+    const soru = i18n.t(`${ozellik}:rotalar.${kimlik}.soru`);
+    expect(i18n.exists(`${ozellik}:rotalar.${kimlik}.baslik`)).toBe(true);
+    expect(i18n.exists(`${ozellik}:rotalar.${kimlik}.soru`)).toBe(true);
+    const Sayfa = ozellikBileseni(ozellik);
+    yonlendiriciIleCiz(
+      createElement(Suspense, { fallback: null }, createElement(Sayfa, { adresKimligi: kimlik })),
+      { oturum: ornekOturum() },
+    );
+    expect(
+      await screen.findByRole('heading', { level: 1, name: baslik }, { timeout: 5000 }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(soru)).toBeInTheDocument();
+  });
+});

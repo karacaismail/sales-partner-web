@@ -1,0 +1,19 @@
+{
+  "rotalar": {
+    "yonetim-turler": {
+      "baslik": "Ortak türleri",
+      "soru": "Hangi türler var?"
+    },
+    "yonetim-tur": {
+      "baslik": "Bir tür",
+      "soru": "Bu türün kuralları neler?"
+    },
+    "yonetim-kural-surumu": {
+      "baslik": "Kural sürümü",
+      "soru": "Bu sürümde ne değişti?"
+    }
+  },
+  "yerTutucu": {
+    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
+  }
+}

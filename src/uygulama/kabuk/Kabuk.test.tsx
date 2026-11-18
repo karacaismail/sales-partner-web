@@ -1,0 +1,60 @@
+import { screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { yonlendiriciIleCiz } from '../test/cizim';
+import { matchMediaKur } from '../test/matchMediaTaklidi';
+import { ornekOturum } from '../test/sahteOturum';
+import { Kabuk } from './Kabuk';
+
+describe('Kabuk', () => {
+  it('1024 pikselin altında telefon kabuğunu çizer', async () => {
+    matchMediaKur(320);
+    yonlendiriciIleCiz(
+      <Kabuk>
+        <p>Sayfa içeriği</p>
+      </Kabuk>,
+      { oturum: ornekOturum('ortak') },
+    );
+    const sekmeler = await screen.findByRole('navigation', { name: 'Ana sekmeler' });
+    const ogeler = within(sekmeler).getAllByRole('listitem');
+    expect(ogeler).toHaveLength(4);
+    expect(within(sekmeler).getByRole('link', { name: 'Bugün' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(within(sekmeler).getByRole('button', { name: 'Daha fazla' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Ana menü' })).not.toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveTextContent('Sayfa içeriği');
+    expect(await screen.findByText('Ortak')).toBeInTheDocument();
+  });
+
+  it('1024 piksel ve üstünde masaüstü kabuğunu çizer', async () => {
+    matchMediaKur(1024);
+    yonlendiriciIleCiz(
+      <Kabuk>
+        <p>Sayfa içeriği</p>
+      </Kabuk>,
+      { oturum: ornekOturum('sahip'), yol: '/hakedis' },
+    );
+    const menu = await screen.findByRole('navigation', { name: 'Ana menü' });
+    expect(within(menu).getByRole('link', { name: 'Hakediş' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+    expect(await within(menu).findByRole('link', { name: 'Özet' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Ana sekmeler' })).not.toBeInTheDocument();
+    expect(screen.getByRole('main')).toHaveTextContent('Sayfa içeriği');
+  });
+
+  it('masaüstünde ortak rolü yönetim grubunu görmez', async () => {
+    matchMediaKur(1440);
+    yonlendiriciIleCiz(
+      <Kabuk>
+        <p>Sayfa içeriği</p>
+      </Kabuk>,
+      { oturum: ornekOturum('ortak') },
+    );
+    const menu = await screen.findByRole('navigation', { name: 'Ana menü' });
+    expect(await screen.findByText('Ortak')).toBeInTheDocument();
+    expect(within(menu).queryByRole('link', { name: 'Özet' })).not.toBeInTheDocument();
+  });
+});

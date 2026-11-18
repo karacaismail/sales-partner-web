@@ -1,0 +1,9 @@
+.kok {
+  margin: 0;
+  padding: var(--sp-bosluk-b3) var(--sp-bosluk-b4);
+  border-radius: var(--sp-yaricap-orta);
+  background: var(--sp-renk-yuzey-ikincil);
+  color: var(--sp-renk-metin-ikincil);
+  font-size: var(--sp-yazi-govde);
+  line-height: var(--sp-satir-govde);
+}

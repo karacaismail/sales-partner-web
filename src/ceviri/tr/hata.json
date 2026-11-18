@@ -1,0 +1,22 @@
+{
+  "rotalar": {
+    "hata-403": {
+      "baslik": "Yetkiniz yok",
+      "soru": "Bu sayfayı neden göremiyorum?"
+    },
+    "hata-404": {
+      "baslik": "Sayfa bulunamadı",
+      "soru": "Aradığım sayfa nerede?"
+    },
+    "hata-500": {
+      "baslik": "Bir sorun oldu",
+      "soru": "Şimdi ne yapmalıyım?"
+    }
+  },
+  "aciklama": {
+    "yetkiYok": "Bu sayfayı görme yetkiniz yok. Yetki için yöneticinize yazın.",
+    "bulunamadi": "Bu adreste bir sayfa yok. Adresi kontrol edin.",
+    "sorun": "Sistemde bir sorun oldu. Biraz sonra yeniden deneyin."
+  },
+  "anaSayfayaDonun": "Ana sayfaya dönün"
+}

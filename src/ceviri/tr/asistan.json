@@ -1,0 +1,14 @@
+{
+  "rotalar": {
+    "asistan": {
+      "baslik": "Asistan",
+      "soru": "Neyi sormak istiyorsunuz?"
+    }
+  },
+  "yerTutucu": {
+    "metin": "Bu ekran hazırlanıyor. Yakında burada bilgileriniz görünecek."
+  },
+  "yuva": {
+    "ipucu": "Asistan yakında burada olacak. Şimdilik çalışmıyor."
+  }
+}

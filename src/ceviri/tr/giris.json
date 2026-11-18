@@ -1,0 +1,22 @@
+{
+  "rotalar": {
+    "giris": {
+      "baslik": "Giriş",
+      "soru": "Hesabınıza nasıl girersiniz?"
+    }
+  },
+  "form": {
+    "eposta": "E-posta",
+    "parola": "Parola",
+    "girisYapin": "Giriş yapın"
+  },
+  "dogrulama": {
+    "epostaGerekli": "E-posta adresinizi yazın.",
+    "epostaGecersiz": "E-posta adresi doğru yazılmamış. Örneğin ad@ornek.com yazın.",
+    "parolaGerekli": "Parolanızı yazın."
+  },
+  "hata": {
+    "baslik": "Giriş yapılamadı",
+    "metin": "Bilgilerinizi kontrol edin. Sonra yeniden deneyin."
+  }
+}
