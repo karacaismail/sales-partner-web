@@ -35,6 +35,8 @@ tags:
     description: Giriş, çıkış ve oturum bilgisi.
   - name: ozet
     description: Rolüne göre ana sayfa özeti.
+  - name: yetkiler
+    description: Ekranlarda rolüne göre görünen bölüm, blok ve alanlar.
   - name: hakedis
     description: Aylar, hakediş satırları ve tutar açıklamaları.
   - name: ag
@@ -78,6 +80,8 @@ paths:
     $ref: ./paths/oturum.yaml#/oturum_keycloak
   /ozet:
     $ref: ./paths/ozet.yaml#/ozet
+  /yetkiler:
+    $ref: ./paths/yetkiler.yaml#/yetkiler
   /hakedis:
     $ref: ./paths/hakedis.yaml#/hakedis
   /hakedis/aylar:
@@ -249,6 +253,14 @@ components:
       $ref: ./schemas/ozet.yaml#/OrtakOzeti
     YonetimOzeti:
       $ref: ./schemas/ozet.yaml#/YonetimOzeti
+    OdemeGunu:
+      $ref: ./schemas/ozet.yaml#/OdemeGunu
+    YetkiEkrani:
+      $ref: ./schemas/yetkiler.yaml#/YetkiEkrani
+    YetkiAnahtari:
+      $ref: ./schemas/yetkiler.yaml#/YetkiAnahtari
+    EkranYetkileri:
+      $ref: ./schemas/yetkiler.yaml#/EkranYetkileri
     OrtakOdemesiTuru:
       $ref: ./schemas/ozet.yaml#/OrtakOdemesiTuru
     Yapilacak:

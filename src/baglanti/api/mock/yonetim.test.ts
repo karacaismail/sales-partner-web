@@ -180,7 +180,7 @@ describe('kararlar', () => {
     expect(sonra?.bekleyen_sayisi).toBe((once?.bekleyen_sayisi ?? 0) - 1);
     const { data: ozetSonra } = await api.GET('/ozet');
     if (ozetOnce?.tur === 'yonetim' && ozetSonra?.tur === 'yonetim') {
-      expect(ozetSonra.bekleyen_karar_sayisi).toBe(ozetOnce.bekleyen_karar_sayisi - 1);
+      expect(ozetSonra.bekleyen_karar_sayisi).toBe((ozetOnce.bekleyen_karar_sayisi ?? 0) - 1);
     }
     expect(
       (await hataAl(api.PATCH('/yonetim/kararlar', { body: { no: 'K-0002', secim: 'reddet' } })))

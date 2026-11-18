@@ -121,7 +121,7 @@ function kararCevabi(b: Baglam, girdi: Record<string, string>): Cevap {
   const ozet = yonetimOzeti(b);
   const bekleyen = kararlar.filter((k) => k.proje === b.proje && k.durum === 'bekliyor');
   const ilk = bekleyen[0];
-  const sonuc = `${ozet.bekleyen_karar_sayisi} karar onay bekliyor.`;
+  const sonuc = `${ozet.bekleyen_karar_sayisi ?? bekleyen.length} karar onay bekliyor.`;
   if (!ilk) {
     return cevapKur(
       'Bekleyen karar yok.',

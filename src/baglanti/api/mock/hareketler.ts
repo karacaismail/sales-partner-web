@@ -10,7 +10,8 @@ import {
   odemeTalepleri,
   ortakHaritasi,
 } from './veri';
-import { API, baglamAl, gorebilir, hata, yanit, type Baglam } from './yardimci';
+import { izinVar } from './yetkiler';
+import { API, baglamAl, gorebilir, hata, HATALAR, yanit, type Baglam } from './yardimci';
 
 type Hareket = Sema<'Hareket'>;
 
@@ -130,6 +131,8 @@ export const hareketlerIsleyicileri: HttpHandler[] = [
   http.get(`${API}/hareketler`, ({ request }) => {
     const b = baglamAl();
     if (b instanceof HttpResponse) return b;
+    // Son olayları görme izni olmayan rol veriyi hiç almaz.
+    if (!izinVar(b.rol, 'bugun.olaylar.liste')) return HATALAR.yetkiYok();
     const deger = new URL(request.url).searchParams.get('sinir');
     const sinir = deger === null ? VARSAYILAN_SINIR : Number(deger);
     if (!Number.isInteger(sinir) || sinir < 1 || sinir > EN_COK) {

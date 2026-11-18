@@ -1,8 +1,9 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
 import { ayinSonGunu, ayMetni, odemeTarihi, tutarMetni } from './bicim';
+import { izinVar } from './yetkiler';
 import { ayKapanisiBul, bekleyenKararSayisi } from './yonetim';
 import { ekToplam, etkinOrtakKodu, odemeBicimi, projeEkToplami, sonHareketler } from './hakedis';
-import type { Sema } from './tipler';
+import type { Rol, Sema } from './tipler';
 import {
   aylikOzetler,
   kadrolu,
@@ -42,6 +43,29 @@ function ortakOdemesiTurleri(b: Baglam): Sema<'OrtakOdemesiTuru'>[] {
     .sort((x, y) => y.tutar - x.tutar);
 }
 
+type YapilacakTaslagi = Omit<Sema<'Yapilacak'>, 'no'>;
+
+function numarala(liste: YapilacakTaslagi[]): Sema<'Yapilacak'>[] {
+  return liste.map((y, i) => ({ no: i + 1, ...y }));
+}
+
+/** Yönetim ekibinin bu ayki işleri. Bekleyen karar ve kapanmamış önceki ay. */
+function yonetimIsleri(b: Baglam): Sema<'Yapilacak'>[] {
+  const isler: YapilacakTaslagi[] = [];
+  const kararSayisi = bekleyenKararSayisi(b.proje);
+  if (kararSayisi > 0) {
+    isler.push({ metin: `Bekleyen ${kararSayisi} kararı inceleyin.`, adres: '/yonetim/kararlar' });
+  }
+  const onceki = ayKapanisiBul(b.proje, ONCEKI_AY)?.durum;
+  if (onceki === 'acik' || onceki === 'on_kapanis') {
+    isler.push({
+      metin: `${ayMetni(ONCEKI_AY)} ayının kapanışını bitirin.`,
+      adres: `/yonetim/ay-kapanisi/${ONCEKI_AY}`,
+    });
+  }
+  return numarala(isler);
+}
+
 function yonetimOzeti(b: Baglam): Sema<'YonetimOzeti'> {
   const ay = aylikOzetler.projeler.find((p) => p.proje === b.proje && p.ay === BU_AY);
   const ek = projeEkToplami(b.proje, BU_AY);
@@ -55,13 +79,41 @@ function yonetimOzeti(b: Baglam): Sema<'YonetimOzeti'> {
     bekleyen_karar_sayisi: bekleyenKararSayisi(b.proje),
     ay_kapanisi_durumu: ayKapanisiBul(b.proje, BU_AY)?.durum ?? 'acik',
     ortak_odemesi_turleri: ortakOdemesiTurleri(b),
+    odeme_gunleri: [ONCEKI_AY, BU_AY].map((a) => ({ ay: a, tarih: odemeTarihi(a) })),
+    yapilacaklar: yonetimIsleri(b),
   };
 }
 
-type YapilacakTaslagi = Omit<Sema<'Yapilacak'>, 'no'>;
+/** Bir alan, verilen anahtarlardan biri rolde açıksa gönderilir. */
+function acikMi(rol: Rol, ...anahtarlar: string[]): boolean {
+  return anahtarlar.some((a) => izinVar(rol, a));
+}
 
-function numarala(liste: YapilacakTaslagi[]): Sema<'Yapilacak'>[] {
-  return liste.map((y, i) => ({ no: i + 1, ...y }));
+/**
+ * Sunucu yalnız rolün görebileceği alanları gönderir. Ön yüzdeki gizleme yalnız kolaylıktır.
+ * Örneğin operasyon rolü tutarları ve katkı payını hiç almaz.
+ */
+export function rolIcinYonetimOzeti(ozet: Sema<'YonetimOzeti'>, rol: Rol): Sema<'YonetimOzeti'> {
+  const sonuc: Sema<'YonetimOzeti'> = { tur: ozet.tur, ay: ozet.ay };
+  if (acikMi(rol, 'bugun.cevap.sirket.odenecek', 'bugun.rakamlar.sirket.ortak-odemesi')) {
+    sonuc.ortaklara_odenecek = ozet.ortaklara_odenecek;
+  }
+  if (acikMi(rol, 'bugun.cevap.sirket.katki-payi', 'bugun.rakamlar.sirket.katki-payi')) {
+    sonuc.sirkete_kalan = ozet.sirkete_kalan;
+  }
+  if (acikMi(rol, 'bugun.rakamlar.sirket.tahsilat')) sonuc.tahsilat = ozet.tahsilat;
+  if (acikMi(rol, 'bugun.cevap.sirket.kararlar', 'bugun.rakamlar.sirket.kararlar')) {
+    sonuc.bekleyen_karar_sayisi = ozet.bekleyen_karar_sayisi;
+  }
+  if (acikMi(rol, 'bugun.cevap.sirket.kapanis', 'bugun.kapanis.durum')) {
+    sonuc.ay_kapanisi_durumu = ozet.ay_kapanisi_durumu;
+  }
+  if (acikMi(rol, 'bugun.rakamlar.odeme-dagilimi')) {
+    sonuc.ortak_odemesi_turleri = ozet.ortak_odemesi_turleri;
+  }
+  if (acikMi(rol, 'bugun.rakamlar.odeme-gunleri')) sonuc.odeme_gunleri = ozet.odeme_gunleri;
+  if (acikMi(rol, 'bugun.yapilacaklar.liste')) sonuc.yapilacaklar = ozet.yapilacaklar;
+  return sonuc;
 }
 
 function bekleyenBelge(ortakKodu: string): YapilacakTaslagi | null {
@@ -193,7 +245,7 @@ export const ozetIsleyicileri: HttpHandler[] = [
     const b = baglamAl();
     if (b instanceof HttpResponse) return b;
     const kod = etkinOrtakKodu(b);
-    if (!kod) return yanit(yonetimOzeti(b));
+    if (!kod) return yanit(rolIcinYonetimOzeti(yonetimOzeti(b), b.rol));
     return yanit(ortakOzeti(kod));
   }),
 ];

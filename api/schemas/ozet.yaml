@@ -125,18 +125,11 @@ UcretsizKullanimOzeti:
         $ref: '../openapi.yaml#/components/schemas/UcretsizKullanimOdulu'
 YonetimOzeti:
   type: object
-  description: Murat Bey ve yönetim ekibi için özet.
-  required:
-    [
-      tur,
-      ay,
-      ortaklara_odenecek,
-      sirkete_kalan,
-      tahsilat,
-      bekleyen_karar_sayisi,
-      ay_kapanisi_durumu,
-      ortak_odemesi_turleri,
-    ]
+  description: >-
+    Murat Bey ve yönetim ekibi için özet. Sunucu yalnız rolün görebileceği alanları gönderir.
+    Örneğin operasyon rolü tutar alanlarını almaz. Muhasebe rolü karar alanlarını almaz.
+    Gönderilmeyen alan ekranda görünmez.
+  required: [tur, ay]
   properties:
     tur:
       type: string
@@ -163,6 +156,25 @@ YonetimOzeti:
         Tutarların toplamı ortaklara ödenecek tutara eşittir. Tutarı olmayan tür listede yoktur.
       items:
         $ref: '../openapi.yaml#/components/schemas/OrtakOdemesiTuru'
+    odeme_gunleri:
+      type: array
+      description: Önceki ayın ve bu ayın kazancının ödeneceği günler. Eski ay öncedir.
+      items:
+        $ref: '../openapi.yaml#/components/schemas/OdemeGunu'
+    yapilacaklar:
+      type: array
+      description: Yönetim ekibinin bu ay yapacağı işler, sırasıyla.
+      items:
+        $ref: '../openapi.yaml#/components/schemas/Yapilacak'
+OdemeGunu:
+  type: object
+  description: Bir ayın kazancının ortaklara ödeneceği gün.
+  required: [ay, tarih]
+  properties:
+    ay:
+      $ref: '../openapi.yaml#/components/schemas/AyKodu'
+    tarih:
+      $ref: '../openapi.yaml#/components/schemas/Tarih'
 OrtakOdemesiTuru:
   type: object
   description: Bir ortak türüne bu ay ödenecek tutar.
@@ -178,7 +190,7 @@ OrtakOdemesiTuru:
       $ref: '../openapi.yaml#/components/schemas/Tutar'
 Yapilacak:
   type: object
-  description: Ortağın yapacağı tek iş.
+  description: Kullanıcının yapacağı tek iş.
   required: [no, metin, adres]
   properties:
     no:

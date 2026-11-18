@@ -23,12 +23,14 @@ import { senaryolarIsleyicileri } from './senaryolar';
 import { takvimIsleyicileri } from './takvim';
 import { turlerIsleyicileri } from './turler';
 import { vergiIsleyicileri } from './vergi';
+import { yetkilerIsleyicileri } from './yetkiler';
 import { yonetimIsleyicileri } from './yonetim';
 
 /** Kurallar dosyası `/turler/:tur/kurallar/:surum` yolunu tutar. Türlerden önce gelmesi gerekmez. */
 export const isleyiciler: HttpHandler[] = [
   ...oturumIsleyicileri,
   ...ozetIsleyicileri,
+  ...yetkilerIsleyicileri,
   ...hakedisIsleyicileri,
   ...agIsleyicileri,
   ...musterilerIsleyicileri,
