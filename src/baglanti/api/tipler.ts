@@ -1520,6 +1520,7 @@ export interface components {
       kod: string;
       /** @description Kullanıcıya önerilen soru. */
       soru: string;
+      kip?: components['schemas']['AsistanKipi'];
     };
     /** @description Rol ve ekrana göre hazır sorular. */
     AsistanOneriListesi: {
@@ -1531,6 +1532,8 @@ export interface components {
       soru: string;
       /** @description Sorunun sorulduğu ekranın adresi. */
       adres?: string;
+      kip?: components['schemas']['AsistanKipi'];
+      kapsam?: components['schemas']['AsistanKapsami'];
     };
     /** @description Cevabın dayandığı kaynak. */
     AsistanKaynagi: {
@@ -1538,7 +1541,7 @@ export interface components {
        * @description Kaynağın türü.
        * @enum {string}
        */
-      tur: 'hakedis_satiri' | 'ay' | 'kural_seti' | 'ortak' | 'belge';
+      tur: 'hakedis_satiri' | 'ay' | 'kural_seti' | 'ortak' | 'belge' | 'senaryo' | 'karar';
       /** @description Kaynağın adı. */
       baslik: string;
       /** @description Kaynağın ekrandaki adresi. */
@@ -1548,8 +1551,11 @@ export interface components {
     AracAdimi: {
       /** @description Adımın sırası. */
       sira: number;
-      /** @description Çalışan aracın adı. */
-      arac: string;
+      /**
+       * @description Çalışan aracın adı. Örneğin `ozet_getir`.
+       * @enum {string}
+       */
+      arac: 'ozet_getir' | 'hakedis_acikla' | 'senaryo_calistir' | 'kural_taslagi_hazirla';
       /** @description Adımın yalın Türkçe anlatımı. */
       aciklama: string;
       /**
@@ -1557,6 +1563,12 @@ export interface components {
        * @enum {string}
        */
       durum: 'tamamlandi' | 'hata';
+      /** @description Araca verilen girdiler. Her değer düz metindir. */
+      girdi: {
+        [key: string]: string;
+      };
+      /** @description Aracın döndürdüğü sonucun yalın Türkçe özeti. */
+      sonuc: string;
     };
     /** @description Asistanın yapılandırılmış cevabı. */
     AsistanCevabi: {
@@ -1569,14 +1581,115 @@ export interface components {
        * @enum {string}
        */
       uretim: 'kural' | 'yapay_zeka';
+      kip?: components['schemas']['AsistanKipi'];
+      zaman: components['schemas']['Tarih'];
       kaynaklar: components['schemas']['AsistanKaynagi'][];
       adimlar: components['schemas']['AracAdimi'][];
+      kartlar: components['schemas']['AsistanKarti'][];
     };
     /** @description Bir türün ya da bloğun JSON Schema belgesi. */
     SemaBelgesi: {
       /** @description Şemanın ait olduğu tür. */
       tur: string;
       sema: components['schemas']['JsonSemasi'];
+    };
+    /**
+     * @description Sorunun kipi. `sor` bilgi ister. `taslak` taslak hazırlatır. `islem` bir iş başlatmak ister.
+     *     Asistan hiçbir kipte kural yayınlamaz ve ödeme onaylamaz.
+     * @enum {string}
+     */
+    AsistanKipi: 'sor' | 'taslak' | 'islem';
+    /** @description Sorunun kapsamı. Ekranda görünen kapsam düğmelerinden gelir. */
+    AsistanKapsami: {
+      ay?: components['schemas']['AyKodu'];
+      /** @description Sorunun ilgili olduğu ortağın kodu. */
+      ortak_kodu?: string;
+    };
+    /** @description Kartın dayandığı kaynak. */
+    KartKaynagi: {
+      /** @description Kaynağın adı. */
+      baslik: string;
+      /** @description Kaynağın ekrandaki adresi. */
+      adres: string;
+    };
+    /** @description Hakediş izinin bir adımı. */
+    IzKartAdimi: {
+      /** @description Adımı üreten kural bloğunun adı. */
+      blok: string;
+      /** @description Adımın yalın Türkçe anlatımı. */
+      aciklama: string;
+      /** @description Adımın kural sürümü. */
+      kural_surumu?: string;
+    };
+    /** @description Hakediş açıklama kartının verisi. Tutar ve iz sunucudan gelir. */
+    HakedisAciklamaKartVerisi: {
+      /** @description Tutarı anlatan tek cümle. */
+      ozet_cumlesi: string;
+      tutar: components['schemas']['Tutar'];
+      iz: components['schemas']['IzKartAdimi'][];
+    };
+    /** @description Senaryo karşılaştırmasının bir satırı. */
+    SenaryoKartSatiri: {
+      /** @description Satırın adı. */
+      etiket: string;
+      eski_tutar: components['schemas']['Tutar'];
+      yeni_tutar: components['schemas']['Tutar'];
+      fark: components['schemas']['Tutar'];
+    };
+    /** @description Senaryo karşılaştırma kartının verisi. */
+    SenaryoKarsilastirmaKartVerisi: {
+      /** @description Senaryonun numarası. */
+      senaryo_no: string;
+      /** @description Eski kuralın anlatımı. */
+      eski_kural: string;
+      /** @description Denenen kuralın anlatımı. */
+      yeni_kural: string;
+      toplam: components['schemas']['SenaryoKartSatiri'];
+      /** @description Sonucu anlatan tek cümle. */
+      ozet_cumlesi: string;
+      /** @description En çok etkilenen satırlar. En çok üç satırdır. */
+      satirlar: components['schemas']['SenaryoKartSatiri'][];
+    };
+    /** @description Karar kartının verisi. Taslak ya da bekleyen bir karardır. */
+    KararKartVerisi: {
+      /** @description Kararın yalın Türkçe anlatımı. */
+      aciklama: string;
+      /**
+       * @description Kararın durumu. `taslak` yalnız öneridir ve kaydedilmez.
+       * @enum {string}
+       */
+      durum: 'taslak' | 'bekliyor';
+      /** @description Kararın para etkisini anlatan cümle. */
+      tutar_cumlesi?: string;
+      son_tarih?: components['schemas']['Tarih'];
+      /** @description Kararın insan tarafından inceleneceği ekran. */
+      adres: string;
+      /** @description İnceleme bağlantısının yazısı. Fiille biter. */
+      eylem_metni: string;
+    };
+    /** @description Kaynak kartının verisi. */
+    KaynakKartVerisi: {
+      kaynaklar: components['schemas']['AsistanKaynagi'][];
+    };
+    /**
+     * @description Asistan cevabındaki yapılı kart. Yalnız onaylı katalogdaki bir kartın kimliği ve verisidir.
+     *     Kart asla JSX, HTML ya da CSS taşımaz. Ön yüz veriyi katalog tanımıyla doğrulayıp çizer.
+     */
+    AsistanKarti: {
+      /**
+       * @description Onaylı kart kimliği.
+       * @enum {string}
+       */
+      katalog_kimligi: 'hakedis-aciklama' | 'senaryo-karsilastirma' | 'karar' | 'kaynak';
+      /** @description Kartın başlığı. */
+      baslik: string;
+      kaynak: components['schemas']['KartKaynagi'];
+      zaman: components['schemas']['Tarih'];
+      veri:
+        | components['schemas']['HakedisAciklamaKartVerisi']
+        | components['schemas']['SenaryoKarsilastirmaKartVerisi']
+        | components['schemas']['KararKartVerisi']
+        | components['schemas']['KaynakKartVerisi'];
     };
   };
   responses: {
