@@ -292,61 +292,6 @@ html[data-klavye='acik'] .kip:has(input:focus) {
   color: var(--sp-renk-metin-ikincil);
 }
 
-/* Hazır sorular: Ant Design X Prompts */
-.oneriler {
-  min-inline-size: 0;
-}
-
-.oneriListesi.oneriListesi {
-  gap: var(--sp-bosluk-b2);
-}
-
-.oneri.oneri {
-  flex: 1 1 14rem;
-  align-items: center;
-  gap: var(--sp-bosluk-b3);
-  min-block-size: var(--sp-dokunma-alani);
-  padding: var(--sp-bosluk-b3) var(--sp-bosluk-b4);
-  border-color: var(--sp-renk-kenar);
-  border-radius: var(--sp-yaricap-orta);
-  background: var(--sp-renk-yuzey);
-  color: var(--sp-renk-metin);
-  font: inherit;
-  font-size: var(--sp-yazi-govde);
-  text-align: start;
-  transition:
-    background-color var(--sp-sure-kisa-kapanis) var(--sp-egri),
-    box-shadow var(--sp-sure-kisa-kapanis) var(--sp-egri);
-}
-
-.oneri.oneri:hover {
-  background: var(--sp-renk-yuzey-ikincil);
-  box-shadow: var(--sp-golge-yuzey);
-  transition-duration: var(--sp-sure-kisa-acilis);
-}
-
-.oneri :global(.ant-prompts-icon) {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  inline-size: var(--sp-kontrol-yuksekligi);
-  block-size: var(--sp-kontrol-yuksekligi);
-  border-radius: var(--sp-yaricap-orta);
-  background: var(--sp-renk-yuzey-ikincil);
-  color: var(--sp-renk-baslik);
-  font-size: var(--sp-yazi-buyuk);
-}
-
-.oneri :global(.ant-prompts-label) {
-  margin: 0;
-  color: var(--sp-renk-metin);
-  font-size: var(--sp-yazi-govde);
-  font-weight: var(--sp-agirlik-orta);
-  line-height: var(--sp-satir-govde);
-  white-space: normal;
-}
-
 .konusmalar {
   padding: 0;
   min-inline-size: 0;
@@ -869,31 +814,6 @@ html[data-klavye='acik'] .kip:has(input:focus) {
   font-size: var(--sp-yazi-govde);
   line-height: var(--sp-satir-govde);
   color: var(--sp-renk-metin);
-}
-
-/* Cevabın kaynakları. X Sources başlığı kapatma düğmesi değildir. Ok gizlenir. */
-.kaynaklar.kaynaklar {
-  min-inline-size: 0;
-  font-size: var(--sp-yazi-govde);
-}
-
-.kaynakBasligi.kaynakBasligi {
-  cursor: default;
-  font-size: var(--sp-yazi-taban);
-  font-weight: var(--sp-agirlik-kalin);
-  color: var(--sp-renk-metin);
-}
-
-.kaynaklar :global(.ant-sources-title-down-icon) {
-  display: none;
-}
-
-.kaynakListesi {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-bosluk-b1);
-  margin: 0;
-  padding-inline-start: var(--sp-bosluk-b4);
 }
 
 .kaynakBaglantisi {

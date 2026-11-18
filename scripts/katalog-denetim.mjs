@@ -18,21 +18,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 /** Katalogda ana parçası olan Ant Design X parçaları ve yerine kullanılacak katalog parçası. */
 export const ANA_PARCALI_X = {
   Actions: 'AiEylemCubugu ya da AiEylemleri',
-  Prompts: 'AiEylemCubugu',
-  Suggestion: 'AkilliSuzgec',
-  Sources: 'AciklamaPaneli',
+  Prompts: 'OneriListesi',
+  Suggestion: 'AkilliSuzgec ya da KayitArama',
+  Sources: 'KaynakListesi',
 };
-
-/**
- * Geçici istisnalar. Her istisnanın nedeni yazılır.
- * Bu klasörü başka bir iş x-sdk yapısına taşıyor. Taşıma bitince istisna silinir.
- */
-export const OZELLIK_ISTISNALARI = [
-  {
-    onek: 'src/ozellik/asistan/',
-    neden: 'Asistan x-sdk taşımasında. Taşıma bitince katalog parçalarına geçer.',
-  },
-];
 
 /** Parça klasörü olmayan katalog klasörleri. */
 const PARCA_DISI = new Set(['ai']);
@@ -147,18 +136,15 @@ async function calistir() {
     }
   }
 
-  const istisnaKullanimi = [];
   for (const yol of await dosyalar(path.join(kok, 'src/ozellik'), ['.ts', '.tsx'])) {
-    const goreli = path.relative(kok, yol).split(path.sep).join('/');
     for (const ad of anaParcaliXAlimlari(await readFile(yol, 'utf8'))) {
-      const istisna = OZELLIK_ISTISNALARI.find((i) => goreli.startsWith(i.onek));
-      const neden = `@ant-design/x "${ad}" doğrudan alınmış. Yerine katalogdaki ${ANA_PARCALI_X[ad]} parçasını kullanın.`;
-      if (istisna) istisnaKullanimi.push(`${goreli}: ${neden} İstisna: ${istisna.neden}`);
-      else ekle(yol, neden);
+      ekle(
+        yol,
+        `@ant-design/x "${ad}" doğrudan alınmış. Yerine katalogdaki ${ANA_PARCALI_X[ad]} parçasını kullanın.`,
+      );
     }
   }
 
-  for (const satir of istisnaKullanimi) console.warn(`Uyarı: ${satir}`);
   for (const hata of hatalar) console.error(hata);
   if (hatalar.length > 0) {
     console.error(`Katalog denetimi: ${hatalar.length} hata bulundu.`);

@@ -1,4 +1,5 @@
-import type { AsistanBaglami } from '@/baglanti/asistan';
+import type { AsistanBaglami, AsistanEkranKaydi } from '@/baglanti/asistan';
+import type { AiBaglami } from '@/katalog/ai';
 import { ay as ayMetni } from '@/uygulama/bicim';
 
 /** Kapsam düğmeleri. Soru hangi sayfa, ay ve ortak için sorulduysa onu gösterir. */
@@ -40,4 +41,34 @@ export function baglamKur(cipler: KapsamCipi[], kapali: ReadonlySet<KapsamTuru>)
   if (ay) baglam.ay = ay;
   if (ortakKodu) baglam.ortakKodu = ortakKodu;
   return baglam;
+}
+
+/** Asistana gönderilen en çok ekran kaydı. Sunucu da aynı sınırı uygular. */
+export const EN_COK_EKRAN_KAYDI = 40;
+
+/**
+ * Ekranın bağlamını (sözleşme C2) asistan bağlamına çevirir.
+ * Ekrandaki kayıtlardan yalnız tür, kimlik ve yalın ad alınır. Tutar alınmaz.
+ * Boş süzgeç ve kayıt listesi gönderilmez.
+ */
+export function ekranBaglami(girdi: {
+  kayitlar: readonly AiBaglami[];
+  suzgec?: Readonly<Record<string, string>>;
+  nesne?: { tur: string; kimlik: string };
+}): Pick<AsistanBaglami, 'kayitlar' | 'suzgec' | 'nesne'> {
+  const kayitlar: AsistanEkranKaydi[] = [];
+  for (const k of girdi.kayitlar) {
+    if (!k.nesne) continue;
+    kayitlar.push({
+      tur: k.nesne.tur,
+      kimlik: k.nesne.kimlik,
+      ...(k.konu ? { konu: k.konu } : {}),
+    });
+    if (kayitlar.length >= EN_COK_EKRAN_KAYDI) break;
+  }
+  const sonuc: Pick<AsistanBaglami, 'kayitlar' | 'suzgec' | 'nesne'> = {};
+  if (kayitlar.length > 0) sonuc.kayitlar = kayitlar;
+  if (girdi.suzgec && Object.keys(girdi.suzgec).length > 0) sonuc.suzgec = { ...girdi.suzgec };
+  if (girdi.nesne) sonuc.nesne = { tur: girdi.nesne.tur, kimlik: girdi.nesne.kimlik };
+  return sonuc;
 }

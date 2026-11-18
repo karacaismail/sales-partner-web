@@ -24,13 +24,13 @@
       "islem": "İşlem yap"
     },
     "yerTutucu": {
-      "ara": "Sayfa adı yazın. Örneğin ödemeler.",
+      "ara": "Sayfa ya da kayıt adı yazın. Örneğin ödemeler.",
       "sor": "Sorunuzu yazın. Örneğin bu ay ne kadar kazandım?",
       "taslak": "Taslağın konusunu yazın.",
       "islem": "Başlatmak istediğiniz işi yazın."
     },
     "kipAciklamasi": {
-      "ara": "Sayfaları adına göre bulur. Asistana soru gitmez.",
+      "ara": "Sayfaları ve görebildiğiniz kayıtları bulur. Asistana soru gitmez.",
       "sor": "Asistan veriyi okur ve cevap verir.",
       "taslak": "Asistan bir taslak önerir. Taslak kaydedilmez.",
       "islem": "Asistan kayıtlı senaryo sonucunu karşılaştırır. Yeni hesap yapmaz."
@@ -51,18 +51,28 @@
     "aramaBos": "Bu adla bir sayfa bulunamadı.",
     "aramaIpucu": "Aradığınız sayfayı açmak için adına dokunun.",
     "durdurun": "Cevabı durdurun",
-    "durduruldu": "Cevap durduruldu."
+    "durduruldu": "Cevap durduruldu.",
+    "kayitlarBasligi": "Bulunan kayıtlar",
+    "kayitlarBos": "Bu adla görebildiğiniz bir kayıt bulunamadı.",
+    "kayitIpucu": "Yazarken kayıtlar alanın altında çıkar. Ok tuşlarıyla seçin. Enter kaydı açar.",
+    "kayitTur": {
+      "ortak": "Ortak",
+      "musteri": "Müşteri",
+      "odeme": "Ödeme",
+      "karar": "Karar",
+      "diger": "Kayıt"
+    }
   },
   "panel": {
     "selam": "Merhaba. Size nasıl yardım edebilirim?",
-    "selamAciklama": "Aşağıdan hazır bir soru seçin ya da kendi sorunuzu yazın.",
-    "onerilerBasligi": "Hazır sorular",
+    "selamAciklama": "Aşağıdan önerilen bir adımı seçin ya da kendi sorunuzu yazın.",
+    "onerilerBasligi": "Sonraki adımlar",
     "konusmalarBasligi": "Konuşmalar",
     "yeniKonusma": "Yeni konuşma",
     "konusmaAdi": "Konuşma {{no}}",
     "konusmaIslemleri": "Konuşma işlemleri",
     "konusmaSil": "Konuşmayı silin",
-    "bosAciklama": "Hazır sorulardan birini seçin ya da kendi sorunuzu yazın.",
+    "bosAciklama": "Önerilen adımlardan birini seçin ya da kendi sorunuzu yazın.",
     "siz": "Siz",
     "asistan": "Asistan",
     "hata": "Cevap alınamadı. Lütfen yeniden deneyin.",
@@ -77,7 +87,8 @@
       "bekliyor": "Asistan sizin kararınızı bekliyor.",
       "yavas": "Cevap gecikiyor. Bekleyebilir ya da durdurabilirsiniz."
     },
-    "durdurulduAciklama": "Cevabı yarıda durdurdunuz. Gelen kısım yukarıda duruyor."
+    "durdurulduAciklama": "Cevabı yarıda durdurdunuz. Gelen kısım yukarıda duruyor.",
+    "onerilerEtiketi": "Size önerilen sonraki adımlar"
   },
   "arac": {
     "baslik": "Asistanın çalıştırdığı araçlar",
@@ -168,5 +179,15 @@
     "dosyaSec": "Bir dosya seçin",
     "dosyaHatasi": "Dosya yüklenemedi",
     "dosyaHizmetiYok": "Dosya hizmeti yok"
+  },
+  "geriBildirim": {
+    "soru": "Bu cevap faydalı mı?",
+    "iyi": "Faydalı",
+    "kotu": "Faydalı değil",
+    "nedenEtiketi": "İsterseniz nedenini kısaca yazın.",
+    "nedenGonder": "Nedeni gönderin",
+    "alindi": "Teşekkürler. Geri bildiriminiz alındı.",
+    "nedenAlindi": "Teşekkürler. Nedeniniz alındı.",
+    "hata": "Geri bildirim gönderilemedi. Cevabı kullanmaya devam edebilirsiniz."
   }
 }

@@ -43,16 +43,23 @@ export function NiyetCubugu() {
    * Ekranlardaki "Asistana sorun" düğmesi pencerede bir olay yayınlar.
    * Çubuk olayı alır, çekmeceyi açar ve soruyu bir kez gönderir.
    */
-  const [bekleyenSoru, bekleyenSoruAyarla] = useState<{ kimlik: number; metin: string } | null>(
-    null,
-  );
+  const [bekleyenSoru, bekleyenSoruAyarla] = useState<{
+    kimlik: number;
+    metin: string;
+    nesne?: AsistanaSorAyrintisi['nesne'];
+  } | null>(null);
   useEffect(() => {
     if (!sayfadaGorunur) return undefined;
     const dinle = (olay: Event) => {
       const ayrinti = (olay as CustomEvent<AsistanaSorAyrintisi>).detail;
       if (!ayrinti?.soru) return;
       olay.preventDefault();
-      bekleyenSoruAyarla({ kimlik: Date.now(), metin: ayrinti.soru });
+      // Kayıt soruyla birlikte asistanın bağlamına girer (sözleşme C2). Tutar gitmez.
+      bekleyenSoruAyarla({
+        kimlik: Date.now(),
+        metin: ayrinti.soru,
+        ...(ayrinti.nesne?.tur ? { nesne: ayrinti.nesne } : {}),
+      });
       ac();
     };
     window.addEventListener(ASISTANA_SOR_OLAYI, dinle);

@@ -1,10 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 import { useRouterState } from '@tanstack/react-router';
+import { keepPreviousData } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ORNEK_VERI_ETKIN, sorguAnahtari } from '@/baglanti/api';
 import {
   oneriKipi,
+  type AsistanBaglami,
+  type AsistanGeriBildirimi,
+  type AsistanKayitSonucu,
   useAsistanKonusmalari,
   useAsistanPortu,
   useAsistanSohbeti,
@@ -17,8 +21,9 @@ import { useOturum, yonetimRoluMu } from '@/baglanti/oturum';
 import { gecerliAyMi } from '@/uygulama/bicim';
 import { useAdresBasligi } from '@/uygulama/hooks/useAdresBasligi';
 import { useAktifAdres } from '@/uygulama/hooks/useAktifAdres';
+import { useAsistanBaglami } from '@/uygulama/hooks/useAsistanBaglami';
 import { useKapsam } from '@/uygulama/hooks/useKapsam';
-import { baglamKur, kapsamCipleri, type KapsamTuru } from './kapsam';
+import { baglamKur, ekranBaglami, GENEL_EKRAN, kapsamCipleri, type KapsamTuru } from './kapsam';
 import { konusmaDeposu, useKonusmaDeposu, type Mesaj, type NiyetKipi } from './konusmaDeposu';
 import { sayfalariAra, type SayfaSonucu } from './sayfaArama';
 
@@ -38,6 +43,16 @@ export interface KonusmaOgesi {
   baslik: string;
 }
 
+/** Soruyla gönderilen ek bağlam. Örneğin ekrandaki "Asistana sorun" düğmesinin kaydı. */
+export interface SoruEki {
+  nesne?: { tur: string; kimlik: string };
+}
+
+/** Yazarken kayıt aramasının en kısa metni. Sunucu da aynı sınırı uygular. */
+const ARAMA_EN_AZ = 2;
+/** Yazma durunca arama bu kadar sonra gider (milisaniye). Hareket süresi değildir. */
+const ARAMA_GECIKMESI = 250;
+
 export interface NiyetYuzeyiModeli {
   kip: NiyetKipi;
   kipler: KipSecenegi[];
@@ -48,8 +63,18 @@ export interface NiyetYuzeyiModeli {
   cipDegistir: (tur: KapsamTuru) => void;
   metin: string;
   metinDegistir: (metin: string) => void;
-  gonder: (metin?: string) => Promise<void>;
+  gonder: (metin?: string, ek?: SoruEki) => Promise<void>;
   aramaSonuclari: SayfaSonucu[] | null;
+  /** "Ara" kipinde gönderilen metnin kayıt sonuçları. Arama yoksa `null` olur. */
+  aramaKayitlari: AsistanKayitSonucu[] | null;
+  /** Yazarken bulunan kayıtlar. Liste alanın altında açılır. */
+  kayitOnerileri: AsistanKayitSonucu[];
+  kayitListesiAcik: boolean;
+  kayitListesiAyarla: (acik: boolean) => void;
+  /** Kayıt araması bu bağlantıda var mı? */
+  kayitAramasiVar: boolean;
+  /** Geri bildirimi gönderir. Bağlantı noktası desteklemiyorsa `null` olur. */
+  geriBildirim: ((bildirim: AsistanGeriBildirimi) => Promise<void>) | null;
   oneriler: KipliOneri[];
   oneriSec: (oneri: KipliOneri) => Promise<void>;
   konusmalar: KonusmaOgesi[];
@@ -118,9 +143,19 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
     return { tur: c.tur, etiket: etiketler[c.tur], acik: !kapali.has(c.tur) };
   });
 
+  // Ekranın bağlamı (sözleşme C2): rotadaki kayıt, adres süzgeçleri ve ekrandaki kayıtlar.
+  const ekran = useAsistanBaglami();
+  const rotaNesnesi = ekran.nesne;
   const onerilerSorgusu = useQuery({
-    queryKey: [...sorguAnahtari.asistanOnerileri(ekranKimligi), ay, oturumAnahtari],
-    queryFn: () => port.oneriler({ ekranKimligi, ay }),
+    queryKey: [
+      ...sorguAnahtari.asistanOnerileri(ekranKimligi),
+      ay,
+      rotaNesnesi?.tur ?? null,
+      rotaNesnesi?.kimlik ?? null,
+      oturumAnahtari,
+    ],
+    queryFn: () =>
+      port.oneriler({ ekranKimligi, ay, ...(rotaNesnesi ? { nesne: rotaNesnesi } : {}) }),
     enabled: oturum !== null,
     staleTime: 5 * 60 * 1000,
   });
@@ -144,28 +179,97 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
   const { sor: sohbetSor, durdur } = sohbet;
   const { baslikVer } = konusmaYonetimi;
 
+  // Kayıt araması (sözleşme C12). Yazma durunca gider. Eski istek iptal edilir.
+  const kayitAra = port.kayitAra?.bind(port);
+  const [gecikmeliMetin, gecikmeliMetinAyarla] = useState('');
+  // Kullanıcı listeyi kapatınca o anki sonuç saklanır. Yeni sonuç gelince liste yeniden açılır.
+  const [kapatilanSonuc, kapatilanSonucAyarla] = useState<unknown>(undefined);
+  const araKipi = depo.kip === 'ara';
+  useEffect(() => {
+    if (!araKipi) return undefined;
+    const zamanlayici = window.setTimeout(
+      () => gecikmeliMetinAyarla(metin.trim()),
+      ARAMA_GECIKMESI,
+    );
+    return () => window.clearTimeout(zamanlayici);
+  }, [metin, araKipi]);
+  const canliKayitlar = useQuery({
+    queryKey: ['asistan', 'arama', gecikmeliMetin, oturumAnahtari],
+    queryFn: ({ signal }) => kayitAra?.(gecikmeliMetin, { sinyal: signal }) ?? [],
+    enabled: araKipi && !!kayitAra && gecikmeliMetin.length >= ARAMA_EN_AZ,
+    placeholderData: keepPreviousData,
+    staleTime: 60 * 1000,
+  });
+  const yazilanUyuyor = metin.trim().length >= ARAMA_EN_AZ;
+  const kayitOnerileri = araKipi && yazilanUyuyor ? (canliKayitlar.data ?? []) : [];
+  const kayitVerisi = canliKayitlar.data;
+  const kayitListesiAcik = kayitVerisi !== undefined && kayitVerisi !== kapatilanSonuc;
+  const kayitListesiAyarla = useCallback(
+    (acik: boolean) => kapatilanSonucAyarla(acik ? undefined : kayitVerisi),
+    [kayitVerisi],
+  );
+  const gonderilenKayitlar = useQuery({
+    queryKey: ['asistan', 'arama', aramaSorgusu ?? '', oturumAnahtari],
+    queryFn: ({ signal }) => kayitAra?.(aramaSorgusu ?? '', { sinyal: signal }) ?? [],
+    enabled: araKipi && !!kayitAra && (aramaSorgusu ?? '').length >= ARAMA_EN_AZ,
+    staleTime: 60 * 1000,
+  });
+  const aramaKayitlari =
+    araKipi && aramaSorgusu !== null && kayitAra
+      ? aramaSorgusu.length < ARAMA_EN_AZ
+        ? []
+        : (gonderilenKayitlar.data ?? null)
+      : null;
+
+  const { ekrandakiAiKayitlari, suzgec } = ekran;
   const sor = useCallback(
-    async (soruMetni: string, kip: AsistanKipi) => {
+    async (soruMetni: string, kip: AsistanKipi, ek?: SoruEki) => {
       baslikVer(konusmaKodu, soruMetni);
-      const soru: KipliSoru = { metin: soruMetni, kip, baglam: baglamKur(ciplerHam, kapali) };
+      const temel = baglamKur(ciplerHam, kapali);
+      // Sayfa kapsamı kapalıysa soru geneldir. O zaman ekranın kayıtları gönderilmez.
+      const baglam: AsistanBaglami =
+        temel.ekranKimligi === GENEL_EKRAN
+          ? temel
+          : {
+              ...temel,
+              ...ekranBaglami({
+                kayitlar: ekrandakiAiKayitlari(),
+                suzgec,
+                nesne: ek?.nesne ?? rotaNesnesi,
+              }),
+            };
+      const soru: KipliSoru = { metin: soruMetni, kip, baglam };
       await sohbetSor(soru);
     },
-    [baslikVer, konusmaKodu, sohbetSor, ciplerHam, kapali],
+    [
+      baslikVer,
+      konusmaKodu,
+      sohbetSor,
+      ciplerHam,
+      kapali,
+      ekrandakiAiKayitlari,
+      suzgec,
+      rotaNesnesi,
+    ],
   );
 
   const gonder = useCallback(
-    async (girdi?: string) => {
+    async (girdi?: string, ek?: SoruEki) => {
       const soruMetni = (girdi ?? metin).trim();
       if (!soruMetni) return;
       const kip = konusmaDeposu.durum().kip;
-      if (kip === 'ara') {
+      if (kip === 'ara' && girdi === undefined) {
         aramaSorgusuAyarla(soruMetni);
+        kayitListesiAyarla(false);
         return;
       }
-      metinDegistir('');
-      await sor(soruMetni, kip);
+      // Ekrandan gelen soru "Ara" kipinde de sorulur. Kip "Sor" olur.
+      const soruKipi = kip === 'ara' ? 'sor' : kip;
+      if (kip === 'ara') konusmaDeposu.kipSec('sor');
+      if (girdi === undefined) metinDegistir('');
+      await sor(soruMetni, soruKipi, ek);
     },
-    [metin, sor],
+    [metin, sor, kayitListesiAyarla],
   );
 
   const oneriSec = useCallback(
@@ -210,6 +314,7 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
     kipSec: (kip) => {
       konusmaDeposu.kipSec(kip);
       aramaSorgusuAyarla(null);
+      kayitListesiAyarla(false);
     },
     kipAciklamasi: aciklamalar[depo.kip],
     yerTutucu: yerTutucular[depo.kip],
@@ -225,6 +330,12 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
     metinDegistir,
     gonder,
     aramaSonuclari,
+    aramaKayitlari,
+    kayitOnerileri,
+    kayitListesiAcik: kayitListesiAcik && kayitOnerileri.length > 0,
+    kayitListesiAyarla,
+    kayitAramasiVar: !!kayitAra,
+    geriBildirim: port.geriBildirim ? (b) => port.geriBildirim?.(b) ?? Promise.resolve() : null,
     oneriler,
     oneriSec,
     konusmalar: (depoBuOturumun ? konusmaYonetimi.konusmalar : []).map((k) => ({

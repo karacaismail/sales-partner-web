@@ -1,15 +1,32 @@
+import type { TFunction } from 'i18next';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { AsistanGeriBildirimi } from '@/baglanti/asistan';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
+import { GeriBildirim, type GeriBildirimMetinleri } from '@/katalog/GeriBildirim';
+import { KaynakListesi } from '@/katalog/KaynakListesi';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
 import { KoyuBolum } from '@/tasarim/KoyuBolum';
 import { tarihGunu } from '@/uygulama/bicim';
 import { AsistanKartlari } from '../kartlar/AsistanKartlari';
 import type { Mesaj } from '../model/konusmaDeposu';
 import { AracAdimlari } from './AracAdimlari';
-import { CevapKaynaklari } from './CevapKaynaklari';
 import { KararNoktasi } from './KararNoktasi';
 import stiller from './parcalar.module.css';
+
+/** Geri bildirim parçasının metinleri. Çeviri anahtarları düz yazılır. */
+function geriBildirimMetinleri(t: TFunction): GeriBildirimMetinleri {
+  return {
+    soru: t('asistan:geriBildirim.soru'),
+    iyi: t('asistan:geriBildirim.iyi'),
+    kotu: t('asistan:geriBildirim.kotu'),
+    nedenEtiketi: t('asistan:geriBildirim.nedenEtiketi'),
+    nedenGonder: t('asistan:geriBildirim.nedenGonder'),
+    alindi: t('asistan:geriBildirim.alindi'),
+    nedenAlindi: t('asistan:geriBildirim.nedenAlindi'),
+    hata: t('asistan:geriBildirim.hata'),
+  };
+}
 
 /**
  * Asistanın bir cevabı. Parçalar geliş sırasıyla alt alta durur:
@@ -17,7 +34,16 @@ import stiller from './parcalar.module.css';
  * Yeni parça hep alta eklenir. Böylece akış sırasında üstteki parçalar kaymaz.
  * En son cevap ekranın tek koyu bölümüdür. Önceki cevaplar açık kalır.
  */
-export function AsistanMesaji({ mesaj, son }: { mesaj: Mesaj; son: boolean }) {
+export function AsistanMesaji({
+  mesaj,
+  son,
+  geriBildirim,
+}: {
+  mesaj: Mesaj;
+  son: boolean;
+  /** Verilirse biten cevabın altında "Faydalı" ve "Faydalı değil" düğmeleri durur. */
+  geriBildirim?: ((bildirim: AsistanGeriBildirimi) => Promise<void>) | null;
+}) {
   const { t } = useTranslation();
   const kok = useRef<HTMLDivElement>(null);
   const tamam = mesaj.durum === 'tamam';
@@ -60,7 +86,11 @@ export function AsistanMesaji({ mesaj, son }: { mesaj: Mesaj; son: boolean }) {
           {govde}
         </section>
       )}
-      <CevapKaynaklari kaynaklar={cevap.kaynaklar} />
+      <KaynakListesi
+        baslik={t('asistan:kaynak.baslik', { sayi: cevap.kaynaklar.length })}
+        aciklama={t('asistan:kaynak.aciklama')}
+        kaynaklar={cevap.kaynaklar}
+      />
       <KararNoktasi kararlar={cevap.kararlar} />
       <AsistanKartlari kartlar={cevap.kartlar} onek={mesaj.kimlik} />
       {cevap.hata ? <UyariKutusu>{cevap.hata.mesaj}</UyariKutusu> : null}
@@ -69,6 +99,18 @@ export function AsistanMesaji({ mesaj, son }: { mesaj: Mesaj; son: boolean }) {
       ) : null}
       {cevap.sonuc === 'durduruldu' ? (
         <BilgiKutusu>{t('asistan:panel.durdurulduAciklama')}</BilgiKutusu>
+      ) : null}
+      {geriBildirim && tamam && cevap.metin !== '' ? (
+        <GeriBildirim
+          metinler={geriBildirimMetinleri(t)}
+          gonder={(deger, neden) =>
+            geriBildirim({
+              mesaj: cevap.calismaKodu ?? mesaj.kimlik,
+              deger,
+              ...(neden ? { neden } : {}),
+            })
+          }
+        />
       ) : null}
     </div>
   );

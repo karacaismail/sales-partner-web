@@ -1,34 +1,31 @@
-import {
-  DeleteOutlined,
-  EditOutlined,
-  EllipsisOutlined,
-  QuestionCircleOutlined,
-  RobotOutlined,
-  SearchOutlined,
-  ThunderboltOutlined,
-  UserOutlined,
-} from '@ant-design/icons';
-import { Bubble, Conversations, Prompts, Welcome, type BubbleItemType } from '@ant-design/x';
+import { DeleteOutlined, EllipsisOutlined, RobotOutlined, UserOutlined } from '@ant-design/icons';
+import { Bubble, Conversations, Welcome, type BubbleItemType } from '@ant-design/x';
+import { useRouter } from '@tanstack/react-router';
 import type { SenderRef } from './parcalar/senderRef';
-import { useEffect, useId, useRef, type ReactNode, type RefObject } from 'react';
+import { useEffect, useId, useRef, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { Mesaj, NiyetKipi } from './model/konusmaDeposu';
+import type { KipliOneri } from '@/baglanti/asistan';
+import { OneriListesi, type OneriOgesi } from '@/katalog/OneriListesi';
+import type { Mesaj } from './model/konusmaDeposu';
 import { useNiyetYuzeyi } from './model/useNiyetYuzeyi';
 import { NiyetYuzeyi } from './NiyetYuzeyi';
 import { AsistanKarakteri } from './parcalar/AsistanKarakteri';
 import { AsistanMesaji } from './parcalar/AsistanMesaji';
 import { CalismaDurumu } from './parcalar/CalismaDurumu';
 import { OrnekAsistanEtiketi } from './parcalar/OrnekAsistanEtiketi';
+import { adresiAyir } from './parcalar/adres';
 import { XSaglayici } from './parcalar/XSaglayici';
 import stiller from './parcalar/parcalar.module.css';
 
-/** Hazır sorunun ikonu kipine göre seçilir. Kipi olmayan soru "Sor" kipindedir. */
-const KIP_IKONU: Record<NiyetKipi, ReactNode> = {
-  ara: <SearchOutlined aria-hidden />,
-  sor: <QuestionCircleOutlined aria-hidden />,
-  taslak: <EditOutlined aria-hidden />,
-  islem: <ThunderboltOutlined aria-hidden />,
-};
+/** Öneriyi ana öneri listesinin öğesine çevirir. Adresi olan öneri bir ekrana gider. */
+function oneriOgesi(o: KipliOneri): OneriOgesi {
+  return {
+    kimlik: o.kimlik,
+    metin: o.metin,
+    tur: o.adres ? 'git' : (o.kip ?? 'sor'),
+    ...(o.neden ? { neden: o.neden } : {}),
+  };
+}
 
 /**
  * Asistan paneli: örnek etiketi, karşılama, niyet yüzeyi, hazır sorular, konuşmalar ve mesajlar.
@@ -47,7 +44,7 @@ export function AsistanPaneli({
    * Bir ekrandan "Asistana sorun" ile gelen soru. Kimlik değişince soru bir kez gönderilir.
    * Soruda tutar yoktur. Yalnız nesnenin adı vardır. Sunucu yetkiyi yeniden denetler.
    */
-  bekleyenSoru?: { kimlik: number; metin: string } | null;
+  bekleyenSoru?: { kimlik: number; metin: string; nesne?: { tur: string; kimlik: string } } | null;
   /** Doğruysa panel açılınca soru kutusu odak alır. Çekmece bunu kullanır. */
   otomatikOdak?: boolean;
 }) {
@@ -63,8 +60,9 @@ export function AsistanPaneli({
   useEffect(() => {
     if (!bekleyenSoru || gonderilenSoru.current === bekleyenSoru.kimlik) return;
     gonderilenSoru.current = bekleyenSoru.kimlik;
-    void gonder(bekleyenSoru.metin);
+    void gonder(bekleyenSoru.metin, bekleyenSoru.nesne ? { nesne: bekleyenSoru.nesne } : undefined);
   }, [bekleyenSoru, gonder]);
+  const router = useRouter();
   const oneriBasligi = useId();
   const konusmaBasligi = useId();
   const sonAsistan = [...vm.mesajlar].reverse().find((m) => m.rol === 'asistan')?.kimlik;
@@ -91,7 +89,9 @@ export function AsistanPaneli({
           role: 'ai',
           placement: 'start',
           content: m.kimlik,
-          contentRender: () => <AsistanMesaji mesaj={m} son={m.kimlik === sonAsistan} />,
+          contentRender: () => (
+            <AsistanMesaji mesaj={m} son={m.kimlik === sonAsistan} geriBildirim={vm.geriBildirim} />
+          ),
           variant: 'borderless',
           header: (
             <span className={stiller.konusan}>
@@ -104,26 +104,32 @@ export function AsistanPaneli({
         },
   );
 
-  // Konuşma boşken hazır sorular üstte durur. Konuşma başlayınca cevaplar öne geçer.
+  /**
+   * Konuşma boşken önerilen adımlar karşılamanın altında durur. Konuşma başlayınca cevaplar öne geçer.
+   * Adresi olan öneri ekrana gider. Diğer öneri asistana sorulur.
+   */
+  const oneriSec = (oge: OneriOgesi) => {
+    const oneri = vm.oneriler.find((o) => o.kimlik === oge.kimlik);
+    if (!oneri) return;
+    if (oneri.adres) {
+      const { yol, arama } = adresiAyir(oneri.adres);
+      aramaSecildi?.();
+      void router.navigate({ to: yol, search: arama });
+      return;
+    }
+    if (!vm.yukleniyor) void vm.oneriSec(oneri);
+  };
   const oneriBolumu =
     vm.kip !== 'ara' && vm.oneriler.length > 0 ? (
       <section aria-labelledby={oneriBasligi} className={stiller.bolum}>
         <h2 id={oneriBasligi} className={stiller.bolumBasligi}>
           {t('asistan:panel.onerilerBasligi')}
         </h2>
-        <Prompts
-          items={vm.oneriler.map((o) => ({
-            key: o.kimlik,
-            label: o.metin,
-            icon: KIP_IKONU[o.kip ?? 'sor'],
-          }))}
-          onItemClick={({ data }) => {
-            const oneri = vm.oneriler.find((o) => o.kimlik === data.key);
-            if (oneri && !vm.yukleniyor) void vm.oneriSec(oneri);
-          }}
-          wrap
-          rootClassName={stiller.oneriler}
-          classNames={{ item: stiller.oneri, list: stiller.oneriListesi }}
+        <OneriListesi
+          etiket={t('asistan:panel.onerilerEtiketi')}
+          oneriler={vm.oneriler.map(oneriOgesi)}
+          sec={oneriSec}
+          bekliyor={vm.yukleniyor}
         />
       </section>
     ) : null;
