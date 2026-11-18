@@ -41,8 +41,8 @@
     "farkAyni": "Toplam değişmez.",
     "taslagaDonun": "Taslağa dönün",
     "taslakAciklamasi": "Sonuç uygunsa taslağı açın ve oradan yayınlayın.",
-    "siradaMetni": "Bu senaryo sırada bekliyor. Sonuç hazır olunca burada görünür.",
-    "calisiyorMetni": "Bu senaryo şu an çalışıyor. Sonuç hazır olunca burada görünür.",
+    "siradaMetni": "Bu senaryo sırada bekliyor. Bu sayfa sonuç gelince kendiliğinden yenilenir.",
+    "calisiyorMetni": "Bu senaryo şu an çalışıyor. Bu sayfa sonuç gelince kendiliğinden yenilenir.",
     "hataMetni": "Bu senaryo bir hata yüzünden bitmedi. Taslaktan senaryoyu yeniden başlatın."
   },
   "kurallar": {

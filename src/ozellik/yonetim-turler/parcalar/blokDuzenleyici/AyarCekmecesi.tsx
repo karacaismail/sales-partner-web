@@ -1,11 +1,11 @@
 import { Drawer } from 'antd';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { SemaForm, type FormVerisi } from '@/katalog/semaForm';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
 import type { BlokGorunumu } from '../../useKuralSurumu';
 import { degiskenleriOku, KosulKurucu } from '../kosulKurucu';
-import { alansizSema, jsonLogicAlani } from './bloklar';
+import { alansizSema, jsonLogicAlani, kosulHatasi } from './bloklar';
 import stiller from './BlokDuzenleyici.module.css';
 
 export interface AyarCekmecesiOzellikleri {
@@ -27,7 +27,8 @@ function CekmeceIcerigi({
   kaydediliyor,
 }: Omit<AyarCekmecesiOzellikleri, 'blok'> & { blok: BlokGorunumu }) {
   const { t } = useTranslation();
-  const [hata, setHata] = useState<string | null>(null);
+  const [hata, setHata] = useState<{ metin: string; sayac: number } | null>(null);
+  const hataKutusu = useRef<HTMLDivElement>(null);
   const kosulAlani = jsonLogicAlani(blok.ayarSemasi);
   const [kosul, setKosul] = useState<unknown>(kosulAlani ? blok.ayarlar[kosulAlani] : undefined);
 
@@ -35,13 +36,30 @@ function CekmeceIcerigi({
   const kosulSemasi = kosulAlani ? blok.ayarSemasi.properties?.[kosulAlani] : undefined;
   const sonucSemasi = formSemasi.properties?.sonuc;
   const sonuc = nesneMi(blok.ayarlar.sonuc) ? blok.ayarlar.sonuc : undefined;
+  const degiskenler = degiskenleriOku(kosulSemasi);
+
+  // Hata her gösterildiğinde odak hata kutusuna gider. Ekran okuyucu cümleyi hemen okur.
+  useEffect(() => {
+    if (hata) hataKutusu.current?.focus();
+  }, [hata]);
+
+  function hataGoster(metin: string) {
+    setHata((onceki) => ({ metin, sayac: (onceki?.sayac ?? 0) + 1 }));
+  }
 
   async function gonder(veri: FormVerisi) {
+    if (kosulAlani) {
+      const eksik = kosulHatasi(kosul, degiskenler);
+      if (eksik) {
+        hataGoster(eksik);
+        return;
+      }
+    }
     setHata(null);
     const ayarlar = kosulAlani ? { ...veri, [kosulAlani]: kosul } : veri;
     const sonucMesaji = await onKaydet(ayarlar);
     if (sonucMesaji) {
-      setHata(sonucMesaji);
+      hataGoster(sonucMesaji);
     } else {
       onKapat();
     }
@@ -59,8 +77,9 @@ function CekmeceIcerigi({
           <h3 className={stiller.altBaslik}>
             {kosulSemasi?.title ?? t('yonetim-turler:blok.kosulBaslik')}
           </h3>
+          <p className={stiller.ikincilParagraf}>{t('yonetim-turler:blok.onizlemeNotu')}</p>
           <KosulKurucu
-            degiskenler={degiskenleriOku(kosulSemasi)}
+            degiskenler={degiskenler}
             deger={kosul}
             onDegis={setKosul}
             devreDisi={kaydediliyor}
@@ -69,15 +88,25 @@ function CekmeceIcerigi({
           />
         </section>
       ) : null}
-      {hata ? <UyariKutusu>{hata}</UyariKutusu> : null}
       <SemaForm
         sema={formSemasi}
         baslangic={blok.ayarlar}
         onGonder={(veri) => void gonder(veri)}
         gonderEtiketi={t('yonetim-turler:blok.ayarlariKaydedin')}
         devreDisi={kaydediliyor}
-        formKimligi={`blok-ayarlari-${blok.yer}`}
+        formKimligi={`blok-ayarlari-${blok.anahtar.replace(/[^a-zA-Z0-9]/g, '-')}`}
       />
+      {hata ? (
+        <div
+          key={hata.sayac}
+          ref={hataKutusu}
+          role="alert"
+          tabIndex={-1}
+          className={stiller.hataKutusu}
+        >
+          <UyariKutusu>{hata.metin}</UyariKutusu>
+        </div>
+      ) : null}
     </div>
   );
 }
@@ -92,6 +121,7 @@ export function AyarCekmecesi({ blok, onKapat, onKaydet, kaydediliyor }: AyarCek
       title={blok ? t('yonetim-turler:blok.cekmeceBasligi', { ad: blok.ad }) : undefined}
       placement="right"
       rootClassName={stiller.katmanKoku}
+      closable={{ 'aria-label': t('yonetim-turler:blok.cekmeceyiKapatin') }}
       size="min(100vw, 40rem)"
       destroyOnHidden
     >

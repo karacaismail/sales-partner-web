@@ -146,6 +146,7 @@
     "senaryoAciklama": "Senaryo taslağı geçmiş aylarla dener. Eski ve yeni sonuçları yan yana gösterir.",
     "adim": {
       "bloklar": "Blokları ve ayarları kaydedin.",
+      "tarih": "Yürürlük tarihini seçin.",
       "senaryo": "Senaryoyu çalıştırın.",
       "yayin": "Taslağı yayınlayın."
     },
@@ -200,7 +201,9 @@
     "hayir": "Hayır",
     "bos": "Seçilmedi",
     "listeBos": "Değer yok.",
-    "ve": "ve"
+    "ve": "ve",
+    "onizlemeNotu": "Önizleme kayıtlı sonuca göre yazılır. Kaydedince güncellenir.",
+    "cekmeceyiKapatin": "Çekmeceyi kapatın"
   },
   "liste": {
     "sayiCumlesi": "{{sayi}} ortak türü var.",

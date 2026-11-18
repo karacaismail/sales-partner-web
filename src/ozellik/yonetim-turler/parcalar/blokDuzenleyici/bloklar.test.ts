@@ -8,8 +8,10 @@ import {
   ayariDegistir,
   bloguCikar,
   bloguEkle,
+  blokAnahtarlari,
   bloguTasi,
   jsonLogicAlani,
+  kosulHatasi,
   taslakGovdesi,
   varsayilanAyarlar,
 } from './bloklar';
@@ -91,5 +93,38 @@ describe('blok listesi işlemleri', () => {
     } as JsonSema;
     expect(jsonLogicAlani(sema)).toBe('kosul');
     expect(jsonLogicAlani({ type: 'object', properties: { a: { type: 'string' } } })).toBeNull();
+  });
+});
+
+describe('kosulHatasi', () => {
+  const degiskenler = [
+    { ad: 'tiklamadan_satisa_gun', etiket: 'Gün', tur: 'sayi' as const, birim: 'gün' },
+  ];
+
+  it('boş koşulda ilk hatayı verir', () => {
+    expect(kosulHatasi({ and: [] }, degiskenler)).toBe('En az bir koşul ekleyin.');
+    expect(kosulHatasi(undefined, degiskenler)).toBe('En az bir koşul ekleyin.');
+    expect(kosulHatasi({}, degiskenler)).toBe('En az bir koşul ekleyin.');
+  });
+
+  it('değeri boş satırda satırın hatasını verir', () => {
+    expect(kosulHatasi({ '<=': [{ var: 'tiklamadan_satisa_gun' }, null] }, degiskenler)).toBe(
+      '1. koşulun değerini girin.',
+    );
+  });
+
+  it('geçerli ya da kurucunun okuyamadığı koşulda hata vermez', () => {
+    expect(kosulHatasi({ '<=': [{ var: 'tiklamadan_satisa_gun' }, 90] }, degiskenler)).toBeNull();
+    expect(kosulHatasi({ in: ['a', ['a']] }, degiskenler)).toBeNull();
+  });
+});
+
+describe('blokAnahtarlari', () => {
+  it('sıradan bağımsız, aynı türde sayaçlı anahtar verir', () => {
+    expect(blokAnahtarlari(['kota', 'kosullu-kural', 'kosullu-kural'])).toEqual([
+      'kota#0',
+      'kosullu-kural#0',
+      'kosullu-kural#1',
+    ]);
   });
 });

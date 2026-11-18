@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import type { BlokGorunumu } from '../../useKuralSurumu';
@@ -12,9 +12,42 @@ export interface BlokListesiOzellikleri {
   baslik: string;
   duzenlenebilir: boolean;
   islemde: boolean;
-  onAyarla: (yer: number) => void;
+  /** Çekmece blok anahtarıyla açılır. Sıra değişse de aynı blok açık kalır. */
+  onAyarla: (anahtar: string) => void;
   onTasi: (yer: number, yon: TasimaYonu) => void;
   onCikar: (yer: number) => void;
+}
+
+/**
+ * Düzenleme düğmesi. Kapalıyken `disabled` yerine `aria-disabled` taşır.
+ * Böylece düğme odağı kaybetmez. Tıklama kapalıyken bir şey yapmaz.
+ */
+function DuzenlemeDugmesi({
+  odak,
+  kapali,
+  onSec,
+  erisim,
+  children,
+}: {
+  odak: string;
+  kapali: boolean;
+  onSec: () => void;
+  erisim: string;
+  children: ReactNode;
+}) {
+  return (
+    <IkincilDugme
+      data-odak={odak}
+      aria-disabled={kapali}
+      aria-label={erisim}
+      className={stiller.dugme}
+      onClick={() => {
+        if (!kapali) onSec();
+      }}
+    >
+      {children}
+    </IkincilDugme>
+  );
 }
 
 function SaltOkunurAyarlar({ blok }: { blok: BlokGorunumu }) {
@@ -78,37 +111,38 @@ export function BlokListesi({
             </p>
             {duzenlenebilir ? (
               <div className={stiller.eylemler}>
-                <IkincilDugme
-                  onClick={() => onAyarla(yer)}
-                  aria-label={t('yonetim-turler:blok.erisim.ayarlariDegistirin', { ad: blok.ad })}
-                  className={stiller.dugme}
+                <DuzenlemeDugmesi
+                  odak={`${yer}:ayarla`}
+                  kapali={islemde}
+                  onSec={() => onAyarla(blok.anahtar)}
+                  erisim={t('yonetim-turler:blok.erisim.ayarlariDegistirin', { ad: blok.ad })}
                 >
                   {t('yonetim-turler:blok.ayarlariDegistirin')}
-                </IkincilDugme>
-                <IkincilDugme
-                  onClick={() => onTasi(yer, 'yukari')}
-                  disabled={islemde || yer === 0}
-                  aria-label={t('yonetim-turler:blok.erisim.yukariTasiyin', { ad: blok.ad })}
-                  className={stiller.dugme}
+                </DuzenlemeDugmesi>
+                <DuzenlemeDugmesi
+                  odak={`${yer}:yukari`}
+                  kapali={islemde || yer === 0}
+                  onSec={() => onTasi(yer, 'yukari')}
+                  erisim={t('yonetim-turler:blok.erisim.yukariTasiyin', { ad: blok.ad })}
                 >
                   {t('yonetim-turler:blok.yukariTasiyin')}
-                </IkincilDugme>
-                <IkincilDugme
-                  onClick={() => onTasi(yer, 'asagi')}
-                  disabled={islemde || yer === bloklar.length - 1}
-                  aria-label={t('yonetim-turler:blok.erisim.asagiTasiyin', { ad: blok.ad })}
-                  className={stiller.dugme}
+                </DuzenlemeDugmesi>
+                <DuzenlemeDugmesi
+                  odak={`${yer}:asagi`}
+                  kapali={islemde || yer === bloklar.length - 1}
+                  onSec={() => onTasi(yer, 'asagi')}
+                  erisim={t('yonetim-turler:blok.erisim.asagiTasiyin', { ad: blok.ad })}
                 >
                   {t('yonetim-turler:blok.asagiTasiyin')}
-                </IkincilDugme>
-                <IkincilDugme
-                  onClick={() => onCikar(yer)}
-                  disabled={islemde}
-                  aria-label={t('yonetim-turler:blok.erisim.cikarin', { ad: blok.ad })}
-                  className={stiller.dugme}
+                </DuzenlemeDugmesi>
+                <DuzenlemeDugmesi
+                  odak={`${yer}:cikar`}
+                  kapali={islemde}
+                  onSec={() => onCikar(yer)}
+                  erisim={t('yonetim-turler:blok.erisim.cikarin', { ad: blok.ad })}
                 >
                   {t('yonetim-turler:blok.cikarin')}
-                </IkincilDugme>
+                </DuzenlemeDugmesi>
               </div>
             ) : (
               <SaltOkunurAyarlar blok={blok} />

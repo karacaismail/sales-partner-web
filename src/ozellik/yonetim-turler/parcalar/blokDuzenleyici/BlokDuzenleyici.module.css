@@ -174,3 +174,14 @@
   min-width: var(--sp-dokunma-alani);
   min-height: var(--sp-dokunma-alani);
 }
+
+/* Kaydet düğmesinin altındaki hata. Odak buraya programla taşınır. */
+.hataKutusu {
+  min-width: 0;
+}
+
+/* Kapalı düzenleme düğmesi odakta kalır. Görünüşü kapalı olduğunu söyler. */
+.dugme[aria-disabled='true'] {
+  color: var(--sp-renk-devre-disi-metin);
+  cursor: not-allowed;
+}

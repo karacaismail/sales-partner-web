@@ -27,11 +27,19 @@ export function useSenaryolar() {
   });
 }
 
+/** Bitmemiş senaryo bu aralıkla yeniden sorulur (milisaniye). */
+export const SENARYO_YENILEME_ARALIGI = 3000;
+
 export function useSenaryo(no: string) {
   return useQuery({
     queryKey: sorguAnahtari.senaryo(no),
     queryFn: async () => veri(await api.GET('/senaryolar/{no}', { params: { path: { no } } })),
     enabled: no.length > 0,
+    // Sunucu senaryoyu sıraya alabilir. Sonuç gelene kadar sayfa kendiliğinden yenilenir.
+    refetchInterval: (sorgu) => {
+      const durum = sorgu.state.data?.durum;
+      return durum === 'sirada' || durum === 'calisiyor' ? SENARYO_YENILEME_ARALIGI : false;
+    },
   });
 }
 

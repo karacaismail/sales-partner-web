@@ -6,7 +6,12 @@
  */
 import { asilTur, siraliAlanlar, type FormVerisi, type JsonSema } from '@/katalog/semaForm';
 import type { KuralBloguTuru, TaslakIstegi } from '../../sorgular';
-import { jsonLogicDuzenleyiciMi } from '../kosulKurucu';
+import {
+  jsonLogicDuzenleyiciMi,
+  jsonLogictenModel,
+  modelHatalari,
+  type KosulDegiskeni,
+} from '../kosulKurucu';
 
 /** Sunucuya giden tek blok. */
 export interface TaslakBlogu {
@@ -97,4 +102,29 @@ export function alansizSema(sema: JsonSema, alan: string): JsonSema {
     properties: ozellikler,
     required: sema.required?.filter((ad) => ad !== alan),
   };
+}
+
+function bosMu(deger: unknown): boolean {
+  if (deger === undefined || deger === null) return true;
+  return typeof deger === 'object' && !Array.isArray(deger) && Object.keys(deger).length === 0;
+}
+
+/**
+ * Koşulun ilk eksiğini düz cümleyle verir. Eksik yoksa `null` döner.
+ * Kurucunun okuyamadığı dolu koşulu engellemez. Onu sunucu denetler.
+ */
+export function kosulHatasi(kosul: unknown, degiskenler: KosulDegiskeni[]): string | null {
+  const model = jsonLogictenModel(kosul);
+  if (!model && !bosMu(kosul)) return null;
+  return modelHatalari(model ?? { baglac: 'and', satirlar: [] }, degiskenler)[0] ?? null;
+}
+
+/** Sıradan bağımsız blok anahtarları: "kota#0", aynı türün ikincisi "kosullu-kural#1". */
+export function blokAnahtarlari(turler: readonly string[]): string[] {
+  const sayac = new Map<string, number>();
+  return turler.map((tur) => {
+    const kacinci = sayac.get(tur) ?? 0;
+    sayac.set(tur, kacinci + 1);
+    return `${tur}#${kacinci}`;
+  });
 }

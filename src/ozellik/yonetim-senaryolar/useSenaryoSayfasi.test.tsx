@@ -167,6 +167,27 @@ describe('useSenaryoSayfasi', () => {
     expect(g.sonucHazir).toBe(false);
   });
 
+  it('sıradaki senaryoyu sonuç gelene kadar kendiliğinden yeniler', async () => {
+    let istek = 0;
+    sunucu.use(
+      http.get('*/api/v1/senaryolar/:no', () => {
+        istek += 1;
+        const durum = istek === 1 ? 'sirada' : 'tamamlandi';
+        return HttpResponse.json({ ...ORNEK, durum }, { status: 200 });
+      }),
+    );
+    const { result } = renderHook(() => useSenaryoSayfasi({ no: 'S-7777', tumAylar: false }), {
+      wrapper: Sarmalayici,
+    });
+    await waitFor(() => expect(result.current.durum).toBe('hazir'));
+    expect(result.current.durum === 'hazir' && result.current.sonucHazir).toBe(false);
+    await waitFor(
+      () => expect(result.current.durum === 'hazir' && result.current.sonucHazir).toBe(true),
+      { timeout: 8000 },
+    );
+    expect(istek).toBe(2);
+  }, 12_000);
+
   it('bulunmayan senaryoda bulunamadı durumuna düşer', async () => {
     const { result } = renderHook(() => useSenaryoSayfasi({ no: '1', tumAylar: false }), {
       wrapper: Sarmalayici,

@@ -1,7 +1,7 @@
 import { ArrowLeftOutlined } from '@ant-design/icons';
 import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { Modal } from 'antd';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnaDugme } from '@/katalog/AnaDugme';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
@@ -14,13 +14,28 @@ import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { tarihGunu } from '@/uygulama/bicim';
-import { AyarCekmecesi, BlokEkle, BlokListesi, YururlukTarihi } from './parcalar/blokDuzenleyici';
+import {
+  AyarCekmecesi,
+  BlokEkle,
+  BlokListesi,
+  YururlukTarihi,
+  type TasimaYonu,
+} from './parcalar/blokDuzenleyici';
 import baglanti from './parcalar/surumListesi/baglanti.module.css';
 import { surumAdresi } from './parcalar/surumListesi';
 import { useKuralSurumu, type KuralSurumuGorunumu } from './useKuralSurumu';
 import stiller from './KuralSurumuSayfasi.module.css';
 
 type Onay = { tur: 'yayinla' } | { tur: 'cikar'; yer: number } | null;
+
+const BLOK_EKLE_KIMLIGI = 'blok-ekle-secim';
+
+/** `data-odak` değeri ya da öğe kimliğiyle odağı taşır. */
+function odakla(hedef: string) {
+  const oge =
+    document.querySelector<HTMLElement>(`[data-odak="${hedef}"]`) ?? document.getElementById(hedef);
+  oge?.focus();
+}
 
 function YayinaHazirlik({ vm, onYayinla }: { vm: KuralSurumuGorunumu; onYayinla: () => void }) {
   const { t } = useTranslation();
@@ -58,9 +73,34 @@ function YayinaHazirlik({ vm, onYayinla }: { vm: KuralSurumuGorunumu; onYayinla:
 
 function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
   const { t } = useTranslation();
-  const [cekmece, setCekmece] = useState<number | null>(null);
+  const [cekmece, setCekmece] = useState<string | null>(null);
   const [onay, setOnay] = useState<Onay>(null);
+  const kapanistaOdak = useRef<string | null>(null);
+  const [sonOnayTuru, setSonOnayTuru] = useState<'yayinla' | 'cikar' | null>(null);
   const { durum, surum } = vm;
+
+  function onayAc(yeni: Exclude<Onay, null>) {
+    setSonOnayTuru(yeni.tur);
+    setOnay(yeni);
+  }
+
+  // Taşımadan sonra odak taşınan bloğun aynı düğmesinde kalır.
+  // Liste yeni sırayla çizildikten sonra odak taşınır.
+  async function tasi(yer: number, yon: TasimaYonu) {
+    const tamam = await vm.bloguTasi(yer, yon);
+    if (tamam) {
+      const hedef = `${yon === 'yukari' ? yer - 1 : yer + 1}:${yon}`;
+      requestAnimationFrame(() => odakla(hedef));
+    }
+  }
+
+  async function cikar(yer: number) {
+    const kalan = vm.bloklar.length - 1;
+    const tamam = await vm.bloguCikar(yer);
+    // Sonraki blok çıkarılanın yerine gelir. Sonraki blok yoksa blok ekleme alanına gidilir.
+    kapanistaOdak.current = tamam ? (yer < kalan ? `${yer}:ayarla` : BLOK_EKLE_KIMLIGI) : null;
+    setOnay(null);
+  }
 
   if (durum.tur === 'yukleniyor') return <YukleniyorDurumu />;
   if (durum.tur === 'yasak') {
@@ -82,7 +122,7 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
   if (durum.tur === 'hata') return <HataDurumu tekrarDene={durum.tekrarDene} />;
   if (!surum) return null;
 
-  const cekmeceBlogu = cekmece === null ? null : (vm.bloklar[cekmece] ?? null);
+  const cekmeceBlogu = vm.bloklar.find((b) => b.anahtar === cekmece) ?? null;
   const cikarilacak = onay?.tur === 'cikar' ? vm.bloklar[onay.yer] : undefined;
   const bloklarBasligi = t('yonetim-turler:blok.bloklarBaslik');
 
@@ -130,7 +170,7 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
         ) : null}
       </section>
 
-      <YayinaHazirlik vm={vm} onYayinla={() => setOnay({ tur: 'yayinla' })} />
+      <YayinaHazirlik vm={vm} onYayinla={() => onayAc({ tur: 'yayinla' })} />
 
       <section className={stiller.bolum} aria-labelledby="surum-degisiklikleri">
         <h2 id="surum-degisiklikleri" className={stiller.baslik2}>
@@ -176,8 +216,8 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
             duzenlenebilir={vm.duzenlenebilir}
             islemde={vm.kaydediliyor}
             onAyarla={setCekmece}
-            onTasi={(yer, yon) => void vm.bloguTasi(yer, yon)}
-            onCikar={(yer) => setOnay({ tur: 'cikar', yer })}
+            onTasi={(yer, yon) => void tasi(yer, yon)}
+            onCikar={(yer) => onayAc({ tur: 'cikar', yer })}
           />
         )}
       </section>
@@ -189,6 +229,7 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
           </h2>
           <p className={stiller.ikincil}>{t('yonetim-turler:blok.ekleAciklama')}</p>
           <BlokEkle
+            kimlik={BLOK_EKLE_KIMLIGI}
             bloklar={vm.eklenebilirBloklar}
             islemde={vm.kaydediliyor}
             onEkle={vm.bloguEkle}
@@ -199,15 +240,25 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
       <AyarCekmecesi
         blok={cekmeceBlogu}
         onKapat={() => setCekmece(null)}
-        onKaydet={(ayarlar) =>
-          cekmece === null ? Promise.resolve(null) : vm.ayarlariKaydet(cekmece, ayarlar)
-        }
+        onKaydet={(ayarlar) => {
+          // Sıra çekmece açıkken değişmiş olabilir. Yer kayıt anında anahtardan bulunur.
+          const yer = vm.bloklar.findIndex((b) => b.anahtar === cekmece);
+          return yer < 0 ? Promise.resolve(null) : vm.ayarlariKaydet(yer, ayarlar);
+        }}
         kaydediliyor={vm.kaydediliyor}
       />
 
       <Modal
         open={onay !== null}
-        onCancel={() => setOnay(null)}
+        onCancel={() => {
+          if (onay?.tur === 'cikar') kapanistaOdak.current = `${onay.yer}:cikar`;
+          setOnay(null);
+        }}
+        focusTriggerAfterClose={sonOnayTuru !== 'cikar'}
+        afterClose={() => {
+          if (kapanistaOdak.current) odakla(kapanistaOdak.current);
+          kapanistaOdak.current = null;
+        }}
         title={
           onay?.tur === 'cikar' && cikarilacak
             ? t('yonetim-turler:blok.cikarOnayBaslik', { ad: cikarilacak.ad })
@@ -233,7 +284,13 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
             </>
           )}
           <div className={stiller.onayEylemleri}>
-            <IkincilDugme className={stiller.dugme} onClick={() => setOnay(null)}>
+            <IkincilDugme
+              className={stiller.dugme}
+              onClick={() => {
+                if (onay?.tur === 'cikar') kapanistaOdak.current = `${onay.yer}:cikar`;
+                setOnay(null);
+              }}
+            >
               {t('yonetim-turler:surum.vazgecin')}
             </IkincilDugme>
             {onay?.tur === 'cikar' ? (
@@ -241,10 +298,7 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
                 className={stiller.dugme}
                 danger
                 loading={vm.kaydediliyor}
-                onClick={() => {
-                  const yer = onay.yer;
-                  void vm.bloguCikar(yer).then(() => setOnay(null));
-                }}
+                onClick={() => void cikar(onay.yer)}
               >
                 {t('yonetim-turler:blok.cikarin')}
               </AnaDugme>

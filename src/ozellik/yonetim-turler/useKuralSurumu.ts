@@ -12,6 +12,7 @@ import type { Adim } from '@/katalog/NumaraliAdimlar';
 import { jsonSemaMi, type FormVerisi, type JsonSema } from '@/katalog/semaForm';
 import {
   ayariDegistir,
+  blokAnahtarlari,
   bloguCikar as listedenCikar,
   bloguEkle as listeyeEkle,
   bloguTasi as listedeTasi,
@@ -83,18 +84,26 @@ export function kuralAnaEylemi(
 ): KuralAnaEylemi | null {
   if (kural.durum === 'taslak') {
     if (!kural.duzenleyebilir) return null;
-    return kural.son_senaryo_no ? 'yayinla' : 'senaryo';
+    if (!kural.son_senaryo_no) return 'senaryo';
+    // Senaryo var ama başka bir engel var. Uyarı kutusu nedeni söyler. Yayın düğmesi çıkmaz.
+    return kural.yayin_engeli ? null : 'yayinla';
   }
   if (!tur?.duzenleyebilir) return null;
   const taslakVar = tur.kural_setleri.some((k) => k.durum === 'taslak');
   return taslakVar ? null : 'yeniTaslak';
 }
 
-/** Yayına hazırlığın üç adımı. İlk yapılmamış adım sıradaki iştir. */
+/** Yayına hazırlığın dört adımı. İlk yapılmamış adım sıradaki iştir. */
 export function hazirlikAdimlari(kural: KuralSeti, t: TFunction = i18next.t): Adim[] {
-  const yapildi = [kural.bloklar.length > 0, Boolean(kural.son_senaryo_no), false];
+  const yapildi = [
+    kural.bloklar.length > 0,
+    Boolean(kural.yururluk_tarihi),
+    Boolean(kural.son_senaryo_no),
+    false,
+  ];
   const metinler = [
     t('yonetim-turler:surum.adim.bloklar'),
+    t('yonetim-turler:surum.adim.tarih'),
     t('yonetim-turler:surum.adim.senaryo'),
     t('yonetim-turler:surum.adim.yayin'),
   ];
@@ -128,10 +137,11 @@ export interface KuralSurumuGorunumu {
   kaydediliyor: boolean;
   yayinIslemde: boolean;
   ayarlariKaydet: (yer: number, ayarlar: FormVerisi) => Promise<string | null>;
-  bloguTasi: (yer: number, yon: TasimaYonu) => Promise<void>;
-  bloguCikar: (yer: number) => Promise<void>;
-  bloguEkle: (tur: string) => Promise<void>;
-  tarihiKaydet: (tarih: string | null) => Promise<void>;
+  /** Blok işlemleri başarılıysa `true` döner. Görünüm odağı buna göre taşır. */
+  bloguTasi: (yer: number, yon: TasimaYonu) => Promise<boolean>;
+  bloguCikar: (yer: number) => Promise<boolean>;
+  bloguEkle: (tur: string) => Promise<boolean>;
+  tarihiKaydet: (tarih: string | null) => Promise<boolean>;
   senaryoyuCalistir: () => Promise<void>;
   yayinla: () => Promise<void>;
   yeniTaslakAc: () => Promise<void>;
@@ -169,8 +179,9 @@ export function useKuralSurumu({
   const turVerisi = turSorgusu.data;
   const katalogBloklari = katalog.data?.bloklar ?? [];
 
+  const anahtarlar = blokAnahtarlari((kural?.bloklar ?? []).map((b) => b.tur));
   const bloklar: BlokGorunumu[] = (kural?.bloklar ?? []).map((b, yer) => ({
-    anahtar: `${yer}-${b.tur}`,
+    anahtar: anahtarlar[yer] ?? `${b.tur}#${yer}`,
     yer,
     sira: b.sira,
     tur: b.tur,
@@ -230,12 +241,19 @@ export function useKuralSurumu({
     return null;
   }
 
-  async function blokIslemi(bloklarListesi: readonly TaslakBlogu[], tarih?: string | null) {
+  async function blokIslemi(
+    bloklarListesi: readonly TaslakBlogu[],
+    tarih?: string | null,
+  ): Promise<boolean> {
+    // Önceki kayıt sürerken ikinci istek gönderilmez.
+    if (kaydet.isPending) return false;
     setBlokHatasi(null);
     try {
       await gonder(bloklarListesi, tarih);
+      return true;
     } catch (hata) {
       setBlokHatasi(hataMesaji(hata));
+      return false;
     }
   }
 

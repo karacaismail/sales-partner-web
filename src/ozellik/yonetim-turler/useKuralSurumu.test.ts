@@ -164,7 +164,18 @@ afterAll(() => sunucu.close());
 describe('kuralAnaEylemi', () => {
   it('düzenlenebilir taslakta senaryo yoksa senaryoyu, varsa yayını seçer', () => {
     expect(kuralAnaEylemi(kuralSeti(), turAyrintisi())).toBe('senaryo');
-    expect(kuralAnaEylemi(kuralSeti({ son_senaryo_no: 'S-0001' }), turAyrintisi())).toBe('yayinla');
+    expect(
+      kuralAnaEylemi(kuralSeti({ son_senaryo_no: 'S-0001', yayin_engeli: null }), turAyrintisi()),
+    ).toBe('yayinla');
+  });
+
+  it('senaryo varken başka bir yayın engeli varsa yayın düğmesi vermez', () => {
+    const engelli = kuralSeti({
+      son_senaryo_no: 'S-0001',
+      yururluk_tarihi: null,
+      yayin_engeli: 'Önce yürürlük tarihini seçin.',
+    });
+    expect(kuralAnaEylemi(engelli, turAyrintisi())).toBeNull();
   });
 
   it('onaylı sürümde açık taslak yoksa yeni taslak açar, varsa ana eylem yoktur', () => {
@@ -182,18 +193,23 @@ describe('kuralAnaEylemi', () => {
 });
 
 describe('hazirlikAdimlari', () => {
-  it('blok ve senaryo durumuna göre adımları işaretler', () => {
+  it('blok, tarih ve senaryo durumuna göre dört adımı işaretler', () => {
     expect(hazirlikAdimlari(kuralSeti()).map((a) => a.durum)).toEqual([
+      'yapildi',
       'yapildi',
       'siradaki',
       'bekliyor',
     ]);
     expect(
-      hazirlikAdimlari(kuralSeti({ son_senaryo_no: 'S-0001' })).map((a) => [a.metin, a.durum]),
+      hazirlikAdimlari(kuralSeti({ son_senaryo_no: 'S-0001', yururluk_tarihi: null })).map((a) => [
+        a.metin,
+        a.durum,
+      ]),
     ).toEqual([
       ['Blokları ve ayarları kaydedin.', 'yapildi'],
+      ['Yürürlük tarihini seçin.', 'siradaki'],
       ['Senaryoyu çalıştırın.', 'yapildi'],
-      ['Taslağı yayınlayın.', 'siradaki'],
+      ['Taslağı yayınlayın.', 'bekliyor'],
     ]);
     expect(hazirlikAdimlari(kuralSeti({ bloklar: [] }))[0]?.durum).toBe('siradaki');
   });
@@ -207,6 +223,7 @@ describe('useKuralSurumu', () => {
     expect(v.surum?.yururlukCumlesi).toBe(
       'Bu taslak yayınlanırsa 1 Ocak 2027 Cuma günü yürürlüğe girer.',
     );
+    expect(v.bloklar.map((b) => b.anahtar)).toEqual(['takip-suresi#0', 'taban-oran#0', 'kota#0']);
     expect(v.bloklar.map((b) => [b.sira, b.aciklama, b.gorev])).toEqual([
       [1, 'takip-suresi özeti', 'Takip görevi.'],
       [2, 'taban-oran özeti', 'Oran görevi.'],

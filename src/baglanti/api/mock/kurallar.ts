@@ -624,6 +624,9 @@ export function yayinEngeli(kural: KuralKaydi, rol: Rol): string | null {
   if (kural.yururluk_tarihi === null) return 'Önce yürürlük tarihini seçin.';
   if (kural.yururluk_tarihi <= meta.bugun) return 'Yürürlük tarihi bugünden sonra olmalı.';
   if (kural.son_senaryo_no === null) return 'Yayından önce senaryoyu çalıştırın.';
+  // Gerçek sunucuda senaryo arka planda çalışır. Bitmeden yayın yapılmaz.
+  const senaryo = kuralDurumu().senaryolar.find((s) => s.no === kural.son_senaryo_no);
+  if (senaryo && senaryo.durum !== 'tamamlandi') return 'Senaryo henüz bitmedi. Sonucu bekleyin.';
   return null;
 }
 
@@ -904,6 +907,22 @@ function taslakIsteginiDenetle(govde: unknown): TaslakIstegi | OrnekYanit {
     }
     if (!nesneMi(b.ayarlar)) {
       return hata(400, 'ayar-gecersiz', 'Her bloğun ayarlarını nesne olarak gönderin.');
+    }
+    if (b.tur === 'kosullu-kural') {
+      if (kosulMetni(b.ayarlar.kosul, kosulDegiskenleri(turAdlari())) === null) {
+        return hata(
+          400,
+          'kosul-gecersiz',
+          'Koşullu kuralın koşulu eksik. Her koşula bir değer girin.',
+        );
+      }
+      if (!nesneMi(b.ayarlar.sonuc)) {
+        return hata(
+          400,
+          'kosul-gecersiz',
+          'Koşullu kuralın sonucu eksik. Koşul doğruysa ne olacağını seçin.',
+        );
+      }
     }
     bloklar.push({ tur: String(b.tur), ayarlar: kopya(b.ayarlar) });
   }

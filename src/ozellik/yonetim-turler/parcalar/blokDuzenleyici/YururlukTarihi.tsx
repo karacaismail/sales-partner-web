@@ -11,10 +11,15 @@ const VERI_BICIMI = 'YYYY-MM-DD';
 /** İlk biçim ekranda görünür: "1 Ocak 2027 Cuma". Ötekiler yazarak girişi kolaylaştırır. */
 const GORUNUM_BICIMLERI = ['D MMMM YYYY dddd', 'D MMMM YYYY', VERI_BICIMI];
 
+/** Yürürlük tarihi yarından önce olamaz. Bugün tarayıcının tarihidir. Sunucu yine denetler. */
+function bugunVeOncesi(gun: Dayjs): boolean {
+  return gun.isBefore(dayjs().add(1, 'day').startOf('day'));
+}
+
 export interface YururlukTarihiOzellikleri {
   deger: string | null;
   islemde: boolean;
-  onKaydet: (tarih: string | null) => Promise<void>;
+  onKaydet: (tarih: string | null) => Promise<boolean>;
 }
 
 /** Taslağın yürürlüğe gireceği günü seçer ve kaydeder. */
@@ -33,6 +38,7 @@ export function YururlukTarihi({ deger, islemde, onKaydet }: YururlukTarihiOzell
         locale={trTR}
         format={GORUNUM_BICIMLERI}
         value={secim}
+        disabledDate={bugunVeOncesi}
         onChange={(tarih) => setSecim(tarih)}
         placeholder={t('yonetim-turler:surum.tarihYerTutucu')}
         className={stiller.tarihSecici}

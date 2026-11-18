@@ -179,7 +179,57 @@ test.describe('320 piksel kabul yolculukları', () => {
       '/yonetim/senaryolar/S-0001',
     );
     await expect(page.getByText('Önce yürürlük tarihini seçin.')).toBeVisible();
-    expect(await anaDugmeSayisi(page)).toBe(1);
+    // Senaryo var ama tarih yok. Yayın düğmesi çıkmaz. Uyarı kutusu nedeni söyler.
+    expect(await anaDugmeSayisi(page)).toBe(0);
+    await expect(page.getByRole('button', { name: 'Taslağı yayınlayın' })).toHaveCount(0);
+  });
+
+  test('koşulsuz koşullu kural kaydedilmez ve hata odak alır', async ({ page }) => {
+    let putSayisi = 0;
+    page.on('request', (istek) => {
+      if (istek.method() === 'PUT') putSayisi += 1;
+    });
+    await surumAc(page, 'marka-elcisi', 2);
+    await blok(page, 'kosullu-kural')
+      .getByRole('button', { name: /ayarları değiştirin/ })
+      .click();
+    const cekmece = page.getByRole('dialog');
+    await expect(cekmece.getByRole('button', { name: 'Çekmeceyi kapatın' })).toBeVisible();
+    await expect(
+      cekmece.getByText('Önizleme kayıtlı sonuca göre yazılır. Kaydedince güncellenir.'),
+    ).toBeVisible();
+    const cikarDugmeleri = cekmece.getByRole('button', { name: 'Koşulu çıkarın' });
+    while ((await cikarDugmeleri.count()) > 0) {
+      await cikarDugmeleri.first().click();
+    }
+    await cekmece.getByRole('button', { name: 'Ayarları kaydedin' }).click();
+    const uyari = cekmece.getByRole('alert').filter({ hasText: 'En az bir koşul ekleyin.' });
+    await expect(uyari).toBeVisible();
+    await expect(uyari).toBeFocused();
+    expect(putSayisi).toBe(0);
+    await cekmece.getByRole('button', { name: 'Çekmeceyi kapatın' }).click();
+    await expect(cekmece).toBeHidden();
+  });
+
+  test('taşıma ve çıkarmadan sonra odak kaybolmaz', async ({ page }) => {
+    await surumAc(page, 'cozum-ortagi', 2);
+    await page.getByRole('button', { name: 'Takip süresi bloğunu aşağı taşıyın' }).click();
+    await expect(page.locator('li[data-blok]').nth(1)).toHaveAttribute('data-blok', 'takip-suresi');
+    await expect(
+      page.getByRole('button', { name: 'Takip süresi bloğunu aşağı taşıyın' }),
+    ).toBeFocused();
+
+    await page.getByRole('button', { name: 'Taban oran adlı bloğu çıkarın' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Bloğu çıkarın' }).click();
+    await expect(page.locator('li[data-blok="taban-oran"]')).toHaveCount(0);
+    await expect(
+      page.getByRole('button', { name: 'Takip süresi bloğu için ayarları değiştirin' }),
+    ).toBeFocused();
+
+    await page.getByRole('button', { name: 'Ödeme takvimi adlı bloğu çıkarın' }).click();
+    await page.getByRole('dialog').getByRole('button', { name: 'Bloğu çıkarın' }).click();
+    await expect(page.locator('li[data-blok="odeme-takvimi"]')).toHaveCount(0);
+    await expect(page.getByLabel('Eklenecek blok')).toBeFocused();
   });
 
   test('muhasebe yalnız okur', async ({ page }) => {

@@ -8,7 +8,7 @@ import { ApiHatasi, istemciOlustur } from '../istemci';
 import { sunucu } from './sunucu';
 import { ornekRolSec } from './oturumSecimi';
 import { oturumDurumunuSifirla } from './oturumDurumu';
-import { blokOzetiYaz, kuralDurumunuSifirla } from './kurallar';
+import { blokOzetiYaz, kuralDurumu, kuralDurumunuSifirla } from './kurallar';
 import { kuralSetleri, turler } from './veri';
 
 const api = istemciOlustur('http://localhost/api/v1');
@@ -297,5 +297,60 @@ describe('kural sürümleri', () => {
     expect(yayinda).toMatchObject({ durum: 'onayli', duzenleyebilir: false });
     expect(yayinda?.yayin_engeli).toBe('Bu sürüm zaten yayınlandı.');
     expect((await hataAl(kaydet('kadrolu-uzman', 2, null, [PRIM_BLOGU]))).durum).toBe(409);
+  });
+});
+
+describe('koşullu kural denetimi ve senaryo durumu', () => {
+  const GECERLI_KOSUL = {
+    and: [
+      { '==': [{ var: 'ortak_turu' }, 'marka-elcisi'] },
+      { '<=': [{ var: 'tiklamadan_satisa_gun' }, 120] },
+    ],
+  };
+
+  function kosulluKaydet(ayarlar: Record<string, unknown>) {
+    return kaydet('marka-elcisi', 2, null, [{ tur: 'kosullu-kural', ayarlar }]);
+  }
+
+  it('geçerli tohum koşulu kaydedilir', async () => {
+    const { data } = await kosulluKaydet({
+      kosul: GECERLI_KOSUL,
+      sonuc: { tanistirma_gecerli: true },
+    });
+    expect(data?.bloklar[0]?.tur).toBe('kosullu-kural');
+  });
+
+  it.each<[string, Record<string, unknown>]>([
+    ['boş ve listesi', { kosul: { and: [] }, sonuc: { tanistirma_gecerli: true } }],
+    [
+      'boş değer',
+      { kosul: { '<=': [{ var: 'tiklamadan_satisa_gun' }, null] }, sonuc: { oran: 0.1 } },
+    ],
+    ['eksik değer', { kosul: { '<=': [{ var: 'tiklamadan_satisa_gun' }] }, sonuc: { oran: 0.1 } }],
+    ['bilinmeyen değişken', { kosul: { '==': [{ var: 'yok_boyle' }, 1] }, sonuc: { oran: 0.1 } }],
+    [
+      'bilinmeyen işlem',
+      { kosul: { in: [{ var: 'tiklamadan_satisa_gun' }, 3] }, sonuc: { oran: 0.1 } },
+    ],
+    ['eksik sonuç', { kosul: GECERLI_KOSUL }],
+  ])('%s için 400 döner', async (_ad, ayarlar) => {
+    const hata = await hataAl(kosulluKaydet(ayarlar));
+    expect(hata.durum).toBe(400);
+    expect(hata.kod).toBe('kosul-gecersiz');
+    expect(hata.mesaj).toMatch(/\.$/);
+  });
+
+  it('senaryo bitmediyse yayın engeli bunu söyler', async () => {
+    await kaydet('kadrolu-uzman', 2, '2026-12-01', [PRIM_BLOGU]);
+    const { data: senaryo } = await api.POST('/senaryolar', {
+      body: { tur: 'kadrolu-uzman', surum: 2 },
+    });
+    const kayit = kuralDurumu().senaryolar.find((s) => s.no === senaryo?.no);
+    if (!kayit) throw new Error('Senaryo bekleniyordu');
+    kayit.durum = 'calisiyor';
+    const { data } = await kuralAl('kadrolu-uzman', 2);
+    expect(data?.yayin_engeli).toBe('Senaryo henüz bitmedi. Sonucu bekleyin.');
+    const engel = await hataAl(yayinla('kadrolu-uzman', 2));
+    expect(engel.mesaj).toBe('Senaryo henüz bitmedi. Sonucu bekleyin.');
   });
 });
