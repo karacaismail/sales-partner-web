@@ -160,6 +160,12 @@ paths:
     $ref: ./paths/asistan.yaml#/sor
   /asistan/isler:
     $ref: ./paths/asistan.yaml#/isler
+  /asistan/calismalar:
+    $ref: ./paths/asistan.yaml#/calismalar
+  /asistan/calismalar/{kod}/olaylar:
+    $ref: ./paths/asistan.yaml#/calisma_olaylari
+  /asistan/calismalar/{kod}/iptal:
+    $ref: ./paths/asistan.yaml#/calisma_iptal
   /sema/ortak-turu/{tur}:
     $ref: ./paths/sema.yaml#/ortak_turu
   /sema/kural-blogu/{tur}:
@@ -447,5 +453,21 @@ components:
       $ref: ./schemas/asistan.yaml#/CalismaIsi
     CalismaIsiListesi:
       $ref: ./schemas/asistan.yaml#/CalismaIsiListesi
+    AsistanKarti:
+      $ref: ./schemas/asistan.yaml#/AsistanKarti
+    AsistanCalismasi:
+      $ref: ./schemas/asistan.yaml#/AsistanCalismasi
+    AkisAdimi:
+      $ref: ./schemas/asistan.yaml#/AkisAdimi
+    AkisKarari:
+      $ref: ./schemas/asistan.yaml#/AkisKarari
+    AkisHatasi:
+      $ref: ./schemas/asistan.yaml#/AkisHatasi
+    AkisBitisi:
+      $ref: ./schemas/asistan.yaml#/AkisBitisi
+    AsistanAkisOlayi:
+      $ref: ./schemas/asistan.yaml#/AsistanAkisOlayi
+    AsistanAkisOlayListesi:
+      $ref: ./schemas/asistan.yaml#/AsistanAkisOlayListesi
     SemaBelgesi:
       $ref: ./schemas/sema.yaml#/SemaBelgesi

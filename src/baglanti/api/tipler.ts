@@ -907,6 +907,73 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/asistan/calismalar': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Asistan çalışması başlatır.
+     * @description Soruyu bir çalışma olarak sıraya alır. Yanıt hemen `202` ile döner.
+     *     Cevap olay akışı olarak `akis_adresi` üzerinden gelir.
+     *     Aynı `Idempotency-Key` ile gelen ikinci istek aynı çalışmayı döner.
+     */
+    post: operations['asistanCalismasiBaslat'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/asistan/calismalar/{kod}/olaylar': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Çalışmanın olay akışını getirir.
+     * @description Olayları `text/event-stream` biçiminde akış olarak gönderir.
+     *     Her çerçevenin `id` alanı olayın sıra numarasıdır. `data` alanı `AsistanAkisOlayi` taşır.
+     *     `sonra` verilirse yalnız bu sıradan sonraki olaylar gelir. Böylece kopan akış kaldığı yerden sürer.
+     *     Akış `bitti` olayıyla kapanır.
+     *     Akış kurulamazsa istemci `Accept: application/json` ile o ana kadarki olayları liste olarak alır.
+     */
+    get: operations['asistanCalismaOlaylariniGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/asistan/calismalar/{kod}/iptal': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Çalışmayı durdurur.
+     * @description Sunucu çalışmayı durdurur. Akış `sonuc: durduruldu` taşıyan `bitti` olayıyla kapanır.
+     *     Bitmiş çalışma için istek bir şey değiştirmez.
+     */
+    post: operations['asistanCalismasiniDurdur'];
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/sema/ortak-turu/{tur}': {
     parameters: {
       query?: never;
@@ -2439,6 +2506,138 @@ export interface components {
     CalismaIsiListesi: {
       isler: components['schemas']['CalismaIsi'][];
     };
+    /**
+     * @description Asistan cevabındaki yapılı kart. Yalnız onaylı katalogdaki bir kartın kimliği ve verisidir.
+     *     Kart asla JSX, HTML ya da CSS taşımaz. Ön yüz veriyi katalog tanımıyla doğrulayıp çizer.
+     */
+    AsistanKarti: {
+      /**
+       * @description Onaylı kart kimliği.
+       * @enum {string}
+       */
+      katalog_kimligi: 'hakedis-aciklama' | 'senaryo-karsilastirma' | 'karar' | 'kaynak';
+      /** @description Kartın başlığı. */
+      baslik: string;
+      kaynak: components['schemas']['KartKaynagi'];
+      zaman: components['schemas']['Tarih'];
+      veri:
+        | components['schemas']['HakedisAciklamaKartVerisi']
+        | components['schemas']['SenaryoKarsilastirmaKartVerisi']
+        | components['schemas']['KararKartVerisi']
+        | components['schemas']['KaynakKartVerisi'];
+    };
+    /** @description Sıraya alınan asistan çalışması. Cevap olay akışıyla gelir. */
+    AsistanCalismasi: {
+      /** @description Çalışmanın kodu. */
+      kod: string;
+      /** @description Olay akışının adresi. API köküne göredir. */
+      akis_adresi: string;
+    };
+    /** @description Akıştaki gerçek araç adımı. İç düşünce değildir. */
+    AkisAdimi: {
+      /** @description Adımın çalışmadaki sırası. Başladı ve bitti olayları aynı numarayı taşır. */
+      adim_no: number;
+      /** @description Çalışan aracın adı. Örneğin `ozet_getir`. */
+      arac: string;
+      /**
+       * @description Adımın durumu.
+       * @enum {string}
+       */
+      durum: 'basladi' | 'tamamlandi' | 'hata';
+      /** @description Adımın yalın Türkçe anlatımı. */
+      aciklama: string;
+      /** @description Araca verilen girdiler. Her değer düz metindir. Girdi tamamlanınca gelir. */
+      girdi?: {
+        [key: string]: string;
+      };
+      /** @description Aracın sonucunun yalın Türkçe özeti. Yalnız bitmiş adımda gelir. */
+      sonuc?: string;
+    };
+    /**
+     * @description İnsan kararı gereken nokta. Asistan kararı vermez.
+     *     Para ve kural işlerinin onayı her zaman `adres` ekranında bir insan tarafından verilir.
+     */
+    AkisKarari: {
+      /** @description Kararın kodu. */
+      karar_kodu: string;
+      /**
+       * @description Kararın türü.
+       * @enum {string}
+       */
+      karar_turu: 'onay' | 'secim' | 'eksik_bilgi';
+      /** @description Kararı anlatan yalın cümle. */
+      ozet: string;
+      /** @description Kararın verileceği uygulama içi ekran. */
+      adres: string;
+      /** @description Bağlantının yazısı. Fiille biter. */
+      eylem_metni: string;
+    };
+    /** @description Çalışmanın hatası. */
+    AkisHatasi: {
+      /** @description Hatanın kodu. */
+      kod: string;
+      /** @description Hatanın yalın Türkçe anlatımı. */
+      mesaj: string;
+      /** @description Doğruysa kullanıcı aynı soruyu yeniden sorabilir. */
+      yeniden_denenebilir: boolean;
+    };
+    /** @description Çalışmanın sonu. */
+    AkisBitisi: {
+      /**
+       * @description Çalışmanın nasıl bittiği.
+       * @enum {string}
+       */
+      sonuc: 'tamam' | 'durduruldu' | 'hata';
+      /**
+       * @description Cevabın nasıl üretildiği. `kural` yapay zekâ kullanılmadı demektir.
+       * @enum {string}
+       */
+      uretim: 'kural' | 'yapay_zeka';
+      zaman: components['schemas']['Tarih'];
+    };
+    /**
+     * @description Olay akışının bir olayı. `sira` çalışma içinde artarak gider. Aynı sıra iki kez gelirse ön yüz yok sayar.
+     *     `tur` hangi alanın dolu olduğunu söyler. Bilinmeyen tür ön yüzde atılır.
+     */
+    AsistanAkisOlayi: {
+      /** @description Olayın sıra numarası. */
+      sira: number;
+      /**
+       * @description Olayın türü.
+       * @enum {string}
+       */
+      tur:
+        | 'calisma_basladi'
+        | 'durum'
+        | 'adim'
+        | 'metin'
+        | 'kaynak'
+        | 'kart'
+        | 'karar_gerekli'
+        | 'hata'
+        | 'bitti';
+      /** @description `calisma_basladi` olayında çalışmanın kodu. */
+      calisma_kodu?: string;
+      /**
+       * @description `durum` olayında çalışmanın aşaması.
+       * @enum {string}
+       */
+      asama?: 'kuyrukta' | 'calisiyor' | 'bekliyor';
+      adim?: components['schemas']['AkisAdimi'];
+      /** @description `metin` olayında cevaba eklenen yazı parçası. */
+      parca?: string;
+      kaynak?: components['schemas']['AsistanKaynagi'];
+      kart?: components['schemas']['AsistanKarti'];
+      karar?: components['schemas']['AkisKarari'];
+      hata?: components['schemas']['AkisHatasi'];
+      bitti?: components['schemas']['AkisBitisi'];
+    };
+    /** @description O ana kadar yazılmış olaylar. Akış kurulamazsa yedek yol olarak kullanılır. */
+    AsistanAkisOlayListesi: {
+      olaylar: components['schemas']['AsistanAkisOlayi'][];
+      /** @description Doğruysa çalışma bitti ve yeni olay gelmez. */
+      bitti: boolean;
+    };
     /** @description Bir türün ya da bloğun JSON Schema belgesi. */
     SemaBelgesi: {
       /** @description Şemanın ait olduğu tür. */
@@ -2703,26 +2902,6 @@ export interface components {
     /** @description Kaynak kartının verisi. */
     KaynakKartVerisi: {
       kaynaklar: components['schemas']['AsistanKaynagi'][];
-    };
-    /**
-     * @description Asistan cevabındaki yapılı kart. Yalnız onaylı katalogdaki bir kartın kimliği ve verisidir.
-     *     Kart asla JSX, HTML ya da CSS taşımaz. Ön yüz veriyi katalog tanımıyla doğrulayıp çizer.
-     */
-    AsistanKarti: {
-      /**
-       * @description Onaylı kart kimliği.
-       * @enum {string}
-       */
-      katalog_kimligi: 'hakedis-aciklama' | 'senaryo-karsilastirma' | 'karar' | 'kaynak';
-      /** @description Kartın başlığı. */
-      baslik: string;
-      kaynak: components['schemas']['KartKaynagi'];
-      zaman: components['schemas']['Tarih'];
-      veri:
-        | components['schemas']['HakedisAciklamaKartVerisi']
-        | components['schemas']['SenaryoKarsilastirmaKartVerisi']
-        | components['schemas']['KararKartVerisi']
-        | components['schemas']['KaynakKartVerisi'];
     };
   };
   responses: {
@@ -4323,6 +4502,94 @@ export interface operations {
         content: {
           'application/json': components['schemas']['CalismaIsiListesi'];
         };
+      };
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  asistanCalismasiBaslat: {
+    parameters: {
+      query?: never;
+      header?: {
+        /** @description Çift gönderimi önleyen istek anahtarı. */
+        'Idempotency-Key'?: string;
+      };
+      path?: never;
+      cookie?: never;
+    };
+    requestBody: {
+      content: {
+        'application/json': components['schemas']['AsistanSorusu'];
+      };
+    };
+    responses: {
+      /** @description Çalışma sıraya alındı. */
+      202: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['AsistanCalismasi'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  asistanCalismaOlaylariniGetir: {
+    parameters: {
+      query?: {
+        /** @description Son alınan olayın sıra numarası. Yoksa akış baştan başlar. */
+        sonra?: number;
+      };
+      header?: never;
+      path: {
+        /** @description Çalışmanın kodu. */
+        kod: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Olay akışı. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'text/event-stream': string;
+          'application/json': components['schemas']['AsistanAkisOlayListesi'];
+        };
+      };
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  asistanCalismasiniDurdur: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Çalışmanın kodu. */
+        kod: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Durdurma isteği alındı. */
+      204: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content?: never;
       };
       401: components['responses']['Yetkisiz'];
       403: components['responses']['Yasak'];

@@ -6,6 +6,7 @@ import { ApiHatasi, ORNEK_VERI_ETKIN, sorguAnahtari } from '@/baglanti/api';
 import {
   oneriKipi,
   useAsistanPortu,
+  type AsistanAsamasi,
   type AsistanKipi,
   type KipliOneri,
   type KipliSoru,
@@ -15,6 +16,12 @@ import { gecerliAyMi } from '@/uygulama/bicim';
 import { useAdresBasligi } from '@/uygulama/hooks/useAdresBasligi';
 import { useAktifAdres } from '@/uygulama/hooks/useAktifAdres';
 import { useKapsam } from '@/uygulama/hooks/useKapsam';
+import {
+  calismaSuruyorMu,
+  calismayiDurdur,
+  calismayiYurut,
+  kayitliCalismaOku,
+} from './calismaYurutucu';
 import { olayUygula } from './cevapIsle';
 import { baglamKur, kapsamCipleri, type KapsamTuru } from './kapsam';
 import { konusmaDeposu, useKonusmaDeposu, type Mesaj, type NiyetKipi } from './konusmaDeposu';
@@ -56,12 +63,20 @@ export interface NiyetYuzeyiModeli {
   yeniKonusma: () => void;
   mesajlar: Mesaj[];
   yukleniyor: boolean;
+  /**
+   * Süren çalışmanın aşaması. Çalışma yoksa `null` olur.
+   * `bilinmiyor` sunucu henüz aşama bildirmedi demektir.
+   */
+  calismaAsamasi: AsistanAsamasi | 'bilinmiyor' | null;
   /** Süren cevabı durdurur. */
   durdur: () => void;
   ornekVeri: boolean;
 }
 
 type Parametreler = Partial<Record<'ay' | 'ortakKodu', string>>;
+
+/** Sayfa yenilenince yarım çalışma bir kez sürdürülür. Anahtar oturumdur. */
+const surdurulenOturumlar = new Set<string>();
 
 /**
  * Niyet yüzeyinin ve asistan panelinin görünüm modeli.
@@ -120,12 +135,43 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
 
   const aktif = depo.konusmalar.find((k) => k.kimlik === depo.aktifKimlik);
   const mesajlar = depoBuOturumun ? (aktif?.mesajlar ?? []) : [];
+  const suren = mesajlar.find((m) => m.durum === 'bekliyor');
 
   const denetciRef = useRef<AbortController | null>(null);
+  const calismaPortu = port.calisma;
+
+  // Sayfa yenilenmeden önce süren çalışma varsa son sıradan sonra sürdürülür.
+  useEffect(() => {
+    if (!calismaPortu || !oturumAnahtari || !depoBuOturumun) return;
+    if (surdurulenOturumlar.has(oturumAnahtari) || calismaSuruyorMu()) return;
+    surdurulenOturumlar.add(oturumAnahtari);
+    const kayit = kayitliCalismaOku(oturumAnahtari);
+    if (!kayit) return;
+    const mesajKimligi = konusmaDeposu.soruEkle(kayit.soru, kayit.kip);
+    konusmaDeposu.cevapGuncelle(mesajKimligi, () => kayit.cevap);
+    void calismayiYurut(
+      calismaPortu,
+      mesajKimligi,
+      oturumAnahtari,
+      { tur: 'devam', kayit },
+      { durduruldu: t('asistan:niyet.durduruldu') },
+    );
+  }, [calismaPortu, oturumAnahtari, depoBuOturumun, t]);
+
   const sor = useCallback(
     async (soruMetni: string, kip: AsistanKipi) => {
       const mesajKimligi = konusmaDeposu.soruEkle(soruMetni, kip);
       const soru: KipliSoru = { metin: soruMetni, kip, baglam: baglamKur(ciplerHam, kapali) };
+      if (calismaPortu && oturumAnahtari) {
+        await calismayiYurut(
+          calismaPortu,
+          mesajKimligi,
+          oturumAnahtari,
+          { tur: 'yeni', soru },
+          { durduruldu: t('asistan:niyet.durduruldu') },
+        );
+        return;
+      }
       const denetci = new AbortController();
       denetciRef.current = denetci;
       try {
@@ -152,12 +198,13 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
         if (denetciRef.current === denetci) denetciRef.current = null;
       }
     },
-    [port, ciplerHam, kapali, t],
+    [port, calismaPortu, oturumAnahtari, ciplerHam, kapali, t],
   );
 
   /** Süren cevabı durdurur. Cevap yoksa bir şey yapmaz. */
   const durdur = useCallback(() => {
     denetciRef.current?.abort();
+    calismayiDurdur();
   }, []);
 
   const gonder = useCallback(
@@ -244,7 +291,8 @@ export function useNiyetYuzeyi(): NiyetYuzeyiModeli {
     konusmaSec: konusmaDeposu.konusmaSec,
     yeniKonusma: konusmaDeposu.yeniKonusma,
     mesajlar,
-    yukleniyor: mesajlar.some((m) => m.durum === 'bekliyor'),
+    yukleniyor: suren !== undefined,
+    calismaAsamasi: suren ? (suren.cevap?.asama ?? 'bilinmiyor') : null,
     durdur,
     ornekVeri: ORNEK_VERI_ETKIN,
   };

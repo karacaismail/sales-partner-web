@@ -5,7 +5,13 @@ import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import type { KartGorunumu } from '../model/cevapIsle';
 import { AsistanKararKarti } from './AsistanKararKarti';
 import { HakedisAciklamaKarti } from './HakedisAciklamaKarti';
-import { BILESEN_ADLARI, kartiDogrula, kartKomutlari, type DogrulanmisKart } from './katalog';
+import {
+  BILESEN_ADLARI,
+  kartiDogrula,
+  kartKomutlari,
+  komutlariDenetle,
+  type DogrulanmisKart,
+} from './katalog';
 import { KaynakKarti } from './KaynakKarti';
 import { SenaryoKarsilastirmaKarti } from './SenaryoKarsilastirmaKarti';
 import stiller from './kartlar.module.css';
@@ -24,7 +30,11 @@ const BILESENLER: Record<
   KaynakKarti,
 };
 
-/** Asistan cevabındaki kartları doğrular ve X Cards ile çizer. */
+/**
+ * Asistan cevabındaki kartları doğrular ve X Cards ile çizer.
+ * Önce kart kimliği ve verisi katalogla doğrulanır. Sonra her X Cards komutu koruyucudan geçer.
+ * Katalogda olmayan kart ya da komut atılır.
+ */
 export function AsistanKartlari({ kartlar, onek }: { kartlar: KartGorunumu[]; onek: string }) {
   const { t } = useTranslation();
   const { gecerli, atilan } = useMemo(() => {
@@ -37,16 +47,26 @@ export function AsistanKartlari({ kartlar, onek }: { kartlar: KartGorunumu[]; on
     }
     return { gecerli: dogru, atilan: atilanSayisi };
   }, [kartlar]);
-  const komutlar = useMemo(() => kartKomutlari(gecerli, onek), [gecerli, onek]);
-  if (gecerli.length === 0 && atilan === 0) return null;
+  const denetim = useMemo(() => komutlariDenetle(kartKomutlari(gecerli, onek)), [gecerli, onek]);
+  // Komutu atılan yüzey çizilmez. Yüzey yalnız kurulum komutu geçtiyse çizilir.
+  const kurulanlar = useMemo(
+    () =>
+      new Set(
+        denetim.gecerli.flatMap((k) => ('createSurface' in k ? [k.createSurface.surfaceId] : [])),
+      ),
+    [denetim],
+  );
+  const yuzeyler = gecerli.map((_, i) => `${onek}-${i}`).filter((id) => kurulanlar.has(id));
+  const atilanToplam = atilan + denetim.atilan;
+  if (yuzeyler.length === 0 && atilanToplam === 0) return null;
   return (
     <div className={stiller.kartlar}>
-      <XCard.Box components={BILESENLER} commands={komutlar}>
-        {gecerli.map((_, i) => (
-          <XCard.Card key={`${onek}-${i}`} id={`${onek}-${i}`} />
+      <XCard.Box components={BILESENLER} commands={denetim.gecerli}>
+        {yuzeyler.map((id) => (
+          <XCard.Card key={id} id={id} />
         ))}
       </XCard.Box>
-      {atilan > 0 ? <BilgiKutusu>{t('asistan:kart.gosterilemedi')}</BilgiKutusu> : null}
+      {atilanToplam > 0 ? <BilgiKutusu>{t('asistan:kart.gosterilemedi')}</BilgiKutusu> : null}
     </div>
   );
 }

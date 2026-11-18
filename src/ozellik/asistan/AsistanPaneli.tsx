@@ -15,6 +15,7 @@ import { useNiyetYuzeyi } from './model/useNiyetYuzeyi';
 import { NiyetYuzeyi } from './NiyetYuzeyi';
 import { AsistanKarakteri } from './parcalar/AsistanKarakteri';
 import { AsistanMesaji } from './parcalar/AsistanMesaji';
+import { CalismaDurumu } from './parcalar/CalismaDurumu';
 import { OrnekAsistanEtiketi } from './parcalar/OrnekAsistanEtiketi';
 import { XSaglayici } from './parcalar/XSaglayici';
 import stiller from './parcalar/parcalar.module.css';
@@ -29,6 +30,7 @@ const KIP_IKONU: Record<NiyetKipi, ReactNode> = {
 
 /**
  * Asistan paneli: örnek etiketi, karşılama, niyet yüzeyi, hazır sorular, konuşmalar ve mesajlar.
+ * Cevaplar akış hâlinde gelir. Durum satırı çalışmanın aşamasını söyler ve durdurma düğmesi verir.
  * Panel hem "Asistan" sayfasında hem masaüstü çekmecesinde aynı görünüm modelini kullanır.
  */
 export function AsistanPaneli({
@@ -163,7 +165,18 @@ export function AsistanPaneli({
             {vm.mesajlar.length === 0 ? (
               <p className={stiller.aciklama}>{t('asistan:panel.bosAciklama')}</p>
             ) : (
-              <Bubble.List items={ogeler} autoScroll={false} rootClassName={stiller.mesajlar} />
+              <>
+                {/* Akan cevap bu bölgeye yazılır. Cevap bitene kadar ekran okuyucu bekler. */}
+                <div
+                  role="log"
+                  aria-label={t('asistan:panel.mesajlarEtiketi')}
+                  aria-busy={vm.yukleniyor}
+                  className={stiller.mesajlar}
+                >
+                  <Bubble.List items={ogeler} autoScroll={false} />
+                </div>
+                <CalismaDurumu asama={vm.calismaAsamasi} durdur={vm.durdur} />
+              </>
             )}
           </section>
         ) : null}

@@ -63,12 +63,19 @@
     "bosAciklama": "Hazır sorulardan birini seçin ya da kendi sorunuzu yazın.",
     "siz": "Siz",
     "asistan": "Asistan",
-    "calisiyor": "Asistan veriyi okuyor.",
     "hata": "Cevap alınamadı. Lütfen yeniden deneyin.",
     "cevapBasligi": "Asistanın cevabı",
     "kaynaklarBasligi": "Kaynaklar",
     "zaman": "Veri günü: {{tarih}}",
-    "kisayolIpucu": "Bu sayfada Ctrl ve K tuşları soru kutusunu açar."
+    "kisayolIpucu": "Bu sayfada Ctrl ve K tuşları soru kutusunu açar.",
+    "mesajlarEtiketi": "Asistanın cevapları",
+    "durum": {
+      "kuyrukta": "Sorunuz sırada bekliyor.",
+      "calisiyor": "Asistan veriyi okuyor.",
+      "bekliyor": "Asistan sizin kararınızı bekliyor.",
+      "yavas": "Cevap gecikiyor. Bekleyebilir ya da durdurabilirsiniz."
+    },
+    "durdurulduAciklama": "Cevabı yarıda durdurdunuz. Gelen kısım yukarıda duruyor."
   },
   "arac": {
     "baslik": "Asistanın çalıştırdığı araçlar",
@@ -87,6 +94,14 @@
       "kural_taslagi_hazirla": "Kural taslağı hazırla",
       "bilinmeyen": "Bilinmeyen araç"
     }
+  },
+  "kaynak": {
+    "baslik": "{{sayi}} kaynak",
+    "aciklama": "Bu cevap şu kayıtlara dayanır."
+  },
+  "karar": {
+    "baslik": "Kararı siz verirsiniz",
+    "aciklama": "Asistan bu kararı veremez. Bağlantı sizi kararın ekranına götürür."
   },
   "kart": {
     "kaynak": "Kaynak",

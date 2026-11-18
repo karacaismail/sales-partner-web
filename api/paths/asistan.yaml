@@ -84,3 +84,118 @@ isler:
         $ref: '../openapi.yaml#/components/responses/Yasak'
       '404':
         $ref: '../openapi.yaml#/components/responses/Bulunamadi'
+calismalar:
+  post:
+    operationId: asistanCalismasiBaslat
+    tags: [asistan]
+    summary: Asistan çalışması başlatır.
+    description: |
+      Soruyu bir çalışma olarak sıraya alır. Yanıt hemen `202` ile döner.
+      Cevap olay akışı olarak `akis_adresi` üzerinden gelir.
+      Aynı `Idempotency-Key` ile gelen ikinci istek aynı çalışmayı döner.
+    security: [{ frappeOturumu: [], csrfBelirteci: [] }]
+    parameters:
+      - name: Idempotency-Key
+        in: header
+        required: false
+        description: Çift gönderimi önleyen istek anahtarı.
+        schema:
+          type: string
+          maxLength: 128
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '../openapi.yaml#/components/schemas/AsistanSorusu'
+    responses:
+      '202':
+        description: Çalışma sıraya alındı.
+        headers:
+          X-Ornek-Veri:
+            $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+        content:
+          application/json:
+            schema:
+              $ref: '../openapi.yaml#/components/schemas/AsistanCalismasi'
+      '400':
+        $ref: '../openapi.yaml#/components/responses/GecersizIstek'
+      '401':
+        $ref: '../openapi.yaml#/components/responses/Yetkisiz'
+      '403':
+        $ref: '../openapi.yaml#/components/responses/Yasak'
+      '404':
+        $ref: '../openapi.yaml#/components/responses/Bulunamadi'
+calisma_olaylari:
+  get:
+    operationId: asistanCalismaOlaylariniGetir
+    tags: [asistan]
+    summary: Çalışmanın olay akışını getirir.
+    description: |
+      Olayları `text/event-stream` biçiminde akış olarak gönderir.
+      Her çerçevenin `id` alanı olayın sıra numarasıdır. `data` alanı `AsistanAkisOlayi` taşır.
+      `sonra` verilirse yalnız bu sıradan sonraki olaylar gelir. Böylece kopan akış kaldığı yerden sürer.
+      Akış `bitti` olayıyla kapanır.
+      Akış kurulamazsa istemci `Accept: application/json` ile o ana kadarki olayları liste olarak alır.
+    parameters:
+      - name: kod
+        in: path
+        required: true
+        description: Çalışmanın kodu.
+        schema:
+          type: string
+      - name: sonra
+        in: query
+        required: false
+        description: Son alınan olayın sıra numarası. Yoksa akış baştan başlar.
+        schema:
+          type: integer
+          minimum: 0
+    responses:
+      '200':
+        description: Olay akışı.
+        headers:
+          X-Ornek-Veri:
+            $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+        content:
+          text/event-stream:
+            schema:
+              type: string
+              description: SSE çerçeveleri. Her `data` satırı bir `AsistanAkisOlayi` nesnesidir.
+          application/json:
+            schema:
+              $ref: '../openapi.yaml#/components/schemas/AsistanAkisOlayListesi'
+      '401':
+        $ref: '../openapi.yaml#/components/responses/Yetkisiz'
+      '403':
+        $ref: '../openapi.yaml#/components/responses/Yasak'
+      '404':
+        $ref: '../openapi.yaml#/components/responses/Bulunamadi'
+calisma_iptal:
+  post:
+    operationId: asistanCalismasiniDurdur
+    tags: [asistan]
+    summary: Çalışmayı durdurur.
+    description: |
+      Sunucu çalışmayı durdurur. Akış `sonuc: durduruldu` taşıyan `bitti` olayıyla kapanır.
+      Bitmiş çalışma için istek bir şey değiştirmez.
+    security: [{ frappeOturumu: [], csrfBelirteci: [] }]
+    parameters:
+      - name: kod
+        in: path
+        required: true
+        description: Çalışmanın kodu.
+        schema:
+          type: string
+    responses:
+      '204':
+        description: Durdurma isteği alındı.
+        headers:
+          X-Ornek-Veri:
+            $ref: '../openapi.yaml#/components/headers/OrnekVeri'
+      '401':
+        $ref: '../openapi.yaml#/components/responses/Yetkisiz'
+      '403':
+        $ref: '../openapi.yaml#/components/responses/Yasak'
+      '404':
+        $ref: '../openapi.yaml#/components/responses/Bulunamadi'

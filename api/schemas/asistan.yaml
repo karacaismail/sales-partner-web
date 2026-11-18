@@ -302,3 +302,142 @@ CalismaIsiListesi:
       type: array
       items:
         $ref: '../openapi.yaml#/components/schemas/CalismaIsi'
+AsistanCalismasi:
+  type: object
+  description: Sıraya alınan asistan çalışması. Cevap olay akışıyla gelir.
+  required: [kod, akis_adresi]
+  properties:
+    kod:
+      type: string
+      description: Çalışmanın kodu.
+    akis_adresi:
+      type: string
+      description: Olay akışının adresi. API köküne göredir.
+AkisAdimi:
+  type: object
+  description: Akıştaki gerçek araç adımı. İç düşünce değildir.
+  required: [adim_no, arac, durum, aciklama]
+  properties:
+    adim_no:
+      type: integer
+      minimum: 1
+      description: Adımın çalışmadaki sırası. Başladı ve bitti olayları aynı numarayı taşır.
+    arac:
+      type: string
+      description: Çalışan aracın adı. Örneğin `ozet_getir`.
+    durum:
+      type: string
+      description: Adımın durumu.
+      enum: [basladi, tamamlandi, hata]
+    aciklama:
+      type: string
+      description: Adımın yalın Türkçe anlatımı.
+    girdi:
+      type: object
+      description: Araca verilen girdiler. Her değer düz metindir. Girdi tamamlanınca gelir.
+      additionalProperties:
+        type: string
+    sonuc:
+      type: string
+      description: Aracın sonucunun yalın Türkçe özeti. Yalnız bitmiş adımda gelir.
+AkisKarari:
+  type: object
+  description: |
+    İnsan kararı gereken nokta. Asistan kararı vermez.
+    Para ve kural işlerinin onayı her zaman `adres` ekranında bir insan tarafından verilir.
+  required: [karar_kodu, karar_turu, ozet, adres, eylem_metni]
+  properties:
+    karar_kodu:
+      type: string
+      description: Kararın kodu.
+    karar_turu:
+      type: string
+      description: Kararın türü.
+      enum: [onay, secim, eksik_bilgi]
+    ozet:
+      type: string
+      description: Kararı anlatan yalın cümle.
+    adres:
+      type: string
+      description: Kararın verileceği uygulama içi ekran.
+    eylem_metni:
+      type: string
+      description: Bağlantının yazısı. Fiille biter.
+AkisHatasi:
+  type: object
+  description: Çalışmanın hatası.
+  required: [kod, mesaj, yeniden_denenebilir]
+  properties:
+    kod:
+      type: string
+      description: Hatanın kodu.
+    mesaj:
+      type: string
+      description: Hatanın yalın Türkçe anlatımı.
+    yeniden_denenebilir:
+      type: boolean
+      description: Doğruysa kullanıcı aynı soruyu yeniden sorabilir.
+AkisBitisi:
+  type: object
+  description: Çalışmanın sonu.
+  required: [sonuc, uretim, zaman]
+  properties:
+    sonuc:
+      type: string
+      description: Çalışmanın nasıl bittiği.
+      enum: [tamam, durduruldu, hata]
+    uretim:
+      type: string
+      description: Cevabın nasıl üretildiği. `kural` yapay zekâ kullanılmadı demektir.
+      enum: [kural, yapay_zeka]
+    zaman:
+      $ref: '../openapi.yaml#/components/schemas/Tarih'
+AsistanAkisOlayi:
+  type: object
+  description: |
+    Olay akışının bir olayı. `sira` çalışma içinde artarak gider. Aynı sıra iki kez gelirse ön yüz yok sayar.
+    `tur` hangi alanın dolu olduğunu söyler. Bilinmeyen tür ön yüzde atılır.
+  required: [sira, tur]
+  properties:
+    sira:
+      type: integer
+      minimum: 1
+      description: Olayın sıra numarası.
+    tur:
+      type: string
+      description: Olayın türü.
+      enum: [calisma_basladi, durum, adim, metin, kaynak, kart, karar_gerekli, hata, bitti]
+    calisma_kodu:
+      type: string
+      description: '`calisma_basladi` olayında çalışmanın kodu.'
+    asama:
+      type: string
+      description: '`durum` olayında çalışmanın aşaması.'
+      enum: [kuyrukta, calisiyor, bekliyor]
+    adim:
+      $ref: '../openapi.yaml#/components/schemas/AkisAdimi'
+    parca:
+      type: string
+      description: '`metin` olayında cevaba eklenen yazı parçası.'
+    kaynak:
+      $ref: '../openapi.yaml#/components/schemas/AsistanKaynagi'
+    kart:
+      $ref: '../openapi.yaml#/components/schemas/AsistanKarti'
+    karar:
+      $ref: '../openapi.yaml#/components/schemas/AkisKarari'
+    hata:
+      $ref: '../openapi.yaml#/components/schemas/AkisHatasi'
+    bitti:
+      $ref: '../openapi.yaml#/components/schemas/AkisBitisi'
+AsistanAkisOlayListesi:
+  type: object
+  description: O ana kadar yazılmış olaylar. Akış kurulamazsa yedek yol olarak kullanılır.
+  required: [olaylar, bitti]
+  properties:
+    olaylar:
+      type: array
+      items:
+        $ref: '../openapi.yaml#/components/schemas/AsistanAkisOlayi'
+    bitti:
+      type: boolean
+      description: Doğruysa çalışma bitti ve yeni olay gelmez.

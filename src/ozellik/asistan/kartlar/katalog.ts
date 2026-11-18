@@ -183,3 +183,82 @@ export function kartKomutlari(kartlar: DogrulanmisKart[], onek: string): XAgentC
     ];
   });
 }
+
+const BILESEN_ADI_KUMESI: ReadonlySet<string> = new Set(Object.values(BILESEN_ADLARI));
+
+/** Bileşen yalnız `id`, `component` ve `kart: { path: '/kart' }` alanlarını taşıyabilir. */
+function bilesenGecerliMi(d: unknown): boolean {
+  if (!nesne(d)) return false;
+  const anahtarlar = Object.keys(d).sort().join(',');
+  return (
+    anahtarlar === 'component,id,kart' &&
+    metin(d.id) &&
+    metin(d.component) &&
+    BILESEN_ADI_KUMESI.has(d.component) &&
+    nesne(d.kart) &&
+    Object.keys(d.kart).join(',') === 'path' &&
+    d.kart.path === '/kart'
+  );
+}
+
+/** Veri modeli yalnız doğrulanmış bir kart olabilir. Kart yeniden doğrulanır. */
+function veriGecerliMi(d: unknown): boolean {
+  if (!nesne(d) || !metin(d.kimlik)) return false;
+  return kartiDogrula(d.kimlik, d) !== null;
+}
+
+/**
+ * X Cards komut koruyucusu. Komutlar X Cards'a gitmeden önce buradan geçer.
+ *
+ * Kurallar:
+ * 1. Sürüm yalnız `v0.9` olur.
+ * 2. Yüzey yalnız bizim katalog kimliğimizle kurulur.
+ * 3. Bileşen adı yalnız onaylı dört karttan biri olur.
+ * 4. Veri modeli yalnız `/kart` yoluna yazılır ve kart katalogla yeniden doğrulanır.
+ * 5. Kurulmamış yüzeye gelen komut atılır.
+ *
+ * Kurala uymayan komut atılır. Atılan komut sayısı döner. Ekran bunu kullanıcıya söyler.
+ */
+export function komutlariDenetle(komutlar: readonly unknown[]): {
+  gecerli: XAgentCommand_v0_9[];
+  atilan: number;
+} {
+  const yuzeyler = new Set<string>();
+  const gecerli: XAgentCommand_v0_9[] = [];
+  let atilan = 0;
+  for (const k of komutlar) {
+    if (!nesne(k) || k.version !== 'v0.9') {
+      atilan += 1;
+      continue;
+    }
+    const { createSurface: kur, updateDataModel: veri, updateComponents: bilesen } = k;
+    const { deleteSurface: sil } = k;
+    if (nesne(kur) && metin(kur.surfaceId) && kur.catalogId === KATALOG_KIMLIGI) {
+      yuzeyler.add(kur.surfaceId);
+      gecerli.push(k as unknown as XAgentCommand_v0_9);
+    } else if (
+      nesne(veri) &&
+      metin(veri.surfaceId) &&
+      yuzeyler.has(veri.surfaceId) &&
+      veri.path === '/kart' &&
+      veriGecerliMi(veri.value)
+    ) {
+      gecerli.push(k as unknown as XAgentCommand_v0_9);
+    } else if (
+      nesne(bilesen) &&
+      metin(bilesen.surfaceId) &&
+      yuzeyler.has(bilesen.surfaceId) &&
+      Array.isArray(bilesen.components) &&
+      bilesen.components.length > 0 &&
+      bilesen.components.every(bilesenGecerliMi)
+    ) {
+      gecerli.push(k as unknown as XAgentCommand_v0_9);
+    } else if (nesne(sil) && metin(sil.surfaceId) && yuzeyler.has(sil.surfaceId)) {
+      yuzeyler.delete(sil.surfaceId);
+      gecerli.push(k as unknown as XAgentCommand_v0_9);
+    } else {
+      atilan += 1;
+    }
+  }
+  return { gecerli, atilan };
+}

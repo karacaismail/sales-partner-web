@@ -1,7 +1,14 @@
 export type {
   AsistanAdimOlayi,
+  AsistanAsamasi,
   AsistanBaglami,
   AsistanBittiOlayi,
+  AsistanCalismaBasladiOlayi,
+  AsistanCalismaPortu,
+  AsistanCalismaSonucu,
+  AsistanDurumOlayi,
+  AsistanHataOlayi,
+  AsistanKararGerekliOlayi,
   AsistanKartOlayi,
   AsistanKaynakOlayi,
   AsistanMetinOlayi,
@@ -10,6 +17,7 @@ export type {
   AsistanSoruSecenekleri,
   AsistanSorusu,
   OnerilenSoru,
+  SiraliAsistanOlayi,
 } from './port';
 export type {
   AracAdimiOlayi,

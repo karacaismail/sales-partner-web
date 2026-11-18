@@ -1,5 +1,9 @@
 /**
- * Asistan bağlantı noktası. Yalnız sözleşmedir. Uyarlayıcıyı P6 ekler.
+ * Asistan bağlantı noktası. Yalnız sözleşmedir.
+ *
+ * 1. sürüm `oneriler` ve `sor` işleridir. Bu işler değişmez.
+ * 2. sürüm isteğe bağlı `calisma` bölümüdür. Her çalışmanın bir kodu olur.
+ * Olaylar sıra numarasıyla gelir. Akış koparsa son sıradan sonra sürer. Çalışma durdurulabilir.
  *
  * Kurallar:
  * - Ekranın temel işi asistan olmadan da çalışır.
@@ -38,7 +42,7 @@ export type AsistanAdimOlayi = {
   ozet: string;
   /** Adımın sırası. 1'den başlar. */
   sira?: number;
-  /** Araca verilen girdiler. Ad ve değer düz metindir. */
+  /** Araca verilen girdiler. Ad ve değer düz metindir. Girdi tamamlanınca gelir. */
   girdi?: Readonly<Record<string, string>>;
   /** Aracın sonucunu anlatan kısa cümle. */
   sonuc?: string;
@@ -52,14 +56,88 @@ export type AsistanMetinOlayi = { tur: 'metin'; parca: string };
  */
 export type AsistanKartOlayi = { tur: 'kart'; katalogKimligi: string; veri: unknown };
 
-export type AsistanKaynakOlayi = { tur: 'kaynak'; baslik: string; adres: string };
+export type AsistanKaynakOlayi = {
+  tur: 'kaynak';
+  baslik: string;
+  adres: string;
+  /** Kaynağın türü. Örnek: `hakedis_satiri`. */
+  kaynakTuru?: string;
+};
 
-export type AsistanBittiOlayi = { tur: 'bitti' };
+/** Çalışmanın nasıl bittiği. */
+export type AsistanCalismaSonucu = 'tamam' | 'durduruldu' | 'hata';
+
+export type AsistanBittiOlayi = { tur: 'bitti'; sonuc?: AsistanCalismaSonucu };
+
+/** Çalışmanın başladığını bildirir. Çalışma kodunu taşır. */
+export type AsistanCalismaBasladiOlayi = { tur: 'calisma_basladi'; calismaKodu: string };
+
+/**
+ * Çalışmanın aşaması. Sunucu bildirir. `yavas` aşamasını istemci koyar.
+ * İstemci uzun süre olay alamazsa `yavas` olur. Bu sahte ilerleme değildir.
+ */
+export type AsistanAsamasi = 'kuyrukta' | 'calisiyor' | 'bekliyor' | 'yavas';
+
+export type AsistanDurumOlayi = { tur: 'durum'; asama: AsistanAsamasi };
+
+/**
+ * İnsan kararı gereken nokta. Asistan kararı vermez.
+ * Ekran yalnız kararın verileceği normal ekranın bağlantısını gösterir.
+ */
+export type AsistanKararGerekliOlayi = {
+  tur: 'karar_gerekli';
+  kararKodu: string;
+  kararTuru: 'onay' | 'secim' | 'eksik_bilgi';
+  ozet: string;
+  /** Uygulama içi yol. Örnek: `/yonetim/kararlar`. */
+  adres: string;
+  eylemMetni: string;
+};
+
+export type AsistanHataOlayi = {
+  tur: 'hata';
+  kod: string;
+  mesaj: string;
+  yenidenDenenebilir: boolean;
+};
 
 export type AsistanOlayi =
-  AsistanAdimOlayi | AsistanMetinOlayi | AsistanKartOlayi | AsistanKaynakOlayi | AsistanBittiOlayi;
+  | AsistanAdimOlayi
+  | AsistanMetinOlayi
+  | AsistanKartOlayi
+  | AsistanKaynakOlayi
+  | AsistanBittiOlayi
+  | AsistanCalismaBasladiOlayi
+  | AsistanDurumOlayi
+  | AsistanKararGerekliOlayi
+  | AsistanHataOlayi;
 
 export type AsistanSoruSecenekleri = { sinyal?: AbortSignal };
+
+/** Sıra numaralı olay. `sira` çalışma içinde artarak gider. 1'den başlar. */
+export type SiraliAsistanOlayi = { sira: number; olay: AsistanOlayi };
+
+/**
+ * Bağlantı noktasının 2. sürümü. Her soru bir çalışma olur.
+ *
+ * 1. `baslat` çalışmayı sıraya alır ve kodunu döner.
+ * 2. `devamEt` verilen sıradan sonraki olayları akış olarak verir. Akış `bitti` ile kapanır.
+ * 3. `iptalEt` sunucudan çalışmayı durdurmasını ister. Akış `sonuc: durduruldu` ile kapanır.
+ *
+ * Aynı sıra iki kez gelirse ekran yok sayar. Böylece kaldığı yerden sürmek güvenlidir.
+ */
+export interface AsistanCalismaPortu {
+  baslat(
+    soru: AsistanSorusu,
+    secenekler?: AsistanSoruSecenekleri,
+  ): Promise<{ calismaKodu: string }>;
+  devamEt(
+    calismaKodu: string,
+    sonSira: number,
+    secenekler?: AsistanSoruSecenekleri,
+  ): AsyncIterable<SiraliAsistanOlayi>;
+  iptalEt(calismaKodu: string): Promise<void>;
+}
 
 export interface AsistanPortu {
   oneriler(baglam: AsistanBaglami): Promise<OnerilenSoru[]>;
@@ -68,4 +146,6 @@ export interface AsistanPortu {
    * Kullanıcı durdurursa `sinyal` iptal edilir. Uyarlayıcı isteği keser ve akışı bitirir.
    */
   sor(soru: AsistanSorusu, secenekler?: AsistanSoruSecenekleri): AsyncIterable<AsistanOlayi>;
+  /** 2. sürüm. Yoksa ekran `sor` işini kullanır. */
+  calisma?: AsistanCalismaPortu;
 }

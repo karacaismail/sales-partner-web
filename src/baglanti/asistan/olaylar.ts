@@ -38,7 +38,7 @@ export interface AracAdimiOlayi extends AsistanAdimOlayi {
 /** Cevabın nasıl üretildiği. `kural` yapay zekâ kullanılmadı demektir. */
 export type AsistanUretimi = 'kural' | 'yapay_zeka';
 
-/** Bitti olayı cevabın üretimini ve zamanını taşır. */
+/** Bitti olayı cevabın üretimini ve zamanını taşır. `sonuc` yoksa `tamam` sayılır. */
 export interface AyrintiliBittiOlayi extends AsistanBittiOlayi {
   uretim: AsistanUretimi;
   /** `YYYY-AA-GG` biçiminde cevabın veri günü. */

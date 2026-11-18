@@ -17,7 +17,8 @@ import {
   turler,
 } from './veri';
 import { ayKapanisiBul } from './yonetim';
-import { API, baglamAl, BU_AY, hata, ONCEKI_AY, yanit, type Baglam } from './yardimci';
+import { ORNEK_VERI_BASLIGI } from '../ornekVeri';
+import { API, baglamAl, bosYanit, BU_AY, hata, ONCEKI_AY, yanit, type Baglam } from './yardimci';
 
 /**
  * Örnek asistan çalışma ortamı. Yapay zekâ kullanmaz.
@@ -28,13 +29,19 @@ import { API, baglamAl, BU_AY, hata, ONCEKI_AY, yanit, type Baglam } from './yar
  *
  * Araçlar yalnız dört tanedir: `ozet_getir`, `hakedis_acikla`, `senaryo_calistir`,
  * `kural_taslagi_hazirla`. Yayınlama ve ödeme aracı yoktur.
+ *
+ * 2. sürüm uçları aynı kurallı cevabı bir çalışma olarak verir. Olaylar zamanla, sıra numarasıyla gelir.
+ * Bu zamanlama gerçek bir sunucuyu taklit eder. Cevap yine örnektir ve `uretim: 'kural'` taşır.
  */
 
 type Kip = Sema<'AsistanKipi'>;
 type Arac = Sema<'AracAdimi'>['arac'];
 type Kaynak = Sema<'AsistanKaynagi'>;
 type Kart = Sema<'AsistanKarti'>;
-type Cevap = Omit<Sema<'AsistanCevabi'>, 'soru' | 'uretim' | 'zaman' | 'kip'>;
+type Cevap = Omit<Sema<'AsistanCevabi'>, 'soru' | 'uretim' | 'zaman' | 'kip'> & {
+  /** İnsan kararı gereken nokta. Yalnız akış ucunda gönderilir. */
+  karar?: Sema<'AkisKarari'>;
+};
 type Kapsam = { ay: string; ortakKodu: string | null };
 
 /** Örnek verinin bugünü. Kartlardaki zaman budur. */
@@ -140,7 +147,7 @@ function kararCevabi(b: Baglam, girdi: Record<string, string>): Cevap {
     veri.tutar_cumlesi = `Bu kararın etkisi ${tutarMetni(ilk.etki_tutari)}.`;
   }
   if (ilk.son_tarih) veri.son_tarih = ilk.son_tarih;
-  return cevapKur(
+  const cevap = cevapKur(
     `${bekleyen.length} karar sizi bekliyor. İlki "${ilk.baslik}" kararıdır. Kararı siz verirsiniz.`,
     [adim('ozet_getir', 'Yönetim özeti okundu.', girdi, sonuc)],
     bekleyen.map((k) => ({ tur: 'karar', baslik: k.baslik, adres: k.adres })),
@@ -154,6 +161,16 @@ function kararCevabi(b: Baglam, girdi: Record<string, string>): Cevap {
       },
     ],
   );
+  return {
+    ...cevap,
+    karar: {
+      karar_kodu: `karar-${ilk.no}`,
+      karar_turu: 'onay',
+      ozet: `"${ilk.baslik}" kararını siz verirsiniz. Asistan bu kararı veremez.`,
+      adres: ilk.adres,
+      eylem_metni: 'Kararı inceleyin',
+    },
+  };
 }
 
 function yonetimOzetCevabi(b: Baglam, ay: string, soru: string): Cevap {
@@ -350,7 +367,7 @@ function kuralTaslagiHazirla(b: Baglam, soru: string): Cevap {
   const surum = yururlukte?.surum ?? 1;
   const girdi = { proje: b.proje, tur: turKodu, temel_surum: String(surum) };
   const adres = `/yonetim/turler/${turKodu}/kurallar/${surum}`;
-  return cevapKur(
+  const cevap = cevapKur(
     `${turAdi} türü için bir taslak önerisi hazırladım. Taslak kaydedilmedi. Kuralı yayınlamak için siz onay verirsiniz.`,
     [
       adim(
@@ -376,6 +393,16 @@ function kuralTaslagiHazirla(b: Baglam, soru: string): Cevap {
       },
     ],
   );
+  return {
+    ...cevap,
+    karar: {
+      karar_kodu: `kural-taslagi-${turKodu}-${surum}`,
+      karar_turu: 'onay',
+      ozet: 'Kuralı yayınlamak için kural ekranında sizin onayınız gerekir.',
+      adres,
+      eylem_metni: 'Kuralı inceleyin',
+    },
+  };
 }
 
 // Yönlendirme
@@ -551,6 +578,227 @@ function isler(b: Baglam): Is[] {
 const KIPLER: readonly Kip[] = ['sor', 'taslak', 'islem'];
 const AY_BICIMI = /^\d{4}-(0[1-9]|1[0-2])$/;
 
+type SoruGovdesi = Partial<Sema<'AsistanSorusu'>> | null;
+
+function kipAl(govde: SoruGovdesi): Kip {
+  return govde?.kip && KIPLER.includes(govde.kip) ? govde.kip : 'sor';
+}
+
+function soruKapsami(b: Baglam, govde: SoruGovdesi): Kapsam {
+  const istenenAy = govde?.kapsam?.ay;
+  const ay = istenenAy && AY_BICIMI.test(istenenAy) ? istenenAy : BU_AY;
+  // Ortak kapsamı yalnız personel için geçerlidir. Ortak yalnız kendi verisini görür.
+  const istenenOrtak = govde?.kapsam?.ortak_kodu;
+  const ortakKodu = personelMi(b) && istenenOrtak?.startsWith(`${b.proje}-`) ? istenenOrtak : null;
+  return { ay, ortakKodu };
+}
+
+// Çalışmalar ve olay akışı (bağlantı noktası 2. sürüm)
+
+type AkisOlayi = Sema<'AsistanAkisOlayi'>;
+type PlanliOlay = { zaman: number; olay: Omit<AkisOlayi, 'sira'> };
+type Calisma = {
+  kod: string;
+  sahip: string;
+  baslangic: number;
+  plan: PlanliOlay[];
+};
+
+/**
+ * Olayların gecikmesi. Örnek asistan gerçek bir sunucu gibi zamanla cevap verir.
+ * Testlerde bekleme yoktur. Böylece birim testleri yavaşlamaz.
+ */
+const HIZ = import.meta.env.MODE === 'test' ? 0 : 1;
+const ADIM_SURESI = 650;
+const PARCA_ARASI = 45;
+
+const calismaAnahtarlari = new Map<string, string>();
+let calismaSayaci = 0;
+
+/**
+ * Örnek sunucunun çalışma deposu. Gerçek sunucu çalışmaları saklar.
+ * Örnek sunucu sayfanın içinde çalışır. Bu yüzden çalışmalar sekmenin deposuna da yazılır.
+ * Böylece sayfa yenilense de çalışma kaybolmaz ve akış kaldığı yerden sürer.
+ */
+const DEPO_ANAHTARI = 'sp-ornek-asistan-calismalari';
+const calismalar = new Map<string, Calisma>();
+
+function sekmeDeposu(): Storage | null {
+  try {
+    return typeof sessionStorage === 'undefined' ? null : sessionStorage;
+  } catch {
+    return null;
+  }
+}
+
+function calismaBul(kod: string): Calisma | undefined {
+  const bellekte = calismalar.get(kod);
+  if (bellekte) return bellekte;
+  try {
+    const ham = sekmeDeposu()?.getItem(DEPO_ANAHTARI);
+    const kayitlar = ham ? (JSON.parse(ham) as Record<string, Calisma>) : {};
+    const kayit = kayitlar[kod];
+    if (kayit) calismalar.set(kod, kayit);
+    return kayit;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Yalnız son beş çalışma saklanır. Depo dolmaz. */
+function calismaSakla(c: Calisma): void {
+  calismalar.set(c.kod, c);
+  try {
+    const depo = sekmeDeposu();
+    if (!depo) return;
+    const ham = depo.getItem(DEPO_ANAHTARI);
+    const kayitlar = ham ? (JSON.parse(ham) as Record<string, Calisma>) : {};
+    kayitlar[c.kod] = c;
+    const son = Object.values(kayitlar)
+      .sort((x, y) => y.baslangic - x.baslangic)
+      .slice(0, 5);
+    depo.setItem(DEPO_ANAHTARI, JSON.stringify(Object.fromEntries(son.map((k) => [k.kod, k]))));
+  } catch {
+    // Depo kapalıysa çalışma yalnız bellekte durur.
+  }
+}
+
+function sahipKimligi(b: Baglam): string {
+  return `${b.oturum.kullanici.eposta}|${b.proje}|${b.rol}`;
+}
+
+/** Metni iki üç kelimelik parçalara böler. Parçalar birleşince metin aynen çıkar. */
+function metinParcalari(metin: string): string[] {
+  const kelimeler = metin.match(/\S+\s*/g) ?? [];
+  const parcalar: string[] = [];
+  for (let i = 0; i < kelimeler.length; i += 3) parcalar.push(kelimeler.slice(i, i + 3).join(''));
+  return parcalar;
+}
+
+/**
+ * Kurallı cevabı zamanlı olaylara çevirir.
+ * Adım önce "başladı" sonra "tamamlandı" olur. Metin parça parça gelir. Sonra kartlar ve kaynaklar gelir.
+ * Kaynak kartı akışa girmez. Kaynakları ekran cevabın altında kendisi gösterir.
+ */
+function olayPlani(kod: string, cevap: Cevap): PlanliOlay[] {
+  const plan: PlanliOlay[] = [];
+  let t = 0;
+  const ekle = (gecikme: number, olay: Omit<AkisOlayi, 'sira'>) => {
+    t += gecikme * HIZ;
+    plan.push({ zaman: t, olay });
+  };
+  ekle(0, { tur: 'calisma_basladi', calisma_kodu: kod });
+  ekle(0, { tur: 'durum', asama: 'kuyrukta' });
+  ekle(250, { tur: 'durum', asama: 'calisiyor' });
+  cevap.adimlar.forEach((a, i) => {
+    const adimNo = i + 1;
+    ekle(150, {
+      tur: 'adim',
+      adim: {
+        adim_no: adimNo,
+        arac: a.arac,
+        durum: 'basladi',
+        aciklama: a.aciklama,
+        girdi: a.girdi,
+      },
+    });
+    ekle(ADIM_SURESI, {
+      tur: 'adim',
+      adim: {
+        adim_no: adimNo,
+        arac: a.arac,
+        durum: a.durum,
+        aciklama: a.aciklama,
+        girdi: a.girdi,
+        sonuc: a.sonuc,
+      },
+    });
+  });
+  for (const parca of metinParcalari(cevap.cevap)) ekle(PARCA_ARASI, { tur: 'metin', parca });
+  for (const kart of cevap.kartlar) {
+    if (kart.katalog_kimligi !== 'kaynak') ekle(120, { tur: 'kart', kart });
+  }
+  for (const kaynak of cevap.kaynaklar) ekle(60, { tur: 'kaynak', kaynak });
+  if (cevap.karar) ekle(80, { tur: 'karar_gerekli', karar: cevap.karar });
+  ekle(80, { tur: 'bitti', bitti: { sonuc: 'tamam', uretim: 'kural', zaman: ZAMAN } });
+  return plan;
+}
+
+function calismaKur(sahip: string, cevap: Cevap): Calisma {
+  calismaSayaci += 1;
+  // Kod sayfa yenilense de tekrar etmez. Örnek sunucu sayacı her yüklemede sıfırlanır.
+  const kod = `calisma-${Date.now().toString(36)}-${calismaSayaci}`;
+  const calisma: Calisma = { kod, sahip, baslangic: Date.now(), plan: olayPlani(kod, cevap) };
+  calismaSakla(calisma);
+  return calisma;
+}
+
+/** Şu ana kadar yazılmış olaylar. Sıra numarası plandaki yerdir. */
+function yazilanOlaylar(c: Calisma, simdi: number): AkisOlayi[] {
+  const gecen = simdi - c.baslangic;
+  return c.plan
+    .map((p, i): [PlanliOlay, AkisOlayi] => [p, { ...p.olay, sira: i + 1 }])
+    .filter(([p]) => p.zaman <= gecen)
+    .map(([, o]) => o);
+}
+
+function calismaBittiMi(c: Calisma, simdi: number): boolean {
+  return (c.plan.at(-1)?.zaman ?? 0) <= simdi - c.baslangic;
+}
+
+/** Henüz yazılmamış olayları siler. Sona "durduruldu" sonucu taşıyan bitti olayı ekler. */
+function calismayiDurdur(c: Calisma, simdi: number): void {
+  if (calismaBittiMi(c, simdi)) return;
+  const gecen = simdi - c.baslangic;
+  c.plan = [
+    ...c.plan.filter((p) => p.zaman <= gecen),
+    {
+      zaman: gecen,
+      olay: { tur: 'bitti', bitti: { sonuc: 'durduruldu', uretim: 'kural', zaman: ZAMAN } },
+    },
+  ];
+  calismaSakla(c);
+}
+
+function cerceve(olay: AkisOlayi): string {
+  return `id: ${olay.sira}\nevent: ${olay.tur}\ndata: ${JSON.stringify(olay)}\n\n`;
+}
+
+function uyu(ms: number): Promise<void> {
+  return new Promise((coz) => setTimeout(coz, ms));
+}
+
+/** Olayları zamanı gelince SSE çerçevesi olarak gönderir. `bitti` gönderilince akış kapanır. */
+function olayAkisi(c: Calisma, sonra: number, sinyal: AbortSignal): ReadableStream<Uint8Array> {
+  const kodlayici = new TextEncoder();
+  let kapandi = false;
+  return new ReadableStream<Uint8Array>({
+    async start(denetci) {
+      denetci.enqueue(kodlayici.encode('retry: 1000\n\n'));
+      let son = sonra;
+      while (!kapandi && !sinyal.aborted) {
+        const simdi = Date.now();
+        const yeni = yazilanOlaylar(c, simdi).filter((o) => o.sira > son);
+        for (const olay of yeni) {
+          denetci.enqueue(kodlayici.encode(cerceve(olay)));
+          son = olay.sira;
+        }
+        if (yeni.at(-1)?.tur === 'bitti' || (yeni.length === 0 && c.plan.length <= son)) {
+          denetci.close();
+          return;
+        }
+        const sonraki = c.plan[son]?.zaman ?? 0;
+        // Durdurma isteği planı değiştirebilir. Bu yüzden en çok 150 ms beklenir.
+        await uyu(Math.max(0, Math.min(150, c.baslangic + sonraki - Date.now())));
+      }
+      if (!kapandi) denetci.close();
+    },
+    cancel() {
+      kapandi = true;
+    },
+  });
+}
+
 export const asistanIsleyicileri: HttpHandler[] = [
   http.get(`${API}/asistan/oneriler`, () => {
     const b = baglamAl();
@@ -566,22 +814,78 @@ export const asistanIsleyicileri: HttpHandler[] = [
     const govde = (await request.json().catch(() => null)) as Partial<Sema<'AsistanSorusu'>> | null;
     const soru = govde?.soru?.trim();
     if (!soru) return hata(400, 'soru-bos', 'Lütfen bir soru yazın.');
-    const kip: Kip = govde?.kip && KIPLER.includes(govde.kip) ? govde.kip : 'sor';
-    const istenenAy = govde?.kapsam?.ay;
-    const ay = istenenAy && AY_BICIMI.test(istenenAy) ? istenenAy : BU_AY;
-    // Ortak kapsamı yalnız personel için geçerlidir. Ortak yalnız kendi verisini görür.
-    const istenenOrtak = govde?.kapsam?.ortak_kodu;
-    const ortakKodu =
-      personelMi(b) && istenenOrtak?.startsWith(`${b.proje}-`) ? istenenOrtak : null;
-    const cevap = cevapla(b, soru, kip, { ay, ortakKodu });
+    const kip = kipAl(govde);
+    // 1. sürüm cevabı karar noktası taşımaz. Karar kartı aynı bağlantıyı zaten gösterir.
+    const cevap = cevapla(b, soru, kip, soruKapsami(b, govde));
     return yanit({
       soru,
       uretim: 'kural',
       kip,
       zaman: ZAMAN,
-      ...cevap,
+      cevap: cevap.cevap,
+      kaynaklar: cevap.kaynaklar,
+      kartlar: cevap.kartlar,
       adimlar: cevap.adimlar.map((a, i) => ({ ...a, sira: i + 1 })),
     } satisfies Sema<'AsistanCevabi'>);
+  }),
+
+  http.post(`${API}/asistan/calismalar`, async ({ request }) => {
+    const b = baglamAl();
+    if (b instanceof HttpResponse) return b;
+    const govde = (await request.json().catch(() => null)) as Partial<Sema<'AsistanSorusu'>> | null;
+    const soru = govde?.soru?.trim();
+    if (!soru) return hata(400, 'soru-bos', 'Lütfen bir soru yazın.');
+    const anahtar = request.headers.get('Idempotency-Key');
+    const sahip = sahipKimligi(b);
+    const onceki = anahtar ? calismaAnahtarlari.get(`${sahip}|${anahtar}`) : undefined;
+    const calisma =
+      (onceki ? calismaBul(onceki) : undefined) ??
+      calismaKur(sahip, cevapla(b, soru, kipAl(govde), soruKapsami(b, govde)));
+    if (anahtar) calismaAnahtarlari.set(`${sahip}|${anahtar}`, calisma.kod);
+    return yanit(
+      {
+        kod: calisma.kod,
+        akis_adresi: `/asistan/calismalar/${calisma.kod}/olaylar`,
+      } satisfies Sema<'AsistanCalismasi'>,
+      202,
+    );
+  }),
+
+  http.get(`${API}/asistan/calismalar/:kod/olaylar`, ({ request, params }) => {
+    const b = baglamAl();
+    if (b instanceof HttpResponse) return b;
+    const calisma = calismaBul(String(params.kod));
+    if (!calisma || calisma.sahip !== sahipKimligi(b)) {
+      return hata(404, 'calisma-yok', 'Bu çalışma bulunamadı.');
+    }
+    const adres = new URL(request.url);
+    const sonra = Math.max(0, Number.parseInt(adres.searchParams.get('sonra') ?? '0', 10) || 0);
+    if (request.headers.get('Accept')?.includes('application/json')) {
+      const olaylar = yazilanOlaylar(calisma, Date.now()).filter((o) => o.sira > sonra);
+      return yanit({
+        olaylar,
+        bitti: olaylar.at(-1)?.tur === 'bitti' || calismaBittiMi(calisma, Date.now()),
+      } satisfies Sema<'AsistanAkisOlayListesi'>);
+    }
+    return new HttpResponse(olayAkisi(calisma, sonra, request.signal), {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-store',
+        [ORNEK_VERI_BASLIGI]: '1',
+      },
+    });
+  }),
+
+  http.post(`${API}/asistan/calismalar/:kod/iptal`, ({ params }) => {
+    const b = baglamAl();
+    if (b instanceof HttpResponse) return b;
+    const calisma = calismaBul(String(params.kod));
+    if (!calisma || calisma.sahip !== sahipKimligi(b)) {
+      return hata(404, 'calisma-yok', 'Bu çalışma bulunamadı.');
+    }
+    calismayiDurdur(calisma, Date.now());
+    return bosYanit(204);
   }),
 
   // Bu uç `api/paths/asistan.yaml#/isler` sözleşmesine uyar.

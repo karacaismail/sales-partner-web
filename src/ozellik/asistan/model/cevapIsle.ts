@@ -1,6 +1,9 @@
 import {
   aracAdimiMi,
   ayrintiliBittiMi,
+  type AsistanAsamasi,
+  type AsistanCalismaSonucu,
+  type AsistanKararGerekliOlayi,
   type AsistanOlayi,
   type AsistanUretimi,
 } from '@/baglanti/asistan';
@@ -21,6 +24,14 @@ export interface KartGorunumu {
   veri: unknown;
 }
 
+export type KararGorunumu = Omit<AsistanKararGerekliOlayi, 'tur'>;
+
+export interface HataGorunumu {
+  kod: string;
+  mesaj: string;
+  yenidenDenenebilir: boolean;
+}
+
 export interface CevapGorunumu {
   metin: string;
   adimlar: AracGorunumu[];
@@ -30,6 +41,14 @@ export interface CevapGorunumu {
   uretim: AsistanUretimi | null;
   zaman: string | null;
   bitti: boolean;
+  /** 2. sürüm alanları. 1. sürüm cevabında boş kalır. */
+  calismaKodu: string | null;
+  /** Çalışmanın son bildirilen aşaması. Bitince `null` olur. */
+  asama: AsistanAsamasi | null;
+  kararlar: KararGorunumu[];
+  hata: HataGorunumu | null;
+  /** Çalışmanın nasıl bittiği. Bitmediyse `null` olur. */
+  sonuc: AsistanCalismaSonucu | null;
 }
 
 export function bosCevap(): CevapGorunumu {
@@ -41,6 +60,11 @@ export function bosCevap(): CevapGorunumu {
     uretim: null,
     zaman: null,
     bitti: false,
+    calismaKodu: null,
+    asama: null,
+    kararlar: [],
+    hata: null,
+    sonuc: null,
   };
 }
 
@@ -54,10 +78,15 @@ function adimEkle(adimlar: AracGorunumu[], olay: AsistanOlayi & { tur: 'adim' })
     girdi: ayrintili ? Object.entries(ayrintili.girdi) : [],
     ...(ayrintili ? { sonuc: ayrintili.sonuc } : {}),
   };
-  const bekleyen = adimlar.findIndex((a) => a.arac === olay.arac && a.durum === 'basladi');
-  if (bekleyen >= 0 && olay.durum !== 'basladi') {
-    const eski = adimlar[bekleyen];
-    return adimlar.map((a, i) => (i === bekleyen ? { ...yeni, sira: eski?.sira ?? yeni.sira } : a));
+  // Başladı ve bitti olayları aynı adım sırasını taşır. Sıra yoksa aynı aracın bekleyen adımı eşlenir.
+  const eslesen = ayrintili
+    ? adimlar.findIndex((a) => a.sira === ayrintili.sira && a.arac === olay.arac)
+    : adimlar.findIndex((a) => a.arac === olay.arac && a.durum === 'basladi');
+  if (eslesen >= 0) {
+    const eski = adimlar[eslesen];
+    // Bitmiş adım yeniden "başladı" olmaz. Geç gelen eski olay yok sayılır.
+    if (eski && eski.durum !== 'basladi' && olay.durum === 'basladi') return adimlar;
+    return adimlar.map((a, i) => (i === eslesen ? { ...yeni, sira: eski?.sira ?? yeni.sira } : a));
   }
   return [...adimlar, yeni];
 }
@@ -80,8 +109,33 @@ export function olayUygula(cevap: CevapGorunumu, olay: AsistanOlayi): CevapGorun
         kaynaklar: [...cevap.kaynaklar, { baslik: olay.baslik, adres: olay.adres }],
       };
     case 'bitti':
-      return ayrintiliBittiMi(olay)
-        ? { ...cevap, bitti: true, uretim: olay.uretim, zaman: olay.zaman }
-        : { ...cevap, bitti: true };
+      return {
+        ...cevap,
+        bitti: true,
+        asama: null,
+        sonuc: olay.sonuc ?? (cevap.hata ? 'hata' : 'tamam'),
+        ...(ayrintiliBittiMi(olay) ? { uretim: olay.uretim, zaman: olay.zaman } : {}),
+      };
+    case 'calisma_basladi':
+      return { ...cevap, calismaKodu: olay.calismaKodu };
+    case 'durum':
+      return cevap.bitti ? cevap : { ...cevap, asama: olay.asama };
+    case 'karar_gerekli': {
+      const karar: KararGorunumu = {
+        kararKodu: olay.kararKodu,
+        kararTuru: olay.kararTuru,
+        ozet: olay.ozet,
+        adres: olay.adres,
+        eylemMetni: olay.eylemMetni,
+      };
+      return cevap.kararlar.some((k) => k.kararKodu === karar.kararKodu)
+        ? cevap
+        : { ...cevap, kararlar: [...cevap.kararlar, karar] };
+    }
+    case 'hata':
+      return {
+        ...cevap,
+        hata: { kod: olay.kod, mesaj: olay.mesaj, yenidenDenenebilir: olay.yenidenDenenebilir },
+      };
   }
 }

@@ -1,14 +1,15 @@
 import { createContext, useContext, type ReactNode } from 'react';
 import type { AsistanPortu } from './port';
-import { httpAsistanOlustur } from './uyarlayicilar/httpAsistan';
+import { akisAsistanOlustur } from './uyarlayicilar/akisAsistan';
 
 /**
  * Asistan bağlantı noktasının sağlayıcısı.
  *
- * Varsayılan uyarlayıcı HTTP uyarlayıcısıdır. Ekranlar uyarlayıcıyı doğrudan almaz.
+ * Varsayılan uyarlayıcı akış uyarlayıcısıdır. 1. sürüm işlerini HTTP uyarlayıcısı yapar.
+ * Ekranlar uyarlayıcıyı doğrudan almaz.
  * Ekranlar `useAsistanPortu()` ile portu alır. Testler sahte port verebilir.
  */
-const varsayilanPort: AsistanPortu = httpAsistanOlustur();
+const varsayilanPort: AsistanPortu = akisAsistanOlustur();
 
 const AsistanPortuBaglami = createContext<AsistanPortu>(varsayilanPort);
 

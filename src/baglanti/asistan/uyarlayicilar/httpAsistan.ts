@@ -55,7 +55,7 @@ export function cevabiOlaylaraCevir(cevap: Cevap): AsistanOlayi[] {
   ];
 }
 
-function istekGovdesi(soru: AsistanSorusu): components['schemas']['AsistanSorusu'] {
+export function istekGovdesi(soru: AsistanSorusu): components['schemas']['AsistanSorusu'] {
   const kapsam: components['schemas']['AsistanKapsami'] = {};
   if (soru.baglam.ay) kapsam.ay = soru.baglam.ay;
   if (soru.baglam.ortakKodu) kapsam.ortak_kodu = soru.baglam.ortakKodu;
