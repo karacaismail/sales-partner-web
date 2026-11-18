@@ -5,7 +5,9 @@ import { CevapBolumu } from '@/katalog/CevapBolumu';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { ay as ayAdi, sayi, tarihGunu, yuzde } from '@/uygulama/bicim';
 import type { AciklamaModeli } from '@/uygulama/hooks/useAciklama';
+import type { AiBaglami } from '@/katalog/ai';
 import { AyDurumuEtiketi } from '../parcalar/AyDurumuEtiketi';
+import { hakedisAyiAi, VERI_URETIMI } from '../parcalar/ai';
 import { ayDurumuCumlesi } from '../parcalar/sozler';
 import type { HazirAy } from './useAy';
 import stiller from './AySayfasi.module.css';
@@ -20,14 +22,16 @@ const TUTAR = '{{tutar}}';
 function AyDurumu({
   durum,
   odemeBicimi,
+  ai,
 }: {
   durum: Sema<'AyDurumu'>;
   odemeBicimi: Sema<'OdemeBicimi'>;
+  ai: AiBaglami;
 }) {
   const { t } = useTranslation();
   return (
     <p className={stiller.durum} data-bolum="ay-durumu">
-      <AyDurumuEtiketi durum={durum} odemeBicimi={odemeBicimi} />
+      <AyDurumuEtiketi durum={durum} odemeBicimi={odemeBicimi} ai={ai} />
       <span>{ayDurumuCumlesi(t, durum, odemeBicimi)}</span>
     </p>
   );
@@ -50,6 +54,10 @@ export function AyOzeti({
   const { t } = useTranslation();
   const { ozet, personel, ortakAdi, seviye } = model;
   const ad = ayAdi(model.ay);
+  const ayOrtagi = personel && ortak && ortakAdi ? { kod: ortak, ad: ortakAdi } : null;
+  const ayAi = hakedisAyiAi(t, model.ay, ad, ayOrtagi);
+  /** Toplamın yanında satır içi eylemler vardır. Cevap bölümü yalnız ekran bağlamına girer. */
+  const cevapAi: AiBaglami = { ...ayAi, eylemler: [] };
   const ayEylemleri = (
     <AiEylemleri
       {...eylemler({
@@ -71,7 +79,7 @@ export function AyOzeti({
     const ortak = ortakAdi ?? '';
     return (
       <>
-        <CevapBolumu baslik={ad}>
+        <CevapBolumu baslik={ad} ai={cevapAi}>
           <p>
             {personel
               ? adet > 0
@@ -88,7 +96,7 @@ export function AyOzeti({
           </p>
           {ayEylemleri}
         </CevapBolumu>
-        <AyDurumu durum={ozet.durum} odemeBicimi={ozet.odeme_bicimi} />
+        <AyDurumu durum={ozet.durum} odemeBicimi={ozet.odeme_bicimi} ai={ayAi} />
       </>
     );
   }
@@ -108,7 +116,7 @@ export function AyOzeti({
 
   return (
     <>
-      <CevapBolumu baslik={ad}>
+      <CevapBolumu baslik={ad} ai={cevapAi}>
         <p>
           <TutarCumlesi deger={ozet.toplam_hakedis} kalip={ilkCumle} />
         </p>
@@ -131,6 +139,15 @@ export function AyOzeti({
               <TutarCumlesi
                 deger={seviye.tahsilat}
                 vurgu={false}
+                ai={{
+                  nesne: {
+                    tur: 'seviye',
+                    kimlik: ayOrtagi ? `${ayOrtagi.kod}-${model.ay}` : model.ay,
+                  },
+                  konu: t('hakedis:ai.seviyeKonusu', { ay: ad }),
+                  uretim: VERI_URETIMI,
+                  eylemler: ['sor'],
+                }}
                 kalip={
                   personel
                     ? t('hakedis:ay.seviye.personelTahsilat', { tutar: TUTAR })
@@ -151,7 +168,7 @@ export function AyOzeti({
           </>
         ) : null}
       </CevapBolumu>
-      <AyDurumu durum={ozet.durum} odemeBicimi={ozet.odeme_bicimi} />
+      <AyDurumu durum={ozet.durum} odemeBicimi={ozet.odeme_bicimi} ai={ayAi} />
     </>
   );
 }

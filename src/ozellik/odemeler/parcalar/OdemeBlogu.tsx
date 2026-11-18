@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AiEylemleri, type AiEylemleriOzellikleri } from '@/katalog/AiEylemleri';
+import type { AiBaglami } from '@/katalog/ai';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { ay, tarihGunu } from '@/uygulama/bicim';
 import type { OdemeSatiri } from '../useOdemeler';
@@ -9,16 +9,16 @@ import stiller from './OdemeBlogu.module.css';
 
 /**
  * Bekleyen bir ödemeyi başlık, durum, tarih cümlesi ve döküm satırlarıyla gösterir.
- * `eylemler` verilirse dökümün altında "Açıklayın" ve "Asistana sorun" durur.
+ * `ai` verilirse kabuk katmanı AI eylemlerini durumda ve tutarlarda sunar.
  */
 export function OdemeBlogu({
   odeme,
   personel,
-  eylemler,
+  ai,
 }: {
   odeme: OdemeSatiri;
   personel: boolean;
-  eylemler?: AiEylemleriOzellikleri;
+  ai?: AiBaglami;
 }) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
@@ -32,7 +32,7 @@ export function OdemeBlogu({
             ? t('odemeler:bekleyen.blokBaslikOrtak', { ad: odeme.ortakAdi, ay: ayMetni })
             : t('odemeler:bekleyen.blokBaslik', { ay: ayMetni })}
         </h3>
-        <DurumEtiketi durum={odeme.etiket} />
+        <DurumEtiketi durum={odeme.etiket} ai={ai} />
       </div>
       <p className={stiller.tarih}>
         {odeme.yapildi
@@ -42,11 +42,10 @@ export function OdemeBlogu({
       <ul className={stiller.dokum}>
         {odeme.satirlar.map((satir) => (
           <li key={satir.tur} className={stiller.satir}>
-            <DokumCumlesi satir={satir} personel={personel} />
+            <DokumCumlesi satir={satir} personel={personel} ai={ai} />
           </li>
         ))}
       </ul>
-      {eylemler ? <AiEylemleri {...eylemler} /> : null}
     </section>
   );
 }

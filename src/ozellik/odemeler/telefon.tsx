@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
+import type { AiBaglami } from '@/katalog/ai';
 import { AiEylemleri, type AiEylemleriOzellikleri } from '@/katalog/AiEylemleri';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { BosDurum } from '@/katalog/BosDurum';
@@ -16,6 +17,7 @@ import { DokumCumlesi } from './parcalar/DokumCumlesi';
 import { BekleyenKarti } from './telefon/BekleyenKarti';
 import { OdemeZamanCizelgesi } from './telefon/OdemeZamanCizelgesi';
 import { YilOzeti } from './parcalar/YilOzeti';
+import { odemeAi } from './parcalar/ai';
 import { useOdemeler, type OdemelerModeli } from './useOdemeler';
 import stiller from './telefon/telefon.module.css';
 
@@ -38,16 +40,19 @@ function odemeEylemleri(
 function Cevap({
   cevap,
   eylemler,
+  ai,
 }: {
   cevap: OdemelerModeli['cevap'];
   /** Sıradaki ödemenin eylemleri. Sıradaki ödeme yoksa boştur. */
   eylemler?: AiEylemleriOzellikleri;
+  /** Sıradaki ödemenin AI bağlamı. Satır içi eylemler olduğu için yalnız ekran bağlamına girer. */
+  ai?: AiBaglami;
 }) {
   const { t } = useTranslation();
   switch (cevap.tur) {
     case 'siradaki':
       return (
-        <CevapBolumu>
+        <CevapBolumu ai={ai}>
           <p>{t('odemeler:cevap.siradaki', { tarih: tarihGunu(cevap.tarih) })}</p>
           <p>
             <DokumCumlesi satir={cevap.satir} personel={false} />
@@ -72,7 +77,7 @@ function Cevap({
   }
 }
 
-function Bekleyenler({ m, eylemler }: { m: OdemelerModeli; eylemler: AciklamaModeli['eylemler'] }) {
+function Bekleyenler({ m }: { m: OdemelerModeli }) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
   return (
@@ -86,7 +91,7 @@ function Bekleyenler({ m, eylemler }: { m: OdemelerModeli; eylemler: AciklamaMod
           key={odeme.no}
           odeme={odeme}
           personel={m.cokOrtakli}
-          eylemler={odemeEylemleri(t, eylemler, odeme, m.cokOrtakli)}
+          ai={odemeAi(t, odeme, m.cokOrtakli)}
         />
       ))}
     </section>
@@ -99,6 +104,7 @@ function Icerik({ m }: { m: OdemelerModeli }) {
   const siradakiEylemleri = m.siradaki
     ? odemeEylemleri(t, aciklama.eylemler, m.siradaki, false)
     : undefined;
+  const siradakiAi = m.siradaki ? odemeAi(t, m.siradaki, false, []) : undefined;
   if (m.yukleniyor) return <YukleniyorDurumu metin={t('odemeler:yukleniyor')} />;
   if (m.hata !== null) {
     return (
@@ -108,7 +114,7 @@ function Icerik({ m }: { m: OdemelerModeli }) {
   if (m.bos) {
     return (
       <>
-        <Cevap cevap={m.cevap} eylemler={siradakiEylemleri} />
+        <Cevap cevap={m.cevap} eylemler={siradakiEylemleri} ai={siradakiAi} />
         <BosDurum baslik={t('odemeler:bos.baslik')} aciklama={t('odemeler:bos.aciklama')} />
         <AciklamaPaneli {...aciklama.panel} />
       </>
@@ -117,7 +123,7 @@ function Icerik({ m }: { m: OdemelerModeli }) {
   const belgeBekleyen = m.belgeEksik ? m.bekleyenler[0] : undefined;
   return (
     <>
-      <Cevap cevap={m.cevap} eylemler={siradakiEylemleri} />
+      <Cevap cevap={m.cevap} eylemler={siradakiEylemleri} ai={siradakiAi} />
       {m.ozet ? <YilOzeti ozet={m.ozet} personel={m.cokOrtakli} /> : null}
       {m.cokOrtakli ? (
         <BilgiKutusu>
@@ -139,7 +145,7 @@ function Icerik({ m }: { m: OdemelerModeli }) {
           </Link>
         </UyariKutusu>
       ) : null}
-      {m.bekleyenler.length > 0 ? <Bekleyenler m={m} eylemler={aciklama.eylemler} /> : null}
+      {m.bekleyenler.length > 0 ? <Bekleyenler m={m} /> : null}
       <OdemeZamanCizelgesi
         aylar={m.gorunenAylar}
         toplam={m.yapilanlar.length}

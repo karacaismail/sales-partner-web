@@ -6,6 +6,7 @@ import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { VeriGorunumu, type VeriModeli, type VeriSutunu } from '@/katalog/VeriGorunumu';
 import { ay, tarih, tutar } from '@/uygulama/bicim';
 import type { HucreDegeri, OdemeSatiri } from '../useOdemeler';
+import { odemeAi } from './ai';
 import stiller from './YapilanOdemeler.module.css';
 
 /** Hücre değerini okunur yazıya çevirir. Boş değer söz olarak yazılır. */
@@ -107,7 +108,7 @@ export function YapilanOdemeler({
         <p className={stiller.metin}>{t('odemeler:yapilan.bos')}</p>
       ) : (
         <>
-          <VeriGorunumu model={model} baslik={baslik} />
+          <VeriGorunumu model={model} baslik={baslik} satirAi={(s) => odemeAi(t, s, cokOrtakli)} />
           <p className={stiller.metin} aria-live="polite">
             {t('odemeler:yapilan.sayac', { toplam, gorunen: satirlar.length })}
           </p>

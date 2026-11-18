@@ -1,7 +1,7 @@
 import { Collapse } from 'antd';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AiEylemleri, type AiEylemleriOzellikleri } from '@/katalog/AiEylemleri';
+import type { AiBaglami } from '@/katalog/ai';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { ay, tarihGunu } from '@/uygulama/bicim';
 import { DokumCumlesi } from '../parcalar/DokumCumlesi';
@@ -15,12 +15,12 @@ import stiller from './telefon.module.css';
 export function BekleyenKarti({
   odeme,
   personel,
-  eylemler,
+  ai,
 }: {
   odeme: OdemeSatiri;
   personel: boolean;
-  /** Verilirse kartın sonunda "Açıklayın" ve "Asistana sorun" durur. */
-  eylemler?: AiEylemleriOzellikleri;
+  /** Ödemenin AI bağlamı. Kabuk katmanı eylemleri durumda ve tutarda sunar. */
+  ai?: AiBaglami;
 }) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
@@ -34,13 +34,13 @@ export function BekleyenKarti({
             ? t('odemeler:bekleyen.blokBaslikOrtak', { ad: odeme.ortakAdi, ay: ayMetni })
             : t('odemeler:bekleyen.blokBaslik', { ay: ayMetni })}
         </h3>
-        <DurumEtiketi durum={odeme.etiket} />
+        <DurumEtiketi durum={odeme.etiket} ai={ai} />
       </div>
       <p className={stiller.vurguluCumle}>
         {t('odemeler:bekleyen.tarihYapilacak', { tarih: tarihGunu(odeme.odemeTarihi) })}
       </p>
       <p className={stiller.cumle}>
-        <DokumCumlesi satir={odeme.tutarSatiri} personel={personel} />
+        <DokumCumlesi satir={odeme.tutarSatiri} personel={personel} ai={ai} />
       </p>
       {dokumVar ? (
         <Collapse
@@ -55,7 +55,7 @@ export function BekleyenKarti({
                 <ol className={stiller.dokum}>
                   {odeme.satirlar.map((satir) => (
                     <li key={satir.tur}>
-                      <DokumCumlesi satir={satir} personel={personel} />
+                      <DokumCumlesi satir={satir} personel={personel} ai={ai} />
                     </li>
                   ))}
                 </ol>
@@ -64,7 +64,6 @@ export function BekleyenKarti({
           ]}
         />
       ) : null}
-      {eylemler ? <AiEylemleri {...eylemler} /> : null}
     </article>
   );
 }

@@ -3,6 +3,7 @@ import { Card } from 'antd';
 import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { RightOutlined } from '@ant-design/icons';
 import { useId, useMemo, type CSSProperties } from 'react';
+import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
 import { AiEylemleri } from '@/katalog/AiEylemleri';
@@ -19,6 +20,8 @@ import { sayi, tutar } from '@/uygulama/bicim';
 import { yaricap, yazi } from '@/tasarim/tokenlar';
 import { useAciklama, type AciklamaModeli } from '@/uygulama/hooks/useAciklama';
 import { AyDurumuEtiketi } from '../parcalar/AyDurumuEtiketi';
+import { aylarGrafigiAi, hakedisAyiAi } from '../parcalar/ai';
+import type { AiBaglami } from '@/katalog/ai';
 import { useAylar, type AylarGorunumu, type AylarGrafigi, type AySatiri } from '../aylar/useAylar';
 import stiller from './AylarMasaustu.module.css';
 
@@ -85,10 +88,10 @@ function cubukSecenegi(grafik: AylarGrafigi, ayBirimi: (n: number) => string): G
   };
 }
 
-function KazancCumlesi({ satir }: { satir: AySatiri }) {
+function KazancCumlesi({ satir, ai }: { satir: AySatiri; ai?: AiBaglami }) {
   const { kazanc } = satir;
   if (kazanc.kalip !== null && kazanc.tutar !== null) {
-    return <TutarCumlesi deger={kazanc.tutar} kalip={kazanc.kalip} />;
+    return <TutarCumlesi deger={kazanc.tutar} kalip={kazanc.kalip} ai={ai} />;
   }
   return <>{kazanc.metin}</>;
 }
@@ -105,7 +108,7 @@ function AyGrafigi({ grafik }: { grafik: AylarGrafigi }) {
       <h2 id={baslikKimligi} className={stiller.bolumBasligi}>
         {t('hakedis:aylar.masaustu.grafikBasligi')}
       </h2>
-      <Grafik ozet={grafik.ozet} secenek={secenek} yukseklik={360} />
+      <Grafik ozet={grafik.ozet} secenek={secenek} yukseklik={360} ai={aylarGrafigiAi(t)} />
     </section>
   );
 }
@@ -128,10 +131,15 @@ function SonAy({ satir, eylemler }: { satir: AySatiri; eylemler: AciklamaModeli[
           <p className={stiller.ayAdi}>
             <AyMetni deger={satir.ay} />
           </p>
-          <AyDurumuEtiketi durum={satir.durum} odemeBicimi={satir.odemeBicimi} />
+          <AyDurumuEtiketi
+            durum={satir.durum}
+            odemeBicimi={satir.odemeBicimi}
+            ai={hakedisAyiAi(t, satir.ay, satir.ayAdi)}
+          />
         </div>
         <p className={stiller.kazanc}>
-          <KazancCumlesi satir={satir} />
+          {/* Satır içi eylemler bu tutarın yanındadır. Tutar yalnız ekran bağlamına girer. */}
+          <KazancCumlesi satir={satir} ai={hakedisAyiAi(t, satir.ay, satir.ayAdi, null, [])} />
         </p>
         <AiEylemleri
           {...eylemler({
@@ -196,8 +204,14 @@ function veriModeli(g: AylarGorunumu): VeriModeli<AySatiri> {
   };
 }
 
+/** Her satır kendi hakediş ayıdır. Kabuk katmanı satırda AI eylemlerini sunar. */
+function satirAi(t: TFunction) {
+  return (s: AySatiri) => hakedisAyiAi(t, s.ay, s.ayAdi);
+}
+
 /** Ayların tablosu. Yıl seçimi tablonun üstünde, sayfa kayarken görünür kalır. */
 function AyTablosu({ g }: { g: AylarGorunumu }) {
+  const { t } = useTranslation();
   const baslikKimligi = useId();
   return (
     <section aria-labelledby={baslikKimligi} className={stiller.tabloBolumu}>
@@ -217,7 +231,7 @@ function AyTablosu({ g }: { g: AylarGorunumu }) {
       <p className={stiller.metin} aria-live="polite">
         {g.girisCumlesi}
       </p>
-      <VeriTablosu model={veriModeli(g)} baslik={g.listeBasligi} />
+      <VeriTablosu model={veriModeli(g)} baslik={g.listeBasligi} satirAi={satirAi(t)} />
     </section>
   );
 }

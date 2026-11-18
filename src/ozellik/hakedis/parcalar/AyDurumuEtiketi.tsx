@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import type { AiBaglami } from '@/katalog/ai';
 import { DurumEtiketi, type EtiketDurumu } from '@/katalog/DurumEtiketi';
 import { ayDurumuSozu, type AyDurumu, type OdemeBicimi } from './sozler';
 
@@ -17,13 +18,15 @@ export interface AyDurumuEtiketiOzellikleri {
   durum: AyDurumu;
   /** Ücretsiz kullanımda "Ödendi" yerine "Hesaba geçti" yazılır. */
   odemeBicimi?: OdemeBicimi;
+  /** Ayın AI bağlamı. Kabuk katmanı etikette AI eylemlerini sunar. */
+  ai?: AiBaglami;
 }
 
-export function AyDurumuEtiketi({ durum, odemeBicimi }: AyDurumuEtiketiOzellikleri) {
+export function AyDurumuEtiketi({ durum, odemeBicimi, ai }: AyDurumuEtiketiOzellikleri) {
   const { t } = useTranslation();
   return (
     <span data-ay-durumu={durum}>
-      <DurumEtiketi durum={GORUNUM[durum]} metin={ayDurumuSozu(t, durum, odemeBicimi)} />
+      <DurumEtiketi durum={GORUNUM[durum]} metin={ayDurumuSozu(t, durum, odemeBicimi)} ai={ai} />
     </span>
   );
 }

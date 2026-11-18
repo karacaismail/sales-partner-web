@@ -9,6 +9,7 @@ import { bosluk } from '@/tasarim';
 import { ay, tarihGunu } from '@/uygulama/bicim';
 import type { OdemeAyi, OdemeSatiri } from '../useOdemeler';
 import { GecmisTutarCumlesi } from '../parcalar/GecmisTutarCumlesi';
+import { odemeAi } from '../parcalar/ai';
 import stiller from './telefon.module.css';
 
 /** Zaman çizgisindeki işaretin boyutu boşluk ölçeğinden gelir. */
@@ -38,6 +39,8 @@ function BelgeSatiri({ odeme, personel }: { odeme: OdemeSatiri; personel: boolea
 function Odeme({ odeme, personel }: { odeme: OdemeSatiri; personel: boolean }) {
   const { t } = useTranslation();
   const ayMetni = ay(odeme.ay);
+  /** Her ödeme kendi kaydıdır. Kabuk katmanı eylemleri durumda ve tutarda sunar. */
+  const ai = odemeAi(t, odeme, personel);
   return (
     <div className={stiller.odeme}>
       <div className={stiller.kartUst}>
@@ -46,13 +49,13 @@ function Odeme({ odeme, personel }: { odeme: OdemeSatiri; personel: boolean }) {
             ? t('odemeler:bekleyen.blokBaslikOrtak', { ad: odeme.ortakAdi, ay: ayMetni })
             : t('odemeler:bekleyen.blokBaslik', { ay: ayMetni })}
         </h4>
-        <DurumEtiketi durum={odeme.etiket} />
+        <DurumEtiketi durum={odeme.etiket} ai={ai} />
       </div>
       <p className={stiller.cumle}>
         {t('odemeler:bekleyen.tarihYapildi', { tarih: tarihGunu(odeme.odemeTarihi) })}
       </p>
       <p className={stiller.cumle}>
-        <GecmisTutarCumlesi satir={odeme.tutarSatiri} personel={personel} />
+        <GecmisTutarCumlesi satir={odeme.tutarSatiri} personel={personel} ai={ai} />
       </p>
       <BelgeSatiri odeme={odeme} personel={personel} />
     </div>

@@ -573,7 +573,14 @@ function aciklamaKur(
       const b = baglamAl();
       if (b instanceof HttpResponse) return b;
       if (nesne === 'hakedis-satiri') return hakedisSatiriAciklamasi(b, kimlik);
-      if (nesne === 'hakedis-ayi') return hakedisAyiAciklamasi(b, kimlik, ortak);
+      if (nesne === 'hakedis-ayi') {
+        // Kabuk katmanı ortak süzgecini kimlikte taşır: `ORTAK-AY`. Kaynak kimliği de bu biçimdedir.
+        const ortakAyi = /^(.+)-([0-9]{4}-[0-9]{2})$/.exec(kimlik);
+        if (!ortak && ortakAyi?.[1] && ortakAyi[2]) {
+          return hakedisAyiAciklamasi(b, ortakAyi[2], ortakAyi[1]);
+        }
+        return hakedisAyiAciklamasi(b, kimlik, ortak);
+      }
       return odemeAciklamasi(b, nesne, kimlik);
     }
     case 'odeme-talebi':

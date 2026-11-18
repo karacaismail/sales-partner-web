@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import type { AiBaglami } from '@/katalog/ai';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import type { CevapSatiri } from '../useOdemeler';
 
@@ -9,13 +10,23 @@ const TUTAR = { tutar: '{{tutar}}' };
  * Yapılmış bir ödemenin tutarını geçmiş zamanlı tek cümleyle yazar.
  * Tutar sunucudan gelir. Burada hesap yapılmaz.
  */
-export function GecmisTutarCumlesi({ satir, personel }: { satir: CevapSatiri; personel: boolean }) {
+export function GecmisTutarCumlesi({
+  satir,
+  personel,
+  ai,
+}: {
+  satir: CevapSatiri;
+  personel: boolean;
+  /** Ödemenin AI bağlamı. Kabuk katmanı eylemleri tutarda sunar. */
+  ai?: AiBaglami;
+}) {
   const { t } = useTranslation();
   switch (satir.tur) {
     case 'odenecek':
       return (
         <TutarCumlesi
           deger={satir.tutar}
+          ai={ai}
           kalip={
             personel
               ? t('odemeler:telefon.gecmis.yattiPersonel', TUTAR)
@@ -27,6 +38,7 @@ export function GecmisTutarCumlesi({ satir, personel }: { satir: CevapSatiri; pe
       return (
         <TutarCumlesi
           deger={satir.tutar}
+          ai={ai}
           kalip={
             personel
               ? t('odemeler:telefon.gecmis.bordroPersonel', TUTAR)
@@ -38,6 +50,7 @@ export function GecmisTutarCumlesi({ satir, personel }: { satir: CevapSatiri; pe
       return (
         <TutarCumlesi
           deger={satir.tutar}
+          ai={ai}
           kalip={
             personel
               ? t('odemeler:telefon.gecmis.ucretsizPersonel', TUTAR)
@@ -46,7 +59,13 @@ export function GecmisTutarCumlesi({ satir, personel }: { satir: CevapSatiri; pe
         />
       );
     case 'tutar':
-      return <TutarCumlesi deger={satir.tutar} kalip={t('odemeler:telefon.gecmis.tutar', TUTAR)} />;
+      return (
+        <TutarCumlesi
+          deger={satir.tutar}
+          ai={ai}
+          kalip={t('odemeler:telefon.gecmis.tutar', TUTAR)}
+        />
+      );
     case 'odenecekBelirsiz':
       return <>{t('odemeler:telefon.gecmis.belirsiz')}</>;
   }

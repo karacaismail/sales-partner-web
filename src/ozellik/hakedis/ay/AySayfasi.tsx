@@ -7,6 +7,8 @@ import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
 import { useAciklama } from '@/uygulama/hooks/useAciklama';
+import { ay as ayAdi } from '@/uygulama/bicim';
+import { hakedisAyiAi } from '../parcalar/ai';
 import { AyOzeti } from './AyOzeti';
 import { BordroBolumu, OdulBolumu } from './OdemeBicimiBolumleri';
 import { DuzeltmeBolumu, SatirBolumu } from './SatirBolumleri';
@@ -77,17 +79,23 @@ function AyIcerigi({ ay, ortak }: { ay: string; ortak: string | null }) {
         <BosDurum baslik={t('hakedis:ay.bos.baslik')} aciklama={t('hakedis:ay.bos.aciklama')} />
       ) : null}
       {model.gruplar.length > 0 || (model.ortaklar?.length ?? 0) > 0 ? (
-        <SatirBolumu
-          gruplar={model.gruplar}
-          ortaklar={model.ortaklar}
-          personel={model.personel}
-          eylemler={aciklama.eylemler}
-        />
+        <SatirBolumu gruplar={model.gruplar} ortaklar={model.ortaklar} personel={model.personel} />
       ) : null}
       {model.duzeltmeler.length > 0 ? (
         <DuzeltmeBolumu satirlar={model.duzeltmeler} personel={model.personel} />
       ) : null}
-      {model.bordro ? <BordroBolumu bolum={model.bordro} personel={model.personel} /> : null}
+      {model.bordro ? (
+        <BordroBolumu
+          bolum={model.bordro}
+          personel={model.personel}
+          ai={hakedisAyiAi(
+            t,
+            ay,
+            ayAdi(ay),
+            model.personel && ortak && model.ortakAdi ? { kod: ortak, ad: model.ortakAdi } : null,
+          )}
+        />
+      ) : null}
       {model.oduller ? <OdulBolumu bolum={model.oduller} personel={model.personel} /> : null}
       <AciklamaPaneli {...aciklama.panel} />
     </>

@@ -6,7 +6,9 @@ import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { VeriGorunumu, type VeriModeli } from '@/katalog/VeriGorunumu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { useTranslation } from 'react-i18next';
 import { AyDurumuEtiketi } from '../parcalar/AyDurumuEtiketi';
+import { hakedisAyiAi } from '../parcalar/ai';
 import { useAylar, type AylarGorunumu, type AySatiri } from './useAylar';
 import stiller from './AylarSayfasi.module.css';
 
@@ -62,6 +64,7 @@ function veriModeli(g: AylarGorunumu): VeriModeli<AySatiri> {
 }
 
 function Icerik({ g }: { g: AylarGorunumu }) {
+  const { t } = useTranslation();
   if (g.durum === 'yukleniyor') return <YukleniyorDurumu metin={g.yukleniyorMetni} />;
   if (g.durum === 'hata') {
     return <HataDurumu baslik={g.hataBaslik} aciklama={g.hataAciklama} tekrarDene={g.tekrarDene} />;
@@ -78,7 +81,11 @@ function Icerik({ g }: { g: AylarGorunumu }) {
         />
       </div>
       <p className={stiller.giris}>{g.girisCumlesi}</p>
-      <VeriGorunumu model={veriModeli(g)} baslik={g.listeBasligi} />
+      <VeriGorunumu
+        model={veriModeli(g)}
+        baslik={g.listeBasligi}
+        satirAi={(s) => hakedisAyiAi(t, s.ay, s.ayAdi)}
+      />
     </>
   );
 }

@@ -8,6 +8,7 @@ import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { bosluk } from '@/tasarim';
 import { ay, tarihGunu } from '@/uygulama/bicim';
 import { GecmisTutarCumlesi } from '../parcalar/GecmisTutarCumlesi';
+import { odemeAi } from '../parcalar/ai';
 import type { OdemeAyi, OdemeSatiri } from '../useOdemeler';
 import stiller from './masaustu.module.css';
 
@@ -40,6 +41,8 @@ function BelgeSatiri({ odeme, personel }: { odeme: OdemeSatiri; personel: boolea
 function Odeme({ odeme, personel }: { odeme: OdemeSatiri; personel: boolean }) {
   const { t } = useTranslation();
   const ayMetni = ay(odeme.ay);
+  /** Her ödeme kendi kaydıdır. Kabuk katmanı eylemleri durumda ve tutarda sunar. */
+  const ai = odemeAi(t, odeme, personel);
   return (
     <div className={stiller.odeme}>
       <p className={stiller.odemeGunu}>{tarihGunu(odeme.odemeTarihi)}</p>
@@ -50,11 +53,11 @@ function Odeme({ odeme, personel }: { odeme: OdemeSatiri; personel: boolean }) {
             : t('odemeler:bekleyen.blokBaslik', { ay: ayMetni })}
         </h4>
         <p className={stiller.cumle}>
-          <GecmisTutarCumlesi satir={odeme.tutarSatiri} personel={personel} />
+          <GecmisTutarCumlesi satir={odeme.tutarSatiri} personel={personel} ai={ai} />
         </p>
       </div>
       <div className={stiller.odemeYani}>
-        <DurumEtiketi durum={odeme.etiket} />
+        <DurumEtiketi durum={odeme.etiket} ai={ai} />
         <BelgeSatiri odeme={odeme} personel={personel} />
       </div>
     </div>

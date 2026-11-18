@@ -17,6 +17,8 @@ import { sayi, tutar } from '@/uygulama/bicim';
 import { yaricap, yazi } from '@/tasarim/tokenlar';
 import { useAciklama, type AciklamaModeli } from '@/uygulama/hooks/useAciklama';
 import { AyDurumuEtiketi } from '../parcalar/AyDurumuEtiketi';
+import { aylarGrafigiAi, hakedisAyiAi } from '../parcalar/ai';
+import type { AiBaglami } from '@/katalog/ai';
 import { useAylar, type AylarGorunumu, type AylarGrafigi, type AySatiri } from '../aylar/useAylar';
 import stiller from './AylarTelefon.module.css';
 
@@ -90,21 +92,25 @@ function AyGrafigi({ grafik }: { grafik: AylarGrafigi }) {
       <h2 id={baslikKimligi} className={stiller.bolumBasligi}>
         {t('hakedis:aylar.telefon.grafikBasligi')}
       </h2>
-      <Grafik ozet={grafik.ozet} secenek={secenek} yukseklik={220} />
+      <Grafik ozet={grafik.ozet} secenek={secenek} yukseklik={220} ai={aylarGrafigiAi(t)} />
     </section>
   );
 }
 
-function KazancCumlesi({ satir }: { satir: AySatiri }) {
+function KazancCumlesi({ satir, ai }: { satir: AySatiri; ai?: AiBaglami }) {
   const { kazanc } = satir;
   if (kazanc.kalip !== null && kazanc.tutar !== null) {
-    return <TutarCumlesi deger={kazanc.tutar} kalip={kazanc.kalip} />;
+    return <TutarCumlesi deger={kazanc.tutar} kalip={kazanc.kalip} ai={ai} />;
   }
   return <>{kazanc.metin}</>;
 }
 
-/** Tek ayın kartı. Kartın tamamı ayın ayrıntısına gider. */
-function AyKarti({ satir }: { satir: AySatiri }) {
+/**
+ * Tek ayın kartı. Kartın tamamı ayın ayrıntısına gider.
+ * Tutara ya da duruma uzun basınca kabuk katmanı AI eylemlerini açar.
+ * `satirIciEylem` doğruysa eylemler kartın altında durur. O zaman tutar yalnız ekran bağlamına girer.
+ */
+function AyKarti({ satir, satirIciEylem }: { satir: AySatiri; satirIciEylem: boolean }) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
   return (
@@ -114,10 +120,17 @@ function AyKarti({ satir }: { satir: AySatiri }) {
           <h3 id={baslikKimligi} className={stiller.ayAdi}>
             <AyMetni deger={satir.ay} />
           </h3>
-          <AyDurumuEtiketi durum={satir.durum} odemeBicimi={satir.odemeBicimi} />
+          <AyDurumuEtiketi
+            durum={satir.durum}
+            odemeBicimi={satir.odemeBicimi}
+            ai={hakedisAyiAi(t, satir.ay, satir.ayAdi)}
+          />
         </div>
         <p className={stiller.kazanc}>
-          <KazancCumlesi satir={satir} />
+          <KazancCumlesi
+            satir={satir}
+            ai={hakedisAyiAi(t, satir.ay, satir.ayAdi, null, satirIciEylem ? [] : undefined)}
+          />
         </p>
         <p className={stiller.metin}>{satir.odemeCumlesi}</p>
         <p className={stiller.ikincil}>{satir.durumCumlesi}</p>
@@ -132,7 +145,8 @@ function AyKarti({ satir }: { satir: AySatiri }) {
 
 /**
  * Ay kartlarının listesi. Kartın tamamı bir bağlantıdır.
- * Bu yüzden yapay zekâ eylemleri kartın içinde değil, hemen altında durur.
+ * Yalnız en yeni ayın yapay zekâ eylemleri kartın hemen altında durur.
+ * Diğer aylarda eylemleri kabuk katmanı sunar. Böylece her kartta aynı düğmeler tekrar etmez.
  */
 function AyKartlari({ g, eylemler }: { g: AylarGorunumu; eylemler: AciklamaModeli['eylemler'] }) {
   const { t } = useTranslation();
@@ -153,16 +167,18 @@ function AyKartlari({ g, eylemler }: { g: AylarGorunumu; eylemler: AciklamaModel
       ) : null}
       <p className={stiller.metin}>{g.girisCumlesi}</p>
       <ul className={stiller.kartlar} role="list">
-        {g.satirlar.map((satir) => (
+        {g.satirlar.map((satir, sira) => (
           <li key={satir.ay} className={stiller.kartOgesi}>
-            <AyKarti satir={satir} />
-            <AiEylemleri
-              {...eylemler({
-                nesne: 'hakedis-ayi',
-                kimlik: satir.ay,
-                konu: t('aciklama:konu.hakedisAyi', { ay: satir.ayAdi }),
-              })}
-            />
+            <AyKarti satir={satir} satirIciEylem={sira === 0} />
+            {sira === 0 ? (
+              <AiEylemleri
+                {...eylemler({
+                  nesne: 'hakedis-ayi',
+                  kimlik: satir.ay,
+                  konu: t('aciklama:konu.hakedisAyi', { ay: satir.ayAdi }),
+                })}
+              />
+            ) : null}
           </li>
         ))}
       </ul>

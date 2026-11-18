@@ -2,12 +2,11 @@ import { Link } from '@tanstack/react-router';
 import { Avatar } from 'antd';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AiEylemleri } from '@/katalog/AiEylemleri';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { TarihMetni } from '@/katalog/TarihMetni';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { tarih, tutar } from '@/uygulama/bicim';
-import type { AciklamaModeli } from '@/uygulama/hooks/useAciklama';
+import { hakedisSatiriAi } from '../parcalar/ai';
 import { donemSozu, katkiSozu, satirTuruSozu } from '../parcalar/sozler';
 import type { OrtakGrubu, SatirGrubu, SatirModeli } from './useAy';
 import stiller from './AySayfasi.module.css';
@@ -45,18 +44,18 @@ function SatirNumarasi({ no }: { no: number }) {
   return <span className={stiller.no}>{t('hakedis:ay.satirlar.no', { no })}</span>;
 }
 
-type Eylemler = AciklamaModeli['eylemler'];
-
+/**
+ * Tek hakediş satırı. Tutar cümlesi satırın AI bağlamını taşır.
+ * Kabuk katmanı tutarda AI eylemlerini sunar. Her satırda ayrı düğme çizilmez.
+ */
 function NormalSatir({
   satir,
   personel,
   ortakIcinde,
-  eylemler,
 }: {
   satir: SatirModeli;
   personel: boolean;
   ortakIcinde: boolean;
-  eylemler: Eylemler;
 }) {
   const { t } = useTranslation();
   return (
@@ -69,6 +68,7 @@ function NormalSatir({
       <p className={stiller.satirTutar}>
         <TutarCumlesi
           deger={satir.hakedis}
+          ai={hakedisSatiriAi(t, satir.kimlik, satir.no, personel ? satir.ortakAdi : null)}
           kalip={
             ortakIcinde
               ? t('hakedis:ay.satirlar.ortakIciTutar', { tutar: TUTAR })
@@ -80,15 +80,6 @@ function NormalSatir({
       </p>
       <div className={stiller.baglantilar}>
         <HesapBaglantisi satir={satir} personel={personel} />
-        <AiEylemleri
-          {...eylemler({
-            nesne: 'hakedis-satiri',
-            kimlik: satir.kimlik,
-            konu: personel
-              ? t('aciklama:konu.ortakHakedisSatiri', { ortak: satir.ortakAdi, no: satir.no })
-              : t('aciklama:konu.hakedisSatiri', { no: satir.no }),
-          })}
-        />
       </div>
     </li>
   );
@@ -99,12 +90,10 @@ function MusteriGruplari({
   gruplar,
   personel,
   altBaslik,
-  eylemler,
 }: {
   gruplar: SatirGrubu[];
   personel: boolean;
   altBaslik: boolean;
-  eylemler: Eylemler;
 }) {
   const { t } = useTranslation();
   const Baslik = altBaslik ? 'h4' : 'h3';
@@ -123,7 +112,6 @@ function MusteriGruplari({
                 satir={satir}
                 personel={personel}
                 ortakIcinde={altBaslik}
-                eylemler={eylemler}
               />
             ))}
           </ul>
@@ -151,12 +139,10 @@ export function SatirBolumu({
   gruplar,
   ortaklar,
   personel,
-  eylemler,
 }: {
   gruplar: SatirGrubu[];
   ortaklar: OrtakGrubu[] | null;
   personel: boolean;
-  eylemler: Eylemler;
 }) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
@@ -190,22 +176,12 @@ export function SatirBolumu({
                   <span className={stiller.gizli}>({ortak.ad})</span>
                 </Link>
               </div>
-              <MusteriGruplari
-                gruplar={ortak.gruplar}
-                personel={personel}
-                altBaslik
-                eylemler={eylemler}
-              />
+              <MusteriGruplari gruplar={ortak.gruplar} personel={personel} altBaslik />
             </li>
           ))}
         </ul>
       ) : (
-        <MusteriGruplari
-          gruplar={gruplar}
-          personel={personel}
-          altBaslik={false}
-          eylemler={eylemler}
-        />
+        <MusteriGruplari gruplar={gruplar} personel={personel} altBaslik={false} />
       )}
     </section>
   );
@@ -262,6 +238,7 @@ export function DuzeltmeBolumu({
             <p className={stiller.satirTutar}>
               <TutarCumlesi
                 deger={satir.hakedis}
+                ai={hakedisSatiriAi(t, satir.kimlik, satir.no, personel ? satir.ortakAdi : null)}
                 kalip={t('hakedis:ay.duzeltmeler.tutar', { tutar: TUTAR })}
               />
             </p>

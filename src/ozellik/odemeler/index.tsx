@@ -11,6 +11,7 @@ import { ay, tarihGunu } from '@/uygulama/bicim';
 import { DokumCumlesi } from './parcalar/DokumCumlesi';
 import { OdemeBlogu } from './parcalar/OdemeBlogu';
 import { YapilanOdemeler } from './parcalar/YapilanOdemeler';
+import { odemeAi } from './parcalar/ai';
 import { useOdemeler, type OdemelerModeli } from './useOdemeler';
 import stiller from './Odemeler.module.css';
 
@@ -91,7 +92,12 @@ function Icerik({ m }: { m: OdemelerModeli }) {
           </h2>
           {stopajBilgisi}
           {m.bekleyenler.map((odeme) => (
-            <OdemeBlogu key={odeme.no} odeme={odeme} personel={m.cokOrtakli} />
+            <OdemeBlogu
+              key={odeme.no}
+              odeme={odeme}
+              personel={m.cokOrtakli}
+              ai={odemeAi(t, odeme, m.cokOrtakli)}
+            />
           ))}
         </section>
       ) : (

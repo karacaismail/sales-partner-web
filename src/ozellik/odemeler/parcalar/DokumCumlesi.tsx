@@ -1,5 +1,6 @@
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
+import type { AiBaglami } from '@/katalog/ai';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { yuzde } from '@/uygulama/bicim';
 import type { DokumSatiri } from '../useOdemeler';
@@ -43,12 +44,23 @@ function kalip(t: TFunction, satir: DokumSatiri, personel: boolean): string {
   }
 }
 
-/** Döküm satırını tam bir cümle olarak yazar. Tutar varsa cümlenin içindedir. */
-export function DokumCumlesi({ satir, personel }: { satir: DokumSatiri; personel: boolean }) {
+/**
+ * Döküm satırını tam bir cümle olarak yazar. Tutar varsa cümlenin içindedir.
+ * `ai` verilirse tutar cümlesi ödemenin AI bağlamını taşır.
+ */
+export function DokumCumlesi({
+  satir,
+  personel,
+  ai,
+}: {
+  satir: DokumSatiri;
+  personel: boolean;
+  ai?: AiBaglami;
+}) {
   const { t } = useTranslation();
   const metin = kalip(t, satir, personel);
   if ('tutar' in satir && metin.includes(TUTAR.tutar)) {
-    return <TutarCumlesi deger={satir.tutar} kalip={metin} />;
+    return <TutarCumlesi deger={satir.tutar} kalip={metin} ai={ai} />;
   }
   return <>{metin}</>;
 }

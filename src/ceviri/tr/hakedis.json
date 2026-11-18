@@ -264,5 +264,9 @@
       "geriAlmaGorun": "Geri alma satırını görün",
       "duzeltmeGorun": "Düzeltme satırını görün"
     }
+  },
+  "ai": {
+    "grafikKonusu": "Son 12 ayın hakediş grafiği",
+    "seviyeKonusu": "{{ay}} ayının seviyesi"
   }
 }

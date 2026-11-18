@@ -1,6 +1,7 @@
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Sema } from '@/baglanti/api';
+import type { AiBaglami } from '@/katalog/ai';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { TarihMetni } from '@/katalog/TarihMetni';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
@@ -45,13 +46,18 @@ function Bolum<T>({
   );
 }
 
-/** Kadrolu uzmanın maaş, kota, satış ve primi. Her sayı bir cümlenin içindedir. */
+/**
+ * Kadrolu uzmanın maaş, kota, satış ve primi. Her sayı bir cümlenin içindedir.
+ * Her tutar cümlesi ayın AI bağlamını taşır. Kabuk katmanı eylemleri orada sunar.
+ */
 export function BordroBolumu({
   bolum,
   personel,
+  ai,
 }: {
   bolum: BolumDurumu<Sema<'KadroluAyi'> | null>;
   personel: boolean;
+  ai?: AiBaglami;
 }) {
   const { t } = useTranslation();
   return (
@@ -62,6 +68,7 @@ export function BordroBolumu({
             <li>
               <TutarCumlesi
                 deger={kayit.maas}
+                ai={ai}
                 kalip={
                   personel
                     ? t('hakedis:ay.bordro.personelMaas', { tutar: TUTAR })
@@ -72,6 +79,7 @@ export function BordroBolumu({
             <li>
               <TutarCumlesi
                 deger={kayit.kota}
+                ai={ai}
                 kalip={
                   personel
                     ? t('hakedis:ay.bordro.personelKota', { tutar: TUTAR })
@@ -83,6 +91,7 @@ export function BordroBolumu({
             <li>
               <TutarCumlesi
                 deger={kayit.ciro}
+                ai={ai}
                 kalip={
                   personel
                     ? t('hakedis:ay.bordro.personelCiro', { tutar: TUTAR })
@@ -102,6 +111,7 @@ export function BordroBolumu({
             <li>
               <TutarCumlesi
                 deger={kayit.prim}
+                ai={ai}
                 kalip={
                   personel
                     ? t('hakedis:ay.bordro.personelPrim', { tutar: TUTAR })
