@@ -162,7 +162,7 @@
   },
   "odemeGunleri": {
     "baslik": "Ödeme günleri",
-    "gun": "{{ay}} kazancını ortaklara {{tarih}} günü ödeyeceksiniz."
+    "gun": "{{ay}} kazancını ortaklara {{tarih}} ödeyeceksiniz."
   },
   "kapanis": {
     "baslik": "Ay kapanışı",
