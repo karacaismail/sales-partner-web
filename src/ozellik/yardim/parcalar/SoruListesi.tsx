@@ -1,0 +1,38 @@
+import { Link } from '@tanstack/react-router';
+import { useId } from 'react';
+import type { YardimSorusu } from '../useYardim';
+import stiller from './SoruListesi.module.css';
+
+export interface SoruListesiOzellikleri {
+  baslik: string;
+  sorular: readonly YardimSorusu[];
+}
+
+/** Sık sorulan soruları görünür numaralı liste olarak gösterir. */
+export function SoruListesi({ baslik, sorular }: SoruListesiOzellikleri) {
+  const baslikKimligi = useId();
+  return (
+    <section className={stiller.kok} aria-labelledby={baslikKimligi} data-bolum="sss">
+      <h2 id={baslikKimligi} className={stiller.baslik}>
+        {baslik}
+      </h2>
+      {/* Numara görünür metindir. CSS sayacı kullanılmaz. */}
+      <ol className={stiller.liste}>
+        {sorular.map((soru) => (
+          <li key={soru.kimlik} className={stiller.soru}>
+            <span className={stiller.numara}>{soru.numara}</span>
+            <div className={stiller.govde}>
+              <h3 className={stiller.soruMetni}>{soru.soru}</h3>
+              <p className={stiller.cevap}>{soru.cevap}</p>
+              {soru.baglanti ? (
+                <Link to={soru.baglanti.yol} className={stiller.baglanti}>
+                  {soru.baglanti.etiket}
+                </Link>
+              ) : null}
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
