@@ -29,5 +29,8 @@
     "ayKapanisi": "{{ay}} kapanışı",
     "ortakHakedisSatiri": "{{ortak}} için {{no}}. satırın hakedişi",
     "ortakOdeme": "{{ortak}} için {{ay}} ödemesi"
+  },
+  "tablo": {
+    "eylemSutunu": "Açıklama"
   }
 }

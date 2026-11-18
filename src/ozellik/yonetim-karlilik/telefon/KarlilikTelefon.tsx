@@ -11,6 +11,9 @@ import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { MarkaliSecim } from '@/katalog/MarkaliSecim';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
+import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
+import { AiEylemleri } from '@/katalog/AiEylemleri';
+import { useAciklama, type AciklamaModeli } from '@/uygulama/hooks/useAciklama';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { yazi } from '@/tasarim/tokenlar';
 import { ay, sayi, tutar } from '@/uygulama/bicim';
@@ -87,7 +90,24 @@ function Bolum({ baslik, children }: { baslik: string; children: ReactNode }) {
   );
 }
 
-function Cevap({ gorunum }: { gorunum: KarlilikGorunumu }) {
+type Eylemler = AciklamaModeli['eylemler'];
+
+/** Bir kârlılık satırının açıklama hedefi. Sunucu satırı ortak türüyle bulur. */
+function karlilikHedefi(
+  t: ReturnType<typeof useTranslation>['t'],
+  tur: string,
+  turAdi: string | null,
+) {
+  return {
+    nesne: 'karlilik-satiri' as const,
+    kimlik: tur,
+    konu: turAdi
+      ? t('aciklama:konu.karlilikSatiri', { tur: turAdi })
+      : t('aciklama:konu.karlilikToplami'),
+  };
+}
+
+function Cevap({ gorunum, eylemler }: { gorunum: KarlilikGorunumu; eylemler: Eylemler }) {
   const { t } = useTranslation();
   const { ozet } = gorunum;
   const donem = t('yonetim-karlilik:cevap.donem', {
@@ -118,6 +138,7 @@ function Cevap({ gorunum }: { gorunum: KarlilikGorunumu }) {
           kalip={t('yonetim-karlilik:cevap.kalan', { tutar: TUTAR_YERI })}
         />
       </p>
+      <AiEylemleri {...eylemler(karlilikHedefi(t, 'toplam', null))} />
     </CevapBolumu>
   );
 }
@@ -262,7 +283,7 @@ function Rakamlar({ s, sozler }: { s: Rakamli; sozler: RakamSozleri }) {
   );
 }
 
-function TurKarti({ s }: { s: KarlilikSatiri }) {
+function TurKarti({ s, eylemler }: { s: KarlilikSatiri; eylemler: Eylemler }) {
   const { t } = useTranslation();
   return (
     <Card variant="borderless" styles={KART_STILI}>
@@ -277,6 +298,7 @@ function TurKarti({ s }: { s: KarlilikSatiri }) {
           maliyet: t('yonetim-karlilik:telefon.kart.turMaliyet', { tutar: TUTAR_YERI }),
         }}
       />
+      <AiEylemleri {...eylemler(karlilikHedefi(t, s.tur, s.tur_adi))} />
     </Card>
   );
 }
@@ -313,7 +335,7 @@ function OrtakKarti({ o }: { o: OrtakKarliligi }) {
   );
 }
 
-function Turler({ gorunum }: { gorunum: KarlilikGorunumu }) {
+function Turler({ gorunum, eylemler }: { gorunum: KarlilikGorunumu; eylemler: Eylemler }) {
   const { t } = useTranslation();
   if (gorunum.turSatirlari.length === 0) {
     return <BosDurum baslik={t('yonetim-karlilik:turler.bos')} />;
@@ -328,7 +350,7 @@ function Turler({ gorunum }: { gorunum: KarlilikGorunumu }) {
       <ul className={stiller.kartlar} role="list">
         {gorunum.turSatirlari.map((s) => (
           <li key={s.tur}>
-            <TurKarti s={s} />
+            <TurKarti s={s} eylemler={eylemler} />
           </li>
         ))}
       </ul>
@@ -391,7 +413,15 @@ function Ortaklar({ vm, gorunum }: { vm: KarlilikSayfasiModeli; gorunum: Karlili
 type Sekme = 'turler' | 'ortaklar';
 
 /** Türler ve ortaklar iki sekmede durur. Süzgeç adreste varsa ortaklar sekmesi açılır. */
-function Dagilim({ vm, gorunum }: { vm: KarlilikSayfasiModeli; gorunum: KarlilikGorunumu }) {
+function Dagilim({
+  vm,
+  gorunum,
+  eylemler,
+}: {
+  vm: KarlilikSayfasiModeli;
+  gorunum: KarlilikGorunumu;
+  eylemler: Eylemler;
+}) {
   const { t } = useTranslation();
   const [sekme, setSekme] = useState<Sekme>(
     vm.seciliTur !== null || vm.hepsiGorunuyor ? 'ortaklar' : 'turler',
@@ -406,7 +436,7 @@ function Dagilim({ vm, gorunum }: { vm: KarlilikSayfasiModeli; gorunum: Karlilik
           {
             key: 'turler',
             label: t('yonetim-karlilik:turler.baslik'),
-            children: <Turler gorunum={gorunum} />,
+            children: <Turler gorunum={gorunum} eylemler={eylemler} />,
           },
           {
             key: 'ortaklar',
@@ -448,6 +478,7 @@ function Formul() {
 
 function Icerik({ vm }: { vm: KarlilikSayfasiModeli }) {
   const { t } = useTranslation();
+  const aciklama = useAciklama();
   switch (vm.durum) {
     case 'yukleniyor':
       return <YukleniyorDurumu />;
@@ -472,13 +503,14 @@ function Icerik({ vm }: { vm: KarlilikSayfasiModeli }) {
       return (
         <>
           <div className={stiller.ilkEkran}>
-            <Cevap gorunum={vm.gorunum} />
+            <Cevap gorunum={vm.gorunum} eylemler={aciklama.eylemler} />
             <Formul />
           </div>
           {vm.gorunum.aylikCizgi.length > 0 ? (
             <AylikGrafik noktalar={vm.gorunum.aylikCizgi} />
           ) : null}
-          <Dagilim vm={vm} gorunum={vm.gorunum} />
+          <Dagilim vm={vm} gorunum={vm.gorunum} eylemler={aciklama.eylemler} />
+          <AciklamaPaneli {...aciklama.panel} />
         </>
       );
   }
