@@ -178,6 +178,23 @@ function oturumYaniti(): OrnekYanit {
   return yanit({ ...ornekOturum(), csrf_belirteci: csrfBelirteci });
 }
 
+/**
+ * `karma` kipinde örnek oturumu gerçek oturuma uydurur.
+ *
+ * Gerçek oturum açıksa örnek oturum da açılır. Örnek veri gerçek kişinin rolüyle cevap verir.
+ * Gerçek oturum kapalıysa örnek oturum da kapanır. Örnek ortak kodu gerçek koda bağlanmaz.
+ */
+export function ornekOturumuGercegeUydur(aktifRol: Rol | null): void {
+  if (aktifRol === null) {
+    oturumuKapat();
+    kapaliIsaretiniYaz(true);
+    return;
+  }
+  ornekRolSec(aktifRol);
+  oturumuAc();
+  kapaliIsaretiniYaz(false);
+}
+
 /** Testler her testten sonra çağırır. */
 export function ornekOturumuSifirla(): void {
   oturumDurumunuSifirla();

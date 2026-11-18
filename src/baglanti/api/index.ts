@@ -4,6 +4,8 @@ export { api, ApiHatasi, API_KOKU, csrfAyarla, istemciOlustur } from './istemci'
 export type { ApiIstemcisi } from './istemci';
 export { ORNEK_VERI_ETKIN, ORNEK_VERI_BASLIGI } from './ornekVeri';
 export { sorguAnahtari } from './sorgular';
+export { ORNEK_OTURUM, VERI_KAYNAGI, sunucuyaGiderMi } from './veriKaynagi';
+export type { VeriKaynagi } from './veriKaynagi';
 export type { components, operations, paths } from './tipler';
 
 /** Sözleşmedeki bir şemanın tipi. Örnek: `Sema<'HakedisSatiri'>`. */
