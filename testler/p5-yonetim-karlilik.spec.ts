@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { GENISLIKLER } from './genislikler';
-import { kucukHedefleriBul, kucukMetinleriBul, yatayTasma } from './yardimci';
+import { BASLIK_BEKLEME, kucukHedefleriBul, kucukMetinleriBul, yatayTasma } from './yardimci';
 
 /**
  * Kabul cümlesi:
@@ -27,7 +27,7 @@ async function rolSec(page: Page, rol: string) {
 async function ac(page: Page, adres = ADRES) {
   await page.goto(adres);
   // Geliştirme sunucusu ilk açılışta modülleri derler. Bu yüzden ilk bekleme uzundur.
-  await expect(page.locator('h1')).toHaveText(BASLIK, { timeout: 30_000 });
+  await expect(page.locator('h1')).toHaveText(BASLIK, { timeout: BASLIK_BEKLEME });
   await expect(page.locator('[data-katalog="cevap-bolumu"]')).toBeVisible({ timeout: 15_000 });
 }
 
@@ -107,7 +107,7 @@ test.describe('Karlılık 320 piksel', () => {
     expect(adres).toMatch(/^\/yonetim\/ortaklar\/istoc-[a-z-]+-\d+$/);
     await ilkBaglanti.click();
     await expect(page).toHaveURL(new RegExp(`${adres ?? ''}$`));
-    await expect(page.locator('h1')).toHaveCount(1, { timeout: 30_000 });
+    await expect(page.locator('h1')).toHaveCount(1, { timeout: BASLIK_BEKLEME });
     await expect(page.locator('h1')).not.toHaveText(BASLIK);
   });
 
@@ -130,7 +130,7 @@ test.describe('Karlılık 320 piksel', () => {
   test('Ortak izin yok mesajını görür, başlık aynı kalır', async ({ page }) => {
     await rolSec(page, 'ortak');
     await page.goto(ADRES);
-    await expect(page.locator('h1')).toHaveText(BASLIK, { timeout: 30_000 });
+    await expect(page.locator('h1')).toHaveText(BASLIK, { timeout: BASLIK_BEKLEME });
     await expect(page.locator('[data-katalog="hata-durumu"]')).toContainText(
       'Bu bilgiyi görme izniniz yok.',
     );

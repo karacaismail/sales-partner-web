@@ -102,8 +102,13 @@ for (const genislik of GENISLIKLER) {
     test('liste senaryoları gösterir', async ({ page }) => {
       await ac(page, genislik, LISTE, 'Senaryolar');
       await expect(page.getByText('1 senaryo denendi.')).toBeVisible();
-      await expect(page.getByRole('link', { name: 'Kadrolu uzman prim oranı' })).toBeVisible();
-      await expect(page.getByText('Tamamlandı')).toBeVisible();
+      await expect(
+        page.getByRole('link', { name: 'Kadrolu uzman prim oranı', exact: true }),
+      ).toBeVisible();
+      // Kabuk yuvasındaki süren işler şeridi de "Tamamlandı" yazar. Yalnız sayfa içeriği sayılır.
+      await expect(
+        page.getByText('Tamamlandı').locator('xpath=self::*[not(ancestor::*[@data-yuva])]'),
+      ).toBeVisible();
       await expect(page.locator('table')).toHaveCount(genislik.width >= 1024 ? 1 : 0);
       await genelDenetim(page);
     });
@@ -115,7 +120,7 @@ test.describe.configure({ timeout: 90_000 });
 test.describe('akış ve roller', () => {
   test('listeden sonuca gider ve geri döner', async ({ page }) => {
     await ac(page, GENISLIKLER[0], LISTE, 'Senaryolar');
-    await page.getByRole('link', { name: 'Kadrolu uzman prim oranı' }).click();
+    await page.getByRole('link', { name: 'Kadrolu uzman prim oranı', exact: true }).click();
     await expect(page).toHaveURL(/\/yonetim\/senaryolar\/S-0001$/);
     // Sonuç sayfası ayrı parça olarak ilk tıklamada yüklenir.
     await expect(page.locator('[data-katalog="cevap-bolumu"]')).toBeVisible({ timeout: 30_000 });
@@ -154,7 +159,7 @@ test.describe('akış ve roller', () => {
         await ac(page, genislik, yol, yol === LISTE ? 'Senaryolar' : 'Senaryo');
         await expect(
           page
-            .getByRole('link', { name: 'Kadrolu uzman prim oranı' })
+            .getByRole('link', { name: 'Kadrolu uzman prim oranı', exact: true })
             .or(page.locator('[data-katalog="cevap-bolumu"]')),
         ).toBeVisible();
         const sonuc = await new AxeBuilder({ page: page as unknown as AxeSayfasi })

@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Page } from '@playwright/test';
 import { GENISLIKLER } from './genislikler';
-import { kucukHedefleriBul, kucukMetinleriBul, yatayTasma } from './yardimci';
+import { BASLIK_BEKLEME, kucukHedefleriBul, kucukMetinleriBul, yatayTasma } from './yardimci';
 
 /**
  * Kabul cümleleri:
@@ -30,7 +30,7 @@ const AGIR_ETKILER = new Set(['serious', 'critical']);
  */
 async function ac(page: Page, yol: string) {
   await page.goto(yol);
-  await expect(page.locator('h1')).toBeVisible({ timeout: 45_000 });
+  await expect(page.locator('h1')).toBeVisible({ timeout: BASLIK_BEKLEME });
 }
 
 async function rolSec(page: Page, rol: string) {
