@@ -365,5 +365,50 @@
       "evetHayir": "evet ya da hayır",
       "secenek": "seçenek listesi"
     }
+  },
+  "telefon": {
+    "ozet": "Türlerin özeti",
+    "gorunumEtiketi": "Ne görmek istiyorsunuz?",
+    "gorunumTurler": "Türler",
+    "gorunumKarsilastirma": "Karşılaştırma",
+    "gecerliKural": "Geçerli kural",
+    "kuralYok": "Bu türün henüz kural sürümü yok.",
+    "yukari": "Yukarı alın",
+    "asagi": "Aşağı alın"
+  },
+  "matris": {
+    "baslik": "Hangi kural hangi türe uygulanır?",
+    "aciklama": "Her kart bir türdür. Kart, türün geçerli kural sürümündeki blokları gösterir.",
+    "blokSayisi": "Bu türe {{toplam}} bloktan {{sayi}} blok uygulanır.",
+    "blokYok": "Bu türe hiçbir blok uygulanmaz.",
+    "uygulananlar": "Uygulanan bloklar",
+    "uygulanmayanlar": "Uygulanmayan bloklar",
+    "uygulanirEki": ", uygulanır",
+    "uygulanmazEki": ", uygulanmaz",
+    "surumuGorun": "Sürümü görün"
+  },
+  "karsilastirma": {
+    "baslik": "İki türü karşılaştırın",
+    "aciklama": "İki tür seçin. Bloklar alt alta görünür.",
+    "birinci": "Birinci tür",
+    "ikinci": "İkinci tür",
+    "ayniTur": "İki seçimde aynı tür var. Karşılaştırmak için başka bir tür seçin.",
+    "ozet": "İki türde {{ayni}} blok aynı. {{farkli}} blok farklı.",
+    "ayni": "Aynı",
+    "farkli": "Farklı",
+    "blokYok": "Bu blok bu türde yok.",
+    "ikisindeYok": "{{sayi}} blok iki türde de yok.",
+    "seviyeler": "Kota seviyeleri",
+    "kotaYok": "Bu türde kota bloğu yok."
+  },
+  "kademe": {
+    "baslik": "Kota seviyeleri",
+    "aciklama": "Ortak aylık ciro eşiğine ulaşınca o satırın oranını alır.",
+    "seviye": "Seviye",
+    "esik": "Aylık ciro",
+    "oran": "Oran",
+    "seviyeAdi": "{{seviye}}. seviye",
+    "esikYok": "Eşik yok",
+    "esikUstu": "{{tutar}} ve üstü"
   }
 }
