@@ -7,6 +7,7 @@ import {
 } from '@ant-design/icons';
 import { Link } from '@tanstack/react-router';
 import { Drawer } from 'antd';
+import { altSayfaStilleri } from '@/katalog/altSayfa';
 import { CikisDugmesi } from '@/ozellik/giris/CikisDugmesi';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -124,6 +125,7 @@ export function TelefonKabugu({ children }: { children: ReactNode }) {
         placement="bottom"
         size="auto"
         title={t('ortak:kabuk.dahaFazlaBaslik')}
+        styles={altSayfaStilleri('icerik')}
         destroyOnHidden
       >
         <nav aria-label={t('ortak:kabuk.dahaFazlaBaslik')} className={stiller.cekmece}>

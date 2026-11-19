@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
 import { AiEylemCubugu } from '@/katalog/AiEylemCubugu';
+import { altSayfaStilleri } from '@/katalog/altSayfa';
 import { RaporPaneli } from '@/katalog/RaporPaneli';
 import {
   AI_EYLEMLERI_AC_OLAYI,
@@ -425,13 +426,7 @@ export function AiKatmani() {
           title={konu}
           closeIcon={<CloseOutlined aria-label={t('ortak:aiKatmani.kapat')} />}
           focusable={{ focusTriggerAfterClose: false }}
-          styles={{
-            section: {
-              borderStartStartRadius: 'var(--sp-yaricap-buyuk)',
-              borderStartEndRadius: 'var(--sp-yaricap-buyuk)',
-            },
-            body: { padding: 'var(--sp-bosluk-b4)' },
-          }}
+          styles={{ ...altSayfaStilleri('icerik'), body: { padding: 'var(--sp-bosluk-b4)' } }}
           afterOpenChange={(gorunur) => {
             if (gorunur) sayfaCubugu.current?.querySelector('button')?.focus();
             else if (!acikRef.current) acikAyarla(null);
