@@ -11,9 +11,7 @@ import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { MarkaliSecim } from '@/katalog/MarkaliSecim';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
-import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
-import { AiEylemleri } from '@/katalog/AiEylemleri';
-import { useAciklama, type AciklamaModeli } from '@/uygulama/hooks/useAciklama';
+import { AiBaslikSatiri, AiDugmesi } from '@/katalog/AiDugmesi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { yazi } from '@/tasarim/tokenlar';
 import { ay, sayi, tutar } from '@/uygulama/bicim';
@@ -25,8 +23,14 @@ import {
   type KarlilikGorunumu,
   type KarlilikSayfasiModeli,
 } from '../useKarlilikSayfasi';
-import type { AiBaglami } from '@/katalog/ai';
-import { karlilikAi, karlilikAyiAi, karlilikGrafigiAi, ortakKarlilikAi } from '../parcalar/ai';
+import { UCLU_EYLEMLER, type AiBaglami } from '@/katalog/ai';
+import {
+  karlilikAi,
+  karlilikAyiAi,
+  karlilikGrafigiAi,
+  ortakKarlilikAi,
+  yalnizBaglam,
+} from '../parcalar/ai';
 import stiller from './KarlilikTelefon.module.css';
 
 const BUTUN_TURLER = 'butun-turler';
@@ -92,24 +96,8 @@ function Bolum({ baslik, children }: { baslik: string; children: ReactNode }) {
   );
 }
 
-type Eylemler = AciklamaModeli['eylemler'];
-
-/** Bir kârlılık satırının açıklama hedefi. Sunucu satırı ortak türüyle bulur. */
-function karlilikHedefi(
-  t: ReturnType<typeof useTranslation>['t'],
-  tur: string,
-  turAdi: string | null,
-) {
-  return {
-    nesne: 'karlilik-satiri' as const,
-    kimlik: tur,
-    konu: turAdi
-      ? t('aciklama:konu.karlilikSatiri', { tur: turAdi })
-      : t('aciklama:konu.karlilikToplami'),
-  };
-}
-
-function Cevap({ gorunum, eylemler }: { gorunum: KarlilikGorunumu; eylemler: Eylemler }) {
+/** Dönemin toplamı. Koyu bölümün AI düğmesi toplam kârlılığın eylemlerini açar. */
+function Cevap({ gorunum }: { gorunum: KarlilikGorunumu }) {
   const { t } = useTranslation();
   const { ozet } = gorunum;
   const donem = t('yonetim-karlilik:cevap.donem', {
@@ -117,8 +105,7 @@ function Cevap({ gorunum, eylemler }: { gorunum: KarlilikGorunumu; eylemler: Eyl
     bitis: ay(ozet.donemBitis),
   });
   return (
-    // Toplamın yanında satır içi eylemler vardır. Cevap bölümü yalnız ekran bağlamına girer.
-    <CevapBolumu baslik={t('yonetim-karlilik:cevap.baslik')} ai={karlilikAi(t, 'toplam', null, [])}>
+    <CevapBolumu baslik={t('yonetim-karlilik:cevap.baslik')} ai={karlilikAi(t, 'toplam', null)}>
       <p>
         <TutarCumlesi
           deger={ozet.ciro}
@@ -141,7 +128,6 @@ function Cevap({ gorunum, eylemler }: { gorunum: KarlilikGorunumu; eylemler: Eyl
           kalip={t('yonetim-karlilik:cevap.kalan', { tutar: TUTAR_YERI })}
         />
       </p>
-      <AiEylemleri {...eylemler(karlilikHedefi(t, 'toplam', null))} />
     </CevapBolumu>
   );
 }
@@ -224,20 +210,25 @@ function AylikGrafik({ noktalar }: { noktalar: AylikCizgiNoktasi[] }) {
                 <ul className={stiller.ayListesi}>
                   {yeniOnce.map((n) => (
                     <li key={n.ay} className={stiller.ayOgesi}>
-                      <span className={stiller.ayAdi}>{ay(n.ay)}</span>
-                      <TutarCumlesi
-                        ai={karlilikAyiAi(t, n.ay)}
-                        deger={n.ciro}
-                        kalip={t('yonetim-karlilik:telefon.grafik.ayCiro', { tutar: TUTAR_YERI })}
-                      />
-                      <TutarCumlesi
-                        ai={karlilikAyiAi(t, n.ay)}
-                        vurgu={false}
-                        deger={n.ortakMaliyeti}
-                        kalip={t('yonetim-karlilik:telefon.grafik.ayMaliyet', {
-                          tutar: TUTAR_YERI,
-                        })}
-                      />
+                      <div className={stiller.ayGovdesi}>
+                        <span className={stiller.ayAdi}>{ay(n.ay)}</span>
+                        <TutarCumlesi
+                          ai={yalnizBaglam(karlilikAyiAi(t, n.ay))}
+                          deger={n.ciro}
+                          kalip={t('yonetim-karlilik:telefon.grafik.ayCiro', {
+                            tutar: TUTAR_YERI,
+                          })}
+                        />
+                        <TutarCumlesi
+                          ai={yalnizBaglam(karlilikAyiAi(t, n.ay))}
+                          vurgu={false}
+                          deger={n.ortakMaliyeti}
+                          kalip={t('yonetim-karlilik:telefon.grafik.ayMaliyet', {
+                            tutar: TUTAR_YERI,
+                          })}
+                        />
+                      </div>
+                      <AiDugmesi ai={karlilikAyiAi(t, n.ay)} yer="satir" />
                     </li>
                   ))}
                 </ul>
@@ -288,15 +279,18 @@ function Rakamlar({ s, sozler, ai }: { s: Rakamli; sozler: RakamSozleri; ai: AiB
   );
 }
 
-/** Bir türün kartı. Tutara uzun basınca kabuk katmanı AI eylemlerini açar. */
+/** Bir türün kartı. AI düğmesi başlık satırının sağında durur. */
 function TurKarti({ s }: { s: KarlilikSatiri }) {
   const { t } = useTranslation();
+  const ai = karlilikAi(t, s.tur, s.tur_adi);
   return (
     <Card variant="borderless" styles={KART_STILI}>
-      <h3 className={stiller.kartBasligi}>{s.tur_adi}</h3>
+      <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+        <h3 className={stiller.kartBasligi}>{s.tur_adi}</h3>
+      </AiBaslikSatiri>
       <Rakamlar
         s={s}
-        ai={karlilikAi(t, s.tur, s.tur_adi)}
+        ai={yalnizBaglam(ai)}
         sozler={{
           musteri: t('yonetim-karlilik:telefon.kart.turMusteri', {
             sayi: sayi(s.musteri_sayisi),
@@ -309,27 +303,31 @@ function TurKarti({ s }: { s: KarlilikSatiri }) {
   );
 }
 
+/** Bir ortağın kartı. AI düğmesi başlık satırının sağında durur. */
 function OrtakKarti({ o }: { o: OrtakKarliligi }) {
   const { t } = useTranslation();
+  const ai = ortakKarlilikAi(t, o);
   return (
     <Card variant="borderless" styles={KART_STILI}>
-      <div className={stiller.kartUst}>
-        <h3 className={stiller.kartBasligi}>
-          <Link
-            to="/yonetim/ortaklar/$ortakKodu"
-            params={{ ortakKodu: o.ortak_kodu }}
-            className={stiller.ortakBaglantisi}
-          >
-            {o.ad}
-          </Link>
-        </h3>
-        <Tag className={stiller.etiket} variant="filled">
-          {o.tur_adi}
-        </Tag>
-      </div>
+      <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+        <div className={stiller.kartUst}>
+          <h3 className={stiller.kartBasligi}>
+            <Link
+              to="/yonetim/ortaklar/$ortakKodu"
+              params={{ ortakKodu: o.ortak_kodu }}
+              className={stiller.ortakBaglantisi}
+            >
+              {o.ad}
+            </Link>
+          </h3>
+          <Tag className={stiller.etiket} variant="filled">
+            {o.tur_adi}
+          </Tag>
+        </div>
+      </AiBaslikSatiri>
       <Rakamlar
         s={o}
-        ai={ortakKarlilikAi(t, o)}
+        ai={yalnizBaglam(ai)}
         sozler={{
           musteri: t('yonetim-karlilik:telefon.kart.ortakMusteri', {
             sayi: sayi(o.musteri_sayisi),
@@ -477,7 +475,6 @@ function Formul() {
 
 function Icerik({ vm }: { vm: KarlilikSayfasiModeli }) {
   const { t } = useTranslation();
-  const aciklama = useAciklama();
   switch (vm.durum) {
     case 'yukleniyor':
       return <YukleniyorDurumu />;
@@ -502,14 +499,13 @@ function Icerik({ vm }: { vm: KarlilikSayfasiModeli }) {
       return (
         <>
           <div className={stiller.ilkEkran}>
-            <Cevap gorunum={vm.gorunum} eylemler={aciklama.eylemler} />
+            <Cevap gorunum={vm.gorunum} />
             <Formul />
           </div>
           {vm.gorunum.aylikCizgi.length > 0 ? (
             <AylikGrafik noktalar={vm.gorunum.aylikCizgi} />
           ) : null}
           <Dagilim vm={vm} gorunum={vm.gorunum} />
-          <AciklamaPaneli {...aciklama.panel} />
         </>
       );
   }

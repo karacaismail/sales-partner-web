@@ -85,6 +85,7 @@
   list-style: none;
 }
 
+/* Ortağın adı ve türü. Ekran darsa tür adın altına iner. AI düğmesi sağ üstte kalır. */
 .kartUst {
   display: flex;
   flex-wrap: wrap;
@@ -125,13 +126,24 @@
   list-style: none;
 }
 
+/* Ayın satırı. Solda ay ve tutarlar, satırın sonunda AI düğmesi durur. */
 .ayOgesi {
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-bosluk-b1);
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-bosluk-b2);
+  min-inline-size: 0;
   font-size: var(--sp-yazi-govde);
   line-height: var(--sp-satir-govde);
   color: var(--sp-renk-metin);
+}
+
+.ayGovdesi {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b1);
+  min-inline-size: 0;
 }
 
 .ayAdi {

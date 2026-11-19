@@ -10,9 +10,6 @@ import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { MarkaliSecim } from '@/katalog/MarkaliSecim';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
-import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
-import { AiEylemleri } from '@/katalog/AiEylemleri';
-import { useAciklama, type AciklamaModeli } from '@/uygulama/hooks/useAciklama';
 import type { VeriModeli, VeriSutunu } from '@/katalog/VeriGorunumu';
 import { VeriTablosu } from '@/katalog/VeriTablosu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
@@ -127,33 +124,16 @@ function useRakamSutunlari<T extends Rakamli>(musteriBasligi: string): VeriSutun
   ];
 }
 
-type Eylemler = AciklamaModeli['eylemler'];
-
-/** Bir kârlılık satırının açıklama hedefi. Sunucu satırı ortak türüyle bulur. */
-function karlilikHedefi(
-  t: ReturnType<typeof useTranslation>['t'],
-  tur: string,
-  turAdi: string | null,
-) {
-  return {
-    nesne: 'karlilik-satiri' as const,
-    kimlik: tur,
-    konu: turAdi
-      ? t('aciklama:konu.karlilikSatiri', { tur: turAdi })
-      : t('aciklama:konu.karlilikToplami'),
-  };
-}
-
-function Cevap({ gorunum, eylemler }: { gorunum: KarlilikGorunumu; eylemler: Eylemler }) {
+/** Dönemin toplamı. Koyu bölümün AI düğmesi toplam kârlılığın eylemlerini açar. */
+function Cevap({ gorunum }: { gorunum: KarlilikGorunumu }) {
   const { t } = useTranslation();
   const { ozet } = gorunum;
   const donem = t('yonetim-karlilik:cevap.donem', {
     baslangic: ay(ozet.donemBaslangic),
     bitis: ay(ozet.donemBitis),
   });
-  // Toplamın yanında satır içi eylemler vardır. Cevap bölümü yalnız ekran bağlamına girer.
   return (
-    <CevapBolumu baslik={t('yonetim-karlilik:cevap.baslik')} ai={karlilikAi(t, 'toplam', null, [])}>
+    <CevapBolumu baslik={t('yonetim-karlilik:cevap.baslik')} ai={karlilikAi(t, 'toplam', null)}>
       <p>
         <TutarCumlesi
           deger={ozet.ciro}
@@ -176,7 +156,6 @@ function Cevap({ gorunum, eylemler }: { gorunum: KarlilikGorunumu; eylemler: Eyl
           kalip={t('yonetim-karlilik:cevap.kalan', { tutar: TUTAR_YERI })}
         />
       </p>
-      <AiEylemleri {...eylemler(karlilikHedefi(t, 'toplam', null))} />
     </CevapBolumu>
   );
 }
@@ -329,7 +308,7 @@ function AylikGrafik({ noktalar }: { noktalar: AylikCizgiNoktasi[] }) {
   );
 }
 
-/** Her satır bir türün kaydıdır. Eylemleri satır içinde değil, kabuk katmanı sunar. */
+/** Her satır bir türün kaydıdır. Tablo her satırın sonunda AI düğmesini çizer. */
 function Turler({ gorunum }: { gorunum: KarlilikGorunumu }) {
   const { t } = useTranslation();
   const rakamlar = useRakamSutunlari<KarlilikSatiri>(t('yonetim-karlilik:sutun.musteriSayisi'));
@@ -468,7 +447,6 @@ function Ortaklar({ vm, gorunum }: { vm: KarlilikSayfasiModeli; gorunum: Karlili
 
 function Icerik({ vm }: { vm: KarlilikSayfasiModeli }) {
   const { t } = useTranslation();
-  const aciklama = useAciklama();
   switch (vm.durum) {
     case 'yukleniyor':
       return <YukleniyorDurumu />;
@@ -493,7 +471,7 @@ function Icerik({ vm }: { vm: KarlilikSayfasiModeli }) {
       return (
         <>
           <div className={stiller.ilkEkran}>
-            <Cevap gorunum={vm.gorunum} eylemler={aciklama.eylemler} />
+            <Cevap gorunum={vm.gorunum} />
             <Formul />
           </div>
           {vm.gorunum.aylikCizgi.length > 0 ? (
@@ -501,7 +479,6 @@ function Icerik({ vm }: { vm: KarlilikSayfasiModeli }) {
           ) : null}
           <Turler gorunum={vm.gorunum} />
           <Ortaklar vm={vm} gorunum={vm.gorunum} />
-          <AciklamaPaneli {...aciklama.panel} />
         </>
       );
   }
