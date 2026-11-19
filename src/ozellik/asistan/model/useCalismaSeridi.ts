@@ -8,7 +8,9 @@ import {
 } from '@/baglanti/asistan';
 import { sorguAnahtari } from '@/baglanti/api';
 import { useOturum, yonetimRoluMu } from '@/baglanti/oturum';
+import type { AiBaglami } from '@/katalog/ai';
 import { tarihGunu } from '@/uygulama/bicim';
+import { kayitAi, veriZamani } from '@/uygulama/hooks/useAsistanBaglami';
 
 export interface CalismaOgesi {
   kod: string;
@@ -21,6 +23,29 @@ export interface CalismaOgesi {
   /** "Başladı: 1 Kasım 2026 Pazar" gibi tarih cümleleri. */
   tarihler: string[];
   adres: string;
+  /** İşin AI bağlamı. İşin AI düğmesi bunu kullanır. */
+  ai: AiBaglami;
+}
+
+/**
+ * İşin kaydını kurar. Sunucu iş kodunu tür önekiyle verir: `ay-kapanisi-2026-11`, `senaryo-S-0001`.
+ * Ay kapanışı ve senaryo kendi kayıtlarıdır. Bu kayıtlar açıklanır ve raporlanır.
+ * Aktarımın açıklama izi yoktur. Bu yüzden aktarımın eylemleri soru ve rapordur.
+ * Konu işin başlığıdır. Başlıkta tutar yoktur.
+ */
+function isAi(is: CalismaIsi, zaman: string | undefined): AiBaglami {
+  const onekSiz = (onek: string) => (is.kod.startsWith(onek) ? is.kod.slice(onek.length) : is.kod);
+  switch (is.tur) {
+    case 'ay_kapanisi':
+      return kayitAi('ay-kapanisi', onekSiz('ay-kapanisi-'), is.baslik, { veriZamani: zaman });
+    case 'senaryo':
+      return kayitAi('senaryo', onekSiz('senaryo-'), is.baslik, { veriZamani: zaman });
+    case 'aktarim':
+      return kayitAi('aktarim', onekSiz('aktarim-'), is.baslik, {
+        veriZamani: zaman,
+        eylemler: ['sor', 'rapor'],
+      });
+  }
 }
 
 export interface CalismaSeridiModeli {
@@ -58,6 +83,7 @@ export function useCalismaSeridi(): CalismaSeridiModeli {
     hata: t('asistan:seridi.durum.hata'),
   };
 
+  const zaman = veriZamani(sorgu.dataUpdatedAt);
   const ogeler = (personel ? (sorgu.data ?? []) : []).map((is: CalismaIsi): CalismaOgesi => ({
     kod: is.kod,
     tur: is.tur,
@@ -71,6 +97,7 @@ export function useCalismaSeridi(): CalismaSeridiModeli {
       ...(is.bitis ? [t('asistan:seridi.bitis', { tarih: tarihGunu(is.bitis) })] : []),
     ],
     adres: is.adres,
+    ai: isAi(is, zaman),
   }));
 
   return {
