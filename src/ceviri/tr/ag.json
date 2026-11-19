@@ -106,6 +106,9 @@
   },
   "ai": {
     "konu": "{{ad}} için ağ payı",
-    "konuSiz": "Sizin ağ payınız"
+    "konuSiz": "Sizin ağ payınız",
+    "agKonusu": "Sizin ağınız",
+    "aylarKonusu": "{{ad}} için aylara göre hakediş",
+    "aylarKonusuSiz": "Aylara göre hakedişiniz"
   }
 }

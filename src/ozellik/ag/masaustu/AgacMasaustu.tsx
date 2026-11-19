@@ -10,6 +10,7 @@ import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { forwardRef, useId, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 import { aiOznitelikleri } from '@/katalog/ai';
+import { AiDugmesi } from '@/katalog/AiDugmesi';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { KisiAvatari } from '../parcalar/KisiAvatari';
 import type { AgSatiri } from '../useAgEkrani';
@@ -25,7 +26,8 @@ interface DalOzellikleri {
 
 /**
  * Ağdaki tek kişi ve altındakiler.
- * Kişinin satırı yatay durur. Altındakiler çizgilerle bağlı ve girintili çizilir.
+ * Kişinin satırı yatay durur. Satırın sonunda AI düğmesi vardır.
+ * Altındakiler çizgilerle bağlı ve girintili çizilir.
  */
 function Dal({ satir, aciklik, seciliKod, baglantiRef }: DalOzellikleri) {
   const { t } = useTranslation();
@@ -82,6 +84,10 @@ function Dal({ satir, aciklik, seciliKod, baglantiRef }: DalOzellikleri) {
           ))}
           {satir.musteriMetni ? <p>{satir.musteriMetni}</p> : null}
           {satir.gizliMetni ? <p className={stiller.ikincil}>{satir.gizliMetni}</p> : null}
+        </div>
+
+        <div className={stiller.aiYeri}>
+          <AiDugmesi ai={satir.ai} yer="satir" />
         </div>
 
         {altVar ? (

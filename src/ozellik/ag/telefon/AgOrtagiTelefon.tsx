@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
-import { aiOznitelikleri } from '@/katalog/ai';
+import { aiOznitelikleri, UCLU_EYLEMLER } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { sayi } from '@/uygulama/bicim';
@@ -57,7 +58,10 @@ function Yol({ ekran }: { ekran: AgOrtagiEkrani }) {
   );
 }
 
-/** Telefonda bir ağ ortağının ayrıntısı. Yalnız çizer. Başlık sayfadadır. */
+/**
+ * Telefonda bir ağ ortağının ayrıntısı. Yalnız çizer. Başlık sayfadadır.
+ * Kişinin bölümünde ve aylar bölümünde başlığın sağında AI düğmesi durur.
+ */
 export function AgOrtagiTelefon({ ekran }: { ekran: AgOrtagiEkrani }) {
   const { t } = useTranslation();
   const aylarKimligi = useId();
@@ -83,25 +87,27 @@ export function AgOrtagiTelefon({ ekran }: { ekran: AgOrtagiEkrani }) {
         aria-label={ekran.ad ?? undefined}
         {...aiOznitelikleri('ag-kisisi', ekran.ai)}
       >
-        <div className={stiller.kimlik}>
-          <KisiAvatari
-            basHarfler={ekran.basHarfler}
-            adGizli={false}
-            kendisi={ekran.kendisi}
-            boyut="buyuk"
-          />
-          <div className={stiller.adlar}>
-            <h2 className={stiller.ad}>{ekran.ad}</h2>
-            <div className={stiller.etiketler}>
-              {ekran.seviyeEtiketi ? (
-                <Tag className={stiller.etiket} data-kendisi={ekran.kendisi || undefined}>
-                  {ekran.seviyeEtiketi}
-                </Tag>
-              ) : null}
-              {ekran.turAdi ? <Tag className={stiller.etiket}>{ekran.turAdi}</Tag> : null}
+        <AiBaslikSatiri ai={ekran.ai} varsayilanEylemler={UCLU_EYLEMLER}>
+          <div className={stiller.kimlik}>
+            <KisiAvatari
+              basHarfler={ekran.basHarfler}
+              adGizli={false}
+              kendisi={ekran.kendisi}
+              boyut="buyuk"
+            />
+            <div className={stiller.adlar}>
+              <h2 className={stiller.ad}>{ekran.ad}</h2>
+              <div className={stiller.etiketler}>
+                {ekran.seviyeEtiketi ? (
+                  <Tag className={stiller.etiket} data-kendisi={ekran.kendisi || undefined}>
+                    {ekran.seviyeEtiketi}
+                  </Tag>
+                ) : null}
+                {ekran.turAdi ? <Tag className={stiller.etiket}>{ekran.turAdi}</Tag> : null}
+              </div>
             </div>
           </div>
-        </div>
+        </AiBaslikSatiri>
         <div className={stiller.cumleler}>
           {ekran.ustMetni ? <p className={stiller.vurgulu}>{ekran.ustMetni}</p> : null}
           {ekran.turMetni ? <p>{ekran.turMetni}</p> : null}
@@ -118,9 +124,16 @@ export function AgOrtagiTelefon({ ekran }: { ekran: AgOrtagiEkrani }) {
       </section>
 
       <section className={stiller.yuzey} aria-labelledby={aylarKimligi}>
-        <h2 id={aylarKimligi} className={stiller.bolumBasligi}>
-          {t('ag:ortak.aylarBaslik')}
-        </h2>
+        {/* Aylar görünüyorsa bölümün AI düğmesi başlığın sağında durur. */}
+        <AiBaslikSatiri
+          ai={ekran.ozetAi}
+          varsayilanEylemler={UCLU_EYLEMLER}
+          acik={!ekran.aylarMetni}
+        >
+          <h2 id={aylarKimligi} className={stiller.bolumBasligi}>
+            {t('ag:ortak.aylarBaslik')}
+          </h2>
+        </AiBaslikSatiri>
         {ekran.aylarMetni ? (
           <p className={stiller.ikincil}>{ekran.aylarMetni}</p>
         ) : (

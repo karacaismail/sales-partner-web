@@ -133,6 +133,7 @@ export function useAgOrtagiEkrani(ortakKodu: string): AgOrtagiEkrani {
         dugum,
         kendisi ? t('ag:ai.konuSiz') : t('ag:ai.konu', { ad: dugum.ad }),
         veriZamani,
+        kendisi ? t('ag:ai.aylarKonusuSiz') : t('ag:ai.aylarKonusu', { ad: dugum.ad }),
       )
     : {};
 

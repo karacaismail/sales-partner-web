@@ -51,7 +51,7 @@ export function AgMasaustu({ ekran, seciliKod, panel }: AgMasaustuOzellikleri) {
       {
         <div className={stiller.ozet}>
           {ekran.cevap ? (
-            <CevapBolumu>
+            <CevapBolumu ai={ekran.cevapAi}>
               <p>{ekran.cevap}</p>
               {ekran.cevapAciklamasi ? <p>{ekran.cevapAciklamasi}</p> : null}
               {ekran.seviyeCumleleri.length > 0 ? (

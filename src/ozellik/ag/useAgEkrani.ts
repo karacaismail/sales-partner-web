@@ -19,17 +19,22 @@ export interface TutarliCumle {
 export interface AgAiBaglamlari {
   /** Kişinin ağ payı kaydı. Eylemler sunucudan gelir. Ad gizliyse konu da gizlidir. */
   ai: AiBaglami;
-  /** Tutar cümlelerinin bağlamı. Yalnız açıklama ve soru sunar. */
+  /** Tutar cümlelerinin bağlamı. Açıklama, soru ve rapor sunar. */
   tutarAi: AiBaglami;
-  /** Grafik ve tablo gibi çok kayıtlı görünümün bağlamı. Yalnız soru ve özet sunar. */
+  /** Grafik ve tablo gibi çok kayıtlı görünümün bağlamı. Yalnız soru ve rapor sunar. */
   ozetAi: AiBaglami;
 }
 
-/** Bir ağ düğümünün AI bağlamlarını kurar. Tutar konuya girmez. */
+/**
+ * Bir ağ düğümünün AI bağlamlarını kurar. Tutar konuya girmez.
+ * `ozetKonu` çok kayıtlı görünümün adıdır. Verilmezse kişinin konusu kullanılır.
+ * Sunucunun kapattığı eylem bütün bağlamlarda kapalı kalır.
+ */
 export function agAiBaglamlari(
   dugum: Pick<Sema<'AgDugumu'>, 'ortak_kodu' | 'eylemler'>,
   konu: string,
   veriZamani: string | undefined,
+  ozetKonu: string = konu,
 ): AgAiBaglamlari {
   const ai: AiBaglami = {
     nesne: { tur: 'ag-payi', kimlik: dugum.ortak_kodu },
@@ -43,7 +48,11 @@ export function agAiBaglamlari(
     eylemler: ai.eylemler?.filter((e) => izin.includes(e)),
     yasakEylemler: ai.yasakEylemler?.filter((y) => izin.includes(y.eylem)),
   });
-  return { ai, tutarAi: sec(['acikla', 'sor']), ozetAi: sec(['sor', 'ozetle']) };
+  return {
+    ai,
+    tutarAi: sec(['acikla', 'sor', 'rapor']),
+    ozetAi: { ...sec(['sor', 'rapor']), konu: ozetKonu },
+  };
 }
 
 export interface AgSatiri extends AgAiBaglamlari {
@@ -92,6 +101,11 @@ export interface AgEkrani {
   yeniIlkSira: number | null;
   /** Her seviyede kaç kişi olduğunu söyleyen cümleler. Sayılar listeden sayılır. */
   seviyeCumleleri: string[];
+  /**
+   * Cevap bölümünün AI bağlamı. Ortakta cevap kendi ağıdır. Yalnız soru ve rapor sunar.
+   * Yönetim ekibinde cevap tek bir kayda ait değildir. Bu yüzden bağlam yoktur.
+   */
+  cevapAi?: AiBaglami;
 }
 
 type Dugum = Sema<'AgDugumu'>;
@@ -233,10 +247,17 @@ export function useAgEkrani(): AgEkrani {
     const seviyeCumleleri = [...seviyeler.entries()]
       .sort(([a], [b]) => a - b)
       .map(([seviye, adet]) => t('ag:agac.seviyede', { seviye, sayi: sayi(adet) }));
+    const kendiDugumu = personel
+      ? undefined
+      : veri.dugumler.find((d) => d.ortak_kodu === kendiKodu);
+    const cevapAi = kendiDugumu
+      ? agAiBaglamlari(kendiDugumu, t('ag:ai.agKonusu'), veriZamani).ozetAi
+      : undefined;
     return {
       kokler,
       satir,
       cevap,
+      cevapAi,
       cevapAciklamasi,
       politika: veri.politika.aciklama,
       seviyeCumleleri,
@@ -257,6 +278,7 @@ export function useAgEkrani(): AgEkrani {
     tekrarDene: () => void sorgu.refetch(),
     bos: hazir !== null && kokler.length === 0,
     cevap: hazir?.cevap ?? null,
+    cevapAi: hazir?.cevapAi,
     cevapAciklamasi: hazir?.cevapAciklamasi ?? null,
     politikaAciklamasi: hazir?.politika ?? null,
     listeBasligi: personel ? t('ag:liste.personelBaslik') : t('ag:liste.baslik'),

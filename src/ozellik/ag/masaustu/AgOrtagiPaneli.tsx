@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
 import { Grafik } from '@/katalog/Grafik';
 import { HataDurumu } from '@/katalog/HataDurumu';
-import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { aiOznitelikleri, UCLU_EYLEMLER, type AiBaglami } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import type { VeriModeli } from '@/katalog/VeriGorunumu/model';
 import { VeriTablosu } from '@/katalog/VeriTablosu';
@@ -61,7 +62,10 @@ function Yol({ ekran }: { ekran: AgOrtagiEkrani }) {
   );
 }
 
-/** Aylara göre hakediş. Grafik görsel yardımdır. Asıl bilgi tablodadır. */
+/**
+ * Aylara göre hakediş. Grafik görsel yardımdır. Asıl bilgi tablodadır.
+ * Bölüm kişinin kartının içindedir. Grafik ve tablo ayrı yüzey almaz. Kutu içinde kutu olmaz.
+ */
 function Aylar({ aylar, ai }: { aylar: AyCumlesi[]; ai: AiBaglami | undefined }) {
   const { t } = useTranslation();
   // Sunucu en yeni ayı önce verir. Grafik son 12 ayı gösterir, en eski ay solda durur.
@@ -97,15 +101,20 @@ function Aylar({ aylar, ai }: { aylar: AyCumlesi[]; ai: AiBaglami | undefined })
         ozet={t('ag:agMasaustu.grafikOzet', { sayi: sirali.length })}
         secenek={secenek}
         yukseklik={320}
+        yuzey="yok"
         ai={ai}
       />
       <p className={stiller.ikincil}>{t('ag:agMasaustu.tabloAciklama')}</p>
-      <VeriTablosu model={model} baslik={t('ag:ortak.aylarBaslik')} ai={ai} />
+      {/* Tablo grafikle aynı veriyi gösterir. Bölümün AI düğmesi grafiğin düğmesidir. */}
+      <VeriTablosu model={model} baslik={t('ag:ortak.aylarBaslik')} yuzey="yok" ai={ai} />
     </>
   );
 }
 
-/** Masaüstünde seçili ağ ortağının paneli. Yalnız çizer. */
+/**
+ * Masaüstünde seçili ağ ortağının paneli. Yalnız çizer.
+ * Kişinin bölümünde AI düğmesi ad satırının sağında durur. Aylar bölümünde grafiğin düğmesi vardır.
+ */
 export function AgOrtagiPaneli({ ekran }: { ekran: AgOrtagiEkrani }) {
   const { t } = useTranslation();
   const aylarKimligi = useId();
@@ -125,25 +134,27 @@ export function AgOrtagiPaneli({ ekran }: { ekran: AgOrtagiEkrani }) {
         aria-label={ekran.ad ?? undefined}
         {...aiOznitelikleri('ag-kisisi', ekran.ai)}
       >
-        <div className={stiller.kimlik}>
-          <KisiAvatari
-            basHarfler={ekran.basHarfler}
-            adGizli={false}
-            kendisi={ekran.kendisi}
-            boyut="buyuk"
-          />
-          <div className={stiller.adlar}>
-            <h2 className={stiller.ad}>{ekran.ad}</h2>
-            <div className={stiller.etiketler}>
-              {ekran.seviyeEtiketi ? (
-                <Tag className={stiller.etiket} data-kendisi={ekran.kendisi || undefined}>
-                  {ekran.seviyeEtiketi}
-                </Tag>
-              ) : null}
-              {ekran.turAdi ? <Tag className={stiller.etiket}>{ekran.turAdi}</Tag> : null}
+        <AiBaslikSatiri ai={ekran.ai} varsayilanEylemler={UCLU_EYLEMLER}>
+          <div className={stiller.kimlik}>
+            <KisiAvatari
+              basHarfler={ekran.basHarfler}
+              adGizli={false}
+              kendisi={ekran.kendisi}
+              boyut="buyuk"
+            />
+            <div className={stiller.adlar}>
+              <h2 className={stiller.ad}>{ekran.ad}</h2>
+              <div className={stiller.etiketler}>
+                {ekran.seviyeEtiketi ? (
+                  <Tag className={stiller.etiket} data-kendisi={ekran.kendisi || undefined}>
+                    {ekran.seviyeEtiketi}
+                  </Tag>
+                ) : null}
+                {ekran.turAdi ? <Tag className={stiller.etiket}>{ekran.turAdi}</Tag> : null}
+              </div>
             </div>
           </div>
-        </div>
+        </AiBaslikSatiri>
         <div className={stiller.cumleler}>
           {ekran.ustMetni ? <p className={stiller.vurgulu}>{ekran.ustMetni}</p> : null}
           {ekran.turMetni ? <p>{ekran.turMetni}</p> : null}

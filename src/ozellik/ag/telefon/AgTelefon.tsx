@@ -34,7 +34,7 @@ export function AgTelefon({ ekran }: { ekran: AgEkrani }) {
   return (
     <div className={stiller.govde}>
       {ekran.cevap ? (
-        <CevapBolumu>
+        <CevapBolumu ai={ekran.cevapAi}>
           <p>{ekran.cevap}</p>
           {ekran.cevapAciklamasi ? <p>{ekran.cevapAciklamasi}</p> : null}
           {ekran.seviyeCumleleri.length > 0 ? (

@@ -3,7 +3,8 @@ import { Link } from '@tanstack/react-router';
 import { Avatar, Button, Tag } from 'antd';
 import { forwardRef, useId, type Ref } from 'react';
 import { useTranslation } from 'react-i18next';
-import { aiOznitelikleri } from '@/katalog/ai';
+import { aiOznitelikleri, UCLU_EYLEMLER } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import type { AgSatiri } from '../useAgEkrani';
 import { KisiAvatari } from '../parcalar/KisiAvatari';
@@ -18,6 +19,7 @@ interface DalOzellikleri {
 
 /**
  * Ağdaki tek kişi ve altındakiler.
+ * Kişinin ad satırının sağında AI düğmesi durur.
  * Altındakiler kişinin grubunun içinde, çizgilerle bağlı çizilir.
  */
 function Dal({ satir, aciklik, baglantiRef }: DalOzellikleri) {
@@ -30,36 +32,38 @@ function Dal({ satir, aciklik, baglantiRef }: DalOzellikleri) {
   return (
     <div className={stiller.dal} data-ortak-kodu={satir.kod} data-acik={acik || undefined}>
       <div className={stiller.kisi} {...aiOznitelikleri('ag-kisisi', satir.ai)}>
-        <div className={stiller.kimlik}>
-          <KisiAvatari
-            basHarfler={satir.basHarfler}
-            adGizli={satir.adGizli}
-            kendisi={satir.kendisi}
-          />
-          <div className={stiller.adlar}>
-            {satir.baglanti ? (
-              <Link
-                ref={baglantiRef}
-                id={adKimligi}
-                to="/ag/$ortakKodu"
-                params={{ ortakKodu: satir.baglanti }}
-                className={stiller.ad}
-              >
-                {satir.ad}
-              </Link>
-            ) : (
-              <p id={adKimligi} className={stiller.adMetni}>
-                {satir.ad}
-              </p>
-            )}
-            <div className={stiller.etiketler}>
-              <Tag className={stiller.etiket} data-kendisi={satir.kendisi || undefined}>
-                {satir.seviyeMetni}
-              </Tag>
-              {satir.turAdi ? <Tag className={stiller.etiket}>{satir.turAdi}</Tag> : null}
+        <AiBaslikSatiri ai={satir.ai} varsayilanEylemler={UCLU_EYLEMLER}>
+          <div className={stiller.kimlik}>
+            <KisiAvatari
+              basHarfler={satir.basHarfler}
+              adGizli={satir.adGizli}
+              kendisi={satir.kendisi}
+            />
+            <div className={stiller.adlar}>
+              {satir.baglanti ? (
+                <Link
+                  ref={baglantiRef}
+                  id={adKimligi}
+                  to="/ag/$ortakKodu"
+                  params={{ ortakKodu: satir.baglanti }}
+                  className={stiller.ad}
+                >
+                  {satir.ad}
+                </Link>
+              ) : (
+                <p id={adKimligi} className={stiller.adMetni}>
+                  {satir.ad}
+                </p>
+              )}
+              <div className={stiller.etiketler}>
+                <Tag className={stiller.etiket} data-kendisi={satir.kendisi || undefined}>
+                  {satir.seviyeMetni}
+                </Tag>
+                {satir.turAdi ? <Tag className={stiller.etiket}>{satir.turAdi}</Tag> : null}
+              </div>
             </div>
           </div>
-        </div>
+        </AiBaslikSatiri>
 
         <div className={stiller.bilgi}>
           {satir.ustMetni ? <p className={stiller.ustMetni}>{satir.ustMetni}</p> : null}
