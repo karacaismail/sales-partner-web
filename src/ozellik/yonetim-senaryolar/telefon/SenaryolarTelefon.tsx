@@ -11,7 +11,8 @@ import { SenaryoDurumu } from '../parcalar/SenaryoDurumu';
 import { SenaryolarAkilliSuzgec, useSenaryoSuzgeci } from '../parcalar/SenaryolarSuzgeci';
 import { useSenaryolarSayfasi, type SenaryoListeSatiri } from '../useSenaryolarSayfasi';
 import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
-import { aiOznitelikleri } from '@/katalog/ai';
+import { aiOznitelikleri, UCLU_EYLEMLER } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { senaryoAi } from '../ai';
 import stiller from './telefon.module.css';
 
@@ -76,24 +77,24 @@ export default function SenaryolarTelefon({ adresKimligi }: { adresKimligi: stri
   );
 }
 
+/** Senaryo kartı. Başlık bağlantıdır. AI düğmesi başlık satırının sağında durur. */
 function SenaryoKarti({ satir }: { satir: SenaryoListeSatiri }) {
   const { t } = useTranslation();
+  const ai = senaryoAi(t, satir.no, satir.baslik);
   return (
     <li
       className={stiller.kart}
-      {...aiOznitelikleri(
-        'satir-listesi-satiri',
-        senaryoAi(t, satir.no, satir.baslik),
-        SATIR_AI_EYLEMLERI,
-      )}
+      {...aiOznitelikleri('satir-listesi-satiri', ai, SATIR_AI_EYLEMLERI)}
     >
-      <Link
-        to="/yonetim/senaryolar/$no"
-        params={{ no: satir.no }}
-        className={stiller.kartBaglantisi}
-      >
-        <span className={stiller.baglantiBasligi}>{satir.baslik}</span>
-      </Link>
+      <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+        <Link
+          to="/yonetim/senaryolar/$no"
+          params={{ no: satir.no }}
+          className={stiller.kartBaglantisi}
+        >
+          <span className={stiller.baglantiBasligi}>{satir.baslik}</span>
+        </Link>
+      </AiBaslikSatiri>
       <div className={stiller.etiketler}>
         <Tag className={stiller.etiket} data-yon="notr" variant="filled">
           {t('yonetim-senaryolar:telefon.turEtiketi', { tur: satir.turAdi })}

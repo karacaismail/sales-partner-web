@@ -23,8 +23,9 @@ import {
   type SenaryoGorunumu,
   type TurSatiri,
 } from '../useSenaryoSayfasi';
-import type { AiBaglami } from '@/katalog/ai';
-import { senaryoAi } from '../ai';
+import { UCLU_EYLEMLER, type AiBaglami } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { bolumAi, senaryoAi, yalnizBaglam } from '../ai';
 import stiller from './masaustu.module.css';
 
 type Hazir = Extract<SenaryoGorunumu, { durum: 'hazir' }>;
@@ -71,15 +72,42 @@ export default function SenaryoMasaustu({ adresKimligi }: { adresKimligi: string
   );
 }
 
+/**
+ * Bölüm ya da kart başlığı. Başlık satırının sağında bölümün AI düğmesi durur.
+ * Kayıt senaryonun kendisidir. Konu bölümün adını da söyler.
+ */
+function AiBaslik({
+  kimlik,
+  baslik,
+  ai,
+  sinif,
+}: {
+  kimlik: string;
+  baslik: string;
+  ai: AiBaglami;
+  sinif: string | undefined;
+}) {
+  const { t } = useTranslation();
+  return (
+    <AiBaslikSatiri ai={bolumAi(t, ai, baslik)} varsayilanEylemler={UCLU_EYLEMLER}>
+      <h2 id={kimlik} className={sinif}>
+        {baslik}
+      </h2>
+    </AiBaslikSatiri>
+  );
+}
+
 function Sonuc({ g, ayrinti }: { g: Hazir; ayrinti: Ayrinti }) {
   const { t } = useTranslation();
   const s = g.senaryo;
   return (
     <>
       <section className={stiller.kart} aria-labelledby="senaryo-basligi">
-        <h2 id="senaryo-basligi" className={stiller.kartBasligi}>
-          {s.baslik}
-        </h2>
+        <AiBaslikSatiri ai={senaryoAi(t, s.no, s.baslik)} varsayilanEylemler={UCLU_EYLEMLER}>
+          <h2 id="senaryo-basligi" className={stiller.kartBasligi}>
+            {s.baslik}
+          </h2>
+        </AiBaslikSatiri>
         <p className={stiller.metin}>
           {t('yonetim-senaryolar:sonuc.donem', {
             baslangic: g.donem.baslangic,
@@ -109,13 +137,14 @@ function Bulgular({ g, ayrinti }: { g: Hazir; ayrinti: Ayrinti }) {
   const navigate = useNavigate();
   const s = g.senaryo;
   const taslak = g.taslakAdresi;
+  const ai = senaryoAi(t, s.no, s.baslik);
 
   return (
     <>
       <div className={stiller.ikiSutun}>
         <CevapBolumu
           baslik={t('yonetim-senaryolar:sonuc.cevapBasligi')}
-          ai={senaryoAi(t, s.no, s.baslik)}
+          ai={bolumAi(t, ai, t('yonetim-senaryolar:sonuc.cevapBasligi'))}
         >
           <p>{s.ozet_cumlesi}</p>
           <p>
@@ -134,9 +163,12 @@ function Bulgular({ g, ayrinti }: { g: Hazir; ayrinti: Ayrinti }) {
           </p>
         </CevapBolumu>
         <section className={stiller.kart} aria-labelledby="senaryo-sayilar">
-          <h2 id="senaryo-sayilar" className={stiller.kartBasligi}>
-            {t('yonetim-senaryolar:masaustu.sayilarBasligi')}
-          </h2>
+          <AiBaslik
+            kimlik="senaryo-sayilar"
+            baslik={t('yonetim-senaryolar:masaustu.sayilarBasligi')}
+            ai={ai}
+            sinif={stiller.kartBasligi}
+          />
           <div className={stiller.sayilar}>
             <Statistic
               className={stiller.sayi}
@@ -187,7 +219,7 @@ function Bulgular({ g, ayrinti }: { g: Hazir; ayrinti: Ayrinti }) {
       <YanYana g={g} />
 
       <div className={stiller.genisVeYan}>
-        <FarkGrafigi satirlar={g.turSatirlari} ai={senaryoAi(t, g.senaryo.no, g.senaryo.baslik)} />
+        <FarkGrafigi satirlar={g.turSatirlari} ai={ai} />
         <Degisiklikler g={g} />
       </div>
 
@@ -239,13 +271,18 @@ function farkCumlesi(t: (k: string) => string, satir: TurSatiri) {
 function YanYana({ g }: { g: Hazir }) {
   const { t } = useTranslation();
   const s = g.senaryo;
-  const ai = senaryoAi(t, s.no, s.baslik);
+  const kayit = senaryoAi(t, s.no, s.baslik);
+  // Hücrelerin kendi kaydı yoktur. Bölümün AI düğmesi senaryoyu açar.
+  const ai = yalnizBaglam(kayit);
   return (
     <section className={stiller.bolum} aria-labelledby="senaryo-yan-yana">
       <div className={stiller.bolumUst}>
-        <h2 id="senaryo-yan-yana" className={stiller.bolumBasligi}>
-          {t('yonetim-senaryolar:masaustu.yanYanaBasligi')}
-        </h2>
+        <AiBaslik
+          kimlik="senaryo-yan-yana"
+          baslik={t('yonetim-senaryolar:masaustu.yanYanaBasligi')}
+          ai={kayit}
+          sinif={stiller.bolumBasligi}
+        />
         <p className={stiller.ikincilMetin}>{t('yonetim-senaryolar:masaustu.yanYanaAciklama')}</p>
       </div>
       <div className={stiller.karsilastirma}>
@@ -359,17 +396,22 @@ function FarkGrafigi({ satirlar, ai }: { satirlar: TurSatiri[]; ai: AiBaglami })
     [satirlar, t],
   );
   const yukseklik = Math.min(400, Math.max(320, satirlar.length * 64));
+  // Kartın AI düğmesi başlık satırındadır. Grafik kendi düğmesini çizmez.
   return (
     <section className={stiller.kart} aria-labelledby="senaryo-grafik">
-      <h2 id="senaryo-grafik" className={stiller.kartBasligi}>
-        {t('yonetim-senaryolar:telefon.grafik.baslik')}
-      </h2>
+      <AiBaslik
+        kimlik="senaryo-grafik"
+        baslik={t('yonetim-senaryolar:telefon.grafik.baslik')}
+        ai={ai}
+        sinif={stiller.kartBasligi}
+      />
       <Grafik
         ozet={t('yonetim-senaryolar:telefon.grafik.ozet')}
         secenek={secenek}
         yukseklik={yukseklik}
         yuzey="yok"
-        ai={ai}
+        ai={bolumAi(t, ai, t('yonetim-senaryolar:telefon.grafik.baslik'))}
+        aiDugmesi={false}
       />
     </section>
   );
@@ -379,9 +421,12 @@ function Degisiklikler({ g }: { g: Hazir }) {
   const { t } = useTranslation();
   return (
     <section className={stiller.kart} aria-labelledby="senaryo-degisiklikler">
-      <h2 id="senaryo-degisiklikler" className={stiller.kartBasligi}>
-        {t('yonetim-senaryolar:degisiklikler.baslik')}
-      </h2>
+      <AiBaslik
+        kimlik="senaryo-degisiklikler"
+        baslik={t('yonetim-senaryolar:degisiklikler.baslik')}
+        ai={senaryoAi(t, g.senaryo.no, g.senaryo.baslik)}
+        sinif={stiller.kartBasligi}
+      />
       {g.degisiklikler.length === 0 ? (
         <p className={stiller.metin}>{t('yonetim-senaryolar:degisiklikler.bos')}</p>
       ) : (
@@ -520,9 +565,12 @@ function AyrintiSekmeleri({ g, ayrinti }: { g: Hazir; ayrinti: Ayrinti }) {
 
   return (
     <section className={stiller.bolum} aria-labelledby="senaryo-ayrinti">
-      <h2 id="senaryo-ayrinti" className={stiller.bolumBasligi}>
-        {t('yonetim-senaryolar:telefon.ayrintiBasligi')}
-      </h2>
+      <AiBaslik
+        kimlik="senaryo-ayrinti"
+        baslik={t('yonetim-senaryolar:telefon.ayrintiBasligi')}
+        ai={senaryoAi(t, s.no, s.baslik)}
+        sinif={stiller.bolumBasligi}
+      />
       <Sekmeler
         className={stiller.sekmeler}
         activeKey={ayrinti}
