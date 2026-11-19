@@ -114,12 +114,23 @@
 /*
  * AI düğmesinin sütunu. Sütun düğme kadar dardır. Açıklama sütunu kalan alanı alır.
  * Düğme satırı yükseltmez. Daire satırın ilk metin satırıyla hizalanır.
+ * Tablo kendi bölgesinde yana kayınca bu sütun bölgenin sağ kenarında kalır. Böylece düğme hep görünür.
+ * Hücrenin zemini satırın zeminidir. Kayan yazı düğmenin altından geçer.
+ * Soldaki ince düz çizgi sabit sütunu kayan sütunlardan ayırır.
  */
 .bolge .tablo :global(.ant-table-thead > tr > th).dugmeHucresi,
 .bolge .tablo :global(.ant-table-tbody > tr > td).dugmeHucresi {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 1;
   inline-size: 1%;
-  padding-inline-start: 0;
+  padding-inline-start: var(--sp-bosluk-b1);
   white-space: nowrap;
+  box-shadow: inset 1px 0 0 var(--sp-renk-ayirici);
+}
+
+.bolge .tablo :global(.ant-table-thead > tr > th).dugmeHucresi {
+  z-index: 2;
 }
 
 /* Yalnız ekran okuyucunun okuduğu sütun başlığı. */
