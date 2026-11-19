@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   aiTaniminiDenetle,
   anaParcaliXAlimlari,
+  dugmeYeriniDenetle,
   elleKatalogOzniteligi,
   kokuDenetle,
 } from './katalog-denetim.mjs';
@@ -54,5 +55,59 @@ describe('anaParcaliXAlimlari', () => {
       "import { Suggestion } from '@ant-design/x';",
     ].join('\n');
     expect(anaParcaliXAlimlari(metin)).toEqual(['Actions', 'Suggestion']);
+  });
+});
+
+describe('dugmeYeriniDenetle', () => {
+  const tanim = (dugme, ozellikler = { aiDugmesi: 'Düğmeyi kapatır.' }, ad = 'Parca') => ({
+    ad,
+    ozellikler,
+    ai: { eylemler: ['acikla', 'sor', 'rapor'], dugme },
+  });
+  const alanKodu =
+    'aiDugmesi?: boolean; const aiAlan = aiAlani(ai, eylemler, aiDugmesi); <h2 />{aiAlan.dugme}';
+
+  it('düğmeyi çizen alan parçasını kabul eder', () => {
+    expect(dugmeYeriniDenetle(tanim('alan'), alanKodu)).toEqual([]);
+  });
+
+  it('kayıt alıp düğme çizmeyen alan parçasını yakalar', () => {
+    const kod = "<div {...aiOznitelikleri('x', ai)} />";
+    expect(dugmeYeriniDenetle(tanim('alan'), kod).length).toBe(2);
+  });
+
+  it('düğmeyi hazırlayıp çizmeyen alan parçasını yakalar', () => {
+    const kod = 'aiDugmesi?: boolean; const aiAlan = aiAlani(ai, eylemler, aiDugmesi);';
+    expect(dugmeYeriniDenetle(tanim('alan'), kod).length).toBe(1);
+  });
+
+  it('satır sonundaki yorumu kod saymaz', () => {
+    const kod = 'aiDugmesi?: boolean; // aiAlani(ai, e, aiDugmesi) {aiAlan.dugme}';
+    expect(dugmeYeriniDenetle(tanim('alan'), kod).length).toBe(2);
+  });
+
+  it('kayıt açıklayan parçanın "yok" demesini yakalar', () => {
+    expect(dugmeYeriniDenetle(tanim('yok'), '').length).toBe(1);
+    expect(dugmeYeriniDenetle(tanim('yok', {}, 'AiDugmesi'), '')).toEqual([]);
+  });
+
+  it('satır içi parçanın düğme çizmesini yakalar', () => {
+    expect(dugmeYeriniDenetle(tanim('satirIci', {}, 'TutarCumlesi'), alanKodu).length).toBe(1);
+  });
+
+  it('listede olmayan parçanın satır içi demesini yakalar', () => {
+    expect(dugmeYeriniDenetle(tanim('satirIci', {}, 'KararKarti'), '').length).toBe(1);
+    expect(dugmeYeriniDenetle(tanim('satirIci', {}, 'DurumEtiketi'), '')).toEqual([]);
+  });
+
+  it('aktaran parçanın kararı aktarmasını ister', () => {
+    expect(
+      dugmeYeriniDenetle(tanim('aktar'), 'aiDugmesi?: boolean; <A aiDugmesi={aiDugmesi} />'),
+    ).toEqual([]);
+    expect(dugmeYeriniDenetle(tanim('aktar', {}), '<A />').length).toBe(2);
+  });
+
+  it('bilinmeyen yeri yakalar', () => {
+    expect(dugmeYeriniDenetle(tanim(undefined), '').length).toBe(1);
   });
 });

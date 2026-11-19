@@ -14,6 +14,12 @@
  *    "ozetle" ve "taslak" eski kayıtlarla uyum için tipte kalır. Varsayılan olarak yazılmaz.
  * 7. src/ozellik altındaki dosyalar AI karakterini kendisi çizmez. Sarı daireli robot yüzü
  *    yalnız katalogdaki AiKarakteri parçasındadır. Özellik bu parçayı kullanır.
+ * 8. Her tanım AI düğmesinin yerini söyler (`ai.dugme`): alan, satir, aktar, satirIci ya da yok.
+ *    Kayıt açıklayan parça (varsayılan eylemlerinde "acikla" olan) "yok" diyemez.
+ *    "satirIci" yalnız sabit listedeki parçalardır: tutar, durum, ay ve tarih.
+ *    Alan ve satır parçası kayıt alınca ana AI düğmesini kendisi çizer. Düğmeyi kapatan
+ *    `aiDugmesi` özelliği vardır ve tanımda yazılıdır. Aktaran parça bu kararı aktarır.
+ *    Satır içi parça ve "yok" diyen parça düğme çizmez.
  * Bir hata bulunursa betik 1 koduyla çıkar.
  */
 import { readdir, readFile, stat } from 'node:fs/promises';
@@ -48,6 +54,88 @@ export const AI_ANA_PARCALARI = ['AiKarakteri', 'AiDugmesi', 'AiEylemCubugu', 'R
  */
 const KARAKTER_KOPYASI = [/\bfunction\s+\w*Karakter\w*\s*\(/, /\buseDikkatHareketi\s*\(/];
 
+/** AI düğmesinin yerleri. Tanımdaki `ai.dugme` bunlardan biri olmalıdır. */
+export const DUGME_YERLERI = new Set(['alan', 'satir', 'aktar', 'satirIci', 'yok']);
+
+/**
+ * Ana AI düğmesinin çizim yolları. Alan ve satır parçası bunlardan birini JSX içinde çizer.
+ * - AiBaslikSatiri başlık satırını kurar. AiDugmesi satırın sonundaki düğmedir.
+ * - aiAlani ilk satır kabını kurar. Parça dönen düğmeyi `{x.dugme}` ile çizer.
+ */
+const DUGME_YOLLARI = [/<AiBaslikSatiri\b/, /<AiDugmesi\b/];
+const ALAN_YOLU = { cagri: /\baiAlani\s*\(/, cizim: /\{\s*\w+\.dugme\s*\}/ };
+
+function dugmeCiziliyor(temiz) {
+  if (DUGME_YOLLARI.some((desen) => desen.test(temiz))) return true;
+  return ALAN_YOLU.cagri.test(temiz) && ALAN_YOLU.cizim.test(temiz);
+}
+
+/**
+ * Satır içi parçalar. Bu parçalar düğme çizmez. İçinde durdukları alanın düğmesi onları kapsar.
+ * Liste sabittir. Bir alan parçası kendini satır içi diyerek denetimden kaçamaz.
+ */
+export const SATIR_ICI_PARCALAR = new Set([
+  'TutarCumlesi',
+  'DurumEtiketi',
+  'AyMetni',
+  'TarihMetni',
+]);
+
+/** Düğmeyi kapatan özellik parçanın tipinde vardır. */
+const DUGME_OZELLIGI = /\baiDugmesi\??\s*:\s*boolean\b/;
+
+/** Düğmeyi kapatan özellik düğmenin çizim yoluna gider. */
+const DUGME_KARARI = /(?:,\s*aiDugmesi\s*\)|\bacik=\{aiDugmesi\})/;
+
+/** Kendisi AI düğmesi olan parça. Kayıt açıklar ama başka düğme çizmez. */
+const DUGMENIN_KENDISI = 'AiDugmesi';
+
+/**
+ * Tanımdaki AI düğmesi yerini ve parçanın kodunu birlikte denetler.
+ * `kod` parçanın ana dosyasıdır. Dönüş: hata metinleri listesi.
+ */
+export function dugmeYeriniDenetle(tanim, kod) {
+  const ai = tanim?.ai;
+  const yer = ai?.dugme;
+  if (!DUGME_YERLERI.has(yer)) {
+    return ['"ai.dugme" şunlardan biri olmalı: alan, satir, aktar, satirIci ya da yok.'];
+  }
+  const hatalar = [];
+  const temiz = yorumlariSil(kod);
+  const yolVar = dugmeCiziliyor(temiz) || ALAN_YOLU.cagri.test(temiz);
+  const aciklar = Array.isArray(ai.eylemler) && ai.eylemler.includes('acikla');
+  if (aciklar && yer === 'yok' && tanim.ad !== DUGMENIN_KENDISI) {
+    hatalar.push(
+      'Kayıt açıklayan parça AI düğmesinin yerini söylemeli: alan, satir, aktar ya da satirIci.',
+    );
+  }
+  if (yer === 'satirIci' && !SATIR_ICI_PARCALAR.has(tanim.ad)) {
+    hatalar.push(
+      `"${tanim.ad}" satır içi parça değil. Satır içi parçalar: ${[...SATIR_ICI_PARCALAR].join(', ')}.`,
+    );
+  }
+  const ozellikYazili = typeof tanim.ozellikler?.aiDugmesi === 'string';
+  if (yer === 'alan' || yer === 'satir') {
+    if (!dugmeCiziliyor(temiz)) {
+      hatalar.push(
+        'Parça kayıt alınca AI düğmesini çizmiyor. aiAlani, AiBaslikSatiri ya da AiDugmesi kullanın.',
+      );
+    }
+    if (!DUGME_OZELLIGI.test(temiz) || !DUGME_KARARI.test(temiz)) {
+      hatalar.push('Parçada düğmeyi kapatan "aiDugmesi" özelliği yok ya da düğmeye gitmiyor.');
+    }
+    if (!ozellikYazili) hatalar.push('Tanımda "ozellikler.aiDugmesi" açıklaması yok.');
+  } else if (yer === 'aktar') {
+    if (!DUGME_OZELLIGI.test(temiz) || !/\baiDugmesi=\{aiDugmesi\}/.test(temiz)) {
+      hatalar.push('Aktaran parça "aiDugmesi" kararını gösterdiği parçaya aktarmıyor.');
+    }
+    if (!ozellikYazili) hatalar.push('Tanımda "ozellikler.aiDugmesi" açıklaması yok.');
+  } else if (yolVar) {
+    hatalar.push(`"${yer}" diyen parça AI düğmesi çizmez. Düğme içinde durduğu alandadır.`);
+  }
+  return hatalar;
+}
+
 /** Tanımdaki `ai` bölümünü denetler. Dönüş: hata metinleri listesi. */
 export function aiTaniminiDenetle(ai) {
   if (!ai || typeof ai !== 'object') return ['Tanımda "ai" bölümü yok.'];
@@ -75,9 +163,15 @@ export function aiTaniminiDenetle(ai) {
   return hatalar;
 }
 
-/** Yorumları siler. Böylece yorumdaki örnekler denetimi yanıltmaz. */
+/**
+ * Yorumları siler. Böylece yorumdaki örnekler denetimi yanıltmaz.
+ * Satır sonundaki yorum da silinir. Adreslerdeki "://" yorum sayılmaz.
+ */
 function yorumlariSil(metin) {
-  return metin.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
+  return metin
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/^[ \t]*\/\/.*$/gm, '')
+    .replace(/(^|[\s;,{}()])\/\/.*$/gm, '$1');
 }
 
 /** Parçanın ana dosyasını denetler. Dönüş: hata metinleri listesi. */
@@ -163,7 +257,9 @@ async function calistir() {
       ekle(anaYol, 'Parçanın ana dosyası bulunamadı. Dosya adı tanımdaki "ad" ile aynı olmalı.');
       continue;
     }
-    for (const hata of kokuDenetle(await readFile(anaYol, 'utf8'))) ekle(anaYol, hata);
+    const anaKod = await readFile(anaYol, 'utf8');
+    for (const hata of kokuDenetle(anaKod)) ekle(anaYol, hata);
+    for (const hata of dugmeYeriniDenetle(tanim, anaKod)) ekle(anaYol, hata);
   }
 
   for (const yol of await dosyalar(katalog, ['.tsx'])) {
