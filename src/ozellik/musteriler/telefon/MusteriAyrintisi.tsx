@@ -23,8 +23,9 @@ import { durumMetni } from '../useMusteriler';
 import { BasHarf, DURUM_ETIKETLERI } from './parcalar';
 import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
 import { SayfaKapsami } from '@/katalog/SayfaBasligi';
-import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
-import { musteriAi } from '../ai';
+import { aiOznitelikleri, type AiBaglami, UCLU_EYLEMLER } from '@/katalog/ai';
+import { AiBaslikSatiri, AiDugmesi } from '@/katalog/AiDugmesi';
+import { bolumAi, musteriAi, ortakAi, yalnizBaglam } from '../ai';
 import stiller from './telefon.module.css';
 
 const LISTE_ADRESI = '/musteriler';
@@ -66,13 +67,19 @@ function GeriDugmesi() {
   );
 }
 
-function Bolum({ baslik, children }: { baslik: string; children: ReactNode }) {
+/** Başlıklı bölüm. `ai` verilirse başlık satırının sağında bölümün AI düğmesi durur. */
+function Bolum({ baslik, ai, children }: { baslik: string; ai?: AiBaglami; children: ReactNode }) {
   const kimlik = useId();
+  const baslikOgesi = (
+    <h2 id={kimlik} className={stiller.bolumBasligi}>
+      {baslik}
+    </h2>
+  );
   return (
     <section className={stiller.bolum} aria-labelledby={kimlik}>
-      <h2 id={kimlik} className={stiller.bolumBasligi}>
-        {baslik}
-      </h2>
+      <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+        {baslikOgesi}
+      </AiBaslikSatiri>
       {children}
     </section>
   );
@@ -81,6 +88,7 @@ function Bolum({ baslik, children }: { baslik: string; children: ReactNode }) {
 function BaslikKarti({ ayrinti }: { ayrinti: Ayrinti }) {
   const { t } = useTranslation();
   const { musteri } = ayrinti;
+  const ai = musteriAi(t, musteri.kod, musteri.ad);
   return (
     <Card variant="borderless" className={stiller.yuzey} styles={{ body: { padding: 0 } }}>
       <div className={stiller.baslikKarti}>
@@ -90,12 +98,13 @@ function BaslikKarti({ ayrinti }: { ayrinti: Ayrinti }) {
             <h1 className={stiller.baslik}>{musteri.ad}</h1>
             <p className={stiller.kod}>{musteri.kod}</p>
           </div>
+          <AiDugmesi ai={ai} yer="baslik" />
         </div>
         <div className={stiller.etiketler}>
           <DurumEtiketi
             durum={DURUM_ETIKETLERI[musteri.durum]}
             metin={durumMetni(t, musteri.durum)}
-            ai={musteriAi(t, musteri.kod, musteri.ad)}
+            ai={yalnizBaglam(ai)}
           />
           <Tag variant="filled" className={stiller.turEtiketi}>
             {musteri.paket}
@@ -126,18 +135,29 @@ function BaslikKarti({ ayrinti }: { ayrinti: Ayrinti }) {
   );
 }
 
+/**
+ * Sayı sunucudan biçimlenmiş gelir. Statistic yalnız gösterir, hesap yapmaz.
+ * Kartın AI düğmesi başlığın sağında durur. Sayı altta bütün genişliği alır.
+ * Kayıt müşterinin kendisidir.
+ */
 function SayiKarti({
   baslik,
   deger,
+  ai,
   children,
 }: {
   baslik: string;
   deger: string;
+  ai: AiBaglami;
   children: ReactNode;
 }) {
+  const { t } = useTranslation();
   return (
     <li className={`${stiller.sayi} ${stiller.sayiGenis}`}>
-      <Statistic title={baslik} value={deger} formatter={() => deger} />
+      <AiBaslikSatiri ai={bolumAi(t, ai, baslik)} varsayilanEylemler={UCLU_EYLEMLER}>
+        <span className={stiller.sayiBasligi}>{baslik}</span>
+      </AiBaslikSatiri>
+      <Statistic value={deger} formatter={() => deger} />
       <p className={stiller.ikincilCumle}>{children}</p>
     </li>
   );
@@ -146,9 +166,14 @@ function SayiKarti({
 function Sayilar({ ayrinti, personel }: { ayrinti: Ayrinti; personel: boolean }) {
   const { t } = useTranslation();
   const { musteri } = ayrinti;
+  const ai = musteriAi(t, musteri.kod, musteri.ad);
   return (
     <ul className={stiller.sayilar} aria-label={t('musteriler:telefon.sayilarBasligi')}>
-      <SayiKarti baslik={t('musteriler:telefon.toplamOdeme')} deger={tutar(musteri.toplam_odeme)}>
+      <SayiKarti
+        baslik={t('musteriler:telefon.toplamOdeme')}
+        deger={tutar(musteri.toplam_odeme)}
+        ai={ai}
+      >
         {musteri.toplam_odeme > 0
           ? t('musteriler:telefon.toplamOdemeAciklama')
           : t('musteriler:satir.odemeYok')}
@@ -158,12 +183,13 @@ function Sayilar({ ayrinti, personel }: { ayrinti: Ayrinti; personel: boolean })
           personel ? t('musteriler:telefon.hakedisProje') : t('musteriler:telefon.hakedisOrtak')
         }
         deger={tutar(musteri.toplam_hakedis)}
+        ai={ai}
       >
         {personel
           ? t('musteriler:telefon.hakedisProjeAciklama')
           : t('musteriler:telefon.hakedisOrtakAciklama')}
       </SayiKarti>
-      <SayiKarti baslik={t('musteriler:telefon.fiyat')} deger={tutar(musteri.aylik_fiyat)}>
+      <SayiKarti baslik={t('musteriler:telefon.fiyat')} deger={tutar(musteri.aylik_fiyat)} ai={ai}>
         {musteri.odeme_tipi === 'yillik'
           ? t('musteriler:telefon.fiyatYillik')
           : t('musteriler:telefon.fiyatAylik')}
@@ -197,7 +223,12 @@ function OrtakSatiri({
     <li className={stiller.ortakSatiri}>
       <BasHarf ad={ortak.ad ?? ortak.kod} />
       <div className={stiller.kartGovdesi}>
-        <h3 className={stiller.satirBasligi}>{ad}</h3>
+        <AiBaslikSatiri
+          ai={personel ? ortakAi(t, ortak.kod, ad) : undefined}
+          varsayilanEylemler={UCLU_EYLEMLER}
+        >
+          <h3 className={stiller.satirBasligi}>{ad}</h3>
+        </AiBaslikSatiri>
         <div className={stiller.etiketler}>
           <Tag variant="filled" className={stiller.turEtiketi}>
             {rol === 'kapatan'
@@ -220,8 +251,11 @@ function OrtakSatiri({
 function Getirenler({ ayrinti, personel }: { ayrinti: Ayrinti; personel: boolean }) {
   const { t } = useTranslation();
   const { musteri, kapatan, tanistiran } = ayrinti;
+  const baslik = t('musteriler:telefon.getirenBasligi');
+  // Yönetim ekibinde her ortak satırının kendi düğmesi vardır. Ortak bölümü müşteriyle açar.
+  const ai = personel ? undefined : bolumAi(t, musteriAi(t, musteri.kod, musteri.ad), baslik);
   return (
-    <Bolum baslik={t('musteriler:telefon.getirenBasligi')}>
+    <Bolum baslik={baslik} ai={ai}>
       <div className={stiller.yuzey}>
         <ul className={stiller.liste}>
           {tanistiran ? (
@@ -247,6 +281,7 @@ function Getirenler({ ayrinti, personel }: { ayrinti: Ayrinti; personel: boolean
   );
 }
 
+/** Ödeme satırı. Kendi kaydı yoktur. Bölümün AI düğmesi müşterinin ödemelerini açar. */
 function OdemeSatiri({ odeme, ai }: { odeme: MusteriOdemesi; ai?: AiBaglami }) {
   const { t } = useTranslation();
   return (
@@ -315,7 +350,7 @@ function Odemeler({
         </div>
         <ul className={stiller.liste}>
           {model.gorunenOdemeler.map((o) => (
-            <OdemeSatiri key={o.id} odeme={o} ai={ai} />
+            <OdemeSatiri key={o.id} odeme={o} ai={ai ? yalnizBaglam(ai) : undefined} />
           ))}
         </ul>
         {model.dahaFazlaOdemeVar ? (
@@ -330,7 +365,12 @@ function Odemeler({
       </>
     );
   }
-  return <Bolum baslik={t('musteriler:telefon.odemelerBasligi')}>{govde}</Bolum>;
+  const baslik = t('musteriler:telefon.odemelerBasligi');
+  return (
+    <Bolum baslik={baslik} ai={ai ? bolumAi(t, ai, baslik) : undefined}>
+      {govde}
+    </Bolum>
+  );
 }
 
 /** Telefonda bir müşterinin sayfası. Getiren ortak ve ödemeler alt alta durur. */

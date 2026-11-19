@@ -14,6 +14,7 @@ import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
 import { aiOznitelikleri } from '@/katalog/ai';
 import { Gecis } from '@/katalog/Gecis';
+import { ozetAi, yalnizBaglam } from '../ai';
 import { tutar } from '@/uygulama/bicim';
 import { MusterilerAkilliSuzgec } from '../parcalar/MusterilerAkilliSuzgec';
 import type { SecimDegeri } from '../useMusteriler';
@@ -23,7 +24,7 @@ import {
   type MusteriKarti,
   type MusteriListesiModeli,
 } from '../useMusteriListesi';
-import { BasHarf, DURUM_ETIKETLERI, TABLO_TEMASI } from './parcalar';
+import { aiSutunu, BasHarf, DURUM_ETIKETLERI, TABLO_TEMASI } from './parcalar';
 import stiller from './masaustu.module.css';
 
 const MusteriPaneli = lazy(() => import('./MusteriPaneli'));
@@ -172,7 +173,11 @@ function MusteriTablosu({ model, adres }: { model: MusteriListesiModeli; adres: 
               {k.ad}
             </Link>
             <div className={stiller.etiketler}>
-              <DurumEtiketi durum={DURUM_ETIKETLERI[k.durum]} metin={k.durumMetni} ai={k.ai} />
+              <DurumEtiketi
+                durum={DURUM_ETIKETLERI[k.durum]}
+                metin={k.durumMetni}
+                ai={yalnizBaglam(k.ai)}
+              />
               <Tag variant="filled" className={stiller.turEtiketi}>
                 {k.paket}
               </Tag>
@@ -187,9 +192,12 @@ function MusteriTablosu({ model, adres }: { model: MusteriListesiModeli; adres: 
         ? t('musteriler:telefon.hakedisProje')
         : t('musteriler:telefon.hakedisOrtak'),
       align: 'right',
+      // Uzun başlık kelime arasından sarılır. Böylece tutar AI sütununun altında kalmaz.
+      onHeaderCell: () => ({ className: stiller.sarilanBaslik }),
       onCell: hucre,
       render: (_: unknown, k) => <span className={stiller.tutarHucresi}>{tutar(k.kazanc)}</span>,
     },
+    aiSutunu<MusteriKarti>(t('musteriler:masaustu.aiSutunu'), (k) => k.ai, hucre),
   ];
 
   return (
@@ -290,7 +298,7 @@ export default function MusterilerBolunmus() {
         aciklama={t('musteriler:rotalar.musteriler.soru')}
       />
       {model.ozet.length > 0 ? (
-        <CevapBolumu baslik={model.ozetBasligi}>
+        <CevapBolumu baslik={model.ozetBasligi} ai={ozetAi(model.ozetBasligi, model.personel)}>
           {model.ozet.map((cumle) => (
             <p key={cumle}>{cumle}</p>
           ))}

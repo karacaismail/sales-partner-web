@@ -139,9 +139,12 @@
       "tutar": "Tutar"
     },
     "odendi": "Ödendi",
-    "iadeAciklama": "İade edilen ödemeler toplam ödemeye girmez."
+    "iadeAciklama": "İade edilen ödemeler toplam ödemeye girmez.",
+    "aiSutunu": "Yapay zekâ eylemleri"
   },
   "ai": {
-    "musteri": "{{ad}} adlı müşteri"
+    "musteri": "{{ad}} adlı müşteri",
+    "ortak": "{{ad}} adlı ortak",
+    "bolum": "{{konu}} için {{bolum}}"
   }
 }

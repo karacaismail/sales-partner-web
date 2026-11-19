@@ -114,7 +114,9 @@
   list-style: none;
 }
 
+/* Kart, adın bağlantısının görünmez alanını sınırlar. */
 .kart {
+  position: relative;
   display: flex;
   gap: var(--sp-bosluk-b3);
   align-items: flex-start;
@@ -123,14 +125,46 @@
   background: var(--sp-renk-yuzey);
   box-shadow: var(--sp-golge-yuzey);
   color: var(--sp-renk-metin);
-  text-decoration: none;
   min-block-size: var(--sp-dokunma-alani);
   min-inline-size: 0;
 }
 
-.kart:hover {
-  background: var(--sp-renk-yuzey);
-  color: var(--sp-renk-metin);
+/*
+ * Müşterinin adı bağlantıdır. Görünmez alanı bütün kartı kaplar.
+ * Böylece kartın her yerine dokunulur. Yazı rengi başlıktan gelir.
+ */
+.kartBaglantisi {
+  color: inherit;
+  text-decoration: none;
+}
+
+.kartBaglantisi:hover {
+  color: inherit;
+}
+
+.kartBaglantisi::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: var(--sp-yaricap-buyuk);
+}
+
+/* Kartın sağ sütunu: üstte AI düğmesi, ortada ok. */
+.kartSag {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  align-self: stretch;
+}
+
+.kartSag .kartOku {
+  margin-block: auto;
+}
+
+/* AI düğmesi bağlantının görünmez alanının üstünde durur. Böylece düğmeye basılabilir. */
+.aiDugmesi {
+  z-index: 1;
 }
 
 .kartGovdesi {
@@ -269,6 +303,7 @@
   grid-column: 1 / -1;
 }
 
+.sayiBasligi,
 .sayi :global(.ant-statistic-title) {
   margin: 0;
   color: var(--sp-renk-metin-ikincil);

@@ -15,6 +15,8 @@ import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
 import { aiOznitelikleri } from '@/katalog/ai';
+import { AiDugmesi } from '@/katalog/AiDugmesi';
+import { ozetAi, yalnizBaglam } from '../ai';
 import { MusterilerAkilliSuzgec } from '../parcalar/MusterilerAkilliSuzgec';
 import type { SecimDegeri } from '../useMusteriler';
 import {
@@ -92,36 +94,44 @@ function Suzgec({ model }: { model: MusteriListesiModeli }) {
   );
 }
 
+/**
+ * Müşteri kartı. Müşterinin adı bağlantıdır. Bağlantının görünmez alanı bütün kartı kaplar.
+ * Böylece kartın her yerine dokunulur. AI düğmesi kartın sağ üstünde, okun üstünde durur.
+ * Düğme bağlantının içinde değildir. Durum ve tutar kaydı yalnız bağlam olarak taşır.
+ */
 function MusteriKarti({ kart }: { kart: Kart }) {
+  const icerik = yalnizBaglam(kart.ai);
   return (
-    <li {...aiOznitelikleri('satir-listesi-satiri', kart.ai, SATIR_AI_EYLEMLERI)}>
-      <Link to={`/musteriler/${kart.kod}`} className={stiller.kart}>
-        <BasHarf ad={kart.ad} />
-        <div className={stiller.kartGovdesi}>
-          <h3 className={stiller.kartAdi} tabIndex={-1}>
+    <li
+      className={stiller.kart}
+      {...aiOznitelikleri('satir-listesi-satiri', kart.ai, SATIR_AI_EYLEMLERI)}
+    >
+      <BasHarf ad={kart.ad} />
+      <div className={stiller.kartGovdesi}>
+        <h3 className={stiller.kartAdi} tabIndex={-1}>
+          <Link to={`/musteriler/${kart.kod}`} className={stiller.kartBaglantisi}>
             {kart.ad}
-          </h3>
-          <div className={stiller.etiketler}>
-            <DurumEtiketi
-              durum={DURUM_ETIKETLERI[kart.durum]}
-              metin={kart.durumMetni}
-              ai={kart.ai}
-            />
-            <Tag variant="filled" className={stiller.turEtiketi}>
-              {kart.paket}
-            </Tag>
-          </div>
-          <p className={stiller.cumle}>
-            {kart.kazancKalibi ? (
-              <TutarCumlesi deger={kart.kazanc} kalip={kart.kazancKalibi} ai={kart.ai} />
-            ) : (
-              kart.kazancYok
-            )}
-          </p>
-          <p className={stiller.ikincilCumle}>{kart.getiren}</p>
+          </Link>
+        </h3>
+        <div className={stiller.etiketler}>
+          <DurumEtiketi durum={DURUM_ETIKETLERI[kart.durum]} metin={kart.durumMetni} ai={icerik} />
+          <Tag variant="filled" className={stiller.turEtiketi}>
+            {kart.paket}
+          </Tag>
         </div>
+        <p className={stiller.cumle}>
+          {kart.kazancKalibi ? (
+            <TutarCumlesi deger={kart.kazanc} kalip={kart.kazancKalibi} ai={icerik} />
+          ) : (
+            kart.kazancYok
+          )}
+        </p>
+        <p className={stiller.ikincilCumle}>{kart.getiren}</p>
+      </div>
+      <div className={stiller.kartSag}>
+        <AiDugmesi ai={kart.ai} yer="baslik" className={stiller.aiDugmesi} />
         <RightOutlined aria-hidden="true" className={stiller.kartOku} />
-      </Link>
+      </div>
     </li>
   );
 }
@@ -211,7 +221,7 @@ export default function MusteriListesi({ adresKimligi }: { adresKimligi: string 
         aciklama={t(`musteriler:rotalar.${adresKimligi}.soru`)}
       />
       {model.ozet.length > 0 ? (
-        <CevapBolumu baslik={model.ozetBasligi}>
+        <CevapBolumu baslik={model.ozetBasligi} ai={ozetAi(model.ozetBasligi, model.personel)}>
           {model.ozet.map((cumle) => (
             <p key={cumle}>{cumle}</p>
           ))}

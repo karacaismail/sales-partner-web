@@ -356,6 +356,7 @@
   min-inline-size: 0;
 }
 
+.sayiBasligi,
 .sayi :global(.ant-statistic-title) {
   margin: 0;
   color: var(--sp-renk-metin-ikincil);
@@ -456,10 +457,51 @@
   min-inline-size: 0;
 }
 
+/* Ortağın adı satırın kalan genişliğini alır. AI düğmesi satırın sağında durur. */
+.ortakSatiri > .adGovdesi {
+  flex: 1 1 auto;
+}
+
 .sayfaSatiri {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-bosluk-b3);
   align-items: center;
   justify-content: space-between;
+}
+
+/*
+ * Satırın AI düğmesi son hücrededir. Hücre yalnız düğme kadar yer alır.
+ * Tablo yana kayınca son hücre görünen alanın sağında kalır. Böylece düğme hep görünür.
+ * Hücrenin zemini satırın zeminidir. Kayan hücreler düğmenin altından geçer.
+ */
+.tablo :global(.ant-table-tbody > tr > td).aiHucresi,
+.tablo :global(.ant-table-thead > tr > th).aiHucresi {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 1;
+  inline-size: 1%;
+  padding: var(--sp-bosluk-b1);
+  white-space: nowrap;
+}
+
+.tablo :global(.ant-table-thead > tr > th).aiHucresi {
+  z-index: 2;
+}
+
+/* Görünmeyen ama ekran okuyucunun okuduğu yazı. */
+.gizli {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Başlık yalnız kelime arasından sarılır. Kelime ortasından bölünmez. */
+.tablo :global(.ant-table-thead > tr > th).sarilanBaslik {
+  white-space: normal;
 }

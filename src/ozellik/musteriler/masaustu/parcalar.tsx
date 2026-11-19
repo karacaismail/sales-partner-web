@@ -1,5 +1,7 @@
 import { Avatar, type ThemeConfig } from 'antd';
 import { useId, type ReactNode } from 'react';
+import { AiBaslikSatiri, AiDugmesi } from '@/katalog/AiDugmesi';
+import { type AiBaglami, UCLU_EYLEMLER } from '@/katalog/ai';
 import type { EtiketDurumu } from '@/katalog/DurumEtiketi';
 import type { MusteriDurumu } from '../sorgular';
 import stiller from './masaustu.module.css';
@@ -47,15 +49,53 @@ export function BasHarf({ ad, buyuk = false }: { ad: string; buyuk?: boolean }) 
   );
 }
 
-/** Başlıklı bölüm. Başlık bölümün erişilebilir adıdır. */
-export function Bolum({ baslik, children }: { baslik: string; children: ReactNode }) {
+/**
+ * Başlıklı bölüm. Başlık bölümün erişilebilir adıdır.
+ * `ai` verilirse başlık satırının sağında bölümün AI düğmesi durur.
+ */
+export function Bolum({
+  baslik,
+  ai,
+  children,
+}: {
+  baslik: string;
+  ai?: AiBaglami;
+  children: ReactNode;
+}) {
   const kimlik = useId();
+  const baslikOgesi = (
+    <h3 id={kimlik} className={stiller.altBaslik}>
+      {baslik}
+    </h3>
+  );
   return (
     <section className={stiller.bolum} aria-labelledby={kimlik}>
-      <h3 id={kimlik} className={stiller.altBaslik}>
-        {baslik}
-      </h3>
+      <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+        {baslikOgesi}
+      </AiBaslikSatiri>
       {children}
     </section>
   );
+}
+
+/**
+ * Tablonun son sütunu: her satırın AI düğmesi.
+ * Sütun başlığı ekran okuyucu içindir. Görünen başlık yoktur. Düğme yalnız simgedir.
+ */
+export function aiSutunu<T>(
+  baslik: string,
+  ai: (satir: T) => AiBaglami,
+  hucre?: (satir: T) => { className?: string },
+) {
+  return {
+    key: 'ai',
+    title: <span className={stiller.gizli}>{baslik}</span>,
+    align: 'right' as const,
+    onHeaderCell: () => ({ className: stiller.aiHucresi }),
+    onCell: (satir: T) => {
+      const ek = hucre?.(satir).className;
+      return { className: ek ? `${stiller.aiHucresi} ${ek}` : stiller.aiHucresi };
+    },
+    render: (_: unknown, satir: T) => <AiDugmesi ai={ai(satir)} yer="satir" />,
+  };
 }
