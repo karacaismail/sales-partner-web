@@ -1,36 +1,45 @@
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Sema } from '@/baglanti/api';
-import type { AiBaglami } from '@/katalog/ai';
+import { UCLU_EYLEMLER, type AiBaglami } from '@/katalog/ai';
+import { AiBaslikSatiri, AiDugmesi } from '@/katalog/AiDugmesi';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { TarihMetni } from '@/katalog/TarihMetni';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { sayi } from '@/uygulama/bicim';
+import { VERI_URETIMI, yalnizBaglam } from '../parcalar/ai';
 import type { BolumDurumu } from './useAy';
 import stiller from './AySayfasi.module.css';
 
 const TUTAR = '{{tutar}}';
 
-/** Bölümün başlığını, yükleniyor ve hata durumunu tek yerde çizer. */
+/**
+ * Bölümün başlığını, yükleniyor ve hata durumunu tek yerde çizer.
+ * `ai` verilirse bölüm tek kaydı gösterir. AI düğmesi başlık satırının sağında durur.
+ */
 function Bolum<T>({
   baslik,
   veriBolumu,
   bolum,
+  ai,
   children,
 }: {
   baslik: string;
   veriBolumu: string;
   bolum: BolumDurumu<T>;
+  ai?: AiBaglami;
   children: (veri: T) => ReactNode;
 }) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
   return (
     <section className={stiller.bolum} aria-labelledby={baslikKimligi} data-bolum={veriBolumu}>
-      <h2 id={baslikKimligi} className={stiller.bolumBasligi}>
-        {baslik}
-      </h2>
+      <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER} acik={bolum.durum === 'hazir'}>
+        <h2 id={baslikKimligi} className={stiller.bolumBasligi}>
+          {baslik}
+        </h2>
+      </AiBaslikSatiri>
       {bolum.durum === 'yukleniyor' ? (
         <YukleniyorDurumu metin={t('hakedis:ortak.yukleniyor')} />
       ) : bolum.durum === 'hata' ? (
@@ -48,7 +57,7 @@ function Bolum<T>({
 
 /**
  * Kadrolu uzmanın maaş, kota, satış ve primi. Her sayı bir cümlenin içindedir.
- * Her tutar cümlesi ayın AI bağlamını taşır. Kabuk katmanı eylemleri orada sunar.
+ * Bölüm ayın kaydıdır. AI düğmesi başlıkta durur. Tutarlar yalnız ayın bağlamını taşır.
  */
 export function BordroBolumu({
   bolum,
@@ -60,15 +69,22 @@ export function BordroBolumu({
   ai?: AiBaglami;
 }) {
   const { t } = useTranslation();
+  const tutarAi = ai ? yalnizBaglam(ai) : undefined;
   return (
-    <Bolum baslik={t('hakedis:ay.bordro.baslik')} veriBolumu="bordro" bolum={bolum}>
+    <Bolum
+      baslik={t('hakedis:ay.bordro.baslik')}
+      veriBolumu="bordro"
+      bolum={bolum}
+      // Kayıt yoksa bölüm yalnız "bordro yok" cümlesini gösterir. O zaman AI düğmesi de yoktur.
+      ai={bolum.durum === 'hazir' && bolum.veri ? ai : undefined}
+    >
       {(kayit) =>
         kayit ? (
           <ul className={stiller.cumleler}>
             <li>
               <TutarCumlesi
                 deger={kayit.maas}
-                ai={ai}
+                ai={tutarAi}
                 kalip={
                   personel
                     ? t('hakedis:ay.bordro.personelMaas', { tutar: TUTAR })
@@ -79,7 +95,7 @@ export function BordroBolumu({
             <li>
               <TutarCumlesi
                 deger={kayit.kota}
-                ai={ai}
+                ai={tutarAi}
                 kalip={
                   personel
                     ? t('hakedis:ay.bordro.personelKota', { tutar: TUTAR })
@@ -91,7 +107,7 @@ export function BordroBolumu({
             <li>
               <TutarCumlesi
                 deger={kayit.ciro}
-                ai={ai}
+                ai={tutarAi}
                 kalip={
                   personel
                     ? t('hakedis:ay.bordro.personelCiro', { tutar: TUTAR })
@@ -111,7 +127,7 @@ export function BordroBolumu({
             <li>
               <TutarCumlesi
                 deger={kayit.prim}
-                ai={ai}
+                ai={tutarAi}
                 kalip={
                   personel
                     ? t('hakedis:ay.bordro.personelPrim', { tutar: TUTAR })
@@ -180,6 +196,7 @@ function OdulCumleleri({
 /**
  * Ücretsiz kullanım ödülleri. Ödül nakit değildir.
  * Bu yüzden ödülün parasal değeri hiç yazılmaz.
+ * Her ödül bir müşteriye bağlıdır. Satırın sonundaki AI düğmesi müşterinin eylemlerini açar.
  */
 export function OdulBolumu({
   bolum,
@@ -196,11 +213,21 @@ export function OdulBolumu({
           <ul className={stiller.odulListesi}>
             {oduller.map((odul) => (
               <li key={`${odul.musteri_kodu}-${odul.tarih}`} className={stiller.odul}>
-                <h3 className={stiller.grupBasligi}>{odul.musteri_adi}</h3>
-                <p className={stiller.satirBilgi}>
-                  <TarihMetni deger={odul.tarih} />
-                </p>
-                <OdulCumleleri odul={odul} personel={personel} />
+                <div className={stiller.satirGovdesi}>
+                  <h3 className={stiller.grupBasligi}>{odul.musteri_adi}</h3>
+                  <p className={stiller.satirBilgi}>
+                    <TarihMetni deger={odul.tarih} />
+                  </p>
+                  <OdulCumleleri odul={odul} personel={personel} />
+                </div>
+                <AiDugmesi
+                  ai={{
+                    nesne: { tur: 'musteri', kimlik: odul.musteri_kodu },
+                    konu: t('aciklama:konu.musteri', { musteri: odul.musteri_adi }),
+                    uretim: VERI_URETIMI,
+                  }}
+                  yer="satir"
+                />
               </li>
             ))}
           </ul>

@@ -154,14 +154,44 @@
   }
 }
 
-/* Kartın başı: baş harf işareti, ad, kısa özet ve bağlantı. Altında ince ayırıcı vardır. */
+/*
+ * Kartın başı: baş harf işareti, ad, kısa özet, bağlantı ve AI düğmesi.
+ * Altında ince ayırıcı vardır. AI düğmesi her genişlikte sağ üstte durur.
+ * Dar ekranda bağlantı adın altına iner.
+ */
 .ortakBasi {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'isaret kimlik ai'
+    'baglanti baglanti baglanti';
   align-items: center;
   gap: var(--sp-bosluk-b2) var(--sp-bosluk-b4);
   padding-block-end: var(--sp-bosluk-b4);
   box-shadow: 0 1px 0 var(--sp-renk-ayirici);
+}
+
+.ortakBasi > .ortakIsareti {
+  grid-area: isaret;
+}
+
+.ortakBasi > .ortakKimligi {
+  grid-area: kimlik;
+}
+
+.ortakBasi > .neden {
+  grid-area: baglanti;
+}
+
+.ortakAiDugmesi {
+  grid-area: ai;
+}
+
+@container (min-width: 40rem) {
+  .ortakBasi {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas: 'isaret kimlik baglanti ai';
+  }
 }
 
 .ortakIsareti {
@@ -277,13 +307,22 @@
   background: var(--sp-renk-yuzey);
 }
 
+/* Satırın içeriği solda, AI düğmesi satırın sonunda durur. */
 .satir {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--sp-bosluk-b2);
+  min-width: 0;
+  padding: var(--sp-bosluk-b3) var(--sp-bosluk-b4);
+  color: var(--sp-renk-metin);
+}
+
+.satirGovdesi {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--sp-bosluk-b1);
   min-width: 0;
-  padding: var(--sp-bosluk-b3) var(--sp-bosluk-b4);
-  color: var(--sp-renk-metin);
 }
 
 .satir + .satir {
@@ -293,8 +332,9 @@
 .duzeltmeSatiri,
 .odul {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: var(--sp-bosluk-b1);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--sp-bosluk-b2);
   min-width: 0;
   padding: var(--sp-bosluk-b3) var(--sp-bosluk-b4);
   border-radius: var(--sp-yaricap-orta);
@@ -367,29 +407,37 @@
 /*
  * Orta genişlikte satır iki sıradır: üstte numara, tarih ve katkı, altta tutar ve bağlantı.
  * Geniş alanda satır tek sıra olur. Sütunlar ancak sığdıklarında yan yana gelir.
+ * AI düğmesi her genişlikte satırın en sonundadır.
  */
 @container (min-width: 560px) {
   .satir {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: var(--sp-bosluk-b4);
     align-items: center;
     padding-block: var(--sp-bosluk-b2) var(--sp-bosluk-b1);
   }
 
-  .satir > .satirBilgi {
+  .satir > .satirGovdesi {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--sp-bosluk-b4);
+    align-items: center;
+  }
+
+  .satirGovdesi > .satirBilgi {
     grid-column: 1 / -1;
   }
 }
 
 @container (min-width: 880px) {
   .satir {
-    grid-template-columns:
-      minmax(4.5rem, auto) minmax(12rem, 1.2fr) minmax(8rem, 1fr) minmax(14rem, 2fr)
-      auto;
     padding-block: var(--sp-bosluk-b1);
   }
 
-  .satir > .satirBilgi {
+  .satir > .satirGovdesi {
+    grid-template-columns:
+      minmax(4.5rem, auto) minmax(12rem, 1.2fr) minmax(8rem, 1fr) minmax(14rem, 2fr)
+      auto;
+  }
+
+  .satir > .satirGovdesi > .satirBilgi {
     display: contents;
   }
 }

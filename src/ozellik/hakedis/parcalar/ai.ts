@@ -17,7 +17,8 @@ export interface AiOrtagi {
 /**
  * Hakediş ayının AI bağlamı.
  * Yönetim ekibi bir ortağa bakıyorsa kimlik `ORTAK-AY` olur. Açıklama ucu bunu tanır.
- * `eylemler` boş dizi ise kayıt yalnız ekran bağlamına girer. Yanında satır içi eylemler vardır.
+ * `eylemler` boş dizi ise kayıt yalnız ekran bağlamına girer.
+ * Bu, alanın kendi AI düğmesi olduğunda içindeki tutar ve etiket için kullanılır.
  */
 export function hakedisAyiAi(
   t: TFunction,
@@ -56,13 +57,21 @@ export function hakedisSatiriAi(
 
 /**
  * Son 12 ayın grafiği. Açıklama ucu bu türü açıklamaz.
- * Bu yüzden yalnız soru ve özet eylemleri vardır.
+ * Bu yüzden yalnız soru ve rapor eylemleri vardır. Raporun olup olmadığını sunucu söyler.
  */
 export function aylarGrafigiAi(t: TFunction): AiBaglami {
   return {
     nesne: { tur: 'hakedis-aylari', kimlik: 'son-12-ay' },
     konu: t('hakedis:ai.grafikKonusu'),
     uretim: VERI_URETIMI,
-    eylemler: ['sor', 'ozetle'],
+    eylemler: ['sor', 'rapor'],
   };
+}
+
+/**
+ * Alanın içindeki tutar ya da etiket için bağlam. Kayıt aynıdır, eylem yoktur.
+ * Alanın AI düğmesi bu kaydın eylemlerini zaten sunar. Böylece aynı kayıt iki kez odak almaz.
+ */
+export function yalnizBaglam(ai: AiBaglami): AiBaglami {
+  return { ...ai, eylemler: [] };
 }

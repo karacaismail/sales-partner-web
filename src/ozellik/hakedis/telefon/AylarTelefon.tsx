@@ -4,8 +4,7 @@ import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { RightOutlined } from '@ant-design/icons';
 import { useId, useMemo, type CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
-import { AiEylemleri } from '@/katalog/AiEylemleri';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { AyMetni } from '@/katalog/AyMetni';
 import { BosDurum } from '@/katalog/BosDurum';
 import { Grafik, type GrafikSecenegi } from '@/katalog/Grafik';
@@ -15,10 +14,9 @@ import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { sayi, tutar } from '@/uygulama/bicim';
 import { yaricap, yazi } from '@/tasarim/tokenlar';
-import { useAciklama, type AciklamaModeli } from '@/uygulama/hooks/useAciklama';
 import { AyDurumuEtiketi } from '../parcalar/AyDurumuEtiketi';
-import { aylarGrafigiAi, hakedisAyiAi } from '../parcalar/ai';
-import type { AiBaglami } from '@/katalog/ai';
+import { aylarGrafigiAi, hakedisAyiAi, yalnizBaglam } from '../parcalar/ai';
+import { UCLU_EYLEMLER, type AiBaglami } from '@/katalog/ai';
 import { useAylar, type AylarGorunumu, type AylarGrafigi, type AySatiri } from '../aylar/useAylar';
 import stiller from './AylarTelefon.module.css';
 
@@ -106,50 +104,44 @@ function KazancCumlesi({ satir, ai }: { satir: AySatiri; ai?: AiBaglami }) {
 }
 
 /**
- * Tek ayın kartı. Kartın tamamı ayın ayrıntısına gider.
- * Tutara ya da duruma uzun basınca kabuk katmanı AI eylemlerini açar.
- * `satirIciEylem` doğruysa eylemler kartın altında durur. O zaman tutar yalnız ekran bağlamına girer.
+ * Tek ayın kartı. Ayın adı bağlantıdır. Bağlantının görünmez alanı bütün kartı kaplar.
+ * Böylece kartın her yerine dokunulur. AI düğmesi başlık satırının sağında durur.
+ * Düğme bağlantının içinde değildir. Basınca ayın üçlü AI eylemleri açılır.
  */
-function AyKarti({ satir, satirIciEylem }: { satir: AySatiri; satirIciEylem: boolean }) {
+function AyKarti({ satir }: { satir: AySatiri }) {
   const { t } = useTranslation();
-  const baslikKimligi = useId();
+  const ai = hakedisAyiAi(t, satir.ay, satir.ayAdi);
   return (
-    <Link to={satir.adres} className={stiller.kartBaglantisi} aria-labelledby={baslikKimligi}>
-      <Card variant="borderless" styles={KART_STILI}>
-        <div className={stiller.kartUst}>
-          <h3 id={baslikKimligi} className={stiller.ayAdi}>
-            <AyMetni deger={satir.ay} />
+    <Card variant="borderless" styles={KART_STILI} className={stiller.kart}>
+      <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+        <div className={stiller.baslikGrubu}>
+          <h3 className={stiller.ayAdi}>
+            <Link to={satir.adres} className={stiller.kartBaglantisi}>
+              <AyMetni deger={satir.ay} />
+            </Link>
           </h3>
           <AyDurumuEtiketi
             durum={satir.durum}
             odemeBicimi={satir.odemeBicimi}
-            ai={hakedisAyiAi(t, satir.ay, satir.ayAdi)}
+            ai={yalnizBaglam(ai)}
           />
         </div>
-        <p className={stiller.kazanc}>
-          <KazancCumlesi
-            satir={satir}
-            ai={hakedisAyiAi(t, satir.ay, satir.ayAdi, null, satirIciEylem ? [] : undefined)}
-          />
-        </p>
-        <p className={stiller.metin}>{satir.odemeCumlesi}</p>
-        <p className={stiller.ikincil}>{satir.durumCumlesi}</p>
-        <span className={stiller.ayrinti}>
-          {t('hakedis:aylar.telefon.ayrintiyiGorun')}
-          <RightOutlined aria-hidden="true" />
-        </span>
-      </Card>
-    </Link>
+      </AiBaslikSatiri>
+      <p className={stiller.kazanc}>
+        <KazancCumlesi satir={satir} ai={yalnizBaglam(ai)} />
+      </p>
+      <p className={stiller.metin}>{satir.odemeCumlesi}</p>
+      <p className={stiller.ikincil}>{satir.durumCumlesi}</p>
+      <span className={stiller.ayrinti} aria-hidden="true">
+        {t('hakedis:aylar.telefon.ayrintiyiGorun')}
+        <RightOutlined />
+      </span>
+    </Card>
   );
 }
 
-/**
- * Ay kartlarının listesi. Kartın tamamı bir bağlantıdır.
- * Yalnız en yeni ayın yapay zekâ eylemleri kartın hemen altında durur.
- * Diğer aylarda eylemleri kabuk katmanı sunar. Böylece her kartta aynı düğmeler tekrar etmez.
- */
-function AyKartlari({ g, eylemler }: { g: AylarGorunumu; eylemler: AciklamaModeli['eylemler'] }) {
-  const { t } = useTranslation();
+/** Ay kartlarının listesi. Her kartın kendi AI düğmesi vardır. */
+function AyKartlari({ g }: { g: AylarGorunumu }) {
   const baslikKimligi = useId();
   return (
     <section className={stiller.bolum} aria-labelledby={baslikKimligi}>
@@ -167,18 +159,9 @@ function AyKartlari({ g, eylemler }: { g: AylarGorunumu; eylemler: AciklamaModel
       ) : null}
       <p className={stiller.metin}>{g.girisCumlesi}</p>
       <ul className={stiller.kartlar} role="list">
-        {g.satirlar.map((satir, sira) => (
-          <li key={satir.ay} className={stiller.kartOgesi}>
-            <AyKarti satir={satir} satirIciEylem={sira === 0} />
-            {sira === 0 ? (
-              <AiEylemleri
-                {...eylemler({
-                  nesne: 'hakedis-ayi',
-                  kimlik: satir.ay,
-                  konu: t('aciklama:konu.hakedisAyi', { ay: satir.ayAdi }),
-                })}
-              />
-            ) : null}
+        {g.satirlar.map((satir) => (
+          <li key={satir.ay}>
+            <AyKarti satir={satir} />
           </li>
         ))}
       </ul>
@@ -187,7 +170,6 @@ function AyKartlari({ g, eylemler }: { g: AylarGorunumu; eylemler: AciklamaModel
 }
 
 function Icerik({ g }: { g: AylarGorunumu }) {
-  const aciklama = useAciklama();
   if (g.durum === 'yukleniyor') return <YukleniyorDurumu metin={g.yukleniyorMetni} />;
   if (g.durum === 'hata') {
     return <HataDurumu baslik={g.hataBaslik} aciklama={g.hataAciklama} tekrarDene={g.tekrarDene} />;
@@ -196,8 +178,7 @@ function Icerik({ g }: { g: AylarGorunumu }) {
   return (
     <>
       {g.grafik ? <AyGrafigi grafik={g.grafik} /> : null}
-      <AyKartlari g={g} eylemler={aciklama.eylemler} />
-      <AciklamaPaneli {...aciklama.panel} />
+      <AyKartlari g={g} />
     </>
   );
 }

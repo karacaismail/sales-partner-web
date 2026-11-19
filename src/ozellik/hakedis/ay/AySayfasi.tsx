@@ -5,8 +5,6 @@ import { BosDurum } from '@/katalog/BosDurum';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
-import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
-import { useAciklama } from '@/uygulama/hooks/useAciklama';
 import { ay as ayAdi } from '@/uygulama/bicim';
 import { hakedisAyiAi } from '../parcalar/ai';
 import { AyOzeti } from './AyOzeti';
@@ -49,7 +47,6 @@ export function AySayfasi() {
 function AyIcerigi({ ay, ortak }: { ay: string; ortak: string | null }) {
   const { t } = useTranslation();
   const model = useAy(ay, ortak);
-  const aciklama = useAciklama();
 
   if (model.durum === 'yukleniyor') {
     return <YukleniyorDurumu metin={t('hakedis:ortak.yukleniyor')} />;
@@ -74,12 +71,17 @@ function AyIcerigi({ ay, ortak }: { ay: string; ortak: string | null }) {
 
   return (
     <>
-      <AyOzeti model={model} ortak={ortak} eylemler={aciklama.eylemler} />
+      <AyOzeti model={model} ortak={ortak} />
       {model.bos ? (
         <BosDurum baslik={t('hakedis:ay.bos.baslik')} aciklama={t('hakedis:ay.bos.aciklama')} />
       ) : null}
       {model.gruplar.length > 0 || (model.ortaklar?.length ?? 0) > 0 ? (
-        <SatirBolumu gruplar={model.gruplar} ortaklar={model.ortaklar} personel={model.personel} />
+        <SatirBolumu
+          ay={ay}
+          gruplar={model.gruplar}
+          ortaklar={model.ortaklar}
+          personel={model.personel}
+        />
       ) : null}
       {model.duzeltmeler.length > 0 ? (
         <DuzeltmeBolumu satirlar={model.duzeltmeler} personel={model.personel} />
@@ -97,7 +99,6 @@ function AyIcerigi({ ay, ortak }: { ay: string; ortak: string | null }) {
         />
       ) : null}
       {model.oduller ? <OdulBolumu bolum={model.oduller} personel={model.personel} /> : null}
-      <AciklamaPaneli {...aciklama.panel} />
     </>
   );
 }

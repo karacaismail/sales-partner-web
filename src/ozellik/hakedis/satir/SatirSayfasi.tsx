@@ -1,6 +1,7 @@
 import { Link, useParams, useSearch } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
-import { AiEylemleri } from '@/katalog/AiEylemleri';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { BosDurum } from '@/katalog/BosDurum';
 import { CevapBolumu } from '@/katalog/CevapBolumu';
@@ -10,7 +11,6 @@ import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
-import { useAsistanaSor } from '@/uygulama/hooks/asistanaSor';
 import { hakedisSatiriAi } from '../parcalar/ai';
 import { useSatir, type SatirBaglantisi, type SatirIcerigi } from './useSatir';
 import stiller from './SatirSayfasi.module.css';
@@ -93,28 +93,21 @@ function OrtakSecimi({ secenekler }: { secenekler: SatirBaglantisi[] }) {
 }
 
 /**
- * Bu ekran zaten sunucunun hesap izini gösterir. Bu yüzden burada yalnız
- * "Asistana sorun" eylemi vardır. Asistana satırın kimliği gider, tutar gitmez.
+ * Bu ekran zaten sunucunun hesap izini gösterir. Bu yüzden satırın AI düğmeleri
+ * "Açıklayın" eylemini sunmaz. Soru ve rapor eylemleri vardır.
+ * Asistana satırın kimliği gider, tutar gitmez.
  */
 function SatirIcerigiBolumu({ icerik }: { icerik: SatirIcerigi }) {
   const { t } = useTranslation();
-  const asistanaSor = useAsistanaSor();
-  const konu = icerik.ortakAdi
-    ? t('aciklama:konu.ortakHakedisSatiri', { ortak: icerik.ortakAdi, no: icerik.no })
-    : t('aciklama:konu.hakedisSatiri', { no: icerik.no });
   const satirAi = (eylemler: Parameters<typeof hakedisSatiriAi>[4]) =>
     hakedisSatiriAi(t, icerik.kimlik, icerik.no, icerik.ortakAdi, eylemler);
+  const alanAi = satirAi(['sor', 'rapor']);
   return (
     <>
-      {/* Toplamın yanında satır içi eylem vardır. Cevap bölümü yalnız ekran bağlamına girer. */}
-      <CevapBolumu baslik={t('hakedis:satir.cevapBasligi')} ai={satirAi([])}>
+      <CevapBolumu baslik={t('hakedis:satir.cevapBasligi')} ai={alanAi}>
         <p>
           <TutarCumlesi deger={icerik.tutar} kalip={icerik.tutarKalibi} />
         </p>
-        <AiEylemleri
-          konu={konu}
-          asistanaSorun={() => asistanaSor({ tur: 'hakedis-satiri', kimlik: icerik.kimlik }, konu)}
-        />
         {icerik.dususCumlesi ? <p>{icerik.dususCumlesi}</p> : null}
         {icerik.ortakCumlesi ? <p>{icerik.ortakCumlesi}</p> : null}
         <p>{icerik.musteriCumlesi}</p>
@@ -135,20 +128,18 @@ function SatirIcerigiBolumu({ icerik }: { icerik: SatirIcerigi }) {
       ) : null}
 
       <div className={stiller.bolum}>
-        {/* İz zaten açıklamadır. Bu yüzden iz yalnız soru ve özet eylemlerini sunar. */}
-        <IzAdimlari
-          baslik={icerik.izBasligi}
-          adimlar={icerik.adimlar}
-          ai={satirAi(['sor', 'ozetle'])}
-        />
+        {/* İz zaten açıklamadır. Bu yüzden iz yalnız soru ve rapor eylemlerini sunar. */}
+        <IzAdimlari baslik={icerik.izBasligi} adimlar={icerik.adimlar} ai={alanAi} />
         <p className={stiller.cumle}>{icerik.surumCumlesi}</p>
         <p className={stiller.cumle}>{icerik.surumAciklamasi}</p>
       </div>
 
       <section className={stiller.bolum} aria-labelledby="satir-kaynak-basligi">
-        <h2 id="satir-kaynak-basligi" className={stiller.altBaslik}>
-          {icerik.kaynak.baslik}
-        </h2>
+        <AiBaslikSatiri ai={alanAi} varsayilanEylemler={UCLU_EYLEMLER}>
+          <h2 id="satir-kaynak-basligi" className={stiller.altBaslik}>
+            {icerik.kaynak.baslik}
+          </h2>
+        </AiBaslikSatiri>
         <p className={stiller.cumle}>{icerik.kaynak.cumle}</p>
         <p className={stiller.cumle}>{icerik.kaynak.numaraCumlesi}</p>
         <p className={stiller.cumle}>
@@ -156,7 +147,7 @@ function SatirIcerigiBolumu({ icerik }: { icerik: SatirIcerigi }) {
             deger={icerik.kaynak.odemeTutari}
             kalip={icerik.kaynak.odemeKalibi}
             vurgu={false}
-            ai={satirAi(['sor'])}
+            ai={satirAi([])}
           />
         </p>
         <p className={stiller.cumle}>{icerik.kaynak.tarihCumlesi}</p>

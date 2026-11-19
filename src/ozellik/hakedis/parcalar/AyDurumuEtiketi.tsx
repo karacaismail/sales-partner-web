@@ -18,7 +18,7 @@ export interface AyDurumuEtiketiOzellikleri {
   durum: AyDurumu;
   /** Ücretsiz kullanımda "Ödendi" yerine "Hesaba geçti" yazılır. */
   odemeBicimi?: OdemeBicimi;
-  /** Ayın AI bağlamı. Kabuk katmanı etikette AI eylemlerini sunar. */
+  /** Ayın AI bağlamı. Etiket bir alanın içindeyse eylemleri alanın AI düğmesi sunar. */
   ai?: AiBaglami;
 }
 

@@ -54,20 +54,37 @@
   list-style: none;
 }
 
-/* Kartın tamamı bağlantıdır. Yazı rengi kartın içinden gelir. */
+/*
+ * Kart, bağlantının görünmez alanını sınırlar.
+ * AI düğmesi bağlantıdan sonra gelir. Bu yüzden görünmez alanın üstünde durur ve basılabilir.
+ */
+.kart {
+  position: relative;
+}
+
+/*
+ * Ayın adı bağlantıdır. Görünmez alanı bütün kartı kaplar.
+ * Böylece kartın her yerine dokunulur. Yazı rengi başlıktan gelir.
+ */
 .kartBaglantisi {
-  display: block;
   color: inherit;
   text-decoration: none;
+}
+
+.kartBaglantisi::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   border-radius: var(--sp-yaricap-buyuk);
 }
 
-.kartUst {
+/* Ayın adı ve durumu. Ekran darsa durum adın altına iner. AI düğmesi sağ üstte kalır. */
+.baslikGrubu {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-bosluk-b2);
+  gap: var(--sp-bosluk-b1) var(--sp-bosluk-b2);
+  min-inline-size: 0;
 }
 
 .ayAdi {
@@ -86,12 +103,4 @@
   color: var(--sp-renk-baglanti);
   font-size: var(--sp-yazi-govde);
   font-weight: var(--sp-agirlik-orta);
-}
-
-/* Kart ve altındaki yapay zekâ eylemleri. Eylemler kartın dışında, sola hizalı durur. */
-.kartOgesi {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-bosluk-b1);
-  min-inline-size: 0;
 }

@@ -1,10 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import type { Sema } from '@/baglanti/api';
-import { AiEylemleri } from '@/katalog/AiEylemleri';
 import { CevapBolumu } from '@/katalog/CevapBolumu';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { ay as ayAdi, sayi, tarihGunu, yuzde } from '@/uygulama/bicim';
-import type { AciklamaModeli } from '@/uygulama/hooks/useAciklama';
 import type { AiBaglami } from '@/katalog/ai';
 import { AyDurumuEtiketi } from '../parcalar/AyDurumuEtiketi';
 import { hakedisAyiAi, VERI_URETIMI } from '../parcalar/ai';
@@ -39,38 +37,21 @@ function AyDurumu({
 
 /**
  * Ayın koyu cevap bölümü. Ekrandaki tek koyu bölümdür.
- * Toplamın altında "Açıklayın" ve "Asistana sorun" eylemleri durur.
+ * Bölüm ayın AI bağlamını taşır. Başlık satırındaki AI düğmesi ayın üçlü eylemlerini açar.
  */
 export function AyOzeti({
   model,
   ortak,
-  eylemler,
 }: {
   model: HazirAy;
   /** Yönetim ekibinin adresteki ortak süzgeci. */
   ortak: string | null;
-  eylemler: AciklamaModeli['eylemler'];
 }) {
   const { t } = useTranslation();
   const { ozet, personel, ortakAdi, seviye } = model;
   const ad = ayAdi(model.ay);
   const ayOrtagi = personel && ortak && ortakAdi ? { kod: ortak, ad: ortakAdi } : null;
   const ayAi = hakedisAyiAi(t, model.ay, ad, ayOrtagi);
-  /** Toplamın yanında satır içi eylemler vardır. Cevap bölümü yalnız ekran bağlamına girer. */
-  const cevapAi: AiBaglami = { ...ayAi, eylemler: [] };
-  const ayEylemleri = (
-    <AiEylemleri
-      {...eylemler({
-        nesne: 'hakedis-ayi',
-        kimlik: model.ay,
-        ortak: personel ? ortak : null,
-        konu:
-          personel && ortakAdi
-            ? t('aciklama:konu.ortakHakedisAyi', { ay: ad, ortak: ortakAdi })
-            : t('aciklama:konu.hakedisAyi', { ay: ad }),
-      })}
-    />
-  );
   const tarih = tarihGunu(ozet.odeme_tarihi);
   const odendi = ozet.durum === 'odendi';
 
@@ -79,7 +60,7 @@ export function AyOzeti({
     const ortak = ortakAdi ?? '';
     return (
       <>
-        <CevapBolumu baslik={ad} ai={cevapAi}>
+        <CevapBolumu baslik={ad} ai={ayAi}>
           <p>
             {personel
               ? adet > 0
@@ -94,7 +75,6 @@ export function AyOzeti({
               ? t('hakedis:ay.ucretsiz.personelAciklama')
               : t('hakedis:ay.ucretsiz.aciklama')}
           </p>
-          {ayEylemleri}
         </CevapBolumu>
         <AyDurumu durum={ozet.durum} odemeBicimi={ozet.odeme_bicimi} ai={ayAi} />
       </>
@@ -116,11 +96,10 @@ export function AyOzeti({
 
   return (
     <>
-      <CevapBolumu baslik={ad} ai={cevapAi}>
+      <CevapBolumu baslik={ad} ai={ayAi}>
         <p>
           <TutarCumlesi deger={ozet.toplam_hakedis} kalip={ilkCumle} />
         </p>
-        {ayEylemleri}
         <p>
           {personel
             ? odendi
@@ -147,7 +126,7 @@ export function AyOzeti({
                   konu: t('hakedis:ai.seviyeKonusu', { ay: ad }),
                   uretim: VERI_URETIMI,
                   // Açıklama ucu seviyenin eşiğini, tahsilatı ve oranı anlatır.
-                  eylemler: ['acikla', 'sor'],
+                  eylemler: ['acikla', 'sor', 'rapor'],
                 }}
                 kalip={
                   personel

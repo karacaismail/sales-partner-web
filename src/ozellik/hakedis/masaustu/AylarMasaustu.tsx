@@ -5,8 +5,7 @@ import { RightOutlined } from '@ant-design/icons';
 import { useId, useMemo, type CSSProperties } from 'react';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
-import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
-import { AiEylemleri } from '@/katalog/AiEylemleri';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { AyMetni } from '@/katalog/AyMetni';
 import { BosDurum } from '@/katalog/BosDurum';
 import { Grafik, type GrafikSecenegi } from '@/katalog/Grafik';
@@ -18,10 +17,9 @@ import { VeriTablosu } from '@/katalog/VeriTablosu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { sayi, tutar } from '@/uygulama/bicim';
 import { yaricap, yazi } from '@/tasarim/tokenlar';
-import { useAciklama, type AciklamaModeli } from '@/uygulama/hooks/useAciklama';
 import { AyDurumuEtiketi } from '../parcalar/AyDurumuEtiketi';
-import { aylarGrafigiAi, hakedisAyiAi } from '../parcalar/ai';
-import type { AiBaglami } from '@/katalog/ai';
+import { aylarGrafigiAi, hakedisAyiAi, yalnizBaglam } from '../parcalar/ai';
+import { UCLU_EYLEMLER, type AiBaglami } from '@/katalog/ai';
 import { useAylar, type AylarGorunumu, type AylarGrafigi, type AySatiri } from '../aylar/useAylar';
 import stiller from './AylarMasaustu.module.css';
 
@@ -115,39 +113,34 @@ function AyGrafigi({ grafik }: { grafik: AylarGrafigi }) {
 
 /**
  * Yan sütun. Listedeki en yeni ayı kısa cümlelerle gösterir.
- * Tutarın altında "Açıklayın" ve "Asistana sorun" eylemleri durur.
+ * AI düğmesi kartın başlık satırının sağında durur. Basınca ayın üçlü AI eylemleri açılır.
  */
-function SonAy({ satir, eylemler }: { satir: AySatiri; eylemler: AciklamaModeli['eylemler'] }) {
+function SonAy({ satir }: { satir: AySatiri }) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
+  const ai = hakedisAyiAi(t, satir.ay, satir.ayAdi);
   return (
     <section aria-labelledby={baslikKimligi} className={stiller.alan}>
       <h2 id={baslikKimligi} className={stiller.bolumBasligi}>
         {t('hakedis:aylar.masaustu.sonAyBasligi')}
       </h2>
       <Card variant="borderless" styles={KART_STILI}>
+        <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+          <div className={stiller.sonAyUst}>
+            <p className={stiller.ayAdi}>
+              <AyMetni deger={satir.ay} />
+            </p>
+            <AyDurumuEtiketi
+              durum={satir.durum}
+              odemeBicimi={satir.odemeBicimi}
+              ai={yalnizBaglam(ai)}
+            />
+          </div>
+        </AiBaslikSatiri>
         <p className={stiller.ikincil}>{t('hakedis:aylar.masaustu.sonAyAciklama')}</p>
-        <div className={stiller.sonAyUst}>
-          <p className={stiller.ayAdi}>
-            <AyMetni deger={satir.ay} />
-          </p>
-          <AyDurumuEtiketi
-            durum={satir.durum}
-            odemeBicimi={satir.odemeBicimi}
-            ai={hakedisAyiAi(t, satir.ay, satir.ayAdi)}
-          />
-        </div>
         <p className={stiller.kazanc}>
-          {/* Satır içi eylemler bu tutarın yanındadır. Tutar yalnız ekran bağlamına girer. */}
-          <KazancCumlesi satir={satir} ai={hakedisAyiAi(t, satir.ay, satir.ayAdi, null, [])} />
+          <KazancCumlesi satir={satir} ai={yalnizBaglam(ai)} />
         </p>
-        <AiEylemleri
-          {...eylemler({
-            nesne: 'hakedis-ayi',
-            kimlik: satir.ay,
-            konu: t('aciklama:konu.hakedisAyi', { ay: satir.ayAdi }),
-          })}
-        />
         <p className={stiller.metin}>{satir.odemeCumlesi}</p>
         <p className={stiller.ikincil}>{satir.durumCumlesi}</p>
         <Link to={satir.adres} className={stiller.baglanti}>
@@ -204,7 +197,7 @@ function veriModeli(g: AylarGorunumu): VeriModeli<AySatiri> {
   };
 }
 
-/** Her satır kendi hakediş ayıdır. Kabuk katmanı satırda AI eylemlerini sunar. */
+/** Her satır kendi hakediş ayıdır. Tablo her satırın sonunda AI düğmesini çizer. */
 function satirAi(t: TFunction) {
   return (s: AySatiri) => hakedisAyiAi(t, s.ay, s.ayAdi);
 }
@@ -237,7 +230,6 @@ function AyTablosu({ g }: { g: AylarGorunumu }) {
 }
 
 function Icerik({ g }: { g: AylarGorunumu }) {
-  const aciklama = useAciklama();
   if (g.durum === 'yukleniyor') return <YukleniyorDurumu metin={g.yukleniyorMetni} />;
   if (g.durum === 'hata') {
     return <HataDurumu baslik={g.hataBaslik} aciklama={g.hataAciklama} tekrarDene={g.tekrarDene} />;
@@ -248,10 +240,9 @@ function Icerik({ g }: { g: AylarGorunumu }) {
     <>
       <div className={stiller.ust}>
         {g.grafik ? <AyGrafigi grafik={g.grafik} /> : null}
-        {sonAy ? <SonAy satir={sonAy} eylemler={aciklama.eylemler} /> : null}
+        {sonAy ? <SonAy satir={sonAy} /> : null}
       </div>
       <AyTablosu g={g} />
-      <AciklamaPaneli {...aciklama.panel} />
     </>
   );
 }

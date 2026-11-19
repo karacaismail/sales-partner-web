@@ -2,11 +2,12 @@ import { Link } from '@tanstack/react-router';
 import { Avatar } from 'antd';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AiDugmesi } from '@/katalog/AiDugmesi';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { TarihMetni } from '@/katalog/TarihMetni';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
-import { tarih, tutar } from '@/uygulama/bicim';
-import { hakedisSatiriAi } from '../parcalar/ai';
+import { ay as ayAdi, tarih, tutar } from '@/uygulama/bicim';
+import { hakedisAyiAi, hakedisSatiriAi, yalnizBaglam } from '../parcalar/ai';
 import { donemSozu, katkiSozu, satirTuruSozu } from '../parcalar/sozler';
 import type { OrtakGrubu, SatirGrubu, SatirModeli } from './useAy';
 import stiller from './AySayfasi.module.css';
@@ -45,8 +46,8 @@ function SatirNumarasi({ no }: { no: number }) {
 }
 
 /**
- * Tek hakediş satırı. Tutar cümlesi satırın AI bağlamını taşır.
- * Kabuk katmanı tutarda AI eylemlerini sunar. Her satırda ayrı düğme çizilmez.
+ * Tek hakediş satırı. AI düğmesi satırın sonunda durur.
+ * Tutar cümlesi yalnız satırın bağlamını taşır. Satırın eylemlerini düğme açar.
  */
 function NormalSatir({
   satir,
@@ -58,29 +59,33 @@ function NormalSatir({
   ortakIcinde: boolean;
 }) {
   const { t } = useTranslation();
+  const ai = hakedisSatiriAi(t, satir.kimlik, satir.no, personel ? satir.ortakAdi : null);
   return (
     <li className={stiller.satir} data-satir={satir.no}>
-      <p className={stiller.satirBilgi}>
-        <SatirNumarasi no={satir.no} />
-        <TarihMetni deger={satir.tarih} />
-        <span className={stiller.katki}>{katkiSozu(t, satir.katki)}</span>
-      </p>
-      <p className={stiller.satirTutar}>
-        <TutarCumlesi
-          deger={satir.hakedis}
-          ai={hakedisSatiriAi(t, satir.kimlik, satir.no, personel ? satir.ortakAdi : null)}
-          kalip={
-            ortakIcinde
-              ? t('hakedis:ay.satirlar.ortakIciTutar', { tutar: TUTAR })
-              : personel
-                ? t('hakedis:ay.satirlar.personelTutar', { ortak: satir.ortakAdi, tutar: TUTAR })
-                : t('hakedis:ay.satirlar.tutar', { tutar: TUTAR })
-          }
-        />
-      </p>
-      <div className={stiller.baglantilar}>
-        <HesapBaglantisi satir={satir} personel={personel} />
+      <div className={stiller.satirGovdesi}>
+        <p className={stiller.satirBilgi}>
+          <SatirNumarasi no={satir.no} />
+          <TarihMetni deger={satir.tarih} />
+          <span className={stiller.katki}>{katkiSozu(t, satir.katki)}</span>
+        </p>
+        <p className={stiller.satirTutar}>
+          <TutarCumlesi
+            deger={satir.hakedis}
+            ai={yalnizBaglam(ai)}
+            kalip={
+              ortakIcinde
+                ? t('hakedis:ay.satirlar.ortakIciTutar', { tutar: TUTAR })
+                : personel
+                  ? t('hakedis:ay.satirlar.personelTutar', { ortak: satir.ortakAdi, tutar: TUTAR })
+                  : t('hakedis:ay.satirlar.tutar', { tutar: TUTAR })
+            }
+          />
+        </p>
+        <div className={stiller.baglantilar}>
+          <HesapBaglantisi satir={satir} personel={personel} />
+        </div>
       </div>
+      <AiDugmesi ai={ai} yer="satir" />
     </li>
   );
 }
@@ -134,12 +139,16 @@ function basHarfler(ad: string): string {
 /**
  * Normal satırlar. Tek ortakta gruplar müşteri ve dönemdir.
  * Süzgeçsiz bakan yönetim ekibinde önce ortak, sonra müşteri gelir.
+ * Her ortak kartının başında ortağın ayı için AI düğmesi durur.
  */
 export function SatirBolumu({
+  ay,
   gruplar,
   ortaklar,
   personel,
 }: {
+  /** Ay kodu, örneğin `2026-11`. Ortak kartının AI bağlamı bu ayı kullanır. */
+  ay: string;
   gruplar: SatirGrubu[];
   ortaklar: OrtakGrubu[] | null;
   personel: boolean;
@@ -175,6 +184,11 @@ export function SatirBolumu({
                   {t('hakedis:ay.satirlar.ortakAyi')}{' '}
                   <span className={stiller.gizli}>({ortak.ad})</span>
                 </Link>
+                <AiDugmesi
+                  ai={hakedisAyiAi(t, ay, ayAdi(ay), { kod: ortak.kod, ad: ortak.ad })}
+                  yer="baslik"
+                  className={stiller.ortakAiDugmesi}
+                />
               </div>
               <MusteriGruplari gruplar={ortak.gruplar} personel={personel} altBaslik />
             </li>
@@ -184,6 +198,58 @@ export function SatirBolumu({
         <MusteriGruplari gruplar={gruplar} personel={personel} altBaslik={false} />
       )}
     </section>
+  );
+}
+
+/** Tek düzeltme ya da geri alma satırı. AI düğmesi satırın sonunda durur. */
+function DuzeltmeSatiri({ satir, personel }: { satir: SatirModeli; personel: boolean }) {
+  const { t } = useTranslation();
+  const ai = hakedisSatiriAi(t, satir.kimlik, satir.no, personel ? satir.ortakAdi : null);
+  return (
+    <li className={stiller.duzeltmeSatiri} data-satir={satir.no} data-satir-turu={satir.satirTuru}>
+      <div className={stiller.satirGovdesi}>
+        <p className={stiller.satirBilgi}>
+          <DurumEtiketi durum="uyari" metin={satirTuruSozu(t, satir.satirTuru)} />
+          <SatirNumarasi no={satir.no} />
+          <TarihMetni deger={satir.tarih} />
+        </p>
+        <p className={stiller.satirMetni}>
+          <strong>{satir.musteriAdi}</strong>
+        </p>
+        {personel ? (
+          <p className={stiller.satirMetni}>
+            {t('hakedis:ay.duzeltmeler.ortak', { ortak: satir.ortakAdi })}
+          </p>
+        ) : null}
+        {satir.ilgiliNo !== null ? (
+          <p className={stiller.satirMetni}>
+            {satir.satirTuru === 'geri_alma'
+              ? t('hakedis:ay.duzeltmeler.geriAlir', { no: satir.ilgiliNo })
+              : t('hakedis:ay.duzeltmeler.duzeltir', { no: satir.ilgiliNo })}
+          </p>
+        ) : null}
+        <p className={stiller.satirTutar}>
+          <TutarCumlesi
+            deger={satir.hakedis}
+            ai={yalnizBaglam(ai)}
+            kalip={t('hakedis:ay.duzeltmeler.tutar', { tutar: TUTAR })}
+          />
+        </p>
+        <div className={stiller.baglantilar}>
+          {satir.ilgiliAdres && satir.ilgiliNo !== null ? (
+            <Link
+              to={satir.ilgiliAdres.yol}
+              search={satir.ilgiliAdres.arama}
+              className={stiller.neden}
+            >
+              {t('hakedis:ay.duzeltmeler.ilgiliGorun', { no: satir.ilgiliNo })}
+            </Link>
+          ) : null}
+          <HesapBaglantisi satir={satir} personel={personel} />
+        </div>
+      </div>
+      <AiDugmesi ai={ai} yer="satir" />
+    </li>
   );
 }
 
@@ -209,52 +275,7 @@ export function DuzeltmeBolumu({
       <p className={stiller.metin}>{t('hakedis:ay.duzeltmeler.aciklama')}</p>
       <ul className={stiller.duzeltmeListesi}>
         {satirlar.map((satir) => (
-          <li
-            key={satir.kimlik}
-            className={stiller.duzeltmeSatiri}
-            data-satir={satir.no}
-            data-satir-turu={satir.satirTuru}
-          >
-            <p className={stiller.satirBilgi}>
-              <DurumEtiketi durum="uyari" metin={satirTuruSozu(t, satir.satirTuru)} />
-              <SatirNumarasi no={satir.no} />
-              <TarihMetni deger={satir.tarih} />
-            </p>
-            <p className={stiller.satirMetni}>
-              <strong>{satir.musteriAdi}</strong>
-            </p>
-            {personel ? (
-              <p className={stiller.satirMetni}>
-                {t('hakedis:ay.duzeltmeler.ortak', { ortak: satir.ortakAdi })}
-              </p>
-            ) : null}
-            {satir.ilgiliNo !== null ? (
-              <p className={stiller.satirMetni}>
-                {satir.satirTuru === 'geri_alma'
-                  ? t('hakedis:ay.duzeltmeler.geriAlir', { no: satir.ilgiliNo })
-                  : t('hakedis:ay.duzeltmeler.duzeltir', { no: satir.ilgiliNo })}
-              </p>
-            ) : null}
-            <p className={stiller.satirTutar}>
-              <TutarCumlesi
-                deger={satir.hakedis}
-                ai={hakedisSatiriAi(t, satir.kimlik, satir.no, personel ? satir.ortakAdi : null)}
-                kalip={t('hakedis:ay.duzeltmeler.tutar', { tutar: TUTAR })}
-              />
-            </p>
-            <div className={stiller.baglantilar}>
-              {satir.ilgiliAdres && satir.ilgiliNo !== null ? (
-                <Link
-                  to={satir.ilgiliAdres.yol}
-                  search={satir.ilgiliAdres.arama}
-                  className={stiller.neden}
-                >
-                  {t('hakedis:ay.duzeltmeler.ilgiliGorun', { no: satir.ilgiliNo })}
-                </Link>
-              ) : null}
-              <HesapBaglantisi satir={satir} personel={personel} />
-            </div>
-          </li>
+          <DuzeltmeSatiri key={satir.kimlik} satir={satir} personel={personel} />
         ))}
       </ul>
     </section>

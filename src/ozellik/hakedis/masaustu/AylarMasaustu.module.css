@@ -75,12 +75,13 @@
   color: var(--sp-renk-metin-ikincil);
 }
 
+/* Kartın başlığı: ay ve durum. AI düğmesi başlık satırının sağ üstünde durur. */
 .sonAyUst {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--sp-bosluk-b2);
+  gap: var(--sp-bosluk-b1) var(--sp-bosluk-b3);
+  min-inline-size: 0;
 }
 
 .ayAdi {
