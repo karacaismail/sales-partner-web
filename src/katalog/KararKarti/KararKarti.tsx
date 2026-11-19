@@ -11,6 +11,7 @@ import { Trans, useTranslation } from 'react-i18next';
 import { tarihGunu } from '@/uygulama/bicim';
 import stiller from './KararKarti.module.css';
 import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { tanim } from './tanim';
 
 export type KararDurumu = 'bekliyor' | 'gecikti' | 'tamamlandi';
@@ -36,6 +37,11 @@ export interface KararKartiOzellikleri {
   seviye?: 2 | 3;
   /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
   ai?: AiBaglami;
+  /**
+   * Yanlışsa kart AI düğmesini çizmez. Varsayılan doğru.
+   * Özellik aynı alana kendi AI düğmesini koyduysa bunu kullanır. Böylece alanda tek düğme olur.
+   */
+  aiDugmesi?: boolean;
 }
 
 /** Her durumun kendi simgesi vardır. Durum yalnız renkle verilmez. */
@@ -48,6 +54,8 @@ const DURUM_SIMGESI: Record<KararDurumu, ReactNode> = {
 /**
  * Karar kuyruğundaki tek kararı gösterir.
  * Üstte başlık ve durum, ortada ayrıntılar, altta eylem alanı durur.
+ * Kayıt verilirse AI düğmesi başlık satırının sağ üstünde durur.
+ * Dar ekranda durum başlığın altına iner. Düğme sağ üstte kalır.
  */
 export function KararKarti({
   baslik,
@@ -60,6 +68,7 @@ export function KararKarti({
   durum,
   seviye = 2,
   ai,
+  aiDugmesi = true,
 }: KararKartiOzellikleri) {
   const { t } = useTranslation();
   const Baslik = seviye === 3 ? 'h3' : 'h2';
@@ -84,25 +93,26 @@ export function KararKarti({
           root: stiller.kok,
           header: stiller.ust,
           title: stiller.ustBaslik,
-          extra: stiller.ustEk,
           body: stiller.govde,
         }}
         title={
-          <Baslik id={kimlik} className={stiller.baslik}>
-            {baslik}
-          </Baslik>
-        }
-        extra={
-          durum ? (
-            <Tag
-              variant="filled"
-              icon={DURUM_SIMGESI[durum]}
-              className={stiller.durum}
-              data-durum={durum}
-            >
-              {durumMetni[durum]}
-            </Tag>
-          ) : null
+          <AiBaslikSatiri ai={ai} varsayilanEylemler={tanim.ai.eylemler} acik={aiDugmesi}>
+            <div className={stiller.baslikGrubu}>
+              <Baslik id={kimlik} className={stiller.baslik}>
+                {baslik}
+              </Baslik>
+              {durum ? (
+                <Tag
+                  variant="filled"
+                  icon={DURUM_SIMGESI[durum]}
+                  className={stiller.durum}
+                  data-durum={durum}
+                >
+                  {durumMetni[durum]}
+                </Tag>
+              ) : null}
+            </div>
+          </AiBaslikSatiri>
         }
       >
         <Flex vertical className={stiller.icerik}>

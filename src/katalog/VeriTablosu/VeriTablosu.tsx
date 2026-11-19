@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { birincilSutun, enAzGenislik } from '@/katalog/VeriGorunumu/model';
 import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
 import type { SatirAi, VeriModeli } from '@/katalog/VeriGorunumu/model';
-import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { aiDugmesiBaglami, aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { AiDugmesi } from '@/katalog/AiDugmesi';
 import { tanim } from './tanim';
 import stiller from './VeriTablosu.module.css';
 
@@ -40,12 +41,19 @@ export interface VeriTablosuOzellikleri<T> {
   ai?: AiBaglami;
   /** Her satırın AI bağlamı. Böylece her satır kendi kaydıdır. */
   satirAi?: SatirAi<T>;
+  /**
+   * Yanlışsa satırlar AI düğmesini çizmez. Varsayılan doğru.
+   * Özellik satırlara kendi AI düğmesini koyduysa bunu kullanır. Böylece satırda tek düğme olur.
+   */
+  aiDugmesi?: boolean;
 }
 
 /**
  * Masaüstü görünümü. Tablo kendi bölgesi içinde yana kayar.
  * Bölge beyaz yüzeydir. Köşeleri yuvarlaktır ve yumuşak gölgesi vardır.
  * Sayfa hiçbir zaman yana taşmaz.
+ * Satırın kaydı varsa AI düğmesi satırın son hücresinde durur. Düğme yalnız simgedir.
+ * Tablonun bütün bağlamı (`ai`) düğme çizmez. Bütün tablo için düğme, tabloyu taşıyan bölümdedir.
  */
 export function VeriTablosu<T extends object>({
   model,
@@ -53,9 +61,15 @@ export function VeriTablosu<T extends object>({
   yuzey = 'kart',
   ai,
   satirAi,
+  aiDugmesi = true,
 }: VeriTablosuOzellikleri<T>) {
   const { t } = useTranslation();
   const birincil = birincilSutun(model.sutunlar);
+  // Her satırın AI bağlamı bir kez hesaplanır. Satır öznitelikleri ve düğme aynı bağlamı kullanır.
+  const satirBaglamlari = new Map(model.satirlar.map((satir) => [satir, satirAi?.(satir)]));
+  const satirDugmesi = (satir: T) =>
+    aiDugmesiBaglami(satirBaglamlari.get(satir), SATIR_AI_EYLEMLERI, aiDugmesi);
+  const dugmeSutunuVar = model.satirlar.some((satir) => satirDugmesi(satir) !== null);
 
   const sutunlar: TableColumnsType<T> = model.sutunlar.map((sutun) => {
     const genislik = enAzGenislik(sutun);
@@ -80,6 +94,20 @@ export function VeriTablosu<T extends object>({
     };
   });
 
+  // AI düğmesi son sütundadır. Sütun başlığı yalnız ekran okuyucu içindir.
+  if (dugmeSutunuVar) {
+    sutunlar.push({
+      key: 'ai-dugmesi',
+      title: <span className={stiller.gizli}>{t('katalog:aiDugmesi.sutunBasligi')}</span>,
+      onHeaderCell: () => ({ className: stiller.dugmeHucresi }),
+      onCell: () => ({ className: stiller.dugmeHucresi }),
+      render: (_: unknown, satir: T) => {
+        const dugme = satirDugmesi(satir);
+        return dugme ? <AiDugmesi ai={dugme} yer="satir" /> : null;
+      },
+    });
+  }
+
   return (
     <div
       className={stiller.bolge}
@@ -98,11 +126,12 @@ export function VeriTablosu<T extends object>({
           pagination={false}
           tableLayout="auto"
           onRow={(satir) =>
+            // Düğme varsa klavye düğmeye gelir. Satırın kendisi ayrıca odak almaz.
             aiOznitelikleri(
               'veri-tablosu-satiri',
-              satirAi?.(satir),
+              satirBaglamlari.get(satir),
               SATIR_AI_EYLEMLERI,
-              true,
+              satirDugmesi(satir) === null,
             ) as HTMLAttributes<HTMLTableRowElement>
           }
         />

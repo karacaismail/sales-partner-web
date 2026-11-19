@@ -10,6 +10,8 @@ export const tanim: KatalogTanimi = {
     eylem: 'İsteğe bağlı eylem. Örneğin ikincil düğme. Metnin altında durur.',
     yuzey: '"kart" ya da "yok". Kutu bir kartın içindeyse "yok" seçilir. Kutu içinde kutu olmaz.',
     ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
+    aiDugmesi:
+      'Yanlışsa parça AI düğmesini çizmez. Özellik aynı alana kendi düğmesini koyduysa kullanılır. Varsayılan doğru.',
   },
   telefon: 'Kutu tam genişlikte durur. İkon solda, metin sağda yazar.',
   masaustu: 'Telefonla aynı görünür. Kutu antd Alert bileşeniyle çizilir.',
@@ -17,6 +19,7 @@ export const tanim: KatalogTanimi = {
     'Kutuda "Uyarı" sözü ve uyarı ikonu vardır. Bilgi kutusundan ayrı görünür.',
     'Rolü status olur. Acil olmayan uyarı ekranı kesmez. Bu yüzden alert kullanılmaz.',
     'Renkli kenar çizgisi yoktur. Ayrım zemin tonu, ikon ve sözle yapılır.',
+    'Kayıt varsa AI düğmesi "Uyarı" satırının sağındadır. Metin tam genişliktedir.',
   ],
   ai: {
     anlam: 'Dikkat isteyen bir durumu anlatan kutu.',
@@ -41,5 +44,6 @@ export const tanim: KatalogTanimi = {
       required: ['metin'],
     },
     akis: false,
+    dugme: 'alan',
   },
 };

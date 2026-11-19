@@ -3,7 +3,8 @@ import { Flex } from 'antd';
 import { birincilSutun } from '@/katalog/VeriGorunumu/model';
 import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
 import type { SatirAi, VeriModeli } from '@/katalog/VeriGorunumu/model';
-import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { aiDugmesiBaglami, aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { AiDugmesi } from '@/katalog/AiDugmesi';
 import { tanim } from './tanim';
 import stiller from './SatirListesi.module.css';
 
@@ -21,12 +22,20 @@ export interface SatirListesiOzellikleri<T> {
   ai?: AiBaglami;
   /** Her satırın AI bağlamı. Böylece her satır kendi kaydıdır. */
   satirAi?: SatirAi<T>;
+  /**
+   * Yanlışsa satırlar AI düğmesini çizmez. Varsayılan doğru.
+   * Özellik satırlara kendi AI düğmesini koyduysa bunu kullanır. Böylece satırda tek düğme olur.
+   */
+  aiDugmesi?: boolean;
 }
 
 /**
  * Telefon görünümü. Her satır bir liste öğesidir. Tablo kullanılmaz.
  * Her satır beyaz bir yüzeydir. Üstte satırın adı, altta etiket ve değer çiftleri durur.
  * Tutar büyük yazılır. Durum küçük bir rozet olur. Bağlantılı satırın sağında ok vardır.
+ * Satırın kaydı varsa AI düğmesi satırın sonunda, sağ üstte durur. Düğme yalnız simgedir.
+ * Düğme bağlantının dışındadır. Böylece düğmeye basmak satırın sayfasını açmaz.
+ * Listenin bütün bağlamı (`ai`) düğme çizmez. Bütün liste için düğme, listeyi taşıyan bölümdedir.
  */
 export function SatirListesi<T>({
   model,
@@ -34,6 +43,7 @@ export function SatirListesi<T>({
   yuzey = 'kart',
   ai,
   satirAi,
+  aiDugmesi = true,
 }: SatirListesiOzellikleri<T>) {
   const birincil = birincilSutun(model.sutunlar);
   const digerleri = model.sutunlar.filter((s) => s !== birincil);
@@ -72,11 +82,15 @@ export function SatirListesi<T>({
             {adres ? <RightOutlined aria-hidden className={stiller.ok} /> : null}
           </Flex>
         );
+        const baglam = satirAi?.(satir);
+        const dugme = aiDugmesiBaglami(baglam, SATIR_AI_EYLEMLERI, aiDugmesi);
         return (
           <li
             key={model.satirAnahtari(satir)}
             className={stiller.satir}
-            {...aiOznitelikleri('satir-listesi-satiri', satirAi?.(satir), SATIR_AI_EYLEMLERI, true)}
+            data-ai-dugmeli={dugme ? '' : undefined}
+            // Düğme varsa klavye düğmeye gelir. Satırın kendisi ayrıca odak almaz.
+            {...aiOznitelikleri('satir-listesi-satiri', baglam, SATIR_AI_EYLEMLERI, !dugme)}
           >
             {adres ? (
               <a href={adres} className={stiller.baglanti}>
@@ -85,6 +99,11 @@ export function SatirListesi<T>({
             ) : (
               <div className={stiller.govde}>{icerik}</div>
             )}
+            {dugme ? (
+              <div className={stiller.satirSonu}>
+                <AiDugmesi ai={dugme} yer="satir" />
+              </div>
+            ) : null}
           </li>
         );
       })}

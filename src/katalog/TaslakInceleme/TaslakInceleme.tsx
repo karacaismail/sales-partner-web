@@ -10,6 +10,7 @@ import { UyariKutusu } from '@/katalog/UyariKutusu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import stiller from './TaslakInceleme.module.css';
 import { aiOznitelikleri, type AiBaglami, type AiUretim } from '@/katalog/ai';
+import { aiAlani, kapSinifi } from '@/katalog/AiDugmesi';
 import { tanim } from './tanim';
 
 export interface TaslakAlani {
@@ -66,6 +67,11 @@ export interface TaslakIncelemeOzellikleri {
   seviye?: 2 | 3;
   /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
   ai?: AiBaglami;
+  /**
+   * Yanlışsa parça AI düğmesini çizmez. Varsayılan doğru.
+   * Özellik aynı alana kendi AI düğmesini koyduysa bunu kullanır. Böylece alanda tek düğme olur.
+   */
+  aiDugmesi?: boolean;
 }
 
 type Adim = 'inceleme' | 'onay';
@@ -121,6 +127,7 @@ function HalSutunu({
  * "Onaylayın" doğrudan onay vermez. Önce açık bir onay adımı gelir.
  * Onay adımı para ya da kural etkisini ve geri alınıp alınamayacağını söyler.
  * Parça kutu içinde kutu kurmaz. Bölümler boşluk, başlık ve ince çizgiyle ayrılır.
+ * Kayıt verilirse AI düğmesi üst alanın ilk satırının sağında durur.
  */
 export function TaslakInceleme({
   taslak,
@@ -135,6 +142,7 @@ export function TaslakInceleme({
   kaynakBaglantisi,
   seviye = 2,
   ai,
+  aiDugmesi = true,
 }: TaslakIncelemeOzellikleri) {
   const { t } = useTranslation();
   const baslikKimligi = useId();
@@ -157,6 +165,7 @@ export function TaslakInceleme({
 
   const Baslik = seviye === 2 ? 'h2' : 'h3';
   const AltBaslik = seviye === 2 ? 'h3' : 'h4';
+  const aiAlan = aiAlani(ai, tanim.ai.eylemler, aiDugmesi);
   const acik = taslak.durum === 'taslak';
   const degisenler = new Set(taslak.farklar.map((f) => f.alan));
   const mesgul = onaySuruyor || retSuruyor;
@@ -309,13 +318,14 @@ export function TaslakInceleme({
       {...aiOznitelikleri('taslak-inceleme', ai, tanim.ai.eylemler)}
       data-durum={taslak.durum}
     >
-      <header className={stiller.ust}>
+      <header className={kapSinifi(stiller.ust, aiAlan)}>
         <p className={stiller.koken}>
           <RobotOutlined aria-hidden /> {t('taslak:inceleme.asistanTaslagi')}
           <span className={stiller.surum}>
             {t('taslak:inceleme.surum', { surum: taslak.surum })}
           </span>
         </p>
+        {aiAlan.dugme}
         <UretimEtiketi uretim={uretim} veriZamani={veriZamani} />
         {ornek && uretim !== 'ornek' ? <UretimEtiketi uretim="ornek" /> : null}
         <Baslik id={baslikKimligi} className={stiller.baslik}>

@@ -10,6 +10,8 @@ export const tanim: KatalogTanimi = {
     yuzey: '"kart" ya da "yok". Tablo bir kartın içindeyse "yok" seçilir. Kutu içinde kutu olmaz.',
     ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
     satirAi: 'Her satırın AI bağlamını veren işlev. Her satır kendi kaydıdır.',
+    aiDugmesi:
+      'Yanlışsa satırlar AI düğmesini çizmez. Özellik satıra kendi düğmesini koyduysa kullanılır. Varsayılan doğru.',
   },
   telefon: 'Telefonda kullanılmaz. Telefonda SatirListesi kullanılır.',
   masaustu:
@@ -17,6 +19,8 @@ export const tanim: KatalogTanimi = {
   erisilebilirlik: [
     'Kaydırma bölgesi role="region", ad ve tabindex="0" taşır. Klavyeyle kaydırılabilir.',
     'Başlıklar ve kodlar kelime ortasından bölünmez.',
+    'Satırın kaydı varsa AI düğmesi son hücrededir. Sütun başlığını ekran okuyucu okur.',
+    'Düğmeli satır ayrıca odak almaz. Klavye düğmeye gelir.',
   ],
   ai: {
     anlam: 'Masaüstünde kayıtları gösteren tablo. Her satır ayrı bir kayıttır.',
@@ -24,5 +28,6 @@ export const tanim: KatalogTanimi = {
     uretilebilir: false,
     veriSemasi: {},
     akis: true,
+    dugme: 'satir',
   },
 };

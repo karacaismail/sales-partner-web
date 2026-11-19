@@ -8,6 +8,8 @@ export const tanim: KatalogTanimi = {
     children: 'Ana cevap. İlk paragraf büyük yazıyla çizilir.',
     baslik: 'Bölümün adı. Verilirse bölüm bu adla okunur.',
     ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
+    aiDugmesi:
+      'Yanlışsa parça AI düğmesini çizmez. Özellik aynı alana kendi düğmesini koyduysa kullanılır. Varsayılan doğru.',
   },
   telefon: 'Bölüm tam genişlikte durur. Cevap cümlesi büyük yazıyla alt satıra geçer.',
   masaustu: 'Bölüm çalışma alanının en üstünde durur. Bir ekranda en çok bir tane olur.',
@@ -15,6 +17,7 @@ export const tanim: KatalogTanimi = {
     'Bölüm section öğesidir. Başlık verilirse aria-labelledby ile adlandırılır.',
     'Koyu bölüm kendi token setini kullanır. Gövde metni 7:1 kontrastı korur.',
     'Köşe yarıçapı vardır. Renkli kenar çizgisi yoktur.',
+    'Kayıt varsa AI düğmesi başlığın sağındadır. Başlık yoksa cevabın üstünde sağdadır.',
   ],
   ai: {
     anlam: 'Ekranın ana cevabını büyük yazıyla gösteren bölüm.',
@@ -36,5 +39,6 @@ export const tanim: KatalogTanimi = {
       required: ['metin'],
     },
     akis: true,
+    dugme: 'alan',
   },
 };

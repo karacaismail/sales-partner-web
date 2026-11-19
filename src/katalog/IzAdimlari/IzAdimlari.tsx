@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { bosluk } from '@/tasarim';
 import stiller from './IzAdimlari.module.css';
 import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { aiAlani, kapSinifi } from '@/katalog/AiDugmesi';
 import { tanim } from './tanim';
 
 export interface IzAdimi {
@@ -27,6 +28,11 @@ export interface IzAdimlariOzellikleri {
   yuzey?: 'kart' | 'yok';
   /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
   ai?: AiBaglami;
+  /**
+   * Yanlışsa parça AI düğmesini çizmez. Varsayılan doğru.
+   * Özellik aynı alana kendi AI düğmesini koyduysa bunu kullanır. Böylece alanda tek düğme olur.
+   */
+  aiDugmesi?: boolean;
 }
 
 /**
@@ -61,6 +67,7 @@ function tutarlariVurgula(cumle: string): ReactNode[] {
  * Bu parça hesap yapmaz. Cümleleri sunucudan geldiği gibi yazar.
  * Tutarlar ve oranlar kalın yazılır. Son adım sonucu taşır.
  * Birden çok adım varsa son adım vurgulu bir kartta "Sonuç" etiketiyle durur.
+ * Kayıt verilirse AI düğmesi başlık satırının sağında durur.
  */
 export function IzAdimlari({
   adimlar,
@@ -68,8 +75,10 @@ export function IzAdimlari({
   seviye = 2,
   yuzey = 'kart',
   ai,
+  aiDugmesi = true,
 }: IzAdimlariOzellikleri) {
   const { t } = useTranslation();
+  const aiAlan = aiAlani(ai, tanim.ai.eylemler, aiDugmesi);
   const Baslik = seviye === 3 ? 'h3' : 'h2';
   const sonSira = adimlar.length - 1;
 
@@ -94,11 +103,12 @@ export function IzAdimlari({
 
   return (
     <section
-      className={stiller.bolum}
+      className={kapSinifi(stiller.bolum, aiAlan)}
       data-yuzey={yuzey}
       {...aiOznitelikleri('iz-adimlari', ai, tanim.ai.eylemler)}
     >
       <Baslik className={stiller.baslik}>{baslik ?? t('liste:iz.baslik')}</Baslik>
+      {aiAlan.dugme}
       <ConfigProvider theme={ZAMAN_CIZGISI_TEMASI}>
         <Timeline
           className={stiller.liste}

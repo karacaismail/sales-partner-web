@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { EChartsCoreOption } from 'echarts/core';
 import stiller from './Grafik.module.css';
 import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { aiAlani, kapSinifi } from '@/katalog/AiDugmesi';
 import { tanim } from './tanim';
 
 /** ECharts seçeneği. Grafiği kuran özellik bunu sunucu verisinden hazırlar. */
@@ -24,6 +25,11 @@ export interface GrafikOzellikleri {
   yuzey?: 'kart' | 'yok';
   /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
   ai?: AiBaglami;
+  /**
+   * Yanlışsa grafik AI düğmesini çizmez. Varsayılan doğru.
+   * Özellik aynı alana kendi AI düğmesini koyduysa bunu kullanır. Böylece alanda tek düğme olur.
+   */
+  aiDugmesi?: boolean;
 }
 
 /** Tasarım tokenlarını CSS değişkenlerinden okur. Böylece grafik renkleri tek kaynaktan gelir. */
@@ -66,6 +72,7 @@ function temaSecenegi(): GrafikSecenegi {
 /**
  * Grafik. ECharts motoru yalnız bu parça ekrana gelince indirilir.
  * Grafik görsel yardımdır. Asıl bilgi `ozet` cümlesinde ve `children` metninde durur.
+ * Kayıt verilirse AI düğmesi özet cümlesinin sağında durur. Özet cümlesi grafiğin başlık satırıdır.
  */
 export function Grafik({
   ozet,
@@ -74,8 +81,10 @@ export function Grafik({
   children,
   yuzey = 'kart',
   ai,
+  aiDugmesi = true,
 }: GrafikOzellikleri) {
   const kap = useRef<HTMLDivElement>(null);
+  const aiAlan = aiAlani(ai, tanim.ai.eylemler, aiDugmesi);
   const [hazir, setHazir] = useState(false);
 
   useEffect(() => {
@@ -102,11 +111,12 @@ export function Grafik({
 
   return (
     <figure
-      className={stiller.kok}
+      className={kapSinifi(stiller.kok, aiAlan)}
       {...aiOznitelikleri('grafik', ai, tanim.ai.eylemler)}
       data-yuzey={yuzey}
     >
       <figcaption className={stiller.ozet}>{ozet}</figcaption>
+      {aiAlan.dugme}
       <div
         ref={kap}
         className={stiller.tuval}

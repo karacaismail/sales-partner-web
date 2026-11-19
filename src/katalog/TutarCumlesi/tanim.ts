@@ -15,6 +15,7 @@ export const tanim: KatalogTanimi = {
   erisilebilirlik: [
     'Tutar tek başına yazılmaz. Ekran okuyucu tam cümleyi okur.',
     'Tutar Türkçe biçimle yazılır. Örneğin 12.450 ₺.',
+    'Parça kendi AI düğmesini çizmez. İçinde durduğu alanın düğmesi onu da kapsar.',
   ],
   ai: {
     anlam: 'Sunucudan gelen bir tutarı tam cümle içinde gösteren metin.',
@@ -39,5 +40,6 @@ export const tanim: KatalogTanimi = {
       required: ['deger', 'kalip'],
     },
     akis: false,
+    dugme: 'satirIci',
   },
 };

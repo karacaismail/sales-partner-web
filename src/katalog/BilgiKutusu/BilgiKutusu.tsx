@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import stiller from './BilgiKutusu.module.css';
 import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { tanim } from './tanim';
 
 export interface BilgiKutusuOzellikleri {
@@ -19,11 +20,17 @@ export interface BilgiKutusuOzellikleri {
   yuzey?: 'kart' | 'yok';
   /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
   ai?: AiBaglami;
+  /**
+   * Yanlışsa kutu AI düğmesini çizmez. Varsayılan doğru.
+   * Özellik aynı alana kendi AI düğmesini koyduysa bunu kullanır. Böylece alanda tek düğme olur.
+   */
+  aiDugmesi?: boolean;
 }
 
 /**
  * Yardımcı bilgiyi gösterir. Uyarı kutusundan ayrı görünür.
  * antd Alert üzerine kurulur. Rol: `note`.
+ * Kayıt verilirse AI düğmesi başlık satırının sağında durur. Metin tam genişlikte kalır.
  */
 export function BilgiKutusu({
   baslik,
@@ -31,6 +38,7 @@ export function BilgiKutusu({
   eylem,
   yuzey = 'kart',
   ai,
+  aiDugmesi = true,
 }: BilgiKutusuOzellikleri) {
   const { t } = useTranslation();
   return (
@@ -51,10 +59,10 @@ export function BilgiKutusu({
         description: stiller.aciklama,
       }}
       title={
-        <>
+        <AiBaslikSatiri ai={ai} varsayilanEylemler={tanim.ai.eylemler} acik={aiDugmesi}>
           <span className={stiller.etiket}>{t('katalog:kutu.bilgi')}</span>
           {baslik ? <strong className={stiller.baslik}>{baslik}</strong> : null}
-        </>
+        </AiBaslikSatiri>
       }
       description={
         <>

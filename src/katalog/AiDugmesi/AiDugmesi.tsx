@@ -11,12 +11,23 @@ import {
 import { tanim } from './tanim';
 import stiller from './AiDugmesi.module.css';
 
+/**
+ * Düğmenin durduğu yer. Yerleşimi yalnız bu ana parça verir.
+ * - "serbest": düğme kendi başına durur. Dokunma alanının tamamı yer kaplar.
+ * - "baslik": düğme bir alanın başlık satırının sağındadır. Satır yalnız sarı daire kadar yükselir.
+ *   Dokunma alanı satırın üstüne ve altına taşar. Metnin üstüne binmez.
+ * - "satir": düğme bir liste ya da tablo satırının sonundadır. Satır bir metin satırı kadar yükselir.
+ */
+export type AiDugmesiYerlesimi = 'serbest' | 'baslik' | 'satir';
+
 export interface AiDugmesiOzellikleri {
   /**
    * Kaydın AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.
    * Eylemler verilmezse üç eylemin üçü de açıktır: açıklama, soru ve rapor.
    */
   ai: AiBaglami;
+  /** Düğmenin durduğu yer. Varsayılan "serbest". */
+  yer?: AiDugmesiYerlesimi;
   className?: string;
 }
 
@@ -29,7 +40,7 @@ export interface AiDugmesiOzellikleri {
  * Kabuktaki AI katmanı çubuğu açar ve eylemleri çalıştırır.
  * Gerçek bir `button` öğesidir. Enter ve Space çalışır. Dokunma alanı en az token kadardır.
  */
-export function AiDugmesi({ ai, className }: AiDugmesiOzellikleri) {
+export function AiDugmesi({ ai, yer = 'serbest', className }: AiDugmesiOzellikleri) {
   const { t } = useTranslation();
   const dugme = useRef<HTMLButtonElement>(null);
   const [acik, acikAyarla] = useState(false);
@@ -60,6 +71,7 @@ export function AiDugmesi({ ai, className }: AiDugmesiOzellikleri) {
       className={className ? `${stiller.kok} ${className}` : stiller.kok}
       aria-label={t('katalog:aiDugmesi.etiket', { konu })}
       aria-expanded={acik}
+      data-yer={yer}
       onClick={bas}
       {...aiOznitelikleri('ai-dugmesi', ai, tanim.ai.eylemler)}
     >

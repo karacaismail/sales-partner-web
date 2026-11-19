@@ -4,6 +4,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import stiller from './UyariKutusu.module.css';
 import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { tanim } from './tanim';
 
 export interface UyariKutusuOzellikleri {
@@ -19,11 +20,17 @@ export interface UyariKutusuOzellikleri {
   yuzey?: 'kart' | 'yok';
   /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
   ai?: AiBaglami;
+  /**
+   * Yanlışsa kutu AI düğmesini çizmez. Varsayılan doğru.
+   * Özellik aynı alana kendi AI düğmesini koyduysa bunu kullanır. Böylece alanda tek düğme olur.
+   */
+  aiDugmesi?: boolean;
 }
 
 /**
  * Dikkat isteyen durumu gösterir. Bilgi kutusundan ayrı görünür.
  * antd Alert üzerine kurulur. Rol: `status`.
+ * Kayıt verilirse AI düğmesi başlık satırının sağında durur. Metin tam genişlikte kalır.
  * Acil olmayan uyarı ekranı kesmez. Bu yüzden `alert` kullanılmaz.
  */
 export function UyariKutusu({
@@ -32,6 +39,7 @@ export function UyariKutusu({
   eylem,
   yuzey = 'kart',
   ai,
+  aiDugmesi = true,
 }: UyariKutusuOzellikleri) {
   const { t } = useTranslation();
   return (
@@ -52,10 +60,10 @@ export function UyariKutusu({
         description: stiller.aciklama,
       }}
       title={
-        <>
+        <AiBaslikSatiri ai={ai} varsayilanEylemler={tanim.ai.eylemler} acik={aiDugmesi}>
           <span className={stiller.etiket}>{t('katalog:kutu.uyari')}</span>
           {baslik ? <strong className={stiller.baslik}>{baslik}</strong> : null}
-        </>
+        </AiBaslikSatiri>
       }
       description={
         <>

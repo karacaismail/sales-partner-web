@@ -34,5 +34,6 @@ export const tanim: KatalogTanimi = {
       required: ['uretim'],
     },
     akis: false,
+    dugme: 'yok',
   },
 };

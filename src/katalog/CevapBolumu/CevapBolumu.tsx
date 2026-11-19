@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react';
 import { KoyuBolum } from '@/tasarim';
 import stiller from './CevapBolumu.module.css';
 import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { aiAlani, kapSinifi } from '@/katalog/AiDugmesi';
 import { tanim } from './tanim';
 
 export interface CevapBolumuOzellikleri {
@@ -11,14 +12,22 @@ export interface CevapBolumuOzellikleri {
   baslik?: string;
   /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
   ai?: AiBaglami;
+  /**
+   * Yanlışsa bölüm AI düğmesini çizmez. Varsayılan doğru.
+   * Özellik aynı alana kendi AI düğmesini koyduysa bunu kullanır. Böylece alanda tek düğme olur.
+   */
+  aiDugmesi?: boolean;
 }
 
 /**
  * Ekranın ana cevabını koyu bölümde gösterir.
  * Bir ekranda en çok bir tane kullanılır.
+ * Kayıt verilirse AI düğmesi başlık satırının sağında durur.
+ * Başlık yoksa düğme cevabın üstünde, kendi satırında sağda durur. Büyük cevap cümlesi daralmaz.
  */
-export function CevapBolumu({ children, baslik, ai }: CevapBolumuOzellikleri) {
+export function CevapBolumu({ children, baslik, ai, aiDugmesi = true }: CevapBolumuOzellikleri) {
   const baslikKimligi = useId();
+  const aiAlan = aiAlani(ai, tanim.ai.eylemler, aiDugmesi);
   return (
     <section
       className={stiller.kok}
@@ -26,12 +35,13 @@ export function CevapBolumu({ children, baslik, ai }: CevapBolumuOzellikleri) {
       aria-labelledby={baslik ? baslikKimligi : undefined}
     >
       <KoyuBolum as="div">
-        <div className={stiller.ic}>
+        <div className={kapSinifi(stiller.ic, aiAlan)}>
           {baslik ? (
             <h2 id={baslikKimligi} className={stiller.baslik}>
               {baslik}
             </h2>
           ) : null}
+          {aiAlan.dugme}
           <div className={stiller.cevap}>{children}</div>
         </div>
       </KoyuBolum>

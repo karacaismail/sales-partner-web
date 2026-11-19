@@ -1,4 +1,4 @@
-import type { AiBaglami, AiEylemTuru, AiYasakEylem } from './tipler';
+import type { AiBaglami, AiEylemTuru, AiNesne, AiYasakEylem } from './tipler';
 
 /** DOM öznitelik adları. Kabuktaki AI katmanı bu adları okur. */
 export const AI_OZNITELIK = {
@@ -67,6 +67,42 @@ export type AiOznitelikleri = { tabIndex?: number } & Partial<
 >;
 
 /**
+ * Bağlamın geçerli eylemlerini döner.
+ * İzinli eylemler verilmezse parçanın varsayılan eylemleri kullanılır. Kapalı eylem izinli sayılmaz.
+ */
+function gecerliEylemler(
+  ai: AiBaglami,
+  varsayilanEylemler: readonly AiEylemTuru[],
+): { eylemler: AiEylemTuru[]; yasak: readonly AiYasakEylem[] } {
+  const yasak = ai.yasakEylemler ?? [];
+  const eylemler = (ai.eylemler ?? varsayilanEylemler).filter(
+    (e) => !yasak.some((y) => y.eylem === e),
+  );
+  return { eylemler, yasak };
+}
+
+/**
+ * Bir alanın AI düğmesine verilecek bağlamı döner. Düğme gerekmiyorsa `null` döner.
+ *
+ * Düğme yalnız şu durumda çizilir:
+ * 1. Bağlamda bir kayıt (nesne) vardır ve bağlam kapalı değildir.
+ * 2. En az bir izinli ya da kapalı eylem vardır. Kapalı eylemin nedeni çubukta görünür.
+ *
+ * Kural `aiOznitelikleri` ile aynıdır. İzinli eylemler verilmezse parçanın varsayılan eylemleri yazılır.
+ * `acik` yanlışsa düğme çizilmez. Özellik aynı alana kendi düğmesini koyduysa parçaya bunu verir.
+ */
+export function aiDugmesiBaglami(
+  ai: AiBaglami | undefined,
+  varsayilanEylemler: readonly AiEylemTuru[] = [],
+  acik = true,
+): (AiBaglami & { nesne: AiNesne }) | null {
+  if (!acik || !ai || ai.kapali || !ai.nesne) return null;
+  const { eylemler, yasak } = gecerliEylemler(ai, varsayilanEylemler);
+  if (eylemler.length === 0 && yasak.length === 0) return null;
+  return { ...ai, nesne: ai.nesne, eylemler };
+}
+
+/**
  * Bir katalog parçasının kök öğesine yayılan öznitelikler.
  * Her parça kökünde `{...aiOznitelikleri('parca-kimligi', ai, varsayilanEylemler)}` kullanır.
  * Kayıt (nesne) yoksa yalnız parça kimliği yazılır ve AI eylemi çıkmaz.
@@ -89,10 +125,7 @@ export function aiOznitelikleri(
   if (ai.nesne) {
     oznitelikler[AI_OZNITELIK.nesne] = `${ai.nesne.tur}:${ai.nesne.kimlik}`;
     if (ai.konu) oznitelikler[AI_OZNITELIK.konu] = ai.konu;
-    const yasak = ai.yasakEylemler ?? [];
-    const eylemler = (ai.eylemler ?? varsayilanEylemler).filter(
-      (e) => !yasak.some((y) => y.eylem === e),
-    );
+    const { eylemler, yasak } = gecerliEylemler(ai, varsayilanEylemler);
     // Yalnız kapalı eylem olsa da öznitelik yazılır. Böylece çubuk nedeni gösterebilir.
     if (eylemler.length > 0 || yasak.length > 0) {
       oznitelikler[AI_OZNITELIK.eylemler] = eylemler.join(' ');

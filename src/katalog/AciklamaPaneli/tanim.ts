@@ -36,5 +36,6 @@ export const tanim: KatalogTanimi = {
     uretilebilir: false,
     veriSemasi: {},
     akis: true,
+    dugme: 'yok',
   },
 };

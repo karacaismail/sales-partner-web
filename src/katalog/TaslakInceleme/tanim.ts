@@ -17,6 +17,8 @@ export const tanim: KatalogTanimi = {
     kaynakBaglantisi: 'Kaynak bağlantısını çizen işlev.',
     seviye: 'Başlık seviyesi, 2 ya da 3.',
     ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
+    aiDugmesi:
+      'Yanlışsa parça AI düğmesini çizmez. Özellik aynı alana kendi düğmesini koyduysa kullanılır. Varsayılan doğru.',
   },
   telefon:
     'Önce ve sonra sütunları alt alta durur. Çekmece alttan açılır. Düğmeler tam genişliktedir.',
@@ -28,6 +30,7 @@ export const tanim: KatalogTanimi = {
     'Yüklenirken meşgul durum bölgesi ve görünür yazı vardır.',
     'Adım değişince içerik Gecis parçasıyla girer. Az hareket tercihinde hemen değişir.',
     'Renkli kenar çizgisi ve kutu içinde kutu kullanılmaz.',
+    'Kayıt varsa AI düğmesi üst alanın ilk satırının sağındadır.',
   ],
   ai: {
     anlam: 'Asistan taslağının önce ve sonra hâlini insan onayı için gösteren inceleme.',
@@ -49,5 +52,6 @@ export const tanim: KatalogTanimi = {
       required: ['taslak'],
     },
     akis: true,
+    dugme: 'alan',
   },
 };

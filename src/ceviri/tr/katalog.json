@@ -109,7 +109,8 @@
     "zaman": "Veri zamanı: {{zaman}}"
   },
   "aiDugmesi": {
-    "etiket": "Yapay zekâ eylemleri: {{konu}}"
+    "etiket": "Yapay zekâ eylemleri: {{konu}}",
+    "sutunBasligi": "Yapay zekâ eylemleri"
   },
   "raporPaneli": {
     "ust": "Rapor",

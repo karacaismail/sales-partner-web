@@ -15,6 +15,8 @@ export const tanim: KatalogTanimi = {
     durum: 'bekliyor, gecikti ya da tamamlandi.',
     seviye: 'Başlık seviyesi, 2 ya da 3.',
     ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
+    aiDugmesi:
+      'Yanlışsa parça AI düğmesini çizmez. Özellik aynı alana kendi düğmesini koyduysa kullanılır. Varsayılan doğru.',
   },
   telefon: 'Kart tam genişliktedir. Eylem en altta durur.',
   masaustu: 'Kart kuyruk sütununun genişliğini alır.',
@@ -23,6 +25,7 @@ export const tanim: KatalogTanimi = {
     'Karttaki düğmeler aria-describedby ile kartın başlığını gösterir.',
     'Durum yalnız renkle değil, yazıyla da verilir.',
     'Renkli kenar çizgisi kullanılmaz.',
+    'Kayıt varsa AI düğmesi başlık satırının sağ üstündedir. Durum dar ekranda başlığın altına iner.',
   ],
   ai: {
     anlam: 'Karar kuyruğundaki tek bir kararı ve son gününü gösteren kart.',
@@ -60,5 +63,6 @@ export const tanim: KatalogTanimi = {
       required: ['baslik', 'aciklama'],
     },
     akis: false,
+    dugme: 'alan',
   },
 };

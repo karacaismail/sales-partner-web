@@ -61,6 +61,18 @@ export interface AiBaglami {
 /** JSON Schema parçası. Asistan parçayı çizerken veriyi buna göre doğrular. */
 export type JsonSemasi = Readonly<Record<string, unknown>>;
 
+/**
+ * Parçanın AI düğmesini nereye koyduğu. Her alanda tek bir AI düğmesi olur.
+ * - `alan`: parça bir alandır. Örneğin kart, cevap bölümü, grafik. Kayıt varsa düğmeyi
+ *   başlık satırının sağına kendisi koyar. Başlık yoksa düğme ilk satırın sağında durur.
+ * - `satir`: parça satırlardan oluşur. Her satırın düğmesi satırın sonundadır.
+ * - `aktar`: parça kendi öğesini çizmez. Düğme kararını gösterdiği parçaya aktarır.
+ * - `satirIci`: parça bir cümlenin ya da satırın içindedir. Örneğin tutar ve durum etiketi.
+ *   Düğme çizmez. İçinde durduğu alanın düğmesi onu da kapsar.
+ * - `yok`: parça bir kayıt göstermez ya da yapay zekâ yüzeyinin kendisidir.
+ */
+export type AiDugmesiYeri = 'alan' | 'satir' | 'aktar' | 'satirIci' | 'yok';
+
 /** Katalog tanımındaki AI yüzü. Her `tanim.ts` bunu taşımak zorundadır. */
 export interface AiTanimi {
   /** Parçanın asistan için anlamı. Bir yalın cümle. */
@@ -73,4 +85,6 @@ export interface AiTanimi {
   veriSemasi: JsonSemasi;
   /** Doğruysa parça akış hâlindeki (yarım) veriyi gösterebilir. */
   akis: boolean;
+  /** AI düğmesinin yeri. `npm run denetim:katalog` parçanın kodunu buna göre denetler. */
+  dugme: AiDugmesiYeri;
 }

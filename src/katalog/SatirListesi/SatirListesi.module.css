@@ -61,6 +61,44 @@
   }
 }
 
+/*
+ * AI düğmeli satır. Solda satırın içeriği, sağda düğme durur. Düğme akışın içindedir.
+ * Düğme bağlantının dışındadır. Bağlantı satırın kalan genişliğini alır.
+ */
+.satir[data-ai-dugmeli] {
+  display: flex;
+  align-items: flex-start;
+  transition: background-color var(--sp-sure-kisa-kapanis) var(--sp-egri);
+}
+
+.satir[data-ai-dugmeli] > .govde,
+.satir[data-ai-dugmeli] > .baglanti {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+/*
+ * Düğmenin yuvası. Üst dolgu satırın dolgusuyla aynıdır. Böylece düğme ilk satırla hizalanır.
+ * Sağ dolgu küçüktür. Dokunma alanı satırın içinde kalır.
+ */
+.satirSonu {
+  flex: none;
+  padding-block: var(--sp-bosluk-b4);
+  padding-inline-end: var(--sp-bosluk-b2);
+}
+
+/* Bağlantılı satırda üzerine gelme tonu bütün satırı kaplar. Düğmenin yanı da tonlanır. */
+@media (hover: hover) {
+  .satir[data-ai-dugmeli]:has(> .baglanti:hover) {
+    background: var(--sp-renk-zemin);
+    transition-duration: var(--sp-sure-kisa-acilis);
+  }
+
+  .satir[data-ai-dugmeli] > .baglanti:hover {
+    background: none;
+  }
+}
+
 .duzen {
   gap: var(--sp-bosluk-b3);
   min-inline-size: 0;

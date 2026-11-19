@@ -11,7 +11,10 @@ export const tanim: KatalogTanimi = {
   },
   telefon: 'Satır içinde düz metindir.',
   masaustu: 'Satır içinde düz metindir.',
-  erisilebilirlik: ['time öğesi makine için dateTime değerini taşır.'],
+  erisilebilirlik: [
+    'time öğesi makine için dateTime değerini taşır.',
+    'Parça kendi AI düğmesini çizmez. İçinde durduğu alanın düğmesi onu da kapsar.',
+  ],
   ai: {
     anlam: 'Bir günü "30 Kasım 2026 Pazartesi" biçiminde yazan metin.',
     eylemler: [],
@@ -32,5 +35,6 @@ export const tanim: KatalogTanimi = {
       required: ['deger'],
     },
     akis: false,
+    dugme: 'satirIci',
   },
 };

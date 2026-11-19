@@ -110,3 +110,25 @@
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
+
+/*
+ * AI düğmesinin sütunu. Sütun düğme kadar dardır. Açıklama sütunu kalan alanı alır.
+ * Düğme satırı yükseltmez. Daire satırın ilk metin satırıyla hizalanır.
+ */
+.bolge .tablo :global(.ant-table-thead > tr > th).dugmeHucresi,
+.bolge .tablo :global(.ant-table-tbody > tr > td).dugmeHucresi {
+  inline-size: 1%;
+  padding-inline-start: 0;
+  white-space: nowrap;
+}
+
+/* Yalnız ekran okuyucunun okuduğu sütun başlığı. */
+.gizli {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

@@ -19,7 +19,7 @@
   min-inline-size: 0;
 }
 
-/* Üst alan: başlık ve durum. Dar ekranda durum başlığın altına iner. */
+/* Üst alan: başlık, durum ve AI düğmesi. Dar ekranda durum başlığın altına iner. */
 .kart .kok .ust {
   min-block-size: 0;
   padding: var(--sp-bosluk-b4) var(--sp-bosluk-b4) 0;
@@ -43,8 +43,21 @@
   text-overflow: clip;
 }
 
-.kart .kok .ustEk {
-  margin-inline-start: 0;
+/*
+ * Başlık ve durum aynı grupta durur. Geniş ekranda yan yana, dar ekranda alt alta olur.
+ * AI düğmesi grubun sağında, başlık satırının sağ üstünde durur.
+ */
+.baslikGrubu {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sp-bosluk-b2);
+  min-inline-size: 0;
+}
+
+.baslikGrubu > .baslik {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
 }
 
 .baslik {

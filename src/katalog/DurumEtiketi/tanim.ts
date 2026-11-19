@@ -15,6 +15,7 @@ export const tanim: KatalogTanimi = {
     'Durum ikon ve sözle gösterilir. Yalnız renge dayanmaz.',
     'Yazı en az 14 CSS pikseldir. Zemin ve yazı en az 7:1 kontrastlıdır.',
     'İkon ekran okuyucudan gizlenir. Söz okunur.',
+    'Parça kendi AI düğmesini çizmez. İçinde durduğu alanın düğmesi onu da kapsar.',
   ],
   ai: {
     anlam: 'Bir kaydın durumunu ikon ve sözle gösteren etiket.',
@@ -45,5 +46,6 @@ export const tanim: KatalogTanimi = {
       required: ['durum'],
     },
     akis: false,
+    dugme: 'satirIci',
   },
 };

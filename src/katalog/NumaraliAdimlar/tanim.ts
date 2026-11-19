@@ -8,6 +8,8 @@ export const tanim: KatalogTanimi = {
     adimlar: 'Adım listesi. Her adımda bir iş ve isteğe bağlı durum vardır.',
     baslik: 'Listenin adı. Örneğin "Yapılacaklar".',
     ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
+    aiDugmesi:
+      'Yanlışsa parça AI düğmesini çizmez. Özellik aynı alana kendi düğmesini koyduysa kullanılır. Varsayılan doğru.',
   },
   telefon: 'Adımlar alt alta durur. Numara soldaki dairede yazar. İş metni sağda durur.',
   masaustu: 'Telefonla aynı görünür. Metin satırı okunur genişlikte kalır.',
@@ -15,6 +17,7 @@ export const tanim: KatalogTanimi = {
     'Liste ol öğesidir. Numara görünür metindir.',
     'Yapılan adımda ikon ve "Yapıldı" sözü vardır. Durum yalnız renkle gösterilmez.',
     'Başlık verilirse liste bu başlıkla adlandırılır.',
+    'Kayıt varsa AI düğmesi başlığın sağındadır. Başlık yoksa listenin üstünde sağdadır.',
   ],
   ai: {
     anlam: 'Sıralı işleri numaralı adımlarla gösteren liste.',
@@ -49,5 +52,6 @@ export const tanim: KatalogTanimi = {
       required: ['adimlar'],
     },
     akis: true,
+    dugme: 'alan',
   },
 };
