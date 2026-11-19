@@ -5,31 +5,56 @@ import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
 import { AiEylemCubugu } from '@/katalog/AiEylemCubugu';
-import { AI_OZNITELIK, aiBaglaminiOku, type AiBaglami, type AiEylemTuru } from '@/katalog/ai';
+import { RaporPaneli } from '@/katalog/RaporPaneli';
+import {
+  AI_EYLEMLERI_AC_OLAYI,
+  AI_OZNITELIK,
+  aiBaglaminiOku,
+  aiEylemleriDurumu,
+  UCLU_EYLEMLER,
+  type AiBaglami,
+  type AiEylemleriAcAyrintisi,
+  type AiEylemTuru,
+  type AiNesne,
+} from '@/katalog/ai';
 import { asistanaSorOlayiYayinla, useAsistanaSor } from '@/uygulama/hooks/asistanaSor';
 import { useAciklama, type AciklamaNesnesi } from '@/uygulama/hooks/useAciklama';
+import { useRapor } from '@/uygulama/hooks/useRapor';
 import { useYerlesim } from '@/uygulama/hooks/useYerlesim';
+import { hareket as hareketTokenlari } from '@/tasarim/tokenlar';
 
-/** Uzun basma süresi (telefon). Bu süre bir etkileşim eşiğidir, hareket süresi değildir. */
+/** Uzun basma süresi (dokunma). Bu süre bir etkileşim eşiğidir, hareket süresi değildir. */
 const UZUN_BASMA = 500;
-/*
- * Sakin üzerine gelme (hover intent). Fare durmadan çubuk açılmaz ve başka kayda geçmez.
- * Böylece imleç ekranda gezinirken hiçbir şey zıplamaz, yanıp sönmez.
- * Bu süreler etkileşim eşikleridir, hareket süresi değildir. Hareket süreleri tokenlardadır.
- */
-/** İmlecin bir kayıtta durması gereken süre. Sonra çubuk açılır ya da o kayda kayar. */
-const NIYET_BEKLEMESI = 450;
-/** İmleç kayıttan çıkınca çubuğun kalma süresi. Çubuğa geçmek için zaman tanır. */
-const AYRILMA_PAYI = 400;
-/** Çıkış hareketinin süresi. CSS'teki sahne kapanış süresiyle aynıdır. */
-const CIKIS_SURESI = 380;
+/** Çıkış hareketinin süresi. CSS'teki sahne kapanış tokenıdır. */
+const CIKIS_SURESI = hareketTokenlari.sure.sahneKapanis;
+/** Kayma hareketinin süresi. CSS'teki sahne açılış tokenıdır. */
+const KAYMA_SURESI = hareketTokenlari.sure.sahneAcilis;
+/** Çubuk ile AI düğmesi arasındaki boşluk ve ekran kenarı payı (CSS piksel). */
+const ARALIK = 8;
 
-interface Aktif {
+interface Acik {
+  /** Çubuğu açan öğe: AI düğmesi ya da klavye kısayolunda kaydın kendisi. */
   oge: HTMLElement;
-  baglam: AiBaglami & { nesne: NonNullable<AiBaglami['nesne']> };
+  baglam: AiBaglami & { nesne: AiNesne };
+  /**
+   * "dugme": çubuğu AI düğmesi açtı. Çubuk düğmenin altında durur.
+   * "kayit": çubuk kısayolla bir kayıtta açıldı. Çubuk kaydın üstünde durur.
+   */
+  kaynak: 'dugme' | 'kayit';
 }
 
-function kayitOgesi(hedef: EventTarget | null): Aktif | null {
+/** Çubuğun tercih ettiği yön. AI düğmesinde altı, kayıtta üstü tercih edilir. */
+function tercihYonu(acik: Acik): Yer['yon'] {
+  return acik.kaynak === 'kayit' ? 'ust' : 'alt';
+}
+
+interface Yer {
+  ust: number;
+  sol: number;
+  yon: 'alt' | 'ust';
+}
+
+function kayitOgesi(hedef: EventTarget | null): Acik | null {
   if (!(hedef instanceof Element)) return null;
   const oge = hedef.closest<HTMLElement>(`[${AI_OZNITELIK.eylemler}]`);
   if (!oge) return null;
@@ -37,176 +62,222 @@ function kayitOgesi(hedef: EventTarget | null): Aktif | null {
   if (!baglam?.nesne) return null;
   // Yalnız kapalı eylem olsa da çubuk açılır. Kullanıcı nedeni görür.
   if (!baglam.eylemler?.length && !baglam.yasakEylemler?.length) return null;
-  return { oge, baglam };
+  const dugmeMi = oge.getAttribute(AI_OZNITELIK.parca) === 'ai-dugmesi';
+  return { oge, baglam, kaynak: dugmeMi ? 'dugme' : 'kayit' };
 }
 
 /**
  * Uygulama geneli AI katmanı. Bütün katalog parçaları AI davranışını buradan kalıtır.
  *
- * Bir parça kökünde AI öznitelikleri taşıyorsa (kayıt ve eylemler), katman şunları sağlar:
- * - Masaüstü: fare kaydın üstüne gelince ya da odak kaydın içine girince küçük bir eylem çubuğu
- *   çıkar. Alt + Enter odağı çubuğa taşır. Escape odağı kayda geri verir.
- * - Telefon: kayda uzun basınca eylemler alttan açılan bir sayfada çıkar.
- * - Eylemler: açıklama (sunucunun hesap izi), asistana sorma, özet isteme, taslak isteme.
- *   Taslak ve para işlemlerinde onayı her zaman bir insan verir. Katman hiçbir işlemi kendisi yapmaz.
+ * Her alandaki AI düğmesi (AiDugmesi) `sp:ai-eylemleri-ac` olayını yayınlar. Katman şunları yapar:
+ * - Masaüstü: düğmenin yanında üçlü hap çubuk açılır. Odak çubuğa geçer.
+ *   Escape ve dışarı tıklama çubuğu kapatır. Escape odağı düğmeye geri verir.
+ * - Telefon: üç eylem alttan açılan sayfada yan yana çıkar.
+ * - Klavye kısayolu: odak bir kayıttayken Alt + Enter aynı çubuğu açar.
+ * - Dokunmatik ekranda kayda uzun basmak da aynı çubuğu açar.
+ * - Masaüstünde Tab çubuktan çıkar. Çubuk kapanır ve odak AI düğmesinden sonra devam eder.
+ * - Eylemler: açıklama (sunucunun hesap izi), asistana sorma ve rapor oluşturma.
+ *   Para ve kural işlemlerinde onayı her zaman bir insan verir. Katman hiçbir işlemi kendisi yapmaz.
+ *
+ * Fare kaydın üstüne gelince çubuk açılmaz. Böylece ekran gezinirken hiçbir şey zıplamaz.
  */
 export function AiKatmani() {
   const { t } = useTranslation();
   const yerlesim = useYerlesim();
   const aciklama = useAciklama();
+  const rapor = useRapor();
   const asistanaSor = useAsistanaSor();
-  const [aktif, aktifAyarla] = useState<Aktif | null>(null);
-  const [yer, yerAyarla] = useState<{ ust: number; sol: number } | null>(null);
-  const [hareket, hareketAyarla] = useState<'giriyor' | 'yerinde' | 'cikiyor'>('giriyor');
+  const [acik, acikAyarla] = useState<Acik | null>(null);
+  const [yer, yerAyarla] = useState<Yer | null>(null);
+  const [hareket, hareketAyarla] = useState<'giriyor' | 'yerinde' | 'cikiyor' | undefined>();
   const [sayfaAcik, sayfaAcikAyarla] = useState(false);
   const cubuk = useRef<HTMLDivElement>(null);
-  const ayrilma = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const niyet = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cikis = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const aktifOge = useRef<HTMLElement | null>(null);
-  const bekleyenOge = useRef<HTMLElement | null>(null);
+  const sayfaCubugu = useRef<HTMLDivElement>(null);
+  /** Mantıksal olarak açık olan çubuk. Çıkış hareketi sırasında boştur. */
+  const acikRef = useRef<Acik | null>(null);
+  const zamanlayici = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const zamanlayiciyiTemizle = () => {
+    if (zamanlayici.current) clearTimeout(zamanlayici.current);
+    zamanlayici.current = null;
+  };
 
   /*
-   * Çubuk kaydın üstüne, kaydın dışına konur. Kaydın yazısını örtmez.
-   * Üstte yer yoksa (yapışık başlığın altı) kaydın altına konur. Ekranın kenarından taşmaz.
+   * Çubuk AI düğmesinin altına konur. Altta yer yoksa düğmenin üstüne konur.
+   * Klavye kısayolunda çubuk kaydın üstüne konur. Böylece kaydın yazısını örtmez.
+   * Öğe ekranın sol yarısındaysa çubuk sağa, sağ yarısındaysa sola doğru açılır.
+   * Çubuk ekranın kenarından taşmaz ve yapışık başlığın altında kalmaz.
    */
-  const konumla = useCallback((oge: HTMLElement) => {
+  const konumla = useCallback((oge: HTMLElement, istenenYon?: Yer['yon']) => {
     const kutu = oge.getBoundingClientRect();
-    const genislik = cubuk.current?.offsetWidth ?? 320;
-    const yukseklik = cubuk.current?.offsetHeight ?? 44;
+    const genislik = cubuk.current?.offsetWidth ?? 360;
+    const yukseklik = cubuk.current?.offsetHeight ?? 52;
     const baslikAlti = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
-    const sol = Math.min(Math.max(8, kutu.right - genislik), window.innerWidth - genislik - 8);
-    const ustte = kutu.top - yukseklik - 8;
-    const ust = ustte >= baslikAlti + 8 ? ustte : kutu.bottom + 8;
-    yerAyarla({ ust, sol });
+    const altta = kutu.bottom + ARALIK;
+    const ustte = kutu.top - ARALIK - yukseklik;
+    const altaSigar = altta + yukseklik <= window.innerHeight - ARALIK;
+    const usteSigar = ustte >= baslikAlti + ARALIK;
+    const yon: Yer['yon'] =
+      istenenYon === 'ust' && usteSigar ? 'ust' : altaSigar || !usteSigar ? 'alt' : 'ust';
+    const soldan = kutu.left + kutu.width / 2 < window.innerWidth / 2;
+    const istenen = soldan ? kutu.left : kutu.right - genislik;
+    const sol = Math.min(Math.max(ARALIK, istenen), window.innerWidth - genislik - ARALIK);
+    yerAyarla({ ust: yon === 'alt' ? altta : ustte, sol, yon });
   }, []);
 
-  const zamanlayicilariTemizle = useCallback(() => {
-    if (ayrilma.current) clearTimeout(ayrilma.current);
-    if (niyet.current) clearTimeout(niyet.current);
-    ayrilma.current = null;
-    niyet.current = null;
-    bekleyenOge.current = null;
-  }, []);
-
-  /** Çubuğu bir kayda getirir. İlk açılışta açılarak gelir, sonra yeni kayda kayar. */
-  const goster = useCallback(
-    (yeni: Aktif) => {
-      if (cikis.current) clearTimeout(cikis.current);
-      cikis.current = null;
-      hareketAyarla(aktifOge.current ? 'yerinde' : 'giriyor');
-      aktifOge.current = yeni.oge;
-      aktifAyarla(yeni);
-      konumla(yeni.oge);
-    },
-    [konumla],
-  );
-
-  /** Çubuğu yavaşça kapatarak kaldırır. */
-  const gizle = useCallback(() => {
-    if (!aktifOge.current) return;
-    hareketAyarla('cikiyor');
-    if (cikis.current) clearTimeout(cikis.current);
-    cikis.current = setTimeout(() => {
-      aktifOge.current = null;
-      aktifAyarla(null);
-      cikis.current = null;
-    }, CIKIS_SURESI);
-  }, []);
-
-  const gizleSonra = useCallback(() => {
-    if (niyet.current) clearTimeout(niyet.current);
-    niyet.current = null;
-    bekleyenOge.current = null;
-    if (ayrilma.current) return;
-    ayrilma.current = setTimeout(() => {
-      ayrilma.current = null;
-      if (cubuk.current?.matches(':hover, :focus-within')) return;
-      gizle();
-    }, AYRILMA_PAYI);
-  }, [gizle]);
-
-  /** İmleç bir kayıtta durunca (niyet) çubuk açılır ya da o kayda kayar. */
-  const niyetle = useCallback(
-    (yeni: Aktif) => {
-      if (ayrilma.current) clearTimeout(ayrilma.current);
-      ayrilma.current = null;
-      if (yeni.oge === aktifOge.current) {
-        if (niyet.current) clearTimeout(niyet.current);
-        niyet.current = null;
-        bekleyenOge.current = null;
-        if (cikis.current) goster(yeni);
+  /**
+   * Çubuğu kapatır. Masaüstünde çubuk yavaşça kapanarak gider.
+   * `odakGeri` doğruysa odak çubuğu açan düğmeye döner.
+   * `sonra` verilirse odak döndükten sonra çağrılır. Böylece açılan panel odağı düğmeye geri verir.
+   */
+  const kapat = useCallback(
+    (secenek: { odakGeri: boolean; sonra?: () => void }) => {
+      const onceki = acikRef.current;
+      if (!onceki) return;
+      acikRef.current = null;
+      aiEylemleriDurumu({ dugme: onceki.oge, acik: false });
+      const bitir = () => {
+        if (secenek.odakGeri && onceki.oge.isConnected) onceki.oge.focus();
+        secenek.sonra?.();
+      };
+      if (yerlesim === 'masaustu') {
+        hareketAyarla('cikiyor');
+        zamanlayiciyiTemizle();
+        zamanlayici.current = setTimeout(() => {
+          zamanlayici.current = null;
+          acikAyarla(null);
+        }, CIKIS_SURESI);
+        bitir();
         return;
       }
-      // İmleç hareket ettikçe sayaç yeniden başlar. Yalnız durunca geçiş olur.
-      if (niyet.current) clearTimeout(niyet.current);
-      bekleyenOge.current = yeni.oge;
-      niyet.current = setTimeout(() => {
-        niyet.current = null;
-        if (bekleyenOge.current === yeni.oge && yeni.oge.isConnected) goster(yeni);
-      }, NIYET_BEKLEMESI);
+      sayfaAcikAyarla(false);
+      // Sayfanın odak kilidi kalktıktan sonra odak düğmeye döner.
+      requestAnimationFrame(bitir);
     },
-    [goster],
+    [yerlesim],
   );
 
-  // Masaüstü: fare ve odak.
+  /**
+   * Çubuğu bir düğme ya da kayıt için açar.
+   * Düğmeye ikinci kez basılırsa çubuk kapanır. Kısayol ikinci kez basılırsa odak çubuğa geçer.
+   */
+  const ac = useCallback(
+    (yeni: Acik, basildi: boolean) => {
+      const onceki = acikRef.current;
+      if (onceki?.oge === yeni.oge) {
+        if (basildi) kapat({ odakGeri: true });
+        else (cubuk.current ?? sayfaCubugu.current)?.querySelector('button')?.focus();
+        return;
+      }
+      if (onceki) aiEylemleriDurumu({ dugme: onceki.oge, acik: false });
+      acikRef.current = yeni;
+      acikAyarla(yeni);
+      aiEylemleriDurumu({ dugme: yeni.oge, acik: true });
+      if (yerlesim !== 'masaustu') {
+        sayfaAcikAyarla(true);
+        return;
+      }
+      zamanlayiciyiTemizle();
+      // Çubuk açıkken başka düğmeye geçilirse çubuk yeni yerine kayar. Işınlanmaz.
+      if (onceki) {
+        hareketAyarla('yerinde');
+        zamanlayici.current = setTimeout(() => {
+          zamanlayici.current = null;
+          hareketAyarla(undefined);
+        }, KAYMA_SURESI);
+      } else {
+        hareketAyarla('giriyor');
+      }
+      konumla(yeni.oge, tercihYonu(yeni));
+      requestAnimationFrame(() => cubuk.current?.querySelector('button')?.focus());
+    },
+    [kapat, konumla, yerlesim],
+  );
+
+  // AI düğmesinin olayı. Düğme hem masaüstünde hem telefonda aynı olayı yayınlar.
   useEffect(() => {
-    if (yerlesim !== 'masaustu') return undefined;
-    const uzerine = (olay: PointerEvent) => {
-      if (olay.pointerType !== 'mouse') return;
-      if (cubuk.current?.contains(olay.target as Node)) {
-        zamanlayicilariTemizle();
-        return;
-      }
-      const yeni = kayitOgesi(olay.target);
-      if (yeni) niyetle(yeni);
-      else gizleSonra();
+    const dinle = (olay: Event) => {
+      const ayrinti = (olay as CustomEvent<AiEylemleriAcAyrintisi>).detail;
+      const nesne = ayrinti?.ai.nesne;
+      if (!ayrinti?.dugme || !nesne || ayrinti.ai.kapali) return;
+      olay.preventDefault();
+      ac({ oge: ayrinti.dugme, baglam: { ...ayrinti.ai, nesne }, kaynak: 'dugme' }, true);
+    };
+    window.addEventListener(AI_EYLEMLERI_AC_OLAYI, dinle);
+    return () => window.removeEventListener(AI_EYLEMLERI_AC_OLAYI, dinle);
+  }, [ac]);
+
+  // Klavye kısayolu: odak bir kayıttayken Alt + Enter aynı çubuğu açar.
+  useEffect(() => {
+    const tus = (olay: KeyboardEvent) => {
+      if (olay.key !== 'Enter' || !olay.altKey) return;
+      if (cubuk.current?.contains(document.activeElement)) return;
+      const yeni = kayitOgesi(document.activeElement);
+      if (!yeni) return;
+      olay.preventDefault();
+      ac(yeni, false);
+    };
+    document.addEventListener('keydown', tus);
+    return () => document.removeEventListener('keydown', tus);
+  }, [ac]);
+
+  // Masaüstü: dışarı tıklama ve odağın dışarı çıkması çubuğu kapatır. Odak yerinde kalır.
+  useEffect(() => {
+    if (yerlesim !== 'masaustu' || !acik) return undefined;
+    const icerdeMi = (hedef: EventTarget | null) =>
+      hedef instanceof Node &&
+      (cubuk.current?.contains(hedef) === true || acikRef.current?.oge.contains(hedef) === true);
+    // Başka bir AI düğmesine basmak çubuğu kapatmaz. Çubuk o düğmeye kayar.
+    const baskaDugmeMi = (hedef: EventTarget | null) =>
+      hedef instanceof Element && hedef.closest(`[${AI_OZNITELIK.parca}="ai-dugmesi"]`) !== null;
+    const bas = (olay: PointerEvent) => {
+      if (!icerdeMi(olay.target) && !baskaDugmeMi(olay.target)) kapat({ odakGeri: false });
     };
     const odak = (olay: FocusEvent) => {
-      if (cubuk.current?.contains(olay.target as Node)) return;
-      const yeni = kayitOgesi(olay.target);
-      if (yeni) goster(yeni);
-      else gizleSonra();
-    };
-    const tus = (olay: KeyboardEvent) => {
-      if (olay.key === 'Enter' && olay.altKey) {
-        const yeni = kayitOgesi(document.activeElement);
-        if (!yeni) return;
-        olay.preventDefault();
-        goster(yeni);
-        requestAnimationFrame(() => cubuk.current?.querySelector('button')?.focus());
+      if (acikRef.current && !icerdeMi(olay.target) && !baskaDugmeMi(olay.target)) {
+        kapat({ odakGeri: false });
       }
     };
-    document.addEventListener('pointermove', uzerine);
-    document.addEventListener('focusin', odak);
-    document.addEventListener('keydown', tus);
-    return () => {
-      document.removeEventListener('pointermove', uzerine);
-      document.removeEventListener('focusin', odak);
-      document.removeEventListener('keydown', tus);
+    /*
+     * Çubuk sayfanın sonuna eklenir. Tab ile çubuktan çıkınca odak sayfanın sonuna gitmez.
+     * Çubuk kapanır ve odak önce AI düğmesine döner. Sonra tarayıcı odağı bir sonraki öğeye taşır.
+     */
+    const tus = (olay: KeyboardEvent) => {
+      if (olay.key !== 'Tab' || !cubuk.current?.contains(document.activeElement)) return;
+      kapat({ odakGeri: true });
     };
-  }, [goster, gizleSonra, niyetle, yerlesim, zamanlayicilariTemizle]);
+    document.addEventListener('pointerdown', bas, true);
+    document.addEventListener('focusin', odak);
+    document.addEventListener('keydown', tus, true);
+    return () => {
+      document.removeEventListener('pointerdown', bas, true);
+      document.removeEventListener('focusin', odak);
+      document.removeEventListener('keydown', tus, true);
+    };
+  }, [acik, kapat, yerlesim]);
 
-  // Telefon: uzun basma.
+  /*
+   * Dokunmatik ekran: kayda uzun basmak da aynı çubuğu açar. Fare ile basılı tutmak açmaz.
+   * Uzun basma sırasında tarayıcının kendi bağlam menüsü açılmaz.
+   */
   useEffect(() => {
-    if (yerlesim !== 'telefon') return undefined;
-    let zamanlayici: ReturnType<typeof setTimeout> | null = null;
+    let sayac: ReturnType<typeof setTimeout> | null = null;
     let baslangic: { x: number; y: number } | null = null;
     let uzunBasildi = false;
     const basla = (olay: PointerEvent) => {
       uzunBasildi = false;
+      if (olay.pointerType === 'mouse' || !olay.isPrimary || olay.button !== 0) return;
       const yeni = kayitOgesi(olay.target);
       if (!yeni) return;
       baslangic = { x: olay.clientX, y: olay.clientY };
-      zamanlayici = setTimeout(() => {
+      sayac = setTimeout(() => {
         uzunBasildi = true;
-        aktifAyarla(yeni);
-        sayfaAcikAyarla(true);
+        ac(yeni, false);
       }, UZUN_BASMA);
     };
     const birak = () => {
-      if (zamanlayici) clearTimeout(zamanlayici);
-      zamanlayici = null;
+      if (sayac) clearTimeout(sayac);
+      sayac = null;
       baslangic = null;
     };
     /*
@@ -219,6 +290,9 @@ export function AiKatmani() {
       olay.preventDefault();
       olay.stopPropagation();
     };
+    const menuyuEngelle = (olay: Event) => {
+      if (sayac || uzunBasildi) olay.preventDefault();
+    };
     // Parmak yalnız gerçekten kayınca uzun basma iptal olur. Küçük titremeler sayılmaz.
     const kaydir = (olay: PointerEvent) => {
       if (!baslangic) return;
@@ -229,58 +303,72 @@ export function AiKatmani() {
     document.addEventListener('pointercancel', birak);
     document.addEventListener('pointermove', kaydir);
     document.addEventListener('click', tiklamayiYut, true);
+    document.addEventListener('contextmenu', menuyuEngelle);
     return () => {
       document.removeEventListener('click', tiklamayiYut, true);
+      document.removeEventListener('contextmenu', menuyuEngelle);
       birak();
       document.removeEventListener('pointerdown', basla);
       document.removeEventListener('pointerup', birak);
       document.removeEventListener('pointercancel', birak);
       document.removeEventListener('pointermove', kaydir);
     };
-  }, [yerlesim]);
+  }, [ac]);
 
   // Çubuk çizildikten sonra gerçek boyutuyla yeniden yerleşir. Böylece ekrandan taşmaz.
   useLayoutEffect(() => {
-    if (aktif && yerlesim === 'masaustu') konumla(aktif.oge);
-  }, [aktif, konumla, yerlesim]);
+    if (acik && yerlesim === 'masaustu' && acikRef.current) konumla(acik.oge, tercihYonu(acik));
+  }, [acik, konumla, yerlesim]);
 
-  useEffect(
-    () => () => {
-      if (ayrilma.current) clearTimeout(ayrilma.current);
-      if (niyet.current) clearTimeout(niyet.current);
-      if (cikis.current) clearTimeout(cikis.current);
-    },
-    [],
-  );
-
-  // Kaydırma ve boyut değişince çubuk kaydın yanında kalır.
+  // Kaydırma ve boyut değişince çubuk düğmenin yanında kalır. Düğme ekrandan kalkarsa çubuk kapanır.
   useEffect(() => {
-    if (!aktif || yerlesim !== 'masaustu') return undefined;
-    const izle = () => konumla(aktif.oge);
+    if (!acik || yerlesim !== 'masaustu') return undefined;
+    const izle = () => {
+      if (!acikRef.current) return;
+      if (!acik.oge.isConnected) {
+        kapat({ odakGeri: false });
+        return;
+      }
+      konumla(acik.oge, yer?.yon);
+    };
+    const gozlemci = new MutationObserver(() => {
+      if (acikRef.current && !acik.oge.isConnected) kapat({ odakGeri: false });
+    });
+    gozlemci.observe(document.body, { childList: true, subtree: true });
     window.addEventListener('scroll', izle, { passive: true, capture: true });
     window.addEventListener('resize', izle);
     return () => {
+      gozlemci.disconnect();
       window.removeEventListener('scroll', izle, { capture: true });
       window.removeEventListener('resize', izle);
     };
-  }, [aktif, konumla, yerlesim]);
+  }, [acik, kapat, konumla, yer?.yon, yerlesim]);
 
-  const calistir = useCallback(
-    (eylem: AiEylemTuru) => {
-      if (!aktif) return;
-      const { nesne, konu: verilenKonu } = aktif.baglam;
-      const konu = verilenKonu ?? nesne.kimlik;
-      sayfaAcikAyarla(false);
-      // Eylem seçilince çubuk yavaşça kalkar. Açılan panelin üstünde kalmaz.
-      zamanlayicilariTemizle();
-      gizle();
+  // Yerleşim değişirse (pencere daralırsa) açık çubuk kapanır.
+  useEffect(() => {
+    const onceki = acikRef.current;
+    if (!onceki) return;
+    acikRef.current = null;
+    aiEylemleriDurumu({ dugme: onceki.oge, acik: false });
+    sayfaAcikAyarla(false);
+    acikAyarla(null);
+  }, [yerlesim]);
+
+  useEffect(() => () => zamanlayiciyiTemizle(), []);
+
+  /** Seçilen eylemi çalıştırır. Önce çubuk kapanır ve odak düğmeye döner. */
+  const eylemiCalistir = useCallback(
+    (eylem: AiEylemTuru, nesne: AiNesne, konu: string) => {
       if (eylem === 'acikla') {
         aciklama
           .eylemler({ nesne: nesne.tur as AciklamaNesnesi, kimlik: nesne.kimlik, konu })
           .aciklayin?.();
       } else if (eylem === 'sor') {
         asistanaSor(nesne, konu);
+      } else if (eylem === 'rapor') {
+        rapor.ac({ nesne: nesne.tur, kimlik: nesne.kimlik, konu });
       } else {
+        // Eski kayıtlarla uyum: özet ve taslak isteği asistana gider.
         const soru =
           eylem === 'ozetle'
             ? t('ortak:aiKatmani.ozetSorusu', { konu })
@@ -289,32 +377,41 @@ export function AiKatmani() {
         if (!islendi) asistanaSor(nesne, konu);
       }
     },
-    [aciklama, aktif, asistanaSor, gizle, t, zamanlayicilariTemizle],
+    [aciklama, asistanaSor, rapor, t],
   );
 
-  const eylemler = aktif?.baglam.eylemler ?? [];
-  const yasakEylemler = aktif?.baglam.yasakEylemler ?? [];
-  const konu = aktif?.baglam.konu ?? '';
-  const vazgec = () => {
-    aktif?.oge.focus();
-    gizle();
-  };
+  const sec = useCallback(
+    (eylem: AiEylemTuru) => {
+      const hedef = acikRef.current;
+      if (!hedef) return;
+      const { nesne, konu } = hedef.baglam;
+      kapat({ odakGeri: true, sonra: () => eylemiCalistir(eylem, nesne, konu ?? nesne.kimlik) });
+    },
+    [eylemiCalistir, kapat],
+  );
+
+  const vazgec = useCallback(() => kapat({ odakGeri: true }), [kapat]);
+
+  const eylemler = acik?.baglam.eylemler ?? UCLU_EYLEMLER;
+  const yasakEylemler = acik?.baglam.yasakEylemler ?? [];
+  const konu = acik?.baglam.konu ?? acik?.baglam.nesne.kimlik ?? '';
 
   return (
     <>
-      {yerlesim === 'masaustu' && aktif && yer
+      {yerlesim === 'masaustu' && acik && yer
         ? createPortal(
             <AiEylemCubugu
               ref={cubuk}
+              uclu
               eylemler={eylemler}
               yasakEylemler={yasakEylemler}
               konu={konu}
-              sec={calistir}
+              sec={sec}
               vazgec={vazgec}
               bicim="yuzen"
               style={{ translate: `${yer.sol}px ${yer.ust}px` }}
               hareket={hareket}
-              onPointerLeave={gizleSonra}
+              yon={yer.yon}
             />,
             document.body,
           )
@@ -322,23 +419,40 @@ export function AiKatmani() {
       {yerlesim === 'telefon' ? (
         <Drawer
           open={sayfaAcik}
-          onClose={() => sayfaAcikAyarla(false)}
+          onClose={vazgec}
           placement="bottom"
           size="auto"
           title={konu}
           closeIcon={<CloseOutlined aria-label={t('ortak:aiKatmani.kapat')} />}
+          focusable={{ focusTriggerAfterClose: false }}
+          styles={{
+            section: {
+              borderStartStartRadius: 'var(--sp-yaricap-buyuk)',
+              borderStartEndRadius: 'var(--sp-yaricap-buyuk)',
+            },
+            body: { padding: 'var(--sp-bosluk-b4)' },
+          }}
+          afterOpenChange={(gorunur) => {
+            if (gorunur) sayfaCubugu.current?.querySelector('button')?.focus();
+            else if (!acikRef.current) acikAyarla(null);
+          }}
         >
-          <AiEylemCubugu
-            eylemler={eylemler}
-            yasakEylemler={yasakEylemler}
-            konu={konu}
-            sec={calistir}
-            vazgec={() => sayfaAcikAyarla(false)}
-            bicim="liste"
-          />
+          {acik ? (
+            <AiEylemCubugu
+              ref={sayfaCubugu}
+              uclu
+              eylemler={eylemler}
+              yasakEylemler={yasakEylemler}
+              konu={konu}
+              sec={sec}
+              vazgec={vazgec}
+              bicim="sayfa"
+            />
+          ) : null}
         </Drawer>
       ) : null}
       <AciklamaPaneli {...aciklama.panel} />
+      <RaporPaneli {...rapor.panel} />
     </>
   );
 }
