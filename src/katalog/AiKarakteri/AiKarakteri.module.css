@@ -107,7 +107,7 @@
 
   /*
    * Sürekli küçük hareketler. Hareket kendiliğinden sürekli sürmez (WCAG 2.2.2).
-   * Orta boy karakter sayfa açılınca canlıdır. Üç dikkat hareketinden sonra dinlenir.
+   * Orta boy karakter sayfa açıldıktan sonraki 5 saniyede canlıdır. Sonra dinlenir.
    * Küçük karakter listelerde çok sayıda olabilir. O yüzden hep dinlenir.
    * Dinlenen karakter yalnız üzerine gelince ya da düğmesi klavyeyle odaktayken canlanır.
    * Dinlenme durumunu bileşen `data-dinlenik` ile verir.

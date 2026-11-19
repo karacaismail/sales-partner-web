@@ -12,8 +12,8 @@ export type DikkatHareketi = 'yakin' | 'dalga' | 'kalp' | 'titre';
 
 /**
  * Karakterin hareket biçimi.
- * - "kendiliginden": büyük karakter. Sayfa açılınca birkaç kez kendiliğinden hareket eder.
- *   Sonra dinlenir. Üzerine gelince ya da klavye odağı gelince yeniden bir kez hareket eder.
+ * - "kendiliginden": büyük karakter. Sayfa açıldıktan sonraki 5 saniyede en çok üç kez
+ *   kendiliğinden hareket eder. Sonra dinlenir. Üzerine gelince ya da klavye odağı gelince yeniden bir kez hareket eder.
  * - "etkilesimle": küçük karakter. Hiç kendiliğinden hareket etmez.
  *   Yalnız düğmenin üzerine gelince ya da düğme klavyeyle odaktayken canlanır.
  */
@@ -22,14 +22,23 @@ export type DikkatBicimi = 'kendiliginden' | 'etkilesimle';
 const HAREKETLER: readonly DikkatHareketi[] = ['yakin', 'dalga', 'kalp', 'titre'];
 
 /**
- * Bir sayfa görüntülemesinde kendiliğinden oynayan dikkat hareketi sayısı.
- * Sınır dolunca karakterler dinlenir (WCAG 2.2.2 Duraklatma, durdurma, gizleme).
+ * Bir sayfa görüntülemesinde kendiliğinden oynayan en çok dikkat hareketi sayısı.
  * Sayfa görüntülemesi belgenin bir kez yüklenmesidir. Uygulama içi ekran geçişi sayacı sıfırlamaz.
  */
 export const KENDILIGINDEN_HAREKET_SINIRI = 3;
 
+/**
+ * Kendiliğinden hareketin süresi, milisaniye. Süre sayfa yüklenmeye başlayınca başlar.
+ * Bütün kendiliğinden hareketler bu süre içinde başlar ve biter. Sonra karakterler dinlenir.
+ * Böylece hareket 5 saniyeyi geçmez (WCAG 2.2.2 Duraklatma, durdurma, gizleme).
+ * Sığmayan hareket oynamaz. Örneğin sayfa geç açılırsa üç hareketin yalnız biri oynar.
+ */
+export const KENDILIGINDEN_SURE_SINIRI = 5000;
+
+/** İlk hareketten önceki bekleme, milisaniye. Her seferinde bu aralıkta rastgele seçilir. */
+const ILK_ARA = { en_az: 300, en_cok: 700 } as const;
 /** İki dikkat hareketi arasındaki bekleme, milisaniye. Her seferinde bu aralıkta rastgele seçilir. */
-const ARA = { en_az: 1000, en_cok: 4000 } as const;
+const ARA = { en_az: 250, en_cok: 600 } as const;
 /** Yakın durma süresi, milisaniye. Her seferinde bu aralıkta rastgele seçilir. */
 const YAKIN = { en_az: 500, en_cok: 1000 } as const;
 /**
@@ -42,14 +51,40 @@ const SURE: Record<Exclude<DikkatHareketi, 'yakin'>, number> = {
   kalp: ADIM * 3,
   titre: ADIM * 1.5,
 };
+/** Yakınlaşmadan sonra yüz eski boyuta bu sürede döner. CSS'teki kapanış süresiyle aynıdır. */
+const YAKIN_DONUS = hareketTokenlari.sure.ortaKapanis;
 
 function rastgele(aralik: { en_az: number; en_cok: number }): number {
   return aralik.en_az + Math.random() * (aralik.en_cok - aralik.en_az);
 }
 
-function rastgeleHareket(): { hareket: DikkatHareketi; sure: number } {
-  const hareket = HAREKETLER[Math.floor(Math.random() * HAREKETLER.length)] ?? 'yakin';
-  return { hareket, sure: hareket === 'yakin' ? rastgele(YAKIN) : SURE[hareket] };
+interface SecilenHareket {
+  hareket: DikkatHareketi;
+  /** Hareketin oynama süresi. Bu süre bitince `data-hareket` kalkar. */
+  sure: number;
+  /** Ekrandaki toplam süre. Yakınlaşmada geri dönüş de buna eklenir. */
+  toplam: number;
+}
+
+/**
+ * Rastgele bir dikkat hareketi seçer. `kalan` verilirse yalnız bu süreye sığan hareket seçilir.
+ * Hiçbir hareket sığmıyorsa `null` döner.
+ */
+function rastgeleHareket(kalan = Number.POSITIVE_INFINITY): SecilenHareket | null {
+  const adaylar = HAREKETLER.filter((h) =>
+    h === 'yakin' ? YAKIN.en_az + YAKIN_DONUS <= kalan : SURE[h] <= kalan,
+  );
+  const hareket = adaylar[Math.floor(Math.random() * adaylar.length)];
+  if (!hareket) return null;
+  if (hareket !== 'yakin') return { hareket, sure: SURE[hareket], toplam: SURE[hareket] };
+  const sure = Math.min(rastgele(YAKIN), kalan - YAKIN_DONUS);
+  return { hareket, sure, toplam: sure + YAKIN_DONUS };
+}
+
+/** Kendiliğinden hareket için kalan süre, milisaniye. Sayfa yüklenmeye başlayınca sayılır. */
+function kalanSure(): number {
+  const simdi = typeof performance !== 'undefined' ? performance.now() : 0;
+  return KENDILIGINDEN_SURE_SINIRI - simdi;
 }
 
 function azHareketMi(): boolean {
@@ -80,19 +115,30 @@ let kalanHareket = KENDILIGINDEN_HAREKET_SINIRI;
  */
 let dinleniyor = false;
 const dinleyiciler = new Set<() => void>();
+/** Süre dolunca karakterleri dinlendiren zamanlayıcı. İlk abone gelince kurulur. */
+let sinirZamanlayici: ReturnType<typeof setTimeout> | null = null;
 
 function dinlenmeyeAbone(dinleyici: () => void): () => void {
   dinleyiciler.add(dinleyici);
+  if (!dinleniyor && !sinirZamanlayici) {
+    sinirZamanlayici = setTimeout(dinlen, Math.max(0, kalanSure()));
+  }
   return () => dinleyiciler.delete(dinleyici);
 }
 
+/** Süre dolduysa karakter dinlenir. Sonradan açılan ekrandaki karakter de baştan dinlenir. */
 function dinlenmeDurumu(): boolean {
-  return dinleniyor;
+  return dinleniyor || kalanSure() <= 0;
 }
 
 function dinlen(): void {
+  if (zamanlayici) {
+    clearTimeout(zamanlayici);
+    zamanlayici = null;
+  }
   if (dinleniyor) return;
   dinleniyor = true;
+  kalanHareket = 0;
   for (const dinleyici of dinleyiciler) dinleyici();
 }
 
@@ -115,34 +161,37 @@ function planla(bekleme: number): void {
 
 function sec(): void {
   zamanlayici = null;
-  if (uyeler.size === 0 || kalanHareket <= 0) return;
+  if (uyeler.size === 0 || kalanHareket <= 0 || dinleniyor) return;
+  const secilen = rastgeleHareket(kalanSure());
+  if (!secilen) {
+    // Kalan süreye hiçbir hareket sığmıyor. Karakterler hemen dinlenir.
+    dinlen();
+    return;
+  }
   const adaylar = [...uyeler].filter((uye) => {
     const oge = uye.oge();
     return oge ? gorunurMu(oge) : false;
   });
   const uye = adaylar[Math.floor(Math.random() * adaylar.length)];
   if (!uye) {
-    // Görünen karakter yoksa hak harcanmaz. Biraz sonra yeniden bakılır.
+    // Görünen karakter yoksa hak harcanmaz. Süre dolmadıysa biraz sonra yeniden bakılır.
     planla(rastgele(ARA));
     return;
   }
-  const { hareket, sure } = rastgeleHareket();
   kalanHareket -= 1;
-  uye.oynat(hareket, sure);
-  if (kalanHareket > 0) {
-    planla(sure + rastgele(ARA));
+  uye.oynat(secilen.hareket, secilen.sure);
+  const bekleme = secilen.toplam + rastgele(ARA);
+  if (kalanHareket > 0 && rastgeleHareket(kalanSure() - bekleme)) {
+    planla(bekleme);
     return;
   }
   // Son hareket bitince karakterler dinlenir. Zamanlayıcı bir daha kurulmaz.
-  zamanlayici = setTimeout(() => {
-    zamanlayici = null;
-    dinlen();
-  }, sure);
+  zamanlayici = setTimeout(dinlen, secilen.toplam);
 }
 
 function uyeOl(uye: Uye): () => void {
   uyeler.add(uye);
-  if (!zamanlayici && kalanHareket > 0) planla(rastgele(ARA));
+  if (!zamanlayici && kalanHareket > 0 && !dinlenmeDurumu()) planla(rastgele(ILK_ARA));
   return () => {
     uyeler.delete(uye);
     if (uyeler.size === 0 && zamanlayici && kalanHareket > 0) {
@@ -171,8 +220,9 @@ export interface DikkatDurumu {
 /**
  * Karakterin dikkat hareketini ve dinlenme durumunu döner.
  *
- * Büyük karakter ("kendiliginden") sayfa başına en çok üç kez kendiliğinden hareket eder.
- * Sonra dinlenir. Üzerine gelince ya da klavye odağı gelince bir kez yeniden hareket eder.
+ * Büyük karakter ("kendiliginden") yalnız sayfa açıldıktan sonraki 5 saniyede kendiliğinden hareket eder.
+ * Bu sürede en çok üç hareket oynar. Sonra dinlenir.
+ * Üzerine gelince ya da klavye odağı gelince bir kez yeniden hareket eder.
  * Küçük karakter ("etkilesimle") hiç kendiliğinden hareket etmez.
  * Az hareket tercihinde ya da `etkin` yanlışsa hiç hareket oynatılmaz.
  */
@@ -215,8 +265,8 @@ export function useDikkatHareketi(
      */
     const tetik = etkilesimOgesi(oge);
     const bir = () => {
-      if (oynuyor || azHareketMi()) return;
       const secilen = rastgeleHareket();
+      if (oynuyor || azHareketMi() || !secilen) return;
       oynat(secilen.hareket, secilen.sure);
     };
     const uzerineGeldi = (olay: Event) => {

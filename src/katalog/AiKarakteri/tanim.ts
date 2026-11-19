@@ -9,7 +9,7 @@ export const tanim: KatalogTanimi = {
     bakis: 'Gözlerin baktığı yön: "sag" ya da "asagi".',
     bakiyor: 'Doğruysa gözler sürekli bakış yönüne bakar. Örneğin asistan düşünürken.',
     dikkat:
-      'Doğruysa orta boy karakter sayfa açılınca en çok üç dikkat hareketi yapar. Sonra dinlenir. Üzerine gelince yeniden bir kez hareket eder.',
+      'Doğruysa orta boy karakter sayfa açıldıktan sonraki 5 saniyede en çok üç dikkat hareketi yapar. Sonra dinlenir. Üzerine gelince yeniden bir kez hareket eder.',
     className: 'Dışarıdan eklenen sınıf. Örneğin AI düğmesinin üzerine gelme gölgesi.',
     ai: 'AI bağlamı. Karakter süstür. Genelde boş kalır.',
   },
@@ -19,7 +19,7 @@ export const tanim: KatalogTanimi = {
     'Karakter süstür. Ekran okuyucudan gizlenir. Düğmenin adı ayrıca yazılır.',
     'Az hareket tercihinde yüz durağandır ve dikkat hareketi oynamaz.',
     'Dikkat hareketleri yanıp sönme değildir. Saniyede üç kezden az değişir.',
-    'Hareket kendiliğinden sürekli sürmez (WCAG 2.2.2). Orta boy karakter üç hareketten sonra dinlenir.',
+    'Hareket kendiliğinden sürekli sürmez (WCAG 2.2.2). Kendiliğinden hareket yalnız sayfa açıldıktan sonraki 5 saniyededir.',
     'Dinlenen karakter yalnız üzerine gelince ya da klavye odağı gelince yeniden canlanır.',
     'Küçük karakter hiç kendiliğinden hareket etmez. Yalnız düğmesinin üzerine gelince canlanır.',
   ],

@@ -19,7 +19,7 @@ export interface AiKarakteriOzellikleri {
   bakiyor?: boolean;
   /**
    * Doğruysa orta boy karakter dikkat hareketi yapar: yakınlaşma, dalga, kalp atışı, titreme.
-   * Sayfa açılınca en çok üç kez kendiliğinden hareket eder. Sonra dinlenir.
+   * Sayfa açıldıktan sonraki 5 saniyede en çok üç kez kendiliğinden hareket eder. Sonra dinlenir.
    * Üzerine gelince ya da klavye odağı gelince bir kez yeniden hareket eder.
    * Küçük karakter hiç kendiliğinden hareket etmez. Yalnız düğmesinin üzerine gelince
    * ya da düğme klavyeyle odaktayken canlanır.
@@ -39,8 +39,9 @@ export interface AiKarakteriOzellikleri {
  *
  * Süs amaçlıdır, ekran okuyucu görmez. Gözler ara sıra sağa sola bakar ve kırpışır.
  * Baş hafifçe eğilir. Düğmenin üzerine gelince gözler bakış yönüne bakar.
- * Hareket kendiliğinden sürekli sürmez (WCAG 2.2.2). Orta boy karakter üç dikkat hareketinden
- * sonra dinlenir. Dinlenince sürekli küçük hareketler de durur. Üzerine gelmek onu yeniden canlandırır.
+ * Hareket kendiliğinden sürekli sürmez (WCAG 2.2.2). Orta boy karakter yalnız sayfa açıldıktan
+ * sonraki 5 saniyede kendiliğinden hareket eder. Sonra dinlenir ve sürekli küçük hareketler de durur.
+ * Üzerine gelmek ya da klavye odağı onu yeniden canlandırır.
  * Az hareket tercihinde yüz durağandır.
  */
 export function AiKarakteri({
