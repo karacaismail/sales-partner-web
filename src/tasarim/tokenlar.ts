@@ -236,10 +236,11 @@ export const hareket = {
   },
   /** Milisaniye. Açılış ve kapanış için ayrı ve pozitif. */
   sure: {
-    kisaAcilis: 160,
-    kisaKapanis: 120,
-    ortaAcilis: 240,
-    ortaKapanis: 180,
+    /* Üzerine gelme ve küçük durum değişimleri. Şimşek gibi değil, sakin değişir. */
+    kisaAcilis: 240,
+    kisaKapanis: 220,
+    ortaAcilis: 320,
+    ortaKapanis: 280,
     uzunAcilis: 360,
     uzunKapanis: 280,
     /* Sahne: panel, sayfa içeriği ve liste girişleri. Yavaş girer, yavaş çıkar. */

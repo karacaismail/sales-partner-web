@@ -5,6 +5,8 @@
  */
 .kok[data-bicim='yuzen'] {
   position: fixed;
+  inset-block-start: 0;
+  inset-inline-start: 0;
   z-index: 1100;
   display: inline-flex;
   overflow: hidden;
@@ -13,9 +15,43 @@
   box-shadow: var(--sp-golge-acilir);
 }
 
+/*
+ * Sakin hareket. Çubuk ani belirmez, ani kaybolmaz, yer değiştirirken ışınlanmaz.
+ * - giriyor: yavaşça açılarak gelir.
+ * - yerinde: kayıt değişince yeni yerine yumuşakça kayar (translate geçişi).
+ * - cikiyor: yavaşça kapanarak gider. Bu sırada tıklanamaz.
+ * Konum `translate` ile verilir. Böylece açılış hareketi (`transform`) ile karışmaz.
+ */
 @media (prefers-reduced-motion: no-preference) {
-  .kok[data-bicim='yuzen'] {
-    animation: cubukGir var(--sp-sure-orta-acilis) var(--sp-egri) backwards;
+  .kok[data-bicim='yuzen'][data-hareket='giriyor'] {
+    animation: cubukGir var(--sp-sure-sahne-acilis) var(--sp-egri) backwards;
+  }
+
+  .kok[data-bicim='yuzen'][data-hareket='yerinde'] {
+    transition: translate var(--sp-sure-sahne-acilis) var(--sp-egri);
+  }
+
+  .kok[data-bicim='yuzen'][data-hareket='cikiyor'] {
+    pointer-events: none;
+    animation: cubukCik var(--sp-sure-sahne-kapanis) var(--sp-egri) forwards;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kok[data-bicim='yuzen'][data-hareket='cikiyor'] {
+    display: none;
+  }
+}
+
+@keyframes cubukCik {
+  from {
+    transform: translateY(0);
+    clip-path: inset(0 0 0 0 round var(--sp-yaricap-tam));
+  }
+
+  to {
+    transform: translateY(var(--sp-bosluk-b2));
+    clip-path: inset(0 0 100% 0 round var(--sp-yaricap-tam));
   }
 }
 

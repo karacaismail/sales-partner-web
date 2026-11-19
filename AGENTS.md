@@ -92,6 +92,11 @@ glance, and the owner must grasp the first viewport in 5 seconds.
   The shell `AiKatmani` gives every such part the same AI behaviour (explain, ask, summarise, draft).
   Use Ant Design X 2 first. Where it is not enough, write a TypeScript component, but always as a
   master part in `src/katalog/` that features inherit; features never style or rebuild these parts.
+- **Calm hover** (owner decision, 19 November 2026). Moving the pointer must never make the screen
+  flicker, jump or teleport. Hover surfaces (AI bar, tooltips, previews) open only after the pointer rests
+  (hover intent, ~450 ms), stay while the pointer moves inside the same record, glide to a new record
+  instead of jumping, never cover the record's own text, and leave slowly with an exit motion. Small state
+  changes (hover colour, selection) use the short motion tokens, never instant swaps.
 - **Concentric radii** (owner decision, 19 November 2026, Apple style). Nested rounded elements
   share a centre: inner radius = outer radius − the padding between them, minimum
   `--sp-yaricap-kucuk`. A container holding circles or pills is a pill itself (radius = inner

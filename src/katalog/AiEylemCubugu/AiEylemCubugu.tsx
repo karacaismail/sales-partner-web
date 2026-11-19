@@ -74,6 +74,12 @@ export interface AiEylemCubuguOzellikleri {
   className?: string;
   style?: React.CSSProperties;
   onPointerLeave?: () => void;
+  /**
+   * Yüzen çubuğun hareket durumu.
+   * "giriyor": yavaşça açılarak gelir. "yerinde": kayıt değişince yeni yerine kayar.
+   * "cikiyor": yavaşça kapanarak gider. Süreler ve eğri hareket tokenlarındandır.
+   */
+  hareket?: 'giriyor' | 'yerinde' | 'cikiyor';
 }
 
 /**
@@ -96,6 +102,7 @@ export const AiEylemCubugu = forwardRef<HTMLDivElement, AiEylemCubuguOzellikleri
       className,
       style,
       onPointerLeave,
+      hareket,
     },
     ref,
   ) {
@@ -107,6 +114,7 @@ export const AiEylemCubugu = forwardRef<HTMLDivElement, AiEylemCubuguOzellikleri
         aria-label={etiket ?? t('katalog:aiEylemCubugu.baslik')}
         className={className ? `${stiller.kok} ${className}` : stiller.kok}
         data-bicim={bicim}
+        data-hareket={hareket}
         {...aiOznitelikleri(parca, ai, tanim.ai.eylemler)}
         style={style}
         onPointerLeave={onPointerLeave}

@@ -12,8 +12,17 @@ import { useYerlesim } from '@/uygulama/hooks/useYerlesim';
 
 /** Uzun basma süresi (telefon). Bu süre bir etkileşim eşiğidir, hareket süresi değildir. */
 const UZUN_BASMA = 500;
-/** Fare kayıttan çıkınca çubuğun ekranda kalma süresi. Çubuğa geçmek için zaman tanır. */
-const AYRILMA_PAYI = 280;
+/*
+ * Sakin üzerine gelme (hover intent). Fare durmadan çubuk açılmaz ve başka kayda geçmez.
+ * Böylece imleç ekranda gezinirken hiçbir şey zıplamaz, yanıp sönmez.
+ * Bu süreler etkileşim eşikleridir, hareket süresi değildir. Hareket süreleri tokenlardadır.
+ */
+/** İmlecin bir kayıtta durması gereken süre. Sonra çubuk açılır ya da o kayda kayar. */
+const NIYET_BEKLEMESI = 450;
+/** İmleç kayıttan çıkınca çubuğun kalma süresi. Çubuğa geçmek için zaman tanır. */
+const AYRILMA_PAYI = 400;
+/** Çıkış hareketinin süresi. CSS'teki sahne kapanış süresiyle aynıdır. */
+const CIKIS_SURESI = 380;
 
 interface Aktif {
   oge: HTMLElement;
@@ -48,44 +57,109 @@ export function AiKatmani() {
   const asistanaSor = useAsistanaSor();
   const [aktif, aktifAyarla] = useState<Aktif | null>(null);
   const [yer, yerAyarla] = useState<{ ust: number; sol: number } | null>(null);
+  const [hareket, hareketAyarla] = useState<'giriyor' | 'yerinde' | 'cikiyor'>('giriyor');
   const [sayfaAcik, sayfaAcikAyarla] = useState(false);
   const cubuk = useRef<HTMLDivElement>(null);
   const ayrilma = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const niyet = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cikis = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const aktifOge = useRef<HTMLElement | null>(null);
+  const bekleyenOge = useRef<HTMLElement | null>(null);
 
+  /*
+   * Çubuk kaydın üstüne, kaydın dışına konur. Kaydın yazısını örtmez.
+   * Üstte yer yoksa (yapışık başlığın altı) kaydın altına konur. Ekranın kenarından taşmaz.
+   */
   const konumla = useCallback((oge: HTMLElement) => {
     const kutu = oge.getBoundingClientRect();
     const genislik = cubuk.current?.offsetWidth ?? 320;
+    const yukseklik = cubuk.current?.offsetHeight ?? 44;
+    const baslikAlti = document.querySelector('header')?.getBoundingClientRect().bottom ?? 0;
     const sol = Math.min(Math.max(8, kutu.right - genislik), window.innerWidth - genislik - 8);
-    const ust = Math.max(8, kutu.top - 44);
+    const ustte = kutu.top - yukseklik - 8;
+    const ust = ustte >= baslikAlti + 8 ? ustte : kutu.bottom + 8;
     yerAyarla({ ust, sol });
   }, []);
 
+  const zamanlayicilariTemizle = useCallback(() => {
+    if (ayrilma.current) clearTimeout(ayrilma.current);
+    if (niyet.current) clearTimeout(niyet.current);
+    ayrilma.current = null;
+    niyet.current = null;
+    bekleyenOge.current = null;
+  }, []);
+
+  /** Çubuğu bir kayda getirir. İlk açılışta açılarak gelir, sonra yeni kayda kayar. */
   const goster = useCallback(
-    (yeni: Aktif | null) => {
-      if (ayrilma.current) clearTimeout(ayrilma.current);
-      if (!yeni) return;
-      aktifAyarla((onceki) => (onceki?.oge === yeni.oge ? onceki : yeni));
+    (yeni: Aktif) => {
+      if (cikis.current) clearTimeout(cikis.current);
+      cikis.current = null;
+      hareketAyarla(aktifOge.current ? 'yerinde' : 'giriyor');
+      aktifOge.current = yeni.oge;
+      aktifAyarla(yeni);
       konumla(yeni.oge);
     },
     [konumla],
   );
 
-  const gizleSonra = useCallback(() => {
-    if (ayrilma.current) clearTimeout(ayrilma.current);
-    ayrilma.current = setTimeout(() => {
-      if (cubuk.current?.matches(':hover, :focus-within')) return;
+  /** Çubuğu yavaşça kapatarak kaldırır. */
+  const gizle = useCallback(() => {
+    if (!aktifOge.current) return;
+    hareketAyarla('cikiyor');
+    if (cikis.current) clearTimeout(cikis.current);
+    cikis.current = setTimeout(() => {
+      aktifOge.current = null;
       aktifAyarla(null);
-    }, AYRILMA_PAYI);
+      cikis.current = null;
+    }, CIKIS_SURESI);
   }, []);
+
+  const gizleSonra = useCallback(() => {
+    if (niyet.current) clearTimeout(niyet.current);
+    niyet.current = null;
+    bekleyenOge.current = null;
+    if (ayrilma.current) return;
+    ayrilma.current = setTimeout(() => {
+      ayrilma.current = null;
+      if (cubuk.current?.matches(':hover, :focus-within')) return;
+      gizle();
+    }, AYRILMA_PAYI);
+  }, [gizle]);
+
+  /** İmleç bir kayıtta durunca (niyet) çubuk açılır ya da o kayda kayar. */
+  const niyetle = useCallback(
+    (yeni: Aktif) => {
+      if (ayrilma.current) clearTimeout(ayrilma.current);
+      ayrilma.current = null;
+      if (yeni.oge === aktifOge.current) {
+        if (niyet.current) clearTimeout(niyet.current);
+        niyet.current = null;
+        bekleyenOge.current = null;
+        if (cikis.current) goster(yeni);
+        return;
+      }
+      // İmleç hareket ettikçe sayaç yeniden başlar. Yalnız durunca geçiş olur.
+      if (niyet.current) clearTimeout(niyet.current);
+      bekleyenOge.current = yeni.oge;
+      niyet.current = setTimeout(() => {
+        niyet.current = null;
+        if (bekleyenOge.current === yeni.oge && yeni.oge.isConnected) goster(yeni);
+      }, NIYET_BEKLEMESI);
+    },
+    [goster],
+  );
 
   // Masaüstü: fare ve odak.
   useEffect(() => {
     if (yerlesim !== 'masaustu') return undefined;
     const uzerine = (olay: PointerEvent) => {
       if (olay.pointerType !== 'mouse') return;
-      if (cubuk.current?.contains(olay.target as Node)) return;
+      if (cubuk.current?.contains(olay.target as Node)) {
+        zamanlayicilariTemizle();
+        return;
+      }
       const yeni = kayitOgesi(olay.target);
-      if (yeni) goster(yeni);
+      if (yeni) niyetle(yeni);
       else gizleSonra();
     };
     const odak = (olay: FocusEvent) => {
@@ -103,15 +177,15 @@ export function AiKatmani() {
         requestAnimationFrame(() => cubuk.current?.querySelector('button')?.focus());
       }
     };
-    document.addEventListener('pointerover', uzerine);
+    document.addEventListener('pointermove', uzerine);
     document.addEventListener('focusin', odak);
     document.addEventListener('keydown', tus);
     return () => {
-      document.removeEventListener('pointerover', uzerine);
+      document.removeEventListener('pointermove', uzerine);
       document.removeEventListener('focusin', odak);
       document.removeEventListener('keydown', tus);
     };
-  }, [goster, gizleSonra, yerlesim]);
+  }, [goster, gizleSonra, niyetle, yerlesim, zamanlayicilariTemizle]);
 
   // Telefon: uzun basma.
   useEffect(() => {
@@ -165,10 +239,19 @@ export function AiKatmani() {
     };
   }, [yerlesim]);
 
-  // Çubuk çizildikten sonra gerçek genişliğiyle yeniden yerleşir. Böylece ekranın sağından taşmaz.
+  // Çubuk çizildikten sonra gerçek boyutuyla yeniden yerleşir. Böylece ekrandan taşmaz.
   useLayoutEffect(() => {
     if (aktif && yerlesim === 'masaustu') konumla(aktif.oge);
   }, [aktif, konumla, yerlesim]);
+
+  useEffect(
+    () => () => {
+      if (ayrilma.current) clearTimeout(ayrilma.current);
+      if (niyet.current) clearTimeout(niyet.current);
+      if (cikis.current) clearTimeout(cikis.current);
+    },
+    [],
+  );
 
   // Kaydırma ve boyut değişince çubuk kaydın yanında kalır.
   useEffect(() => {
@@ -188,8 +271,9 @@ export function AiKatmani() {
       const { nesne, konu: verilenKonu } = aktif.baglam;
       const konu = verilenKonu ?? nesne.kimlik;
       sayfaAcikAyarla(false);
-      // Eylem seçilince çubuk kalkar. Açılan panelin üstünde kalmaz.
-      aktifAyarla(null);
+      // Eylem seçilince çubuk yavaşça kalkar. Açılan panelin üstünde kalmaz.
+      zamanlayicilariTemizle();
+      gizle();
       if (eylem === 'acikla') {
         aciklama
           .eylemler({ nesne: nesne.tur as AciklamaNesnesi, kimlik: nesne.kimlik, konu })
@@ -205,7 +289,7 @@ export function AiKatmani() {
         if (!islendi) asistanaSor(nesne, konu);
       }
     },
-    [aciklama, aktif, asistanaSor, t],
+    [aciklama, aktif, asistanaSor, gizle, t, zamanlayicilariTemizle],
   );
 
   const eylemler = aktif?.baglam.eylemler ?? [];
@@ -213,7 +297,7 @@ export function AiKatmani() {
   const konu = aktif?.baglam.konu ?? '';
   const vazgec = () => {
     aktif?.oge.focus();
-    aktifAyarla(null);
+    gizle();
   };
 
   return (
@@ -228,7 +312,8 @@ export function AiKatmani() {
               sec={calistir}
               vazgec={vazgec}
               bicim="yuzen"
-              style={{ insetBlockStart: yer.ust, insetInlineStart: yer.sol }}
+              style={{ translate: `${yer.sol}px ${yer.ust}px` }}
+              hareket={hareket}
               onPointerLeave={gizleSonra}
             />,
             document.body,
