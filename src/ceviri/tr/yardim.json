@@ -66,6 +66,7 @@
     }
   },
   "ai": {
-    "ozet": "Yardım sayfasının özeti"
+    "ozet": "Yardım sayfasının özeti",
+    "raporYok": "Yardım metni sabittir. Bu yüzden rapor yok."
   }
 }

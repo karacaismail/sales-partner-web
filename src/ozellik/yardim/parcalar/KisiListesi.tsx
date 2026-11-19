@@ -1,4 +1,5 @@
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { UCLU_EYLEMLER } from '@/katalog/ai';
 import { AnaDugme } from '@/katalog/AnaDugme';
@@ -20,6 +21,7 @@ export interface KisiListesiOzellikleri {
  * Her konunun AI düğmesi başlığının sağında durur.
  */
 export function KisiListesi({ baslik, ornekNotu, ornekAciklama, kisiler }: KisiListesiOzellikleri) {
+  const { t } = useTranslation();
   const baslikKimligi = useId();
   return (
     <section className={stiller.kok} aria-labelledby={baslikKimligi} data-bolum="kisiler">
@@ -37,7 +39,7 @@ export function KisiListesi({ baslik, ornekNotu, ornekAciklama, kisiler }: KisiL
             <li key={kisi.kimlik} className={stiller.kisi}>
               <div className={stiller.ust}>
                 <AiBaslikSatiri
-                  ai={iletisimAi(kisi.kimlik, kisi.konu)}
+                  ai={iletisimAi(t, kisi.kimlik, kisi.konu)}
                   varsayilanEylemler={UCLU_EYLEMLER}
                 >
                   <h3 className={stiller.konu}>{kisi.konu}</h3>

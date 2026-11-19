@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { useId } from 'react';
+import { useTranslation } from 'react-i18next';
 import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { UCLU_EYLEMLER } from '@/katalog/ai';
 import { soruAi } from '../ai';
@@ -16,6 +17,7 @@ export interface SoruListesiOzellikleri {
  * Her sorunun AI düğmesi sorunun sağında durur.
  */
 export function SoruListesi({ baslik, sorular }: SoruListesiOzellikleri) {
+  const { t } = useTranslation();
   const baslikKimligi = useId();
   return (
     <section className={stiller.kok} aria-labelledby={baslikKimligi} data-bolum="sss">
@@ -30,7 +32,7 @@ export function SoruListesi({ baslik, sorular }: SoruListesiOzellikleri) {
             <div className={stiller.govde}>
               <div className={stiller.ust}>
                 <AiBaslikSatiri
-                  ai={soruAi(soru.kimlik, soru.soru)}
+                  ai={soruAi(t, soru.kimlik, soru.soru)}
                   varsayilanEylemler={UCLU_EYLEMLER}
                 >
                   <h3 className={stiller.soruMetni}>{soru.soru}</h3>
