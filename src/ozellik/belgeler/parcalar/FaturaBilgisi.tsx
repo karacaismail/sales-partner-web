@@ -1,11 +1,16 @@
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { NumaraliAdimlar } from '@/katalog/NumaraliAdimlar';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import type { SiradakiBelge } from '../useBelgeler';
 import stiller from './FaturaBilgisi.module.css';
 
-/** Faturaya yazılacak tutarları, alıcı şirketi ve adımları gösterir. */
+/**
+ * Faturaya yazılacak tutarları, alıcı şirketi ve adımları gösterir.
+ * Her bölümün başlık satırının sağında o bölümün AI düğmesi durur.
+ */
 export function FaturaBilgisi({ belge }: { belge: SiradakiBelge }) {
   const { t } = useTranslation();
   const faturaBasligi = useId();
@@ -13,9 +18,11 @@ export function FaturaBilgisi({ belge }: { belge: SiradakiBelge }) {
   return (
     <>
       <section className={stiller.bolum} aria-labelledby={faturaBasligi}>
-        <h2 id={faturaBasligi} className={stiller.baslik}>
-          {t('belgeler:fatura.baslik')}
-        </h2>
+        <AiBaslikSatiri ai={belge.faturaAi} varsayilanEylemler={UCLU_EYLEMLER}>
+          <h2 id={faturaBasligi} className={stiller.baslik}>
+            {t('belgeler:fatura.baslik')}
+          </h2>
+        </AiBaslikSatiri>
         <ul className={stiller.cumleler}>
           {belge.faturaCumleleri.map((cumle) => (
             <li key={cumle.anahtar} className={stiller.cumle} data-anahtar={cumle.anahtar}>
@@ -30,9 +37,11 @@ export function FaturaBilgisi({ belge }: { belge: SiradakiBelge }) {
       </section>
 
       <section className={stiller.bolum} aria-labelledby={aliciBasligi}>
-        <h2 id={aliciBasligi} className={stiller.baslik}>
-          {t('belgeler:alici.baslik')}
-        </h2>
+        <AiBaslikSatiri ai={belge.aliciAi} varsayilanEylemler={UCLU_EYLEMLER}>
+          <h2 id={aliciBasligi} className={stiller.baslik}>
+            {t('belgeler:alici.baslik')}
+          </h2>
+        </AiBaslikSatiri>
         <dl className={stiller.alici}>
           {belge.alici.map((bilgi) => (
             <div key={bilgi.anahtar} className={stiller.ciftler}>

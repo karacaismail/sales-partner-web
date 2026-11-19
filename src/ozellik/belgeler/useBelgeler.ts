@@ -40,10 +40,14 @@ export interface AliciBilgisi {
 
 export interface SiradakiBelge {
   no: string;
-  /** Belgenin AI bağlamı. Eylemler sunucunun eylem listesinden gelir. */
+  /** Adımlar bölümünün AI bağlamı. Eylemler sunucunun eylem listesinden gelir. */
   ai: AiBaglami;
-  /** Tutar cümlelerinin AI bağlamı. Yalnız açıklama ve soru sunar. */
+  /** Cevap bölümünün ve tutar cümlelerinin AI bağlamı. Açıklama, soru ve rapor sunar. */
   tutarAi: AiBaglami;
+  /** "Faturaya yazacaklarınız" bölümünün AI bağlamı. Konu bölümü adlandırır. */
+  faturaAi: AiBaglami;
+  /** "Faturayı kime keseceksiniz" bölümünün AI bağlamı. Konu bölümü adlandırır. */
+  aliciAi: AiBaglami;
   faturaCumleleri: FaturaCumlesi[];
   alici: AliciBilgisi[];
   adimlar: { metin: string }[];
@@ -216,12 +220,40 @@ function belgeAi(
   };
 }
 
-/** Yalnız açıklama ve soru kalır. Tutar cümlesinde taslak istenmez. */
-function aciklamaVeSoru(ai: AiBaglami): AiBaglami {
+/**
+ * Yalnız açıklama, soru ve rapor kalır. Tutar cümlesinde taslak istenmez.
+ * Sunucunun kapattığı açıklama, soru ya da rapor kapalı kalır.
+ */
+function ucluBaglam(ai: AiBaglami, konu: string): AiBaglami {
   return {
     ...ai,
-    eylemler: ai.eylemler?.filter((e) => e === 'acikla' || e === 'sor'),
-    yasakEylemler: [],
+    konu,
+    eylemler: ai.eylemler?.filter((e) => e === 'acikla' || e === 'sor' || e === 'rapor'),
+    yasakEylemler: ai.yasakEylemler?.filter((y) => y.eylem !== 'taslak'),
+  };
+}
+
+/**
+ * Sıradaki belgenin bölümlerini kurar. Her bölüm aynı belgenin AI bağlamını taşır.
+ * Bölümlerin konusu ayrıdır. Böylece ekran okuyucu AI düğmelerini birbirinden ayırır.
+ */
+function siradakiKur(
+  t: TFunction,
+  b: Belge,
+  kip: BelgeKipi,
+  veriZamani: string | undefined,
+): SiradakiBelge {
+  const ai = belgeAi(t, b, kip, veriZamani);
+  const degerler = { ay: ay(b.ay) };
+  return {
+    no: b.no,
+    ai: { ...ai, konu: t('belgeler:ai.adimKonusu', degerler) },
+    tutarAi: ucluBaglam(ai, ai.konu ?? ''),
+    faturaAi: ucluBaglam(ai, t('belgeler:ai.faturaKonusu', degerler)),
+    aliciAi: ucluBaglam(ai, t('belgeler:ai.aliciKonusu', degerler)),
+    faturaCumleleri: faturaCumleleri(t, b.fatura),
+    alici: aliciBilgisi(t, b.alici),
+    adimlar: b.adimlar.map((metin) => ({ metin })),
   };
 }
 
@@ -247,17 +279,7 @@ export function useBelgeler() {
       .filter((b) => b.durum === 'kesilmeli')
       .sort((a, b) => a.son_tarih.localeCompare(b.son_tarih));
     const siradakiBelge = kip === 'ortak' ? kesilmeliler[0] : undefined;
-    const siradakiAi = siradakiBelge ? belgeAi(t, siradakiBelge, kip, zaman) : null;
-    const siradaki: SiradakiBelge | null = siradakiBelge
-      ? {
-          no: siradakiBelge.no,
-          ai: siradakiAi ?? {},
-          tutarAi: siradakiAi ? aciklamaVeSoru(siradakiAi) : {},
-          faturaCumleleri: faturaCumleleri(t, siradakiBelge.fatura),
-          alici: aliciBilgisi(t, siradakiBelge.alici),
-          adimlar: siradakiBelge.adimlar.map((metin) => ({ metin })),
-        }
-      : null;
+    const siradaki = siradakiBelge ? siradakiKur(t, siradakiBelge, kip, zaman) : null;
     const tumSatirlar: DurumSatiri[] = [...belgeler]
       .sort(
         (a, b) =>

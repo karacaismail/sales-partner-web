@@ -87,6 +87,9 @@
   },
   "ai": {
     "konu": "{{ay}} belgesi",
-    "konuYonetim": "{{ortak}} için {{ay}} belgesi"
+    "konuYonetim": "{{ortak}} için {{ay}} belgesi",
+    "faturaKonusu": "{{ay}} belgesine yazacağınız tutarlar",
+    "aliciKonusu": "{{ay}} belgesini keseceğiniz şirket",
+    "adimKonusu": "{{ay}} belgesini kesme adımları"
   }
 }
