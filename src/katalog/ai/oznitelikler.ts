@@ -11,7 +11,7 @@ export const AI_OZNITELIK = {
   yasak: 'data-ai-yasak',
 } as const;
 
-const EYLEM_TURLERI: readonly AiEylemTuru[] = ['acikla', 'sor', 'taslak', 'ozetle'];
+const EYLEM_TURLERI: readonly AiEylemTuru[] = ['acikla', 'sor', 'taslak', 'ozetle', 'rapor'];
 
 function eylemTuruMu(deger: unknown): deger is AiEylemTuru {
   return EYLEM_TURLERI.includes(deger as AiEylemTuru);

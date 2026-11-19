@@ -19,7 +19,7 @@ export const tanim: KatalogTanimi = {
   ],
   ai: {
     anlam: 'Telefonda kayıtları satır satır gösteren liste. Her satır ayrı bir kayıttır.',
-    eylemler: ['acikla', 'sor', 'ozetle'],
+    eylemler: ['acikla', 'sor', 'rapor'],
     uretilebilir: false,
     veriSemasi: {},
     akis: true,

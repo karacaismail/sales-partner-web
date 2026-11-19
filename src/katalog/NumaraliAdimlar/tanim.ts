@@ -18,7 +18,7 @@ export const tanim: KatalogTanimi = {
   ],
   ai: {
     anlam: 'Sıralı işleri numaralı adımlarla gösteren liste.',
-    eylemler: ['acikla', 'sor'],
+    eylemler: ['acikla', 'sor', 'rapor'],
     uretilebilir: true,
     veriSemasi: {
       type: 'object',

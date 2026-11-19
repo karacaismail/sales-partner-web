@@ -20,7 +20,7 @@ export const tanim: KatalogTanimi = {
   ],
   ai: {
     anlam: 'Ekrandaki yardımcı bilgiyi anlatan kutu.',
-    eylemler: ['acikla', 'sor'],
+    eylemler: ['acikla', 'sor', 'rapor'],
     uretilebilir: true,
     veriSemasi: {
       type: 'object',

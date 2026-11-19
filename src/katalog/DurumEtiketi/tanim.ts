@@ -18,7 +18,7 @@ export const tanim: KatalogTanimi = {
   ],
   ai: {
     anlam: 'Bir kaydın durumunu ikon ve sözle gösteren etiket.',
-    eylemler: ['acikla', 'sor'],
+    eylemler: ['acikla', 'sor', 'rapor'],
     uretilebilir: true,
     veriSemasi: {
       type: 'object',

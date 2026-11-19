@@ -23,8 +23,8 @@ export interface VeriModeli<T> {
   satirBaglantisi?: (satir: T) => string;
 }
 
-/** Her satır ayrı bir kayıttır. Satırın varsayılan AI eylemleri bunlardır. */
-export const SATIR_AI_EYLEMLERI: readonly AiEylemTuru[] = ['acikla', 'sor'];
+/** Her satır ayrı bir kayıttır. Satırın varsayılan AI eylemleri üçlü çubuktur. */
+export const SATIR_AI_EYLEMLERI: readonly AiEylemTuru[] = ['acikla', 'sor', 'rapor'];
 
 /** Satırın AI bağlamını veren işlev. Bağlam yoksa satır AI eylemi sunmaz. */
 export type SatirAi<T> = (satir: T) => AiBaglami | undefined;

@@ -9,11 +9,18 @@
  *
  * Kabuktaki AI katmanı bu bilgileri DOM özniteliklerinden okur. Böylece her parça,
  * kendi kodunu değiştirmeden, aynı AI davranışını kalıtır: açıklama, asistana sorma,
- * taslak isteme, özetleme, ekran bağlamına girme.
+ * rapor oluşturma, ekran bağlamına girme.
  */
 
-/** Bir parçanın sunabileceği AI eylemleri. */
-export type AiEylemTuru = 'acikla' | 'sor' | 'taslak' | 'ozetle';
+/**
+ * Bir parçanın sunabileceği AI eylemleri.
+ * AI düğmesinin üçlü çubuğu yalnız `acikla`, `sor` ve `rapor` gösterir.
+ * `taslak` ve `ozetle` eski kayıtlarla uyum için tipte kalır.
+ */
+export type AiEylemTuru = 'acikla' | 'sor' | 'taslak' | 'ozetle' | 'rapor';
+
+/** AI düğmesine basınca açılan üçlü çubuğun eylemleri. Sıra ekrandaki sıradır. */
+export const UCLU_EYLEMLER = ['acikla', 'sor', 'rapor'] as const satisfies readonly AiEylemTuru[];
 
 /**
  * İzin verilmeyen bir AI eylemi. Eylem çubuğu bu eylemi kapalı gösterir.

@@ -50,8 +50,14 @@
     "baslik": "Bu kayıt için yapay zekâ eylemleri",
     "acikla": "Açıklayın",
     "sor": "Asistana sorun",
+    "rapor": "Rapor oluşturun",
     "taslak": "Taslak hazırlayın",
-    "ozetle": "Özetleyin"
+    "ozetle": "Özetleyin",
+    "kapaliNeden": "“{{eylem}}” düğmesi kapalı. {{neden}}",
+    "sunulmayan": {
+      "acikla": "Bu kayıt için açıklama yok.",
+      "sor": "Bu kayıt asistana sorulamaz."
+    }
   },
   "kapsamCubugu": {
     "giris": "Asistan bu kapsamı görür:",
@@ -101,5 +107,22 @@
     "yapayZeka": "Yapay zekâ yazdı",
     "ornek": "Örnek veri",
     "zaman": "Veri zamanı: {{zaman}}"
+  },
+  "aiDugmesi": {
+    "etiket": "Yapay zekâ eylemleri: {{konu}}"
+  },
+  "raporPaneli": {
+    "ust": "Rapor",
+    "yukleniyor": "Rapor hazırlanıyor",
+    "hataBaslik": "Rapor açılamadı.",
+    "hataAciklama": "Rapor bu kez yüklenmedi. Biraz sonra yeniden deneyin.",
+    "yokBaslik": "Bu kayıt için rapor henüz yok.",
+    "grafik": "Grafik",
+    "tablo": "Tablo",
+    "nedenSonucBasligi": "Neden ve sonuç",
+    "neden": "Neden",
+    "sonuc": "Sonuç",
+    "kaynaklar": "Kaynaklar ({{sayi}})",
+    "degerYok": "Yok"
   }
 }

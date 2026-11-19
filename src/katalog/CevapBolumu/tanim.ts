@@ -18,7 +18,7 @@ export const tanim: KatalogTanimi = {
   ],
   ai: {
     anlam: 'Ekranın ana cevabını büyük yazıyla gösteren bölüm.',
-    eylemler: ['acikla', 'sor'],
+    eylemler: ['acikla', 'sor', 'rapor'],
     uretilebilir: true,
     veriSemasi: {
       type: 'object',

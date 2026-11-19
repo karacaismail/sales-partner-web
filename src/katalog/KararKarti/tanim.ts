@@ -26,7 +26,7 @@ export const tanim: KatalogTanimi = {
   ],
   ai: {
     anlam: 'Karar kuyruğundaki tek bir kararı ve son gününü gösteren kart.',
-    eylemler: ['acikla', 'sor', 'taslak'],
+    eylemler: ['acikla', 'sor', 'rapor'],
     uretilebilir: true,
     veriSemasi: {
       type: 'object',

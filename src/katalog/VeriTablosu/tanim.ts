@@ -20,7 +20,7 @@ export const tanim: KatalogTanimi = {
   ],
   ai: {
     anlam: 'Masaüstünde kayıtları gösteren tablo. Her satır ayrı bir kayıttır.',
-    eylemler: ['acikla', 'sor', 'ozetle'],
+    eylemler: ['acikla', 'sor', 'rapor'],
     uretilebilir: false,
     veriSemasi: {},
     akis: true,

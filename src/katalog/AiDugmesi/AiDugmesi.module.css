@@ -1,0 +1,39 @@
+/*
+ * Ana AI düğmesi. Görünen kısım küçük sarı dairedir.
+ * Düğmenin kendisi dokunma alanı kadardır: ince işaretçide 44, parmakta 48 CSS piksel.
+ * Düğmenin köşesi yoktur. Böylece klavye odak çizgisi düz durur.
+ * Üzerine gelince daire hafifçe kalkar. Değişim kısa hareket tokenlarıyla yavaşça olur.
+ */
+.kok {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sp-dokunma-alani);
+  block-size: var(--sp-dokunma-alani);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.karakter {
+  transition: box-shadow var(--sp-sure-kisa-kapanis) var(--sp-egri);
+}
+
+@media (hover: hover) {
+  .kok:hover .karakter {
+    box-shadow: var(--sp-golge-acilir);
+    transition-duration: var(--sp-sure-kisa-acilis);
+  }
+}
+
+/* Çubuk açıkken daire kalkık kalır. Böylece hangi düğmenin açık olduğu görünür. */
+.kok[aria-expanded='true'] .karakter {
+  box-shadow: var(--sp-golge-acilir);
+}

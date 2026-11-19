@@ -31,7 +31,7 @@ export const tanim: KatalogTanimi = {
   ],
   ai: {
     anlam: 'Asistan taslağının önce ve sonra hâlini insan onayı için gösteren inceleme.',
-    eylemler: ['acikla', 'sor'],
+    eylemler: ['acikla', 'sor', 'rapor'],
     uretilebilir: true,
     veriSemasi: {
       type: 'object',

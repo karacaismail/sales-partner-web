@@ -18,7 +18,7 @@ export const tanim: KatalogTanimi = {
   ],
   ai: {
     anlam: 'Sunucudan gelen bir tutarı tam cümle içinde gösteren metin.',
-    eylemler: ['acikla', 'sor'],
+    eylemler: ['acikla', 'sor', 'rapor'],
     uretilebilir: true,
     veriSemasi: {
       type: 'object',

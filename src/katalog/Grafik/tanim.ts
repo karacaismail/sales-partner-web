@@ -21,7 +21,7 @@ export const tanim: KatalogTanimi = {
   ],
   ai: {
     anlam: 'Sayıları görsel olarak gösteren grafik. Asıl bilgi özet cümlesindedir.',
-    eylemler: ['acikla', 'sor', 'ozetle'],
+    eylemler: ['acikla', 'sor', 'rapor'],
     uretilebilir: false,
     veriSemasi: {},
     akis: false,

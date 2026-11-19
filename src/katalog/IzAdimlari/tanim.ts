@@ -20,7 +20,7 @@ export const tanim: KatalogTanimi = {
   ],
   ai: {
     anlam: 'Bir tutarın sunucudaki hesap adımlarını sırayla gösteren liste.',
-    eylemler: ['acikla', 'sor', 'ozetle'],
+    eylemler: ['acikla', 'sor', 'rapor'],
     uretilebilir: true,
     veriSemasi: {
       type: 'object',

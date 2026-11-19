@@ -20,7 +20,7 @@ export const tanim: KatalogTanimi = {
   ],
   ai: {
     anlam: 'Kayıtları telefonda satır listesi, masaüstünde tablo olarak gösteren görünüm.',
-    eylemler: ['acikla', 'sor', 'ozetle'],
+    eylemler: ['acikla', 'sor', 'rapor'],
     uretilebilir: false,
     veriSemasi: {},
     akis: true,
