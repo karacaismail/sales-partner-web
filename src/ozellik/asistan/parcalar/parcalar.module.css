@@ -575,9 +575,14 @@ html[data-klavye='acik'] .kip:has(input:focus) {
 }
 
 /* Masaüstü niyet çubuğu: soru kutusuna benzeyen açma düğmesi */
+/*
+ * Çubuk tek satırdır, alt satıra kırılmaz. Dar yerde önce kısayol ipuçları ve "Örnek" etiketi gizlenir,
+ * sonra yazı üç noktayla kısalır. Böylece hap biçimi hiçbir genişlikte bozulmaz.
+ */
 .cubuk {
+  container: asistan-cubugu / inline-size;
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
   gap: var(--sp-bosluk-b3);
   min-inline-size: 0;
@@ -587,7 +592,7 @@ html[data-klavye='acik'] .kip:has(input:focus) {
   display: flex;
   align-items: center;
   gap: var(--sp-bosluk-b3);
-  flex: 1 1 20rem;
+  flex: 1 1 auto;
   min-inline-size: 0;
   /*
    * Çubuğun yüksekliği içteki dairenin boyu + iki eşit dolgudur. Dolgu dört yanda aynıdır.
@@ -614,7 +619,9 @@ html[data-klavye='acik'] .kip:has(input:focus) {
 .cubukMetni {
   flex: 1 1 auto;
   min-inline-size: 0;
-  overflow-wrap: break-word;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .kisayollar {
@@ -731,4 +738,12 @@ html[data-klavye='acik'] .kip:has(input:focus) {
   margin: 0;
   font-size: var(--sp-yazi-govde);
   line-height: var(--sp-satir-govde);
+}
+
+/* Dar çubukta kısayol ipuçları ve "Örnek" etiketi gizlenir. Kural dosyanın sonundadır, böylece önceki kuralları ezer. */
+@container asistan-cubugu (inline-size < 30rem) {
+  .kisayollar,
+  .cubukEtiketi {
+    display: none;
+  }
 }

@@ -151,11 +151,15 @@
   background: var(--sp-renk-vurgu-dolgu);
 }
 
+/*
+ * Başlık tek satırdır. Dar masaüstünde (örneğin 1024 piksel) önce "Çalışma alanı" ve "Proje" bilgisi
+ * gizlenir. Rol, asistan çubuğu ve ay seçimi her zaman görünür.
+ */
 .ustCubuk {
+  container: ust-cubuk / inline-size;
   grid-row: 1;
   grid-column: 2 / -1;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   flex-wrap: nowrap;
@@ -170,9 +174,17 @@
 
 .kimlik {
   display: flex;
-  flex-wrap: wrap;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
   gap: var(--sp-bosluk-b5);
+  min-inline-size: 0;
   margin: 0;
+}
+
+@container ust-cubuk (inline-size < 60rem) {
+  .kimlikOgesi:not(:last-child) {
+    display: none;
+  }
 }
 
 .kimlikOgesi {
@@ -246,6 +258,6 @@
 /* Başlıktaki asistan çubuğu kimlik ile ay seçimi arasındaki alanı doldurur. */
 .basliktakiAsistan {
   flex: 1 1 24rem;
-  min-inline-size: 0;
+  min-inline-size: 14rem;
   max-inline-size: 48rem;
 }
