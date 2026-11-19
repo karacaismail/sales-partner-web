@@ -112,8 +112,17 @@
   color: var(--sp-renk-baslik);
 }
 
+/* Olayın satırı. Solda başlık ve cümleler, satırın sonunda AI düğmesi durur. */
 .olay {
   display: flex;
+  align-items: flex-start;
+  gap: var(--sp-bosluk-b2);
+  min-width: 0;
+}
+
+.olayGovdesi {
+  display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: var(--sp-bosluk-b1);
   min-width: 0;

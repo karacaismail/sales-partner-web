@@ -15,7 +15,7 @@ export function Cumleler({
   cumleler: readonly Cumle[];
   className?: string;
   oge?: 'p' | 'div';
-  /** Tutarlı cümlelerin AI bağlamı. Kabuk katmanı tutarda açıklama ve soru sunar. */
+  /** Tutarlı cümlelerin AI bağlamı. Eylemleri cümlenin durduğu alanın AI düğmesi sunar. */
   ai?: AiBaglami;
 }) {
   return cumleler.map((cumle, sira) => (

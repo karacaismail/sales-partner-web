@@ -1,5 +1,7 @@
 import { Card, Statistic } from 'antd';
 import type { CSSProperties, ReactNode } from 'react';
+import { UCLU_EYLEMLER, type AiBaglami } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import stiller from './RakamKarti.module.css';
 
 export interface RakamKartiOzellikleri {
@@ -9,6 +11,8 @@ export interface RakamKartiOzellikleri {
   deger: string;
   /** Rakamın yanındaki düz cümleler. */
   children: ReactNode;
+  /** Rakamın ait olduğu kayıt. Verilirse AI düğmesi kartın sağ üstünde durur. */
+  ai?: AiBaglami;
 }
 
 /*
@@ -49,11 +53,16 @@ const RAKAM_STILI: { title: CSSProperties; content: CSSProperties } = {
   },
 };
 
-/** Tek rakamı kartta gösterir. Rakamın altında her zaman düz bir cümle durur. */
-export function RakamKarti({ baslik, deger, children }: RakamKartiOzellikleri) {
+/**
+ * Tek rakamı kartta gösterir. Rakamın altında her zaman düz bir cümle durur.
+ * Kayıt verilirse AI düğmesi kartın sağ üstünde durur.
+ */
+export function RakamKarti({ baslik, deger, children, ai }: RakamKartiOzellikleri) {
   return (
     <Card variant="borderless" styles={KART_STILI}>
-      <Statistic title={baslik} value={deger} formatter={() => deger} styles={RAKAM_STILI} />
+      <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+        <Statistic title={baslik} value={deger} formatter={() => deger} styles={RAKAM_STILI} />
+      </AiBaslikSatiri>
       <div className={stiller.cumleler}>{children}</div>
     </Card>
   );

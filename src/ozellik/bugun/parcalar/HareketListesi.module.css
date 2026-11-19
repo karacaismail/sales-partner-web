@@ -30,11 +30,12 @@
   min-width: 0;
 }
 
+/* Satırın içeriği solda, AI düğmesi satırın sonunda durur. */
 .satir {
   position: relative;
   display: flex;
-  flex-direction: column;
-  gap: var(--sp-bosluk-b1);
+  align-items: flex-start;
+  gap: var(--sp-bosluk-b2);
   min-width: 0;
   padding: var(--sp-bosluk-b4);
   background: var(--sp-renk-yuzey);
@@ -43,6 +44,14 @@
   font-size: var(--sp-yazi-govde);
   line-height: var(--sp-satir-govde);
   transition: background-color var(--sp-sure-kisa-kapanis) var(--sp-egri);
+}
+
+.govde {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b1);
+  min-width: 0;
 }
 
 @media (hover: hover) {

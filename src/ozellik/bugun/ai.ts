@@ -11,11 +11,20 @@ import { ay } from '@/uygulama/bicim';
  */
 export const VERI_URETIMI: AiUretim = ORNEK_VERI_ETKIN ? 'ornek' : 'kural';
 
-/** Açıklama ve soru. Açıklama sunucunun hesap izini gösterir. */
-export const ACIKLA_SOR: readonly AiEylemTuru[] = ['acikla', 'sor'];
+/**
+ * Üçlü eylemler: açıklama, soru ve rapor. Açıklama sunucunun hesap izini gösterir.
+ * Rapor grafik, tablo ve neden ile sonuç ilişkisini gösterir.
+ */
+export const UC_EYLEM: readonly AiEylemTuru[] = ['acikla', 'sor', 'rapor'];
+
+/**
+ * Açıklama izi olmayan kayıt. Örneğin geri alma satırı ya da ücretsiz kullanım ayı.
+ * Bu kayıtta soru ve rapor sunulur. Raporun olup olmadığını sunucu söyler.
+ */
+export const SOR_RAPOR: readonly AiEylemTuru[] = ['sor', 'rapor'];
 
 /** Ortağın ayı. Kimlik ay kodudur. Sunucu ortağı oturumdan bulur. */
-export function hakedisAyiAi(t: TFunction, ayKodu: string, eylemler = ACIKLA_SOR): AiBaglami {
+export function hakedisAyiAi(t: TFunction, ayKodu: string, eylemler = UC_EYLEM): AiBaglami {
   return {
     nesne: { tur: 'hakedis-ayi', kimlik: ayKodu },
     konu: t('aciklama:konu.hakedisAyi', { ay: ay(ayKodu) }),
@@ -26,13 +35,13 @@ export function hakedisAyiAi(t: TFunction, ayKodu: string, eylemler = ACIKLA_SOR
 
 /**
  * Ortağın bir hakediş satırı. Kimlik satırın kimliğidir.
- * Geri alma ve düzeltme satırlarının açıklama izi yoktur. Bu satırlarda yalnız soru sunulur.
+ * Geri alma ve düzeltme satırlarının açıklama izi yoktur. Bu satırlarda soru ve rapor sunulur.
  */
 export function hakedisSatiriAi(
   t: TFunction,
   kimlik: string,
   no: number,
-  eylemler = ACIKLA_SOR,
+  eylemler = UC_EYLEM,
 ): AiBaglami {
   return {
     nesne: { tur: 'hakedis-satiri', kimlik },
@@ -43,7 +52,7 @@ export function hakedisSatiriAi(
 }
 
 /** Şirketin ayı. Yönetim ekibi ayın kapanışını ve ödeme toplamını görür. */
-export function ayKapanisiAi(t: TFunction, ayKodu: string, eylemler = ACIKLA_SOR): AiBaglami {
+export function ayKapanisiAi(t: TFunction, ayKodu: string, eylemler = UC_EYLEM): AiBaglami {
   return {
     nesne: { tur: 'ay-kapanisi', kimlik: ayKodu },
     konu: t('aciklama:konu.ayKapanisi', { ay: ay(ayKodu) }),
@@ -58,7 +67,7 @@ export function kararAi(no: string, baslik: string): AiBaglami {
     nesne: { tur: 'karar', kimlik: no },
     konu: baslik,
     uretim: VERI_URETIMI,
-    eylemler: ACIKLA_SOR,
+    eylemler: UC_EYLEM,
   };
 }
 
@@ -68,7 +77,7 @@ export function seviyeAi(t: TFunction, ayKodu: string): AiBaglami {
     nesne: { tur: 'seviye', kimlik: ayKodu },
     konu: t('aciklama:konu.seviye', { ay: ay(ayKodu) }),
     uretim: VERI_URETIMI,
-    eylemler: ACIKLA_SOR,
+    eylemler: UC_EYLEM,
   };
 }
 
@@ -139,6 +148,16 @@ export function hedefAi(
     nesne: { tur: hedef.nesne, kimlik: hedef.kimlik },
     konu: hedefKonusu(t, hedef, adlar),
     uretim: VERI_URETIMI,
-    eylemler: ACIKLA_SOR,
+    eylemler: UC_EYLEM,
   };
+}
+
+/**
+ * Alanın içindeki tutar ya da etiket için bağlam. Kayıt aynıdır, eylem yoktur.
+ * Alanın AI düğmesi bu kaydın eylemlerini zaten sunar. Böylece aynı kayıt iki kez odak almaz.
+ */
+export function yalnizBaglam(ai: AiBaglami): AiBaglami;
+export function yalnizBaglam(ai: AiBaglami | undefined): AiBaglami | undefined;
+export function yalnizBaglam(ai: AiBaglami | undefined): AiBaglami | undefined {
+  return ai ? { ...ai, eylemler: [] } : undefined;
 }

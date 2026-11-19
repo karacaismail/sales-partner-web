@@ -4,6 +4,7 @@ import type { ComponentType } from 'react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 import { aiOznitelikleri } from '@/katalog/ai';
+import { AiDugmesi } from '@/katalog/AiDugmesi';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { TarihMetni } from '@/katalog/TarihMetni';
 import { bosluk } from '@/tasarim';
@@ -27,18 +28,21 @@ const ISARETLER: Record<
 
 /**
  * Olayın içeriği. Olayın asıl kaydı varsa AI bağlamı taşır.
- * İçinde bağlantı yoktur. Bu yüzden klavye odağı alır ve Alt + Enter eylemleri açar.
+ * AI düğmesi satırın sonunda durur. Asıl kaydı olmayan olayda düğme yoktur.
  */
 function OlayIcerigi({ olay }: { olay: Olay }) {
   return (
-    <div className={stiller.olay} {...aiOznitelikleri('son-olay', olay.ai, [], true)}>
-      <p className={stiller.olayUst}>
-        <span className={stiller.olayBasligi}>{olay.baslik}</span>
-        <span className={stiller.olayTarihi}>
-          <TarihMetni deger={olay.tarih} />
-        </span>
-      </p>
-      <Cumleler cumleler={olay.cumleler} className={stiller.olayCumlesi} />
+    <div className={stiller.olay} {...aiOznitelikleri('son-olay', olay.ai)}>
+      <div className={stiller.olayGovdesi}>
+        <p className={stiller.olayUst}>
+          <span className={stiller.olayBasligi}>{olay.baslik}</span>
+          <span className={stiller.olayTarihi}>
+            <TarihMetni deger={olay.tarih} />
+          </span>
+        </p>
+        <Cumleler cumleler={olay.cumleler} className={stiller.olayCumlesi} />
+      </div>
+      {olay.ai ? <AiDugmesi ai={olay.ai} yer="satir" /> : null}
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { Grafik, type GrafikSecenegi } from '@/katalog/Grafik';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { tutar } from '@/uygulama/bicim';
 import type { OdemeDagilimi, OdemeTuru } from '../useBugun';
+import { yalnizBaglam } from '../ai';
 import stiller from './OdemeHalkasi.module.css';
 
 /** TutarCumlesi kalıbı için yer tutucu. */
@@ -45,6 +46,7 @@ function halkaSecenegi(turler: OdemeTuru[]): GrafikSecenegi {
  * Bu ay ortaklara ödenecek tutarın türlere dağılımı.
  * Halka görsel yardımdır. Her türün tutarı altında düz cümleyle yazılır.
  * Grafik kendi kartında durur. Bu yüzden bölümün kendisi kart değildir.
+ * Grafiğin AI düğmesi ayın eylemlerini açar. Türlerin tutarları yalnız bağlamdır.
  */
 export function OdemeHalkasi({
   bolum,
@@ -73,7 +75,7 @@ export function OdemeHalkasi({
                 <TutarCumlesi
                   deger={tur.tutar}
                   kalip={t('bugun:halka.tur', { tutar: TUTAR_YERI })}
-                  ai={ai}
+                  ai={yalnizBaglam(ai)}
                 />
               </span>
             </li>

@@ -4,7 +4,10 @@ import type { RakamBolumu } from '../useBugun';
 import { RakamKarti } from './RakamKarti';
 import stiller from './RakamListesi.module.css';
 
-/** Bu ayın ana rakamları. Her rakam kendi kartındadır. Kartın altında düz bir cümle durur. */
+/**
+ * Bu ayın ana rakamları. Her rakam kendi kartındadır. Kartın altında düz bir cümle durur.
+ * Her kartın sağ üstünde ayın AI düğmesi vardır.
+ */
 export function RakamListesi({ bolum, ai }: { bolum: RakamBolumu; ai?: AiBaglami }) {
   const baslikKimligi = useId();
   if (bolum.ogeler.length === 0) return null;
@@ -18,11 +21,10 @@ export function RakamListesi({ bolum, ai }: { bolum: RakamBolumu; ai?: AiBaglami
           <li
             key={rakam.anahtar}
             className={stiller.oge}
-            // Rakam ayın kaydına aittir. Kabuk katmanı kartta açıklama ve soru sunar.
+            // Rakam ayın kaydına aittir. Karta uzun basmak da aynı eylemleri açar.
             {...aiOznitelikleri('bugun-rakami', ai)}
-            tabIndex={ai ? 0 : undefined}
           >
-            <RakamKarti baslik={rakam.baslik} deger={rakam.deger}>
+            <RakamKarti baslik={rakam.baslik} deger={rakam.deger} ai={ai}>
               <p>{rakam.cumle}</p>
               {rakam.aciklama ? <p className={stiller.aciklama}>{rakam.aciklama}</p> : null}
             </RakamKarti>

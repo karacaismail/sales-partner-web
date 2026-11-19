@@ -1,12 +1,13 @@
 import { Link } from '@tanstack/react-router';
 import { useId } from 'react';
 import { aiOznitelikleri } from '@/katalog/ai';
+import { AiDugmesi } from '@/katalog/AiDugmesi';
 import type { YapilacakBolumu } from '../useBugun';
 import stiller from './YapilacakListesi.module.css';
 
 /**
  * Ortağın işleri. Sıra sunucudan geldiği gibidir. Adresi olan iş bağlantıdır.
- * İşin asıl kaydı varsa satır AI bağlamı taşır. Kabuk katmanı satırda açıklama ve soru sunar.
+ * İşin asıl kaydı varsa satır AI bağlamı taşır. AI düğmesi satırın sonunda durur.
  */
 export function YapilacakListesi({ bolum }: { bolum: YapilacakBolumu }) {
   const baslikKimligi = useId();
@@ -20,11 +21,7 @@ export function YapilacakListesi({ bolum }: { bolum: YapilacakBolumu }) {
       ) : (
         <ol className={stiller.liste} role="list" aria-labelledby={baslikKimligi}>
           {bolum.isler.map((is) => (
-            <li
-              key={is.no}
-              className={stiller.is}
-              {...aiOznitelikleri('yapilacak', is.ai, [], !is.adres)}
-            >
+            <li key={is.no} className={stiller.is} {...aiOznitelikleri('yapilacak', is.ai)}>
               <span className={stiller.numara}>{is.no}.</span>
               {is.adres ? (
                 <Link to={is.adres} className={stiller.baglanti}>
@@ -33,6 +30,7 @@ export function YapilacakListesi({ bolum }: { bolum: YapilacakBolumu }) {
               ) : (
                 <span className={stiller.metin}>{is.metin}</span>
               )}
+              {is.ai ? <AiDugmesi ai={is.ai} yer="satir" /> : null}
             </li>
           ))}
         </ol>

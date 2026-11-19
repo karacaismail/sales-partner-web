@@ -5,7 +5,8 @@ import type { AiBaglami } from '@/katalog/ai';
 import { ay, sayi, tarihGunu, tutar, yuzde } from '@/uygulama/bicim';
 import { useYetkiler, yetkiliMi } from '@/uygulama/hooks/useYetkiler';
 import {
-  ACIKLA_SOR,
+  SOR_RAPOR,
+  UC_EYLEM,
   ayKapanisiAi,
   hakedisAyiAi,
   hakedisSatiriAi,
@@ -47,7 +48,7 @@ export interface HareketSatiri {
   katki: string | null;
   cumleler: Cumle[];
   adres: string | null;
-  /** Satırın AI bağlamı. Kabuk katmanı satırda açıklama ve soru sunar. */
+  /** Satırın AI bağlamı. Satırın AI düğmesi açıklama, soru ve raporu sunar. */
   ai?: AiBaglami;
 }
 
@@ -421,7 +422,7 @@ function nakitGorunumu(t: TFunction, o: Sema<'OrtakOzeti'>): OrtakHam {
     katki: h.katki === 'tanistir' ? t('bugun:hareketler.tanistir') : t('bugun:hareketler.kapatir'),
     cumleler: hareketCumleleri(t, h),
     adres: `/hakedis/${h.ay}/satir/${h.no}`,
-    ai: hakedisSatiriAi(t, h.id, h.no, h.satir_turu === 'hakedis' ? ACIKLA_SOR : ['sor']),
+    ai: hakedisSatiriAi(t, h.id, h.no, h.satir_turu === 'hakedis' ? UC_EYLEM : SOR_RAPOR),
   }));
   return {
     tur: 'ortak',
@@ -815,8 +816,8 @@ function yonetimGorunumu(
 function ortakGorunumu(t: TFunction, ham: OrtakHam, izin: Izin): OrtakGorunumu {
   const { ay: buAy, ...g } = ham;
   const cevapVar = izin('bugun.cevap.kendi');
-  // Ücretsiz kullanımda tutar yoktur. Bu yüzden açıklama yerine yalnız soru sunulur.
-  const eylemler = ham.bicim === 'ucretsiz_kullanim' ? (['sor'] as const) : ACIKLA_SOR;
+  // Ücretsiz kullanımda tutar yoktur. Bu yüzden açıklama yerine soru ve rapor sunulur.
+  const eylemler = ham.bicim === 'ucretsiz_kullanim' ? SOR_RAPOR : UC_EYLEM;
   return {
     ...g,
     ay: buAy,
@@ -854,7 +855,7 @@ export function bugunGorunumu(
         : {
             tur: 'bordroYok',
             ay: ozet.ay,
-            anaKayit: hakedisAyiAi(t, ozet.ay, ['sor']),
+            anaKayit: hakedisAyiAi(t, ozet.ay, SOR_RAPOR),
             baslik: t('bugun:bordro.yokBaslik'),
             aciklama: t('bugun:bordro.yokAciklama'),
             anaEylem: null,

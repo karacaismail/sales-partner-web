@@ -24,7 +24,7 @@ export interface Olay {
   /** "YYYY-AA-GG" biçiminde tarih. */
   tarih: string;
   cumleler: Cumle[];
-  /** Olayın asıl kaydının AI bağlamı. Kabuk katmanı olayda açıklama ve soru sunar. */
+  /** Olayın asıl kaydının AI bağlamı. Olayın AI düğmesi açıklama, soru ve raporu sunar. */
   ai?: AiBaglami;
 }
 

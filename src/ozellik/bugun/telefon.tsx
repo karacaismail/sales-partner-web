@@ -16,6 +16,7 @@ import {
   KararKarti,
   OdemeGunleriKarti,
 } from './parcalar/BilgiKartlari';
+import { yalnizBaglam } from './ai';
 import { Cumleler } from './parcalar/Cumleler';
 import { HareketListesi } from './parcalar/HareketListesi';
 import { OdemeHalkasi } from './parcalar/OdemeHalkasi';
@@ -60,7 +61,7 @@ function IlkEkran({
       {cevap.length > 0 ? (
         <div data-bolum="cevap">
           <CevapBolumu ai={ai} baslik={cevapBasligi}>
-            <Cumleler cumleler={cevap} ai={ai} />
+            <Cumleler cumleler={cevap} ai={yalnizBaglam(ai)} />
           </CevapBolumu>
         </div>
       ) : null}

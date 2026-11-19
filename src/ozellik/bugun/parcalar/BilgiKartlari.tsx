@@ -1,7 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { useId, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { aiOznitelikleri, UCLU_EYLEMLER, type AiBaglami } from '@/katalog/ai';
+import { AiBaslikSatiri, AiDugmesi } from '@/katalog/AiDugmesi';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import type {
   AgBolumu,
@@ -11,6 +12,7 @@ import type {
   KararBolumu,
   OdemeGunleriBolumu,
 } from '../useBugun';
+import { yalnizBaglam } from '../ai';
 import stiller from './BilgiKarti.module.css';
 
 /**
@@ -18,21 +20,27 @@ import stiller from './BilgiKarti.module.css';
  * Yerleşimi çağıran görünüm belirler. Kartın içinde ikinci bir kutu yoktur.
  */
 
+/** Kartın kendisi. Kart tek kaydı gösteriyorsa AI düğmesi başlık satırının sağında durur. */
 function BilgiKarti({
   baslik,
   bolum,
+  ai,
   children,
 }: {
   baslik: string;
   bolum: string;
+  /** Kartın gösterdiği kayıt. Kart bir liste ya da bağlantı kümesiyse verilmez. */
+  ai?: AiBaglami;
   children: ReactNode;
 }) {
   const baslikKimligi = useId();
   return (
     <section className={stiller.kart} data-bolum={bolum} aria-labelledby={baslikKimligi}>
-      <h2 id={baslikKimligi} className={stiller.baslik}>
-        {baslik}
-      </h2>
+      <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+        <h2 id={baslikKimligi} className={stiller.baslik}>
+          {baslik}
+        </h2>
+      </AiBaslikSatiri>
       {children}
     </section>
   );
@@ -54,7 +62,7 @@ function KapanisEtiketi({ durum, ai }: { durum: KapanisDurumu; ai?: AiBaglami })
 /** Ay kapanışının durumu. Ay, durum etiketi, düz cümle ve bağlantı. */
 export function KapanisKarti({ bolum, ai }: { bolum: KapanisBolumu; ai?: AiBaglami }) {
   return (
-    <BilgiKarti baslik={bolum.baslik} bolum="kapanis">
+    <BilgiKarti baslik={bolum.baslik} bolum="kapanis" ai={ai}>
       <dl className={stiller.bilgiler}>
         <div className={stiller.bilgi}>
           <dt>{bolum.ayEtiketi}</dt>
@@ -63,7 +71,7 @@ export function KapanisKarti({ bolum, ai }: { bolum: KapanisBolumu; ai?: AiBagla
         <div className={stiller.bilgi}>
           <dt>{bolum.durumEtiketi}</dt>
           <dd>
-            <KapanisEtiketi durum={bolum.durum} ai={ai} />
+            <KapanisEtiketi durum={bolum.durum} ai={yalnizBaglam(ai)} />
           </dd>
         </div>
       </dl>
@@ -77,7 +85,10 @@ export function KapanisKarti({ bolum, ai }: { bolum: KapanisBolumu; ai?: AiBagla
   );
 }
 
-/** Sizi bekleyen ilk kararlar. Liste yüklenemezse düz bir cümle görünür. */
+/**
+ * Sizi bekleyen ilk kararlar. Liste yüklenemezse düz bir cümle görünür.
+ * Her kararın AI düğmesi satırın sonunda durur. Kararı yalnız normal ekranda bir insan verir.
+ */
 export function KararKarti({ bolum }: { bolum: KararBolumu }) {
   const listeKimligi = useId();
   return (
@@ -91,9 +102,16 @@ export function KararKarti({ bolum }: { bolum: KararBolumu }) {
           <ul className={stiller.liste} aria-labelledby={listeKimligi}>
             {bolum.kararlar.map((karar) => (
               <li key={karar.no} {...aiOznitelikleri('bugun-karari', karar.ai)}>
-                <Link to={karar.hedef.yol} search={karar.hedef.arama} className={stiller.baglanti}>
-                  {karar.baslik}
-                </Link>
+                <div className={stiller.kayitSatiri}>
+                  <Link
+                    to={karar.hedef.yol}
+                    search={karar.hedef.arama}
+                    className={stiller.baglanti}
+                  >
+                    {karar.baslik}
+                  </Link>
+                  <AiDugmesi ai={karar.ai} yer="satir" />
+                </div>
               </li>
             ))}
           </ul>

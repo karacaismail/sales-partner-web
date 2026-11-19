@@ -73,6 +73,15 @@
   padding-inline-start: var(--sp-bosluk-b5);
 }
 
+/* Kayıt satırı. Solda bağlantı, satırın sonunda AI düğmesi durur. */
+.kayitSatiri {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-bosluk-b2);
+  min-inline-size: 0;
+}
+
 /* Kendi satırında duran bağlantının dokunma alanı en az token kadardır. */
 .baglanti {
   display: inline-flex;
