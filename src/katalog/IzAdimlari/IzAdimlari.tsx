@@ -39,7 +39,19 @@ export interface IzAdimlariOzellikleri {
  * Adım numarasının dairesi. Telefonda parmakla okunacak kadar büyüktür.
  * Boyut boşluk ölçeğinden gelir: 24 + 16 = 40 piksel.
  */
-const ZAMAN_CIZGISI_TEMASI = { components: { Timeline: { dotSize: bosluk.b5 + bosluk.b4 } } };
+const NUMARA_DAIRESI = bosluk.b5 + bosluk.b4;
+
+/**
+ * Bütün adımlar aynı daireyi kullanır. antd zaman çizgisi son adımı "etkin" sayar.
+ * Etkin adımın dairesi adımlar parçasının `dotCurrentSize` değerinden gelir.
+ * Bu değer de aynı tokena bağlanır. Böylece "Sonuç" adımının dairesi küçülmez.
+ */
+const ZAMAN_CIZGISI_TEMASI = {
+  components: {
+    Timeline: { dotSize: NUMARA_DAIRESI },
+    Steps: { dotSize: NUMARA_DAIRESI, dotCurrentSize: NUMARA_DAIRESI },
+  },
+};
 
 /**
  * Cümledeki tutarları ve oranları bulur. Örneğin "22.068 ₺" ya da "%30".
