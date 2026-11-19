@@ -4,6 +4,7 @@ import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { KisiListesi } from './parcalar/KisiListesi';
 import { SoruListesi } from './parcalar/SoruListesi';
 import { useYardim } from './useYardim';
+import { yardimAi } from './ai';
 import stiller from './YardimSayfasi.module.css';
 
 /** Yardım ekranı. Kime sorulacağını, sık soruları ve iletişim yollarını gösterir. */
@@ -16,7 +17,7 @@ export default function YardimSayfasi({ adresKimligi }: { adresKimligi: string }
         baslik={t(`yardim:rotalar.${adresKimligi}.baslik`)}
         aciklama={t(`yardim:rotalar.${adresKimligi}.soru`)}
       />
-      <CevapBolumu>
+      <CevapBolumu ai={yardimAi(t('yardim:ai.ozet'))}>
         <p>{model.cevap.ana}</p>
         <p>{model.cevap.ek}</p>
       </CevapBolumu>

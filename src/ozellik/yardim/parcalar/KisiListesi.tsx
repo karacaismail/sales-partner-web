@@ -1,7 +1,10 @@
 import { useId } from 'react';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
 import { AnaDugme } from '@/katalog/AnaDugme';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
+import { iletisimAi } from '../ai';
 import type { YardimKisisi } from '../useYardim';
 import stiller from './KisiListesi.module.css';
 
@@ -12,7 +15,10 @@ export interface KisiListesiOzellikleri {
   kisiler: readonly YardimKisisi[];
 }
 
-/** Her konu için kime yazılacağını ve e-posta eylemini gösterir. */
+/**
+ * Her konu için kime yazılacağını ve e-posta eylemini gösterir.
+ * Her konunun AI düğmesi başlığının sağında durur.
+ */
 export function KisiListesi({ baslik, ornekNotu, ornekAciklama, kisiler }: KisiListesiOzellikleri) {
   const baslikKimligi = useId();
   return (
@@ -29,7 +35,14 @@ export function KisiListesi({ baslik, ornekNotu, ornekAciklama, kisiler }: KisiL
           const Dugme = kisi.ana ? AnaDugme : IkincilDugme;
           return (
             <li key={kisi.kimlik} className={stiller.kisi}>
-              <h3 className={stiller.konu}>{kisi.konu}</h3>
+              <div className={stiller.ust}>
+                <AiBaslikSatiri
+                  ai={iletisimAi(kisi.kimlik, kisi.konu)}
+                  varsayilanEylemler={UCLU_EYLEMLER}
+                >
+                  <h3 className={stiller.konu}>{kisi.konu}</h3>
+                </AiBaslikSatiri>
+              </div>
               <p className={stiller.metin}>{kisi.aciklama}</p>
               <p className={stiller.adres}>{kisi.adresMetni}</p>
               <Dugme href={kisi.baglanti} className={stiller.eylem}>

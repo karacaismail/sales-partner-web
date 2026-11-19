@@ -64,5 +64,8 @@
       "soru": "“Örnek veri” yazısı ne demek?",
       "cevap": "Bu yazı varsa ekrandaki bilgiler gerçek değildir. Bu bilgiler yalnız deneme içindir."
     }
+  },
+  "ai": {
+    "ozet": "Yardım sayfasının özeti"
   }
 }

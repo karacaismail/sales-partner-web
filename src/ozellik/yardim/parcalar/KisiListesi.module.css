@@ -69,3 +69,9 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Başlık satırı bütün genişliği alır. AI düğmesi satırın sağında durur. */
+.ust {
+  align-self: stretch;
+  min-inline-size: 0;
+}
