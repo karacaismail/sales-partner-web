@@ -14,8 +14,10 @@ import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
-import { aiOznitelikleri } from '@/katalog/ai';
+import { aiOznitelikleri, UCLU_EYLEMLER } from '@/katalog/ai';
+import { AiBaslikSatiri, AiDugmesi } from '@/katalog/AiDugmesi';
 import { tarihGunu, tutar } from '@/uygulama/bicim';
+import { bolumAi, ozetAi, yalnizBaglam } from '../ai';
 import type { TalepIslemi } from '../model';
 import { basHarfler } from '../parcalar/metinler';
 import { OdemelerAkilliSuzgec } from '../parcalar/OdemelerAkilliSuzgec';
@@ -204,7 +206,7 @@ export function OdemelerMasaustu({ adresKimligi }: { adresKimligi: string }) {
       title: t('yonetim-odemeler:liste.durum'),
       onCell: () => ({ className: stiller.etiketHucresi }),
       render: (_: unknown, s: TalepSatiri) => (
-        <DurumEtiketi durum={s.durum.durum} metin={s.durum.metin} ai={s.ai} />
+        <DurumEtiketi durum={s.durum.durum} metin={s.durum.metin} ai={yalnizBaglam(s.ai)} />
       ),
     },
     {
@@ -212,12 +214,27 @@ export function OdemelerMasaustu({ adresKimligi }: { adresKimligi: string }) {
       title: t('yonetim-odemeler:liste.belgeDurumu'),
       onCell: () => ({ className: stiller.etiketHucresi }),
       render: (_: unknown, s: TalepSatiri) => (
-        <DurumEtiketi durum={s.belgeDurumu.durum} metin={s.belgeDurumu.metin} ai={s.ai} />
+        <DurumEtiketi
+          durum={s.belgeDurumu.durum}
+          metin={s.belgeDurumu.metin}
+          ai={yalnizBaglam(s.ai)}
+        />
       ),
+    },
+    {
+      // Satırın AI düğmesi son hücrededir. Tablo yana kayınca hücre sağda sabit kalır.
+      key: 'ai',
+      title: <span className={stiller.gizli}>{t('yonetim-odemeler:masaustu.aiSutunu')}</span>,
+      align: 'right',
+      fixed: 'right',
+      onHeaderCell: () => ({ className: stiller.aiHucresi }),
+      onCell: () => ({ className: stiller.aiHucresi }),
+      render: (_: unknown, s: TalepSatiri) => <AiDugmesi ai={s.ai} yer="satir" />,
     },
   ];
 
   const acikIslem = gosterilenIslem;
+  const ozetBaglami = ozetAi(t, ozet.ay, ozet.ayAdi);
   const gorunenSonuc = sonuc ?? topluOnay.sonucCumlesi;
 
   return (
@@ -250,29 +267,45 @@ export function OdemelerMasaustu({ adresKimligi }: { adresKimligi: string }) {
 
       {ozet.talepleriAcik ? (
         <section className={stiller.ozet} aria-label={t('yonetim-odemeler:masaustu.ozetEtiketi')}>
+          {/* Üç kutu da ayın taleplerini anlatır. Her kutunun düğmesi kendi sayısını sorar. */}
           <div className={stiller.sayi}>
-            <Statistic
-              title={t('yonetim-odemeler:masaustu.talepSayisi')}
-              value={ozet.talepSayisi}
-              classNames={{ title: stiller.sayiBasligi, content: stiller.sayiDegeri }}
-            />
+            <AiBaslikSatiri
+              ai={bolumAi(t, ozetBaglami, t('yonetim-odemeler:masaustu.talepSayisi'))}
+              varsayilanEylemler={UCLU_EYLEMLER}
+            >
+              <Statistic
+                title={t('yonetim-odemeler:masaustu.talepSayisi')}
+                value={ozet.talepSayisi}
+                classNames={{ title: stiller.sayiBasligi, content: stiller.sayiDegeri }}
+              />
+            </AiBaslikSatiri>
             <p className={stiller.metin}>{ozet.talepSayisiCumlesi}</p>
           </div>
           <div className={stiller.sayi}>
-            <Statistic
-              title={t('yonetim-odemeler:telefon.ozetBasligi')}
-              value={ozet.bekleyenSayisi}
-              classNames={{ title: stiller.sayiBasligi, content: stiller.sayiDegeri }}
-            />
+            <AiBaslikSatiri
+              ai={bolumAi(t, ozetBaglami, t('yonetim-odemeler:telefon.ozetBasligi'))}
+              varsayilanEylemler={UCLU_EYLEMLER}
+            >
+              <Statistic
+                title={t('yonetim-odemeler:telefon.ozetBasligi')}
+                value={ozet.bekleyenSayisi}
+                classNames={{ title: stiller.sayiBasligi, content: stiller.sayiDegeri }}
+              />
+            </AiBaslikSatiri>
             <p className={stiller.metin}>{ozet.bekleyenCumlesi}</p>
           </div>
           <div className={stiller.sayi}>
-            <Statistic
-              title={t('yonetim-odemeler:masaustu.bekleyenToplam')}
-              value={ozet.bekleyenToplam}
-              formatter={(deger) => tutar(Number(deger))}
-              classNames={{ title: stiller.sayiBasligi, content: stiller.sayiDegeri }}
-            />
+            <AiBaslikSatiri
+              ai={bolumAi(t, ozetBaglami, t('yonetim-odemeler:masaustu.bekleyenToplam'))}
+              varsayilanEylemler={UCLU_EYLEMLER}
+            >
+              <Statistic
+                title={t('yonetim-odemeler:masaustu.bekleyenToplam')}
+                value={ozet.bekleyenToplam}
+                formatter={(deger) => tutar(Number(deger))}
+                classNames={{ title: stiller.sayiBasligi, content: stiller.sayiDegeri }}
+              />
+            </AiBaslikSatiri>
             {ozet.bekleyenToplamKalibi ? (
               <p className={stiller.metin}>
                 <TutarCumlesi deger={ozet.bekleyenToplam} kalip={ozet.bekleyenToplamKalibi} />
@@ -406,7 +439,7 @@ export function OdemelerMasaustu({ adresKimligi }: { adresKimligi: string }) {
               <TutarCumlesi
                 deger={acikIslem.talep.odenecekTutar}
                 kalip={t('yonetim-odemeler:telefon.kart.odenecek', TUTAR_YERI)}
-                ai={acikIslem.talep.ai}
+                ai={yalnizBaglam(acikIslem.talep.ai)}
               />
             </p>
             <p className={stiller.metin}>{acikIslem.talep.vergiCumlesi}</p>
@@ -450,7 +483,7 @@ export function OdemelerMasaustu({ adresKimligi }: { adresKimligi: string }) {
                 <TutarCumlesi
                   deger={s.odenecekTutar}
                   kalip={t('yonetim-odemeler:telefon.kart.odenecek', TUTAR_YERI)}
-                  ai={s.ai}
+                  ai={yalnizBaglam(s.ai)}
                 />
               </span>
             </List.Item>

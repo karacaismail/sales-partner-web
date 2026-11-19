@@ -386,3 +386,26 @@
 .seciliTutar {
   font-variant-numeric: tabular-nums;
 }
+
+/*
+ * Satırın AI düğmesi son hücrededir. Hücre yalnız düğme kadar yer alır.
+ * Tablo yana kayınca hücre görünen alanın sağında kalır. Böylece düğme hep görünür.
+ */
+.tabloBolgesi .tablo :global(.ant-table-tbody > tr > td).aiHucresi,
+.tabloBolgesi .tablo :global(.ant-table-thead > tr > th).aiHucresi {
+  inline-size: 1%;
+  padding: var(--sp-bosluk-b1);
+  white-space: nowrap;
+}
+
+/* Görünmeyen ama ekran okuyucunun okuduğu yazı. */
+.gizli {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

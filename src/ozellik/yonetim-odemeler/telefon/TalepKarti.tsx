@@ -1,12 +1,15 @@
 import { CalendarOutlined } from '@ant-design/icons';
 import { Avatar, Card } from 'antd';
 import { Trans, useTranslation } from 'react-i18next';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { tarihGunu } from '@/uygulama/bicim';
 import type { TalepIslemi } from '../model';
 import type { TalepSatiri } from '../useOdemeTalepleri';
+import { yalnizBaglam } from '../ai';
 import { basHarfler } from '../parcalar/metinler';
 import stiller from './TalepKarti.module.css';
 
@@ -21,32 +24,37 @@ export interface TalepKartiOzellikleri {
 
 /**
  * Telefonda tek ödeme talebi kartı.
- * Üstte ortağın avatarı ve adı, ortada ödenecek tutar ve vergi dökümü, altta işler durur.
+ * Üstte ortağın avatarı ve adı, sağ üstte AI düğmesi durur.
+ * Ortada ödenecek tutar ve vergi dökümü, altta işler durur.
+ * Tutar ve etiketler kaydı yalnız bağlam olarak taşır. Kartın düğmesi onları da kapsar.
  */
 export function TalepKarti({ talep, isleSec }: TalepKartiOzellikleri) {
   const { t } = useTranslation();
   const baslikKimligi = `talep-${talep.no}`;
+  const icerik = yalnizBaglam(talep.ai);
   return (
     <article className={stiller.kart} aria-labelledby={baslikKimligi}>
       <Card variant="borderless" classNames={{ root: stiller.kok, body: stiller.govde }}>
-        <div className={stiller.kisi}>
-          <Avatar size={48} className={stiller.avatar} aria-hidden>
-            {basHarfler(talep.ortakAdi)}
-          </Avatar>
-          <div className={stiller.kisiMetni}>
-            <h3 id={baslikKimligi} className={stiller.ad}>
-              {talep.ortakAdi}
-            </h3>
-            <p className={stiller.no}>{talep.talepNo}</p>
+        <AiBaslikSatiri ai={talep.ai} varsayilanEylemler={UCLU_EYLEMLER}>
+          <div className={stiller.kisi}>
+            <Avatar size={48} className={stiller.avatar} aria-hidden>
+              {basHarfler(talep.ortakAdi)}
+            </Avatar>
+            <div className={stiller.kisiMetni}>
+              <h3 id={baslikKimligi} className={stiller.ad}>
+                {talep.ortakAdi}
+              </h3>
+              <p className={stiller.no}>{talep.talepNo}</p>
+            </div>
           </div>
-        </div>
+        </AiBaslikSatiri>
 
         <div className={stiller.etiketler}>
-          <DurumEtiketi durum={talep.durum.durum} metin={talep.durum.metin} ai={talep.ai} />
+          <DurumEtiketi durum={talep.durum.durum} metin={talep.durum.metin} ai={icerik} />
           <DurumEtiketi
             durum={talep.belgeDurumu.durum}
             metin={talep.belgeDurumu.metin}
-            ai={talep.ai}
+            ai={icerik}
           />
         </div>
 
@@ -54,7 +62,7 @@ export function TalepKarti({ talep, isleSec }: TalepKartiOzellikleri) {
           <TutarCumlesi
             deger={talep.odenecekTutar}
             kalip={t('yonetim-odemeler:telefon.kart.odenecek', TUTAR_YERI)}
-            ai={talep.ai}
+            ai={icerik}
           />
         </p>
 

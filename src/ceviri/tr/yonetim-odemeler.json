@@ -121,9 +121,12 @@
       "kutu": "{{ad}} adlı ortağın talebini seçin",
       "baslik": "Seçilen talepleri onaylıyor musunuz?",
       "listeNotu": "Her talebin ödenecek tutarı aşağıda yazar."
-    }
+    },
+    "aiSutunu": "Yapay zekâ eylemleri"
   },
   "ai": {
-    "konu": "{{ad}} için {{no}} numaralı ödeme talebi"
+    "konu": "{{ad}} için {{no}} numaralı ödeme talebi",
+    "ozet": "{{ay}} ödeme talepleri",
+    "bolum": "{{konu}} için {{bolum}}"
   }
 }

@@ -1,11 +1,14 @@
 import { Avatar, Descriptions } from 'antd';
 import { Trans, useTranslation } from 'react-i18next';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
 import { AnaDugme } from '@/katalog/AnaDugme';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { tarihGunu } from '@/uygulama/bicim';
 import type { TalepIslemi } from '../model';
+import { yalnizBaglam } from '../ai';
 import { basHarfler } from '../parcalar/metinler';
 import type { TalepSatiri } from '../useOdemeTalepleri';
 import stiller from './OdemelerMasaustu.module.css';
@@ -25,34 +28,34 @@ export interface TalepAyrintisiOzellikleri {
 
 /**
  * Seçili talebin ayrıntı paneli.
- * Üstte ortak, ortada ödenecek tutar ve vergi dökümü, altta işler durur.
+ * Üstte ortak ve sağ üstte AI düğmesi, ortada ödenecek tutar ve vergi dökümü, altta işler durur.
+ * Tutar ve etiketler kaydı yalnız bağlam olarak taşır. Panelin düğmesi onları da kapsar.
  */
 export function TalepAyrintisi({ talep, topluVar, isleSec }: TalepAyrintisiOzellikleri) {
   const { t } = useTranslation();
   const baslikKimligi = `talep-ayrinti-${talep.no}`;
   const OnayDugmesi = topluVar ? IkincilDugme : AnaDugme;
+  const icerik = yalnizBaglam(talep.ai);
 
   return (
     <article className={stiller.ayrinti} aria-labelledby={baslikKimligi}>
-      <div className={stiller.kisi}>
-        <Avatar size={56} className={stiller.avatar} aria-hidden>
-          {basHarfler(talep.ortakAdi)}
-        </Avatar>
-        <div className={stiller.kisiMetni}>
-          <h2 id={baslikKimligi} className={stiller.ayrintiBasligi}>
-            {talep.ortakAdi}
-          </h2>
-          <p className={stiller.ikincil}>{talep.talepNo}</p>
+      <AiBaslikSatiri ai={talep.ai} varsayilanEylemler={UCLU_EYLEMLER}>
+        <div className={stiller.kisi}>
+          <Avatar size={56} className={stiller.avatar} aria-hidden>
+            {basHarfler(talep.ortakAdi)}
+          </Avatar>
+          <div className={stiller.kisiMetni}>
+            <h2 id={baslikKimligi} className={stiller.ayrintiBasligi}>
+              {talep.ortakAdi}
+            </h2>
+            <p className={stiller.ikincil}>{talep.talepNo}</p>
+          </div>
         </div>
-      </div>
+      </AiBaslikSatiri>
 
       <div className={stiller.etiketler}>
-        <DurumEtiketi durum={talep.durum.durum} metin={talep.durum.metin} ai={talep.ai} />
-        <DurumEtiketi
-          durum={talep.belgeDurumu.durum}
-          metin={talep.belgeDurumu.metin}
-          ai={talep.ai}
-        />
+        <DurumEtiketi durum={talep.durum.durum} metin={talep.durum.metin} ai={icerik} />
+        <DurumEtiketi durum={talep.belgeDurumu.durum} metin={talep.belgeDurumu.metin} ai={icerik} />
       </div>
 
       <div className={stiller.tutarAlani}>
@@ -60,7 +63,7 @@ export function TalepAyrintisi({ talep, topluVar, isleSec }: TalepAyrintisiOzell
           <TutarCumlesi
             deger={talep.odenecekTutar}
             kalip={t('yonetim-odemeler:telefon.kart.odenecek', TUTAR_YERI)}
-            ai={talep.ai}
+            ai={icerik}
           />
         </p>
         <p className={stiller.metin}>{talep.vergiCumlesi}</p>

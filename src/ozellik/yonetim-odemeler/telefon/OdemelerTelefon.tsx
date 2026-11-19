@@ -3,6 +3,8 @@ import { Badge, Statistic } from 'antd';
 import { useEffect, useRef, useState } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
 import { AnaDugme } from '@/katalog/AnaDugme';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { BosDurum } from '@/katalog/BosDurum';
 import { HataDurumu } from '@/katalog/HataDurumu';
@@ -24,6 +26,7 @@ import { useTalepIslemi } from '../useTalepIslemi';
 import { grupBasligi, grupCumlesi } from '../parcalar/metinler';
 import { OnayCekmecesi } from './OnayCekmecesi';
 import { TalepKarti } from './TalepKarti';
+import { ozetAi, yalnizBaglam } from '../ai';
 import stiller from './OdemelerTelefon.module.css';
 
 const EKRAN_YOLU = '/yonetim/odemeler';
@@ -140,11 +143,13 @@ export function OdemelerTelefon({ adresKimligi }: { adresKimligi: string }) {
 
       {ozet.talepleriAcik ? (
         <section className={stiller.ozet} aria-label={t('yonetim-odemeler:telefon.ozetBasligi')}>
-          <Statistic
-            title={t('yonetim-odemeler:telefon.ozetBasligi')}
-            value={ozet.bekleyenSayisi}
-            classNames={{ title: stiller.istatistikBasligi, content: stiller.istatistikDegeri }}
-          />
+          <AiBaslikSatiri ai={ozetAi(t, ozet.ay, ozet.ayAdi)} varsayilanEylemler={UCLU_EYLEMLER}>
+            <Statistic
+              title={t('yonetim-odemeler:telefon.ozetBasligi')}
+              value={ozet.bekleyenSayisi}
+              classNames={{ title: stiller.istatistikBasligi, content: stiller.istatistikDegeri }}
+            />
+          </AiBaslikSatiri>
           <p className={stiller.cumle}>{ozet.talepSayisiCumlesi}</p>
           <p className={stiller.cumle}>{ozet.bekleyenCumlesi}</p>
           {ozet.bekleyenToplamKalibi ? (
@@ -238,7 +243,7 @@ export function OdemelerTelefon({ adresKimligi }: { adresKimligi: string }) {
               <TutarCumlesi
                 deger={acikIslem.talep.odenecekTutar}
                 kalip={t('yonetim-odemeler:telefon.kart.odenecek', TUTAR_YERI)}
-                ai={acikIslem.talep.ai}
+                ai={yalnizBaglam(acikIslem.talep.ai)}
               />
             </p>
             <p className={stiller.cumle}>{acikIslem.talep.vergiCumlesi}</p>
