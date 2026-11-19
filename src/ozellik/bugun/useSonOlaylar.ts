@@ -1,7 +1,9 @@
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import type { Sema } from '@/baglanti/api';
+import type { AiBaglami } from '@/katalog/ai';
 import { ay, yuzde } from '@/uygulama/bicim';
+import { hedefAi } from './ai';
 import { useHareketlerSorgusu } from './model';
 import type { Cumle } from './useBugun';
 
@@ -22,6 +24,8 @@ export interface Olay {
   /** "YYYY-AA-GG" biçiminde tarih. */
   tarih: string;
   cumleler: Cumle[];
+  /** Olayın asıl kaydının AI bağlamı. Kabuk katmanı olayda açıklama ve soru sunar. */
+  ai?: AiBaglami;
 }
 
 export type SonOlaylarDurumu =
@@ -118,6 +122,7 @@ export function olaylariKur(t: TFunction, hareketler: readonly Hareket[]): Olay[
     baslik: baslik(t, h.tur),
     tarih: h.tarih,
     cumleler: cumleler(t, h),
+    ai: hedefAi(t, h.kayit, { ortak: h.ortak_adi, musteri: h.musteri_adi, ay: h.ay }),
   }));
 }
 

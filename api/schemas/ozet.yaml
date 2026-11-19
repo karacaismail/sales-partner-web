@@ -203,6 +203,13 @@ Yapilacak:
     adres:
       type: [string, 'null']
       description: İşin yapılacağı ekranın adresi.
+    kayit:
+      description: >-
+        İşin açıklanabilen asıl kaydı. Örneğin sıradaki karar, ay kapanışı, ödeme talebi ya da
+        ayın seviyesi. Asıl kayıt yoksa boştur.
+      oneOf:
+        - $ref: '../openapi.yaml#/components/schemas/AciklamaHedefi'
+        - type: 'null'
 HakedisHareketi:
   type: object
   description: Kısa hakediş hareketi.

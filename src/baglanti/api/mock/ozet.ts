@@ -1,7 +1,7 @@
 import { http, HttpResponse, type HttpHandler } from 'msw';
 import { ayinSonGunu, ayMetni, odemeTarihi, tutarMetni } from './bicim';
 import { izinVar } from './yetkiler';
-import { ayKapanisiBul, bekleyenKararSayisi } from './yonetim';
+import { ayKapanisiBul, bekleyenKararSayisi, ilkBekleyenKararNo } from './yonetim';
 import { ekToplam, etkinOrtakKodu, odemeBicimi, projeEkToplami, sonHareketler } from './hakedis';
 import type { Rol, Sema } from './tipler';
 import {
@@ -53,14 +53,21 @@ function numarala(liste: YapilacakTaslagi[]): Sema<'Yapilacak'>[] {
 function yonetimIsleri(b: Baglam): Sema<'Yapilacak'>[] {
   const isler: YapilacakTaslagi[] = [];
   const kararSayisi = bekleyenKararSayisi(b.proje);
+  const ilkKarar = ilkBekleyenKararNo(b.proje);
   if (kararSayisi > 0) {
-    isler.push({ metin: `Bekleyen ${kararSayisi} kararı inceleyin.`, adres: '/yonetim/kararlar' });
+    // İşin asıl kaydı listede ilk sıradaki karardır. Ekran bu kararı açıklayabilir.
+    isler.push({
+      metin: `Bekleyen ${kararSayisi} kararı inceleyin.`,
+      adres: '/yonetim/kararlar',
+      kayit: ilkKarar ? { nesne: 'karar', kimlik: ilkKarar } : null,
+    });
   }
   const onceki = ayKapanisiBul(b.proje, ONCEKI_AY)?.durum;
   if (onceki === 'acik' || onceki === 'on_kapanis') {
     isler.push({
       metin: `${ayMetni(ONCEKI_AY)} ayının kapanışını bitirin.`,
       adres: `/yonetim/ay-kapanisi/${ONCEKI_AY}`,
+      kayit: { nesne: 'ay-kapanisi', kimlik: ONCEKI_AY },
     });
   }
   return numarala(isler);
@@ -120,7 +127,13 @@ function bekleyenBelge(ortakKodu: string): YapilacakTaslagi | null {
   const talep = odemeTalepleri.find(
     (t) => t.ortak_kodu === ortakKodu && t.ay === ONCEKI_AY && t.belge_durumu === 'bekleniyor',
   );
-  return talep ? { metin: `${ayMetni(ONCEKI_AY)} belgenizi kesin.`, adres: '/belgeler' } : null;
+  return talep
+    ? {
+        metin: `${ayMetni(ONCEKI_AY)} belgenizi kesin.`,
+        adres: '/belgeler',
+        kayit: { nesne: 'odeme', kimlik: talep.no },
+      }
+    : null;
 }
 
 const PROFIL_ISI: YapilacakTaslagi = {
@@ -219,6 +232,7 @@ function ortakOzeti(ortakKodu: string): Sema<'OrtakOzeti'> {
     yapilacaklar.push({
       metin: `Sonraki seviyeye ${tutarMetni(ay.sonraki_seviye_kalan)} kaldı. Bağlantınızı paylaşın.`,
       adres: '/baglantilar',
+      kayit: { nesne: 'seviye', kimlik: BU_AY },
     });
   }
   yapilacaklar.push(PROFIL_ISI);

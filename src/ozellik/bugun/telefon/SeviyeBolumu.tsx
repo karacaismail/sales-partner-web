@@ -13,7 +13,7 @@ export function SeviyeBolumu({ bolum, ai }: { bolum: IkinciBolum; ai?: AiBaglami
         {bolum.baslik}
       </h2>
       <div className={stiller.buyukCumleler}>
-        <Cumleler cumleler={bolum.cumleler} className={stiller.cumle} ai={ai} />
+        <Cumleler cumleler={bolum.cumleler} className={stiller.cumle} ai={bolum.ai ?? ai} />
       </div>
       {bolum.aciklama.length > 0 ? (
         <div className={stiller.aciklama}>

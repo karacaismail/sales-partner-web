@@ -47,6 +47,7 @@ function yeniMusteriOlaylari(b: Baglam): Hareket[] {
       tarih,
       ortak_adi: ortakAdi(b, ortak),
       musteri_adi: m.ad,
+      kayit: { nesne: 'musteri', kimlik: m.kod },
     });
   }
   return olaylar;
@@ -66,6 +67,7 @@ function tahsilatOlaylari(b: Baglam): Hareket[] {
       ortak_adi: ortakAdi(b, ortak),
       musteri_adi: m.ad,
       tutar: o.tutar,
+      kayit: { nesne: 'musteri', kimlik: m.kod },
     });
   }
   return olaylar;
@@ -91,6 +93,8 @@ function seviyeOlaylari(b: Baglam): Hareket[] {
       ay: k.ay,
       seviye,
       oran: k.oran,
+      // Seviyenin kimliği `ORTAK-AY` biçimindedir. Açıklama ucu ortağı görme iznini denetler.
+      kayit: { nesne: 'seviye', kimlik: `${k.ortak_kodu}-${k.ay}` },
     });
   }
   return olaylar;
@@ -106,6 +110,7 @@ function odemeOlaylari(b: Baglam): Hareket[] {
       ortak_adi: ortakAdi(b, t.ortak_kodu),
       ay: t.ay,
       tutar: t.tutar,
+      kayit: { nesne: 'odeme' as const, kimlik: t.no },
     }));
 }
 

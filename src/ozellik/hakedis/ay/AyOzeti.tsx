@@ -146,7 +146,8 @@ export function AyOzeti({
                   },
                   konu: t('hakedis:ai.seviyeKonusu', { ay: ad }),
                   uretim: VERI_URETIMI,
-                  eylemler: ['sor'],
+                  // Açıklama ucu seviyenin eşiğini, tahsilatı ve oranı anlatır.
+                  eylemler: ['acikla', 'sor'],
                 }}
                 kalip={
                   personel

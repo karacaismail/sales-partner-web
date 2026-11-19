@@ -3,6 +3,7 @@ import { ConfigProvider, Skeleton, Timeline, type TimelineProps } from 'antd';
 import type { ComponentType } from 'react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { aiOznitelikleri } from '@/katalog/ai';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { TarihMetni } from '@/katalog/TarihMetni';
 import { bosluk } from '@/tasarim';
@@ -24,9 +25,13 @@ const ISARETLER: Record<
   odeme: BankOutlined,
 };
 
+/**
+ * Olayın içeriği. Olayın asıl kaydı varsa AI bağlamı taşır.
+ * İçinde bağlantı yoktur. Bu yüzden klavye odağı alır ve Alt + Enter eylemleri açar.
+ */
 function OlayIcerigi({ olay }: { olay: Olay }) {
   return (
-    <div className={stiller.olay}>
+    <div className={stiller.olay} {...aiOznitelikleri('son-olay', olay.ai, [], true)}>
       <p className={stiller.olayUst}>
         <span className={stiller.olayBasligi}>{olay.baslik}</span>
         <span className={stiller.olayTarihi}>

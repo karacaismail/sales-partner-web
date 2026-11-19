@@ -4,7 +4,15 @@ import type { Sema } from '@/baglanti/api';
 import type { AiBaglami } from '@/katalog/ai';
 import { ay, sayi, tarihGunu, tutar, yuzde } from '@/uygulama/bicim';
 import { useYetkiler, yetkiliMi } from '@/uygulama/hooks/useYetkiler';
-import { ACIKLA_SOR, ayKapanisiAi, hakedisAyiAi, hakedisSatiriAi, kararAi } from './ai';
+import {
+  ACIKLA_SOR,
+  ayKapanisiAi,
+  hakedisAyiAi,
+  hakedisSatiriAi,
+  hedefAi,
+  kararAi,
+  seviyeAi,
+} from './ai';
 import { useKararlarSorgusu, useOzetSorgusu } from './model';
 
 /**
@@ -26,6 +34,8 @@ export interface Yapilacak {
   no: number;
   metin: string;
   adres: string | null;
+  /** İşin asıl kaydının AI bağlamı. Asıl kayıt yoksa boştur. */
+  ai?: AiBaglami;
 }
 
 export interface HareketSatiri {
@@ -58,6 +68,8 @@ export interface Rakam {
 
 export interface IkinciBolum {
   baslik: string;
+  /** Bölümün kendi kaydı. Örneğin ayın seviyesi. Yoksa ekranın ana kaydı kullanılır. */
+  ai?: AiBaglami;
   /** Terimin ilk geçtiği yerdeki kısa açıklama. */
   aciklama: string[];
   cumleler: Cumle[];
@@ -238,11 +250,16 @@ function tutarli(kalip: string, deger: number): Cumle {
 /** Çeviri tutarın yerini `{{tutar}}` olarak bırakır. Tutarı TutarCumlesi yazar. */
 const YER = { tutar: TUTAR_YERI };
 
+/** Sunucunun işini ekran satırına çevirir. İşin asıl kaydı AI bağlamı olur. */
+function yapilacak(t: TFunction, y: Sema<'Yapilacak'>): Yapilacak {
+  return { no: y.no, metin: y.metin, adres: y.adres, ai: hedefAi(t, y.kayit) };
+}
+
 function yapilacaklar(t: TFunction, o: Sema<'OrtakOzeti'>): YapilacakBolumu {
   return {
     baslik: t('bugun:yapilacaklar.baslik'),
     bos: t('bugun:yapilacaklar.bos'),
-    isler: o.yapilacaklar.map((y) => ({ no: y.no, metin: y.metin, adres: y.adres })),
+    isler: o.yapilacaklar.map((y) => yapilacak(t, y)),
   };
 }
 
@@ -418,6 +435,7 @@ function nakitGorunumu(t: TFunction, o: Sema<'OrtakOzeti'>): OrtakHam {
     rakamlar: rakamBolumu(t, nakitRakamlari(t, o)),
     ikinci: {
       baslik: t('bugun:seviye.baslik'),
+      ai: o.kota_seviyesi !== null ? seviyeAi(t, o.ay) : undefined,
       aciklama: oranVar
         ? [t('bugun:seviye.aciklama1'), t('bugun:seviye.aciklama2'), t('bugun:seviye.aciklama3')]
         : [],
@@ -768,7 +786,7 @@ function yonetimGorunumu(
         ? {
             baslik: t('bugun:yapilacaklar.baslik'),
             bos: t('bugun:yapilacaklar.bos'),
-            isler: isler.map((y) => ({ no: y.no, metin: y.metin, adres: y.adres })),
+            isler: isler.map((y) => yapilacak(t, y)),
           }
         : null,
     kararlar: izin('bugun.kararlar.liste') ? kararBolumu(t, kararlar, kararlarHatali) : null,

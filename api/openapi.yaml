@@ -319,6 +319,8 @@ components:
       $ref: ./schemas/eylem.yaml#/KayitEylemi
     KayitEylemleri:
       $ref: ./schemas/eylem.yaml#/KayitEylemleri
+    AciklamaHedefi:
+      $ref: ./schemas/aciklama.yaml#/AciklamaHedefi
     AciklamaAdimi:
       $ref: ./schemas/aciklama.yaml#/AciklamaAdimi
     AciklamaKaynagi:

@@ -1371,6 +1371,8 @@ export interface components {
       metin: string;
       /** @description İşin yapılacağı ekranın adresi. */
       adres: string | null;
+      /** @description İşin açıklanabilen asıl kaydı. Örneğin sıradaki karar, ay kapanışı, ödeme talebi ya da ayın seviyesi. Asıl kayıt yoksa boştur. */
+      kayit?: components['schemas']['AciklamaHedefi'] | null;
     };
     /** @description Kısa hakediş hareketi. */
     HakedisHareketi: {
@@ -1514,7 +1516,7 @@ export interface components {
       iz: components['schemas']['IzAdimi'][];
     };
     /**
-     * @description Açıklanabilen nesne türleri. Şimdilik örnek sunucu hakediş satırını, hakediş ayını, ödeme talebini, kârlılık satırını ve ay kapanışını açıklar. Kararı, vergi profilini, belge eşleşmesini, huni adımını ve ağ payını da açıklar. Ortağı, müşteriyi ve senaryoyu da açıklar. Diğer türler 404 döner.
+     * @description Açıklanabilen nesne türleri. Şimdilik örnek sunucu hakediş satırını, hakediş ayını, ödeme talebini, kârlılık satırını ve ay kapanışını açıklar. Kararı, vergi profilini, belge eşleşmesini, huni adımını ve ağ payını da açıklar. Ortağı, müşteriyi ve senaryoyu da açıklar. Ortağın ayın seviyesini de açıklar. Seviyenin kimliği ay kodudur. Yönetim ekibi kimliği `ORTAK-AY` biçiminde verir. Diğer türler 404 döner.
      * @enum {string}
      */
     AciklamaNesnesi:
@@ -1554,6 +1556,15 @@ export interface components {
     };
     /** @description Kaydın yapay zekâ eylemleri. Sıra ekrandaki sıradır. */
     KayitEylemleri: components['schemas']['KayitEylemi'][];
+    /** @description Ekrandaki bir kaydın açıklanabilen asıl kaydı. Ön yüz bu türü ve kimliği açıklama ucuna gönderir. Örneğin bir olayın asıl kaydı müşteri, ödeme ya da seviye olabilir. */
+    AciklamaHedefi: {
+      nesne: components['schemas']['AciklamaNesnesi'];
+      /**
+       * @description Asıl kaydın kimliği. Tutar içermez.
+       * @example IST-0001
+       */
+      kimlik: string;
+    };
     /** @description Açıklama izinin tek adımı. Hakediş izindeki adımla aynı biçimdedir. Blok adı serbesttir, çünkü her nesnenin kendi blokları vardır. */
     AciklamaAdimi: {
       /** @description Adımın sırası. */
@@ -2040,6 +2051,8 @@ export interface components {
       seviye?: number | null;
       /** @description Seviye olayında yeni kazanç oranı. */
       oran?: number | null;
+      /** @description Olayın açıklanabilen asıl kaydı. Yeni müşteri ve tahsilatta müşteri, seviyede ortağın ayı, ödemede ödeme talebidir. Asıl kayıt yoksa boştur. */
+      kayit?: components['schemas']['AciklamaHedefi'] | null;
     };
     /** @description Son olaylar. Yeni olay öncedir. */
     HareketListesi: {

@@ -42,6 +42,13 @@ Hareket:
       minimum: 0
       maximum: 1
       description: Seviye olayında yeni kazanç oranı.
+    kayit:
+      description: >-
+        Olayın açıklanabilen asıl kaydı. Yeni müşteri ve tahsilatta müşteri, seviyede ortağın
+        ayı, ödemede ödeme talebidir. Asıl kayıt yoksa boştur.
+      oneOf:
+        - $ref: '../openapi.yaml#/components/schemas/AciklamaHedefi'
+        - type: 'null'
 HareketListesi:
   type: object
   description: Son olaylar. Yeni olay öncedir.

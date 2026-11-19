@@ -370,6 +370,11 @@ export function kararBul(proje: Proje, no: string, rol: Rol): Karar | undefined 
   return kayit ? kararYaniti(kayit, rol) : undefined;
 }
 
+/** Karar listesinde ilk sıradaki bekleyen kararın numarası. Bekleyen karar yoksa `null`. */
+export function ilkBekleyenKararNo(proje: Proje): string | null {
+  return projeKararlari(proje).find((k) => k.durum === 'bekliyor')?.no ?? null;
+}
+
 /** Bekleyen karar sayısı. Özet ucu da bu sayıyı kullanabilir. */
 export function bekleyenKararSayisi(proje: Proje): number {
   return projeKararlari(proje).filter((k) => k.durum === 'bekliyor').length;

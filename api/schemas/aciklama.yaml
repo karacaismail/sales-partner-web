@@ -4,7 +4,8 @@ AciklamaNesnesi:
     Açıklanabilen nesne türleri. Şimdilik örnek sunucu hakediş satırını, hakediş ayını, ödeme
     talebini, kârlılık satırını ve ay kapanışını açıklar. Kararı, vergi profilini, belge
     eşleşmesini, huni adımını ve ağ payını da açıklar. Ortağı, müşteriyi ve senaryoyu da açıklar.
-    Diğer türler 404 döner.
+    Ortağın ayın seviyesini de açıklar. Seviyenin kimliği ay kodudur. Yönetim ekibi kimliği
+    `ORTAK-AY` biçiminde verir. Diğer türler 404 döner.
   enum:
     - hakedis-satiri
     - hakedis-ayi
@@ -22,6 +23,19 @@ AciklamaNesnesi:
     - ortak
     - musteri
     - senaryo
+AciklamaHedefi:
+  type: object
+  description: >-
+    Ekrandaki bir kaydın açıklanabilen asıl kaydı. Ön yüz bu türü ve kimliği açıklama ucuna
+    gönderir. Örneğin bir olayın asıl kaydı müşteri, ödeme ya da seviye olabilir.
+  required: [nesne, kimlik]
+  properties:
+    nesne:
+      $ref: '../openapi.yaml#/components/schemas/AciklamaNesnesi'
+    kimlik:
+      type: string
+      description: Asıl kaydın kimliği. Tutar içermez.
+      examples: [IST-0001]
 AciklamaAdimi:
   type: object
   description: >-

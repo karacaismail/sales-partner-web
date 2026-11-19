@@ -9,11 +9,13 @@ import {
   hakedisSatiri,
   karlilik,
   meta,
+  ortakAyi,
   ortakHaritasi,
   projesi,
   turler,
 } from './veri';
 import { ayKapanisiBul } from './yonetim';
+import { kademeTablolari, yururluktekiKural } from './kurallar';
 import { kayitAciklamasi, kayitNesnesiMi } from './aciklamaKayitlari';
 import { yonetimAciklamasi, yonetimNesnesiMi } from './aciklamaYonetim';
 import {
@@ -560,6 +562,89 @@ function kapanisAciklamasi(b: Baglam, ay: string): Aciklama | null {
 }
 
 // ---------------------------------------------------------------------------
+// Seviye
+// ---------------------------------------------------------------------------
+
+/**
+ * Ortağın bir aydaki seviyesi: tahsilat, eşik ve oran.
+ * Tahsilat, seviye ve oran ortağın ay kaydından gelir. Eşikler yürürlükteki kuralın kota bloğundan gelir.
+ * Kimlik ay kodudur. Yönetim ekibi kimliği `ORTAK-AY` biçiminde verir.
+ * Ortak da kendi kodunu kimliğe yazabilir. Başka ortağın seviyesi ortağa açılmaz.
+ */
+function seviyeAciklamasi(b: Baglam, kimlik: string): Aciklama | null {
+  const eslesme = /^(.+)-([0-9]{4}-[0-9]{2})$/.exec(kimlik);
+  const ay = eslesme?.[2] ?? kimlik;
+  const ortakKodu = eslesme?.[1] ?? etkinOrtakKodu(b);
+  if (!AY_DESENI.test(ay) || !ortakKodu || !gorebilir(b, ortakKodu)) return null;
+  const kayit = ortakAyi(ortakKodu, ay);
+  const ortak = ortakHaritasi.get(ortakKodu);
+  if (!kayit || !ortak || kayit.kota_seviyesi === null || kayit.oran === null) return null;
+  const kural = yururluktekiKural(projesi(ortakKodu), ortak.tur);
+  const tablo = kademeTablolari(kural?.bloklar ?? [], kayit.katki ? [kayit.katki] : undefined)[0];
+  const seviye = kayit.kota_seviyesi;
+  const esik = tablo?.satirlar[seviye]?.esik ?? null;
+  const sonraki = tablo?.satirlar[seviye + 1] ?? null;
+  const siz = !b.personel;
+  const ad = ortak.ad;
+  const ayAdi = ayMetni(ay);
+  // Sunucu ilk seviyeyi 0 olarak tutar. Okur ilk seviyeyi "1. seviye" diye bilir.
+  const sira = seviye + 1;
+  const adimlar: HamAdim[] = [
+    {
+      blok: 'olay',
+      sonuc: { tahsilat: kayit.tahsilat },
+      aciklama: siz
+        ? `${ayAdi} ayında toplam ${tutarMetni(kayit.tahsilat)} tahsilat yaptınız.`
+        : `${ad} ${ayAdi} ayında toplam ${tutarMetni(kayit.tahsilat)} tahsilat yaptı.`,
+    },
+  ];
+  if (esik !== null) {
+    adimlar.push({
+      blok: 'kota',
+      kural_surumu: kural?.surum ?? meta.kural_surumu,
+      girdi: { tahsilat: kayit.tahsilat, esik },
+      sonuc: { seviye },
+      aciklama:
+        esik > 0
+          ? `${sira}. seviyenin eşiği ${tutarMetni(esik)}. Tahsilat bu eşiği geçti.`
+          : `${sira}. seviye ilk seviyedir. Bu seviyenin eşiği yoktur.`,
+    });
+  }
+  adimlar.push({
+    blok: 'oran',
+    kural_surumu: kural?.surum ?? meta.kural_surumu,
+    sonuc: { seviye, oran: kayit.oran },
+    aciklama: siz
+      ? `${sira}. seviyede oranınız ${yuzdeMetni(kayit.oran)} olur.`
+      : `${sira}. seviyede ${ad} için oran ${yuzdeMetni(kayit.oran)} olur.`,
+  });
+  if (tablo?.aciklama) adimlar.push({ blok: 'uygulama', aciklama: tablo.aciklama });
+  if (sonraki && kayit.sonraki_seviye_kalan !== null) {
+    adimlar.push({
+      blok: 'sonraki',
+      girdi: { esik: sonraki.esik },
+      sonuc: { kalan: kayit.sonraki_seviye_kalan, oran: sonraki.oran },
+      aciklama: `${sira + 1}. seviyenin eşiği ${tutarMetni(sonraki.esik)}. Bu eşiğe ${tutarMetni(kayit.sonraki_seviye_kalan)} kaldı. O seviyede oran ${yuzdeMetni(sonraki.oran)} olur.`,
+    });
+  } else {
+    adimlar.push({
+      blok: 'sonraki',
+      aciklama: siz ? 'En üst seviyedesiniz.' : `${ad} en üst seviyede.`,
+    });
+  }
+  const ozet = siz
+    ? `${ayAdi} ayında ${sira}. seviyedesiniz. Oranınız ${yuzdeMetni(kayit.oran)}.`
+    : `${ad} ${ayAdi} ayında ${sira}. seviyede. Oranı ${yuzdeMetni(kayit.oran)}.`;
+  return cevap(
+    'seviye',
+    kimlik,
+    adimlar,
+    [kuralKaynagi(b, ortak.tur), ayKaynagi(ay, b.personel ? ortakKodu : null, b.personel)],
+    ozet,
+  );
+}
+
+// ---------------------------------------------------------------------------
 // İşleyici
 // ---------------------------------------------------------------------------
 
@@ -571,10 +656,15 @@ function aciklamaKur(
   switch (nesne) {
     case 'hakedis-satiri':
     case 'hakedis-ayi':
+    case 'seviye':
     case 'odeme': {
       const b = baglamAl();
       if (b instanceof HttpResponse) return b;
       if (nesne === 'hakedis-satiri') return hakedisSatiriAciklamasi(b, kimlik);
+      if (nesne === 'seviye') {
+        const tam = ortak && AY_DESENI.test(kimlik) ? `${ortak}-${kimlik}` : kimlik;
+        return seviyeAciklamasi(b, tam);
+      }
       if (nesne === 'hakedis-ayi') {
         // Kabuk katmanı ortak süzgecini kimlikte taşır: `ORTAK-AY`. Kaynak kimliği de bu biçimdedir.
         const ortakAyi = /^(.+)-([0-9]{4}-[0-9]{2})$/.exec(kimlik);
