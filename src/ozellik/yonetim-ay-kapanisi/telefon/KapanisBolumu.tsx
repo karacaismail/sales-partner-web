@@ -1,10 +1,10 @@
 import { Link } from '@tanstack/react-router';
 import { Timeline } from 'antd';
 import type { TFunction } from 'i18next';
-import type { AiBaglami } from '@/katalog/ai';
+import { UCLU_EYLEMLER, type AiBaglami } from '@/katalog/ai';
 import { useCallback, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AiEylemleri, type AiEylemleriOzellikleri } from '@/katalog/AiEylemleri';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { AnaDugme } from '@/katalog/AnaDugme';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
@@ -61,16 +61,7 @@ function KapanisDurumu({ durum, t, ai }: { durum: KapanisAsamasi; t: TFunction; 
  * Telefonda kapanış bölümü. Sıra şöyledir: özet, engel, sıradaki adım, adımlar,
  * yapılanlar ve farklar. Her küme kendi yüzeyinde durur.
  */
-export function KapanisBolumu({
-  vm,
-  kapanis,
-  eylemler,
-}: {
-  vm: KapanisGorunumu;
-  kapanis: AyKapanisi;
-  /** Özetin "Açıklayın" ve "Asistana sorun" eylemleri. Ayı kapatmak bu eylemlerde yoktur. */
-  eylemler?: AiEylemleriOzellikleri;
-}) {
+export function KapanisBolumu({ vm, kapanis }: { vm: KapanisGorunumu; kapanis: AyKapanisi }) {
   const { t } = useTranslation();
   const ozetKimligi = useId();
   const eylemKimligi = useId();
@@ -81,8 +72,9 @@ export function KapanisBolumu({
   const durumRef = useRef<HTMLParagraphElement>(null);
   const ayAdi = ayMetni(kapanis.ay);
   const { eylem } = vm;
+  /** Ayı kapatmak hiçbir AI eyleminde yoktur. Bu işi normal ekranda bir insan onaylar. */
   const kapanisAi = ayKapanisiAi(t, kapanis.ay);
-  /** Özetin yanında satır içi eylemler vardır. Özetteki tutarlar yalnız ekran bağlamına girer. */
+  /** Özetin AI düğmesi kapanışın eylemlerini açar. Özetteki tutar ve durum yalnız bağlamdır. */
   const ozetAi = ayKapanisiAi(t, kapanis.ay, []);
 
   /** Adım bittiyse odak sonuç cümlesine, yoksa açan düğmeye döner. */
@@ -96,9 +88,11 @@ export function KapanisBolumu({
   return (
     <>
       <section className={stiller.yuzey} aria-labelledby={ozetKimligi}>
-        <h2 id={ozetKimligi} className={stiller.baslik}>
-          {t('yonetim-ay-kapanisi:ozet.baslik', { ay: ayAdi })}
-        </h2>
+        <AiBaslikSatiri ai={kapanisAi} varsayilanEylemler={UCLU_EYLEMLER}>
+          <h2 id={ozetKimligi} className={stiller.baslik}>
+            {t('yonetim-ay-kapanisi:ozet.baslik', { ay: ayAdi })}
+          </h2>
+        </AiBaslikSatiri>
         <p className={stiller.cumle}>
           <TutarCumlesi
             deger={kapanis.toplam_hakedis}
@@ -122,9 +116,8 @@ export function KapanisBolumu({
         ) : null}
         <p className={stiller.durumSatiri}>
           <span>{t('yonetim-ay-kapanisi:ozet.durumGiris')}</span>
-          <KapanisDurumu durum={kapanis.durum} t={t} ai={kapanisAi} />
+          <KapanisDurumu durum={kapanis.durum} t={t} ai={ozetAi} />
         </p>
-        {eylemler ? <AiEylemleri {...eylemler} /> : null}
       </section>
 
       {kapanis.engeller.length > 0 ? (
@@ -184,19 +177,25 @@ export function KapanisBolumu({
       </section>
 
       <section className={stiller.yuzey} aria-labelledby={adimKimligi}>
-        <h2 id={adimKimligi} className={stiller.altBaslik}>
-          {t('yonetim-ay-kapanisi:adimlar.baslik')}
-        </h2>
+        <AiBaslikSatiri ai={kapanisAi} varsayilanEylemler={UCLU_EYLEMLER}>
+          <h2 id={adimKimligi} className={stiller.altBaslik}>
+            {t('yonetim-ay-kapanisi:adimlar.baslik')}
+          </h2>
+        </AiBaslikSatiri>
+        {/* Bölümün AI düğmesi başlıktadır. Adımlar kendi düğmesini çizmez. */}
         <NumaraliAdimlar
           ai={kapanisAi}
+          aiDugmesi={false}
           adimlar={vm.adimlar.map((a) => ({ metin: adimSozu(t, a.asama), durum: a.durum }))}
         />
       </section>
 
       <section className={stiller.yuzey} aria-labelledby={gecmisKimligi}>
-        <h2 id={gecmisKimligi} className={stiller.altBaslik}>
-          {t('yonetim-ay-kapanisi:gecmis.baslik')}
-        </h2>
+        <AiBaslikSatiri ai={kapanisAi} varsayilanEylemler={UCLU_EYLEMLER}>
+          <h2 id={gecmisKimligi} className={stiller.altBaslik}>
+            {t('yonetim-ay-kapanisi:gecmis.baslik')}
+          </h2>
+        </AiBaslikSatiri>
         <Timeline
           className={stiller.gecmis}
           items={kapanis.gecmis.map((adim) => ({

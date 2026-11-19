@@ -18,7 +18,7 @@ export interface FarkGorunumuOzellikleri {
 
 /**
  * Ön kapanışta sunucunun bulduğu farklar. Telefonda satır, masaüstünde tablo olur.
- * Her satır ortağın o ayki hakedişidir. Kabuk katmanı satırda AI eylemlerini sunar.
+ * Her satır ortağın o ayki hakedişidir. Görünüm her satırın sonunda AI düğmesini çizer.
  */
 export function FarkGorunumu({ farklar, ay, ayAdi, yuzey = 'kart' }: FarkGorunumuOzellikleri) {
   const { t } = useTranslation();

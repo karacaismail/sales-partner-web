@@ -10,8 +10,11 @@ import { Avatar, Tag } from 'antd';
 import type { TFunction } from 'i18next';
 import { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
 import { sayi, tarih } from '@/uygulama/bicim';
 import type { TakvimOlayi } from '../model';
+import { takvimOlayiAi } from '../parcalar/ai';
 import { kumeAdi, olayBasligi, olayCumleleri } from '../parcalar/takvimSozleri';
 import { olayKumesi, type AjandaGunu } from '../useTakvim';
 import stiller from './telefon.module.css';
@@ -49,8 +52,14 @@ function OlayBaglantisi({ olay, t }: { olay: TakvimOlayi; t: TFunction }) {
   return null;
 }
 
+/**
+ * Takvimdeki tek olay. Olayın asıl kaydı varsa AI düğmesi başlık satırının sağında durur.
+ * Asıl kaydı olmayan olayda düğme yoktur.
+ */
 function OlaySatiri({ olay, t }: { olay: TakvimOlayi; t: TFunction }) {
   const kume = olayKumesi(olay);
+  const baslik = olayBasligi(t, olay);
+  const ai = takvimOlayiAi(t, olay, baslik);
   return (
     <li className={stiller.olay} data-kume={kume}>
       <Avatar
@@ -60,7 +69,9 @@ function OlaySatiri({ olay, t }: { olay: TakvimOlayi; t: TFunction }) {
         aria-hidden="true"
       />
       <div className={stiller.olayGovdesi}>
-        <h4 className={stiller.olayBasligi}>{olayBasligi(t, olay)}</h4>
+        <AiBaslikSatiri ai={ai ?? undefined} varsayilanEylemler={UCLU_EYLEMLER}>
+          <h4 className={stiller.olayBasligi}>{baslik}</h4>
+        </AiBaslikSatiri>
         <div className={stiller.etiketler}>
           <Tag className={stiller.kumeEtiketi}>
             <span className={stiller.nokta} aria-hidden="true" />

@@ -146,5 +146,13 @@
       "gunBos": "{{tarih}} günü olay yok.",
       "butunAy": "Bütün ayın olaylarını görün"
     }
+  },
+  "ai": {
+    "olayKonusu": "{{baslik}}, {{tarih}}",
+    "adim": {
+      "onKapanis": "{{ay}} ön kapanış adımı",
+      "onayli": "{{ay}} kapanış onayı adımı",
+      "odemeTalebi": "{{ay}} ödeme talebi adımı"
+    }
   }
 }
