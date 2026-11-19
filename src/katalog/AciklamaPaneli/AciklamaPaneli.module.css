@@ -8,14 +8,10 @@
   max-inline-size: 100vw;
 }
 
-.cekmece:global(.ant-drawer-bottom) :global(.ant-drawer-content-wrapper) {
-  max-block-size: 88dvh;
-}
-
-.cekmece:global(.ant-drawer-bottom) :global(.ant-drawer-content) {
-  border-start-start-radius: var(--sp-yaricap-buyuk);
-  border-start-end-radius: var(--sp-yaricap-buyuk);
-}
+/*
+ * Telefonda yükseklik sınırını ve üst köşelerin yarıçapını katalogdaki alt sayfa kaynağı verir.
+ * antd 6 çekmecesinde görünen yüzey "section" öğesidir. Bkz. src/katalog/altSayfa.ts.
+ */
 
 .baslik {
   display: flex;

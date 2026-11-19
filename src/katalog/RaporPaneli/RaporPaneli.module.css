@@ -9,7 +9,7 @@
   max-inline-size: 100vw;
 }
 
-/* Telefonda üst köşelerin yarıçapını bileşen verir (antd 6 "section" yüzeyi). */
+/* Telefonda üst köşelerin yarıçapını katalogdaki alt sayfa kaynağı verir. Bkz. src/katalog/altSayfa.ts. */
 
 /* Yalnız ekran okuyucunun duyduğu kısa durum cümlesi. */
 .gizli {

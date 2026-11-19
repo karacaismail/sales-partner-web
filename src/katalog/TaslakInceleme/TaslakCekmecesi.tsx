@@ -6,6 +6,7 @@ import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { Gecis } from '@/katalog/Gecis';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
+import { altSayfaStilleri } from '@/katalog/altSayfa';
 import { TaslakInceleme, type TaslakIncelemeVerisi } from './TaslakInceleme';
 import stiller from './TaslakInceleme.module.css';
 import { aiOznitelikleri } from '@/katalog/ai';
@@ -198,6 +199,7 @@ export function TaslakCekmecesi({
       open={acik}
       placement={yerlesim === 'telefon' ? 'bottom' : 'right'}
       size={yerlesim === 'telefon' ? 'auto' : 640}
+      styles={yerlesim === 'telefon' ? altSayfaStilleri('icerik') : undefined}
       title={t('taslak:cekmece.baslik')}
       onClose={mesgul ? undefined : kapat}
       closable={!mesgul}

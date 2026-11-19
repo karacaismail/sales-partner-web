@@ -20,6 +20,7 @@ import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { aiOznitelikleri, type AiBaglami, type AiUretim } from '@/katalog/ai';
 import { ay as ayMetni, sayi, tarih, tutar, yuzde } from '@/uygulama/bicim';
 import { useYerlesim } from '@/uygulama/hooks/useYerlesim';
+import { altSayfaStilleri } from '@/katalog/altSayfa';
 import { yaricap, yazi, yerlesim } from '@/tasarim/tokenlar';
 import { tanim } from './tanim';
 import stiller from './RaporPaneli.module.css';
@@ -471,16 +472,7 @@ export function RaporPaneli({
       destroyOnHidden={false}
       rootClassName={stiller.cekmece}
       classNames={{ body: stiller.govde }}
-      styles={
-        telefon
-          ? {
-              section: {
-                borderStartStartRadius: 'var(--sp-yaricap-buyuk)',
-                borderStartEndRadius: 'var(--sp-yaricap-buyuk)',
-              },
-            }
-          : undefined
-      }
+      styles={telefon ? altSayfaStilleri('tam') : undefined}
       title={
         <span className={stiller.baslik} id={baslikKimligi}>
           <span className={stiller.ust}>{t('katalog:raporPaneli.ust')}</span>

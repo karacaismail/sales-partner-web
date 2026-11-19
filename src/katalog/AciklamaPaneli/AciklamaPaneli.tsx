@@ -10,6 +10,7 @@ import { IzAdimlari, type IzAdimi } from '@/katalog/IzAdimlari';
 import { UretimEtiketi } from '@/katalog/UretimEtiketi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { useYerlesim } from '@/uygulama/hooks/useYerlesim';
+import { altSayfaStilleri } from '@/katalog/altSayfa';
 import stiller from './AciklamaPaneli.module.css';
 import { aiOznitelikleri, type AiBaglami, type AiUretim } from '@/katalog/ai';
 import { tanim } from './tanim';
@@ -56,6 +57,7 @@ function uygulamaIciTiklamaMi(olay: MouseEvent<HTMLAnchorElement>): boolean {
 
 /**
  * "Bu neden böyle?" paneli. Telefonda alttan açılan çekmecedir. Masaüstünde sağdan açılır.
+ * Telefonda üst köşeler yuvarlaktır. Uzun açıklama sayfanın içinde kayar. Alt düğme görünür kalır.
  * Önce iskelet parıltısı görünür. Sonra özet cümlesi, numaralı hesap adımları ve kaynaklar gelir.
  * Bu parça hesap yapmaz. Cümleler ve tutarlar sunucunun hesap izinden gelir.
  */
@@ -103,6 +105,7 @@ export function AciklamaPaneli({
       destroyOnHidden={false}
       rootClassName={stiller.cekmece}
       classNames={{ body: stiller.govde, footer: stiller.alt }}
+      styles={telefon ? altSayfaStilleri('icerik') : undefined}
       title={
         <span className={stiller.baslik} id={baslikKimligi}>
           <span>{t('aciklama:panel.baslik')}</span>
