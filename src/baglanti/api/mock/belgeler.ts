@@ -86,7 +86,7 @@ function belgeEylemleri(b: Baglam, ortakKodu: string, durum: Sema<'Belge'>['duru
   } else if (durum !== 'kesilmeli') {
     taslak = izinsiz('taslak', 'Belge geldi. Yeni taslak gerekmez.');
   }
-  return [izinli('acikla'), izinli('sor'), taslak];
+  return [izinli('acikla'), izinli('sor'), izinli('rapor'), taslak];
 }
 
 /** Kullanıcının görebildiği belgeler. Açıklama ucu da bu listeyi okur. */

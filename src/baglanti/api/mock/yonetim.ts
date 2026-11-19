@@ -302,7 +302,7 @@ function kararEylemleri(k: KararDosyaKaydi, rol: Rol, secebilir: boolean): Karar
       taslak = izinsiz('taslak', 'Bu karar verildi. Yeni taslak gerekmez.');
     }
   }
-  return [izinli('acikla'), izinli('sor'), taslak];
+  return [izinli('acikla'), izinli('sor'), izinli('rapor'), taslak];
 }
 
 function kararYaniti(k: KararDosyaKaydi, rol: Rol): Karar {

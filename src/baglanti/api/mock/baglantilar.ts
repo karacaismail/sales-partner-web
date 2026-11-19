@@ -97,7 +97,9 @@ export function huniAdimlari(ortakKodlari: ReadonlySet<string>): HuniAdimi[] {
           ? izinsiz('acikla', 'Bu adım ölçülmüyor. Bu yüzden açıklama yok.')
           : izinli('acikla'),
         izinli('sor'),
-        izinli('ozetle'),
+        sayi === null
+          ? izinsiz('rapor', 'Bu adım ölçülmüyor. Bu yüzden rapor yok.')
+          : izinli('rapor'),
       ],
     };
   });
@@ -107,6 +109,7 @@ export function huniAdimlari(ortakKodlari: ReadonlySet<string>): HuniAdimi[] {
 const BAGLANTI_EYLEMLERI = [
   izinsiz('acikla', 'Bağlantının hesap izi yok. Sayıları huni bölümü açıklar.'),
   izinli('sor'),
+  izinli('rapor'),
 ];
 
 export const baglantilarIsleyicileri: HttpHandler[] = [

@@ -21,7 +21,7 @@ export const vergiIsleyicileri: HttpHandler[] = [
         : izinsiz('taslak', 'Vergi profilini yalnız muhasebe ekibi ve Sahip değiştirir.');
     const profiller = vergiProfilleri.map((p) => ({
       ...vergiProfiliAyrintisi(p, ortakSayisi(b.proje, p.kod)),
-      eylemler: [izinli('acikla'), izinli('sor'), taslak],
+      eylemler: [izinli('acikla'), izinli('sor'), izinli('rapor'), taslak],
     }));
     return yanit({ profiller } satisfies Sema<'VergiProfiliListesi'>);
   }),

@@ -76,13 +76,15 @@ function dugum(
     bu_ay_hakedis: toplamGorunur ? (ortakAyi(kod, BU_AY)?.toplam_hakedis ?? 0) : null,
     toplam_hakedis: toplamGorunur ? (toplamHakedis.get(kod) ?? 0) : null,
     musteri_sayisi: kendisi || politika.musteri_adi_gorunur ? musterileri(kod).length : null,
-    // Tutarı gizli kişide ağ payı açıklanmaz. Açıklama tutarı gösterirdi.
+    // Tutarı gizli kişide ağ payı açıklanmaz ve raporlanmaz. Açıklama ve rapor tutarı gösterirdi.
     eylemler: [
       toplamGorunur
         ? izinli('acikla')
         : izinsiz('acikla', 'Ağ kuralı bu kişinin tutarlarını size göstermez.'),
       izinli('sor'),
-      izinli('ozetle'),
+      toplamGorunur
+        ? izinli('rapor')
+        : izinsiz('rapor', 'Ağ kuralı bu kişinin tutarlarını size göstermez.'),
     ],
     alt_ortaklar:
       kalanSeviye > 0
