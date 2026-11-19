@@ -13,7 +13,7 @@ export interface HataDurumuOzellikleri {
   tekrarDene?: () => void;
   /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
   ai?: AiBaglami;
-  /** "kart" ya da "yok". Alan bir kartın ya da panelin içindeyse "yok" seçilir. Kutu içinde kutu olmaz. */
+  /** "yok" (varsayılan) ya da "kart". Varsayılan çerçevesizdir, çünkü alan çoğu zaman bir kartın içindedir. Kutu içinde kutu olmaz. */
   yuzey?: 'kart' | 'yok';
 }
 
@@ -23,7 +23,7 @@ export function HataDurumu({
   aciklama,
   tekrarDene,
   ai,
-  yuzey = 'kart',
+  yuzey = 'yok',
 }: HataDurumuOzellikleri) {
   const { t } = useTranslation();
   const kartli = yuzey === 'kart';

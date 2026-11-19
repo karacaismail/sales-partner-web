@@ -9,7 +9,7 @@ export const tanim: KatalogTanimi = {
     aciklama: 'Ne zaman dolacağını ya da ne yapılacağını söyler.',
     eylem: 'Tek eylem yuvası. Örneğin bir ikincil düğme.',
     yuzey:
-      '"kart" ya da "yok". Alan bir kartın ya da panelin içindeyse "yok" seçilir. Kutu içinde kutu olmaz.',
+      '"yok" (varsayılan) ya da "kart". Varsayılan çerçevesizdir, çünkü alan çoğu zaman bir kartın içindedir. Kutu içinde kutu olmaz.',
     ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon: 'Açık gri zeminde ikon, başlık, açıklama ve eylem alt alta ortalanır.',

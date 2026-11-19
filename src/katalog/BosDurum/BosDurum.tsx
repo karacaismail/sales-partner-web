@@ -14,12 +14,12 @@ export interface BosDurumOzellikleri {
   eylem?: ReactNode;
   /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
   ai?: AiBaglami;
-  /** "kart" ya da "yok". Alan bir kartın ya da panelin içindeyse "yok" seçilir. Kutu içinde kutu olmaz. */
+  /** "yok" (varsayılan) ya da "kart". Varsayılan çerçevesizdir, çünkü alan çoğu zaman bir kartın içindedir. Kutu içinde kutu olmaz. */
   yuzey?: 'kart' | 'yok';
 }
 
 /** antd Empty parçası. Sade ikon, başlık cümlesi ve isteğe bağlı tek eylem. */
-export function BosDurum({ baslik, aciklama, eylem, ai, yuzey = 'kart' }: BosDurumOzellikleri) {
+export function BosDurum({ baslik, aciklama, eylem, ai, yuzey = 'yok' }: BosDurumOzellikleri) {
   const kartli = yuzey === 'kart';
   return (
     <Empty

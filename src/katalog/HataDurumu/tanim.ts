@@ -9,7 +9,7 @@ export const tanim: KatalogTanimi = {
     aciklama: 'Hata açıklaması. Verilmezse varsayılan metin kullanılır.',
     tekrarDene: 'Verilirse "Tekrar deneyin" düğmesi çizilir.',
     yuzey:
-      '"kart" ya da "yok". Alan bir kartın ya da panelin içindeyse "yok" seçilir. Kutu içinde kutu olmaz.',
+      '"yok" (varsayılan) ya da "kart". Varsayılan çerçevesizdir, çünkü alan çoğu zaman bir kartın içindedir. Kutu içinde kutu olmaz.',
     ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon: 'Açık kırmızı zeminde ikon, başlık, açıklama ve düğme alt alta ortalanır.',
