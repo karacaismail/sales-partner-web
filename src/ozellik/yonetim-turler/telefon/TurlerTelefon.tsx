@@ -16,6 +16,9 @@ import { YeniTurCekmecesi } from '../YeniTurCekmecesi';
 import { BlokEtiketi } from './BlokEtiketleri';
 import { MatrisKarti } from './MatrisKarti';
 import { KademeIzgarasi } from './KademeIzgarasi';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
+import { bolumAi, karsilastirmaAi, turAi } from '../ai';
 import stiller from './telefon.module.css';
 
 const ACMA_DUGMESI = 'yeni-tur-ac';
@@ -175,11 +178,15 @@ function KarsilastirmaBolumu({
   sec: (taraf: 'sol' | 'sag', kod: string) => void;
 }) {
   const { t } = useTranslation();
+  const seviyeler = t('yonetim-turler:karsilastirma.seviyeler');
+  // Satırlar blokları karşılaştırır. Kendi kayıtları yoktur. Bölümün düğmesi ikisini birlikte açar.
   return (
     <section className={stiller.bolum} aria-labelledby="tur-karsilastirma">
-      <h2 id="tur-karsilastirma" className={stiller.bolumBasligi}>
-        {t('yonetim-turler:karsilastirma.baslik')}
-      </h2>
+      <AiBaslikSatiri ai={karsilastirmaAi(t, k.sol, k.sag)} varsayilanEylemler={UCLU_EYLEMLER}>
+        <h2 id="tur-karsilastirma" className={stiller.bolumBasligi}>
+          {t('yonetim-turler:karsilastirma.baslik')}
+        </h2>
+      </AiBaslikSatiri>
       <p className={stiller.ikincilMetin}>{t('yonetim-turler:karsilastirma.aciklama')}</p>
       <div className={stiller.secimler}>
         <MarkaliSecim
@@ -226,7 +233,12 @@ function KarsilastirmaBolumu({
           </h3>
           {[k.sol, k.sag].map((kart, i) => (
             <div key={`${kart.kod}-${i}`} className={stiller.kart}>
-              <h4 className={stiller.kartBasligi}>{kart.ad}</h4>
+              <AiBaslikSatiri
+                ai={bolumAi(t, turAi(t, kart.kod, kart.ad), seviyeler)}
+                varsayilanEylemler={UCLU_EYLEMLER}
+              >
+                <h4 className={stiller.kartBasligi}>{kart.ad}</h4>
+              </AiBaslikSatiri>
               {kart.kademeler.length === 0 ? (
                 <p className={stiller.metin}>{t('yonetim-turler:karsilastirma.kotaYok')}</p>
               ) : (

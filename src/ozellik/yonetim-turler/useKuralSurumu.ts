@@ -231,7 +231,7 @@ export function useKuralSurumu({
         yururlukTarihi: kural.yururluk_tarihi ?? null,
         aciklama: kural.aciklama,
         degisiklikler: kural.degisiklikler,
-        ai: surumAi(t, tur, kural.surum),
+        ai: surumAi(t, tur, turVerisi?.tur.ad ?? tur, kural.surum),
       }
     : null;
 

@@ -217,7 +217,7 @@ export function useTurSayfasi({
       etiket: surumEtiketi(k.durum, t),
       yururluk: yururlukCumlesi(k.durum, k.yururluk_tarihi ?? null, t),
       aciklama: k.aciklama,
-      ai: surumAi(t, k.tur, k.surum),
+      ai: surumAi(t, k.tur, veri.tur.ad, k.surum),
     }));
     anaEylem = turAnaEylemi(veri.kural_setleri, veri.duzenleyebilir);
   }

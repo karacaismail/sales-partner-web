@@ -418,7 +418,8 @@
     "surumSatiri": "Geçerli sürüm",
     "turTablosuBaslik": "Türlerin bilgileri",
     "karsilastirmaAciklama": "İki tür seçin. Her türün blokları kendi sütununda yan yana görünür.",
-    "vergi": "Vergi"
+    "vergi": "Vergi",
+    "aiSutunu": "Yapay zekâ eylemleri"
   },
   "taslak": {
     "baslik": "Asistanla taslak hazırlayın",
@@ -434,6 +435,9 @@
   },
   "ai": {
     "tur": "{{ad}} ortak türü",
-    "surum": "{{tur}} türünün {{surum}}. kural sürümü"
+    "surum": "{{tur}} türünün {{surum}}. kural sürümü",
+    "matris": "Ortak türleri ve kural blokları",
+    "karsilastirma": "{{sol}} ile {{sag}} türlerinin karşılaştırması",
+    "bolum": "{{konu}} için {{bolum}}"
   }
 }

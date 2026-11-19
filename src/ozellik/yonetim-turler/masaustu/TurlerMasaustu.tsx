@@ -20,7 +20,9 @@ import {
 import { useYeniTur } from '../useYeniTur';
 import { YeniTurCekmecesi } from '../YeniTurCekmecesi';
 import { BlokIsareti, KademeTablosu } from './parcalar';
-import { turAi } from '../ai';
+import { AiBaslikSatiri, AiDugmesi } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER, type AiBaglami } from '@/katalog/ai';
+import { bolumAi, karsilastirmaAi, matrisAi, turAi, yalnizBaglam } from '../ai';
 import stiller from './masaustu.module.css';
 
 const ACMA_DUGMESI = 'yeni-tur-ac';
@@ -150,14 +152,41 @@ export default function TurlerMasaustu({ adresKimligi }: { adresKimligi: string 
   );
 }
 
+/** Başlık ve sağında alanın AI düğmesi. Bağlam verilmezse yalnız başlık çizilir. */
+function AiBaslik({
+  kimlik,
+  baslik,
+  ai,
+  sinif,
+  duzey = 2,
+}: {
+  kimlik?: string;
+  baslik: string;
+  ai: AiBaglami | undefined;
+  sinif: string | undefined;
+  duzey?: 2 | 3 | 4;
+}) {
+  const Baslik = duzey === 2 ? 'h2' : duzey === 3 ? 'h3' : 'h4';
+  return (
+    <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+      <Baslik id={kimlik} className={sinif}>
+        {baslik}
+      </Baslik>
+    </AiBaslikSatiri>
+  );
+}
+
 /** Satırlar kural bloklarıdır. Sütunlar ortak türleridir. Hücre onay ya da çarpıdır. */
 function MatrisTablosu({ matris }: { matris: TurMatrisiGorunumu }) {
   const { t } = useTranslation();
   return (
     <section className={stiller.bolum} aria-labelledby="tur-matrisi">
-      <h2 id="tur-matrisi" className={stiller.bolumBasligi}>
-        {t('yonetim-turler:matris.baslik')}
-      </h2>
+      <AiBaslik
+        kimlik="tur-matrisi"
+        baslik={t('yonetim-turler:matris.baslik')}
+        ai={matrisAi(t)}
+        sinif={stiller.bolumBasligi}
+      />
       <p className={stiller.ikincilMetin}>{t('yonetim-turler:masaustu.matrisAciklama')}</p>
       <div className={stiller.tabloKutusu} role="region" aria-labelledby="tur-matrisi" tabIndex={0}>
         <table className={`${stiller.tablo} ${stiller.matris}`}>
@@ -230,11 +259,15 @@ function TurTablosu({ kartlar, satirlar }: { kartlar: TurKarti[]; satirlar: TurS
               <th scope="col">{t('yonetim-turler:liste.sutun.odeme')}</th>
               <th scope="col">{t('yonetim-turler:liste.sutun.ortaklar')}</th>
               <th scope="col">{t('yonetim-turler:liste.sutun.kural')}</th>
+              <th scope="col" className={stiller.aiHucresi}>
+                <span className={stiller.gizli}>{t('yonetim-turler:masaustu.aiSutunu')}</span>
+              </th>
             </tr>
           </thead>
           <tbody>
             {kartlar.map((k) => {
               const satir = satirlar.find((s) => s.kod === k.kod);
+              const ai = turAi(t, k.kod, k.ad);
               return (
                 <tr key={k.kod}>
                   <th scope="row">
@@ -256,12 +289,15 @@ function TurTablosu({ kartlar, satirlar }: { kartlar: TurKarti[]; satirlar: TurS
                           <DurumEtiketi
                             durum={k.surumEtiketi.durum}
                             metin={k.surumEtiketi.metin}
-                            ai={turAi(t, k.kod, k.ad)}
+                            ai={yalnizBaglam(ai)}
                           />
                         </span>
                       ) : null}
                       <span>{satir?.kuralCumlesi ?? k.blokCumlesi}</span>
                     </div>
+                  </td>
+                  <td className={stiller.aiHucresi}>
+                    <AiDugmesi ai={ai} yer="satir" />
                   </td>
                 </tr>
               );
@@ -286,7 +322,12 @@ function KademeBolumu({ kartlar }: { kartlar: TurKarti[] }) {
       <div className={stiller.kademeListesi}>
         {kotali.map((k) => (
           <section key={k.kod} className={stiller.kart} aria-label={k.ad}>
-            <h3 className={stiller.kartBasligi}>{k.ad}</h3>
+            <AiBaslik
+              baslik={k.ad}
+              ai={bolumAi(t, turAi(t, k.kod, k.ad), t('yonetim-turler:kademe.baslik'))}
+              sinif={stiller.kartBasligi}
+              duzey={3}
+            />
             <div className={stiller.kademeIzgarasi}>
               {k.kademeler.map((tablo) => (
                 <KademeTablosu key={tablo.katki} tablo={tablo} />
@@ -313,9 +354,13 @@ function KarsilastirmaBolumu({
   const { t } = useTranslation();
   return (
     <section className={stiller.bolum} aria-labelledby="tur-karsilastirma">
-      <h2 id="tur-karsilastirma" className={stiller.bolumBasligi}>
-        {t('yonetim-turler:karsilastirma.baslik')}
-      </h2>
+      {/* Satırlar blokları karşılaştırır. Kendi kayıtları yoktur. Bölümün düğmesi ikisini açar. */}
+      <AiBaslik
+        kimlik="tur-karsilastirma"
+        baslik={t('yonetim-turler:karsilastirma.baslik')}
+        ai={karsilastirmaAi(t, k.sol, k.sag)}
+        sinif={stiller.bolumBasligi}
+      />
       <p className={stiller.ikincilMetin}>{t('yonetim-turler:masaustu.karsilastirmaAciklama')}</p>
       <div className={stiller.secimler}>
         <MarkaliSecim
@@ -388,7 +433,16 @@ function KarsilastirmaBolumu({
           <div className={stiller.ikiSutun}>
             {[k.sol, k.sag].map((kart, i) => (
               <div key={`${kart.kod}-${i}`} className={stiller.kart}>
-                <h4 className={stiller.kartBasligi}>{kart.ad}</h4>
+                <AiBaslik
+                  baslik={kart.ad}
+                  ai={bolumAi(
+                    t,
+                    turAi(t, kart.kod, kart.ad),
+                    t('yonetim-turler:karsilastirma.seviyeler'),
+                  )}
+                  sinif={stiller.kartBasligi}
+                  duzey={4}
+                />
                 {kart.kademeler.length === 0 ? (
                   <p className={stiller.metin}>{t('yonetim-turler:karsilastirma.kotaYok')}</p>
                 ) : (

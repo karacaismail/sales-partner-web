@@ -13,7 +13,9 @@ import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { useTurMatrisi, type TurKarti } from '../useTurMatrisi';
 import { useTurSayfasi, type TurSayfasiGorunumu } from '../useTurSayfasi';
 import { BlokIsareti, KademeTablosu } from './parcalar';
-import { turAi } from '../ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER, type AiBaglami } from '@/katalog/ai';
+import { bolumAi, turAi, yalnizBaglam } from '../ai';
 import stiller from './masaustu.module.css';
 
 /**
@@ -43,6 +45,30 @@ export default function TurMasaustu({ adresKimligi }: { adresKimligi: string }) 
   );
 }
 
+/** Başlık ve sağında alanın AI düğmesi. Bağlam verilmezse yalnız başlık çizilir. */
+function AiBaslik({
+  kimlik,
+  baslik,
+  ai,
+  sinif,
+  duzey = 2,
+}: {
+  kimlik?: string;
+  baslik: string;
+  ai: AiBaglami | undefined;
+  sinif: string | undefined;
+  duzey?: 2 | 3 | 4;
+}) {
+  const Baslik = duzey === 2 ? 'h2' : duzey === 3 ? 'h3' : 'h4';
+  return (
+    <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+      <Baslik id={kimlik} className={sinif}>
+        {baslik}
+      </Baslik>
+    </AiBaslikSatiri>
+  );
+}
+
 function Icerik({ vm, tur }: { vm: TurSayfasiGorunumu; tur: string }) {
   const { t } = useTranslation();
   const matris = useTurMatrisi();
@@ -68,6 +94,7 @@ function Icerik({ vm, tur }: { vm: TurSayfasiGorunumu; tur: string }) {
   }
   if (durum.tur === 'hata') return <HataDurumu tekrarDene={durum.tekrarDene} />;
   if (!ozet) return null;
+  const ai = turAi(t, tur, ozet.ad);
 
   return (
     <div className={stiller.anaVeYan}>
@@ -88,6 +115,7 @@ function Icerik({ vm, tur }: { vm: TurSayfasiGorunumu; tur: string }) {
         ) : null}
 
         <section className={stiller.kart} aria-labelledby="tur-surumleri">
+          {/* Her sürüm satırının kendi düğmesi vardır. Liste başlığı düğme almaz. */}
           <h2 id="tur-surumleri" className={stiller.kartBasligi}>
             {t('yonetim-turler:tur.surumlerBaslik')}
           </h2>
@@ -95,12 +123,18 @@ function Icerik({ vm, tur }: { vm: TurSayfasiGorunumu; tur: string }) {
           <ul className={stiller.liste}>
             {vm.surumler.map((s) => (
               <li key={s.anahtar} className={stiller.satir}>
-                <div className={stiller.kartUst}>
-                  <Link to={s.adres} className={stiller.baglanti}>
-                    {s.ad}
-                  </Link>
-                  <DurumEtiketi durum={s.etiket.durum} metin={s.etiket.metin} ai={s.ai} />
-                </div>
+                <AiBaslikSatiri ai={s.ai} varsayilanEylemler={UCLU_EYLEMLER}>
+                  <div className={stiller.kartUst}>
+                    <Link to={s.adres} className={stiller.baglanti}>
+                      {s.ad}
+                    </Link>
+                    <DurumEtiketi
+                      durum={s.etiket.durum}
+                      metin={s.etiket.metin}
+                      ai={yalnizBaglam(s.ai)}
+                    />
+                  </div>
+                </AiBaslikSatiri>
                 <p className={stiller.metin}>{s.yururluk}</p>
                 <p className={stiller.ikincilMetin}>{s.aciklama}</p>
               </li>
@@ -110,9 +144,7 @@ function Icerik({ vm, tur }: { vm: TurSayfasiGorunumu; tur: string }) {
       </aside>
       <div className={`${stiller.sayfa} ${stiller.anaSutun}`}>
         <section className={stiller.kart} aria-labelledby="tur-ozeti">
-          <h2 id="tur-ozeti" className={stiller.kartBasligi}>
-            {ozet.ad}
-          </h2>
+          <AiBaslik kimlik="tur-ozeti" baslik={ozet.ad} ai={ai} sinif={stiller.kartBasligi} />
           <p className={stiller.metin}>{ozet.aciklama}</p>
           <Descriptions
             className={stiller.ozellikler}
@@ -151,9 +183,12 @@ function Icerik({ vm, tur }: { vm: TurSayfasiGorunumu; tur: string }) {
         </section>
 
         <section className={stiller.bolum} aria-labelledby="tur-kurali">
-          <h2 id="tur-kurali" className={stiller.bolumBasligi}>
-            {t('yonetim-turler:telefon.gecerliKural')}
-          </h2>
+          <AiBaslik
+            kimlik="tur-kurali"
+            baslik={t('yonetim-turler:telefon.gecerliKural')}
+            ai={bolumAi(t, ai, t('yonetim-turler:telefon.gecerliKural'))}
+            sinif={stiller.bolumBasligi}
+          />
           {kart ? (
             <GecerliKural kart={kart} />
           ) : matris.durum.tur === 'yukleniyor' ? (
@@ -164,9 +199,12 @@ function Icerik({ vm, tur }: { vm: TurSayfasiGorunumu; tur: string }) {
         </section>
 
         <section className={stiller.kart} aria-labelledby="tur-alanlari">
-          <h2 id="tur-alanlari" className={stiller.kartBasligi}>
-            {t('yonetim-turler:tur.alanlarBaslik')}
-          </h2>
+          <AiBaslik
+            kimlik="tur-alanlari"
+            baslik={t('yonetim-turler:tur.alanlarBaslik')}
+            ai={bolumAi(t, ai, t('yonetim-turler:tur.alanlarBaslik'))}
+            sinif={stiller.kartBasligi}
+          />
           {ozet.alanlar.length === 0 ? (
             <p className={stiller.metin}>{t('yonetim-turler:tur.alanYok')}</p>
           ) : (
@@ -203,7 +241,7 @@ function GecerliKural({ kart }: { kart: TurKarti }) {
             <DurumEtiketi
               durum={kart.surumEtiketi.durum}
               metin={kart.surumEtiketi.metin}
-              ai={turAi(t, kart.kod, kart.ad)}
+              ai={yalnizBaglam(turAi(t, kart.kod, kart.ad))}
             />
             <Link to={kart.surumAdresi} className={stiller.baglanti}>
               {t('yonetim-turler:matris.surumuGorun')}

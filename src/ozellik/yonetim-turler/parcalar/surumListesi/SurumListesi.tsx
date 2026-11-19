@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { VeriGorunumu, type VeriModeli } from '@/katalog/VeriGorunumu';
+import { yalnizBaglam } from '../../ai';
 import type { SurumSatiri } from '../../useTurSayfasi';
 import stiller from './baglanti.module.css';
 
@@ -34,7 +35,10 @@ export function SurumListesi({ surumler, baslik }: SurumListesiOzellikleri) {
         baslik: t('yonetim-turler:surum.sutun.durum'),
         tur: 'durum',
         enAzGenislik: 10,
-        deger: (s) => <DurumEtiketi durum={s.etiket.durum} metin={s.etiket.metin} ai={s.ai} />,
+        // Satırın AI düğmesini katalog çizer. Etiket kaydı yalnız bağlam olarak taşır.
+        deger: (s) => (
+          <DurumEtiketi durum={s.etiket.durum} metin={s.etiket.metin} ai={yalnizBaglam(s.ai)} />
+        ),
       },
       {
         anahtar: 'yururluk',

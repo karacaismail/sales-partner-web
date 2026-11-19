@@ -415,3 +415,22 @@
   justify-content: flex-start;
   gap: var(--sp-bosluk-b3);
 }
+
+/*
+ * Satırın AI düğmesi son hücrededir. Hücre yalnız düğme kadar yer alır.
+ * Tablo yana kayınca hücre görünen alanın sağında kalır. Böylece düğme hep görünür.
+ */
+.tablo .aiHucresi {
+  position: sticky;
+  inset-inline-end: 0;
+  inline-size: 1%;
+  padding-inline: var(--sp-bosluk-b1);
+  background: var(--sp-renk-yuzey);
+  /* Sonraki satırın sabit hücresi alttaki çizgiyi örtmesin diye çizgi hücrenin içindedir. */
+  box-shadow: inset 0 -1px 0 var(--sp-renk-ayirici);
+  white-space: nowrap;
+}
+
+.tablo thead .aiHucresi {
+  background: var(--sp-renk-yuzey-ikincil);
+}

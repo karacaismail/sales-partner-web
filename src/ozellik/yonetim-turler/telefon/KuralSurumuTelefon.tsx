@@ -25,6 +25,9 @@ import { surumAdresi } from '../parcalar/surumListesi';
 import { useKuralSurumu, type KuralSurumuGorunumu } from '../useKuralSurumu';
 import { BlokKartlari } from './BlokKartlari';
 import { KademeIzgarasi } from './KademeIzgarasi';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER, type AiBaglami } from '@/katalog/ai';
+import { bolumAi, yalnizBaglam } from '../ai';
 import stiller from './telefon.module.css';
 
 type Onay = { tur: 'yayinla' } | { tur: 'cikar'; yer: number } | null;
@@ -66,12 +69,39 @@ export default function KuralSurumuTelefon({ adresKimligi }: { adresKimligi: str
   );
 }
 
+/** Başlık ve sağında bölümün AI düğmesi. Kayıt kural sürümüdür. */
+function AiBaslik({
+  kimlik,
+  baslik,
+  ai,
+  sinif,
+}: {
+  kimlik: string;
+  baslik: string;
+  ai: AiBaglami | undefined;
+  sinif: string | undefined;
+}) {
+  const { t } = useTranslation();
+  return (
+    <AiBaslikSatiri ai={ai ? bolumAi(t, ai, baslik) : undefined} varsayilanEylemler={UCLU_EYLEMLER}>
+      <h2 id={kimlik} className={sinif}>
+        {baslik}
+      </h2>
+    </AiBaslikSatiri>
+  );
+}
+
 function YayinaHazirlik({ vm, onYayinla }: { vm: KuralSurumuGorunumu; onYayinla: () => void }) {
   const { t } = useTranslation();
   if (!vm.hazirlik) return null;
+  const baslik = t('yonetim-turler:surum.hazirlikBaslik');
   return (
-    <section className={stiller.bolum} aria-label={t('yonetim-turler:surum.hazirlikBaslik')}>
-      <NumaraliAdimlar baslik={t('yonetim-turler:surum.hazirlikBaslik')} adimlar={vm.hazirlik} />
+    <section className={stiller.bolum} aria-label={baslik}>
+      <NumaraliAdimlar
+        baslik={baslik}
+        adimlar={vm.hazirlik}
+        ai={vm.surum?.ai ? bolumAi(t, vm.surum.ai, baslik) : undefined}
+      />
       <p className={stiller.ikincilMetin}>{t('yonetim-turler:surum.senaryoAciklama')}</p>
       {vm.yayinEngeli ? <UyariKutusu>{vm.yayinEngeli}</UyariKutusu> : null}
       {vm.yayinHatasi ? <UyariKutusu>{vm.yayinHatasi}</UyariKutusu> : null}
@@ -151,12 +181,18 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
   return (
     <>
       <section className={stiller.kart} aria-labelledby="surum-basligi">
-        <div className={stiller.kartUst}>
-          <h2 id="surum-basligi" className={stiller.kartBasligi}>
-            {surum.ad}
-          </h2>
-          <DurumEtiketi durum={surum.etiket.durum} metin={surum.etiket.metin} ai={surum.ai} />
-        </div>
+        <AiBaslikSatiri ai={surum.ai} varsayilanEylemler={UCLU_EYLEMLER}>
+          <div className={stiller.kartUst}>
+            <h2 id="surum-basligi" className={stiller.kartBasligi}>
+              {surum.ad}
+            </h2>
+            <DurumEtiketi
+              durum={surum.etiket.durum}
+              metin={surum.etiket.metin}
+              ai={yalnizBaglam(surum.ai)}
+            />
+          </div>
+        </AiBaslikSatiri>
         <p className={stiller.metin}>{surum.yururlukCumlesi}</p>
         <p className={stiller.ikincilMetin}>{surum.aciklama}</p>
       </section>
@@ -203,9 +239,12 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
       ) : null}
 
       <section className={stiller.kart} aria-labelledby="surum-degisiklikleri">
-        <h2 id="surum-degisiklikleri" className={stiller.kartBasligi}>
-          {t('yonetim-turler:surum.degisikliklerBaslik')}
-        </h2>
+        <AiBaslik
+          kimlik="surum-degisiklikleri"
+          baslik={t('yonetim-turler:surum.degisikliklerBaslik')}
+          ai={surum.ai}
+          sinif={stiller.kartBasligi}
+        />
         {surum.degisiklikler.length === 0 ? (
           <p className={stiller.metin}>{t('yonetim-turler:surum.degisiklikYok')}</p>
         ) : (
@@ -221,9 +260,12 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
 
       {vm.kademeler.length > 0 ? (
         <section className={stiller.bolum} aria-labelledby="surum-kademeler">
-          <h2 id="surum-kademeler" className={stiller.bolumBasligi}>
-            {t('yonetim-turler:kademe.baslik')}
-          </h2>
+          <AiBaslik
+            kimlik="surum-kademeler"
+            baslik={t('yonetim-turler:kademe.baslik')}
+            ai={surum.ai}
+            sinif={stiller.bolumBasligi}
+          />
           <div className={stiller.kart}>
             {vm.kademeler.map((tablo) => (
               <KademeIzgarasi key={tablo.katki} tablo={tablo} />
@@ -247,9 +289,12 @@ function Icerik({ vm, tur }: { vm: KuralSurumuGorunumu; tur: string }) {
       ) : null}
 
       <section className={stiller.bolum} aria-labelledby="surum-bloklari">
-        <h2 id="surum-bloklari" className={stiller.bolumBasligi}>
-          {bloklarBasligi}
-        </h2>
+        <AiBaslik
+          kimlik="surum-bloklari"
+          baslik={bloklarBasligi}
+          ai={surum.ai}
+          sinif={stiller.bolumBasligi}
+        />
         <p className={stiller.ikincilMetin}>{t('yonetim-turler:blok.bloklarAciklama')}</p>
         {vm.blokHatasi ? <UyariKutusu>{vm.blokHatasi}</UyariKutusu> : null}
         {vm.bloklar.length === 0 ? (
