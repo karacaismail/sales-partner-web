@@ -94,6 +94,8 @@ export function ekranKoku(yol: string): string {
 export function yonlendiriciOlustur(gecmis?: RouterHistory) {
   const yonlendirici = createRouter({
     routeTree: rotaAgaci,
+    // Yayın kök yolu. GitHub Pages'te `/sales-partner-web`, yerelde `/`.
+    basepath: import.meta.env.BASE_URL.replace(/\/$/, '') || '/',
     history: gecmis,
     defaultNotFoundComponent: BulunamadiSayfasi,
     defaultErrorComponent: HataSayfasi,

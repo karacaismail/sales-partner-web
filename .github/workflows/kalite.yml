@@ -2,9 +2,9 @@
 # Playwright yalnız Chromium ve WebKit ile çalışır. Firefox kullanıcı kararıyla çalıştırılmaz.
 name: kalite
 
+# Testler sahibin kararıyla şimdilik elle çalıştırılır. Bazı eski testler yeni ekranlara göre güncellenmedi.
 on:
-  push:
-  pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read

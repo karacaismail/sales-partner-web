@@ -4,6 +4,11 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 
 export default defineConfig({
+  /*
+   * Yayın adresinin kök yolu. GitHub Pages için `SP_TABAN=/sales-partner-web/` verilir.
+   * Yerelde boştur, uygulama `/` altında çalışır.
+   */
+  base: process.env.SP_TABAN ?? '/',
   plugins: [react()],
   resolve: {
     alias: {
