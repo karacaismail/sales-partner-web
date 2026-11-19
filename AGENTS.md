@@ -102,6 +102,10 @@ glance, and the owner must grasp the first viewport in 5 seconds.
   open a bar on hover. Alt+Enter on a focused record and a touch long-press open the same bar.
   `ozetle` and `taslak` stay in the type for old records, but default AI actions are only
   `acikla`, `sor` and `rapor` (enforced by `npm run denetim:katalog`).
+- **AI button placement.** Each `tanim.ts` sets `ai.dugme` (`alan`, `satir`, `satirIci`, `aktar`, `yok`),
+  checked by `npm run denetim:katalog`. An `alan` part puts one button right of its heading row via
+  `aiAlani()` + `kapSinifi()` or `<AiBaslikSatiri>`. A `satir` part ends each row with
+  `<AiDugmesi yer="satir">`. Amounts and tags (`satirIci`) draw none. Never place or style it locally.
 - **Calm hover** (owner decision, 19 November 2026). Moving the pointer must never make the screen
   flicker, jump or teleport. Hover surfaces (tooltips, previews) open only after the pointer rests
   (hover intent, ~450 ms), stay while the pointer moves inside the same record, glide to a new record
