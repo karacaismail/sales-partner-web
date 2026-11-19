@@ -106,25 +106,30 @@
   }
 
   /*
-   * Sürekli küçük hareketler. Orta boy karakter tektir ve hep canlıdır.
-   * Küçük karakter listelerde çok sayıda olabilir. O yüzden yalnız düğmenin üzerine gelince
-   * ya da düğme klavyeyle odaktayken canlanır. Böylece liste sakin kalır.
+   * Sürekli küçük hareketler. Hareket kendiliğinden sürekli sürmez (WCAG 2.2.2).
+   * Orta boy karakter sayfa açılınca canlıdır. Üç dikkat hareketinden sonra dinlenir.
+   * Küçük karakter listelerde çok sayıda olabilir. O yüzden hep dinlenir.
+   * Dinlenen karakter yalnız üzerine gelince ya da düğmesi klavyeyle odaktayken canlanır.
+   * Dinlenme durumunu bileşen `data-dinlenik` ile verir.
    */
 
   /* Baş çok yavaş ve hafifçe sağa sola eğilir. */
-  .daire[data-boyut='orta'] .kafa,
+  .daire:not([data-dinlenik]) .kafa,
+  .daire:hover .kafa,
   :global(button):is(:hover, :focus-visible) .daire .kafa {
     animation: kafaEgilir calc(var(--sp-sure-uzun-acilis) * 31) var(--sp-egri) infinite;
   }
 
   /* Gözler ara sıra sola, sonra sağa bakar. Çoğu zaman ortadadır. */
-  .daire[data-boyut='orta'] .gozler,
+  .daire:not([data-dinlenik]) .gozler,
+  .daire:hover .gozler,
   :global(button):is(:hover, :focus-visible) .daire .gozler {
     animation: gozlerBakar calc(var(--sp-sure-uzun-acilis) * 22) var(--sp-egri) infinite;
   }
 
   /* Gözler birkaç saniyede bir kırpışır. Süre bakış döngüsüyle çakışmaz. */
-  .daire[data-boyut='orta'] .goz,
+  .daire:not([data-dinlenik]) .goz,
+  .daire:hover .goz,
   :global(button):is(:hover, :focus-visible) .daire .goz {
     animation: gozKirpar calc(var(--sp-sure-uzun-acilis) * 13) var(--sp-egri) infinite;
   }

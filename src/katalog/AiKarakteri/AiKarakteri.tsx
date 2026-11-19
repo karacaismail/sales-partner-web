@@ -18,8 +18,11 @@ export interface AiKarakteriOzellikleri {
   /** Doğruysa gözler sürekli bakış yönüne bakar. Örneğin asistan düşünürken. */
   bakiyor?: boolean;
   /**
-   * Doğruysa karakter arada bir dikkat hareketi yapar: yakınlaşma, dalga, kalp atışı, titreme.
-   * Ekrandaki karakterler tek zamanlayıcıyı paylaşır. Her seferinde yalnız biri hareket eder.
+   * Doğruysa orta boy karakter dikkat hareketi yapar: yakınlaşma, dalga, kalp atışı, titreme.
+   * Sayfa açılınca en çok üç kez kendiliğinden hareket eder. Sonra dinlenir.
+   * Üzerine gelince ya da klavye odağı gelince bir kez yeniden hareket eder.
+   * Küçük karakter hiç kendiliğinden hareket etmez. Yalnız düğmesinin üzerine gelince
+   * ya da düğme klavyeyle odaktayken canlanır.
    * Varsayılan doğru. Az hareket tercihinde hiç hareket olmaz.
    */
   dikkat?: boolean;
@@ -36,6 +39,8 @@ export interface AiKarakteriOzellikleri {
  *
  * Süs amaçlıdır, ekran okuyucu görmez. Gözler ara sıra sağa sola bakar ve kırpışır.
  * Baş hafifçe eğilir. Düğmenin üzerine gelince gözler bakış yönüne bakar.
+ * Hareket kendiliğinden sürekli sürmez (WCAG 2.2.2). Orta boy karakter üç dikkat hareketinden
+ * sonra dinlenir. Dinlenince sürekli küçük hareketler de durur. Üzerine gelmek onu yeniden canlandırır.
  * Az hareket tercihinde yüz durağandır.
  */
 export function AiKarakteri({
@@ -47,13 +52,18 @@ export function AiKarakteri({
   ai,
 }: AiKarakteriOzellikleri) {
   const kok = useRef<HTMLSpanElement>(null);
-  const hareket = useDikkatHareketi(kok, dikkat);
+  const { hareket, dinlenik } = useDikkatHareketi(
+    kok,
+    dikkat,
+    boyut === 'orta' ? 'kendiliginden' : 'etkilesimle',
+  );
   return (
     <span
       ref={kok}
       className={className ? `${stiller.daire} ${className}` : stiller.daire}
       data-boyut={boyut}
       data-hareket={hareket ?? undefined}
+      data-dinlenik={dinlenik ? '' : undefined}
       aria-hidden="true"
       {...aiOznitelikleri('ai-karakteri', ai, tanim.ai.eylemler)}
     >
