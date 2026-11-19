@@ -1,18 +1,26 @@
 import { Link } from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
 import { yuzde } from '@/uygulama/bicim';
+import { vergiAi } from '../ai';
 import stiller from '../profil.module.css';
 import type { VergiOzeti as VergiOzetiVerisi } from '../useProfil';
 import { belgeCumlesi } from './metinler';
 
-/** Vergi profilini düz cümlelerle anlatır. Oran sunucudan gelir. */
+/**
+ * Vergi profilini düz cümlelerle anlatır. Oran sunucudan gelir.
+ * Başlık satırının sağında vergi profilinin AI düğmesi durur.
+ */
 export function VergiOzeti({ vergi }: { vergi: VergiOzetiVerisi }) {
   const { t } = useTranslation();
   return (
     <section className={stiller.bolum} aria-labelledby="profil-vergi-basligi">
-      <h2 id="profil-vergi-basligi" className={stiller.baslik}>
-        {t('profil:vergi.baslik')}
-      </h2>
+      <AiBaslikSatiri ai={vergiAi(t, vergi.kod, vergi.ad)} varsayilanEylemler={UCLU_EYLEMLER}>
+        <h2 id="profil-vergi-basligi" className={stiller.baslik}>
+          {t('profil:vergi.baslik')}
+        </h2>
+      </AiBaslikSatiri>
       <div className={stiller.paragraflar}>
         <p className={stiller.vurgu}>{t('profil:vergi.profil', { ad: vergi.ad })}</p>
         <p className={stiller.metin}>{vergi.aciklama}</p>

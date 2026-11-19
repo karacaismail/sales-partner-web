@@ -48,5 +48,9 @@
   },
   "yonetim": {
     "not": "Ortak bilgileri yalnız satış ortaklarında görünür."
+  },
+  "ai": {
+    "ozet": "Profilinizin özeti",
+    "vergi": "{{ad}} vergi profili"
   }
 }

@@ -1,5 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import type { Sema } from '@/baglanti/api';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
+import { profilAi } from '../ai';
 import stiller from '../profil.module.css';
 import { rolAdi } from './metinler';
 
@@ -10,14 +13,19 @@ export interface KisiBilgileriOzellikleri {
   ortakKodu: string | null;
 }
 
-/** Kişinin değiştiremediği bilgileri okunur bir listede gösterir. */
+/**
+ * Kişinin değiştiremediği bilgileri okunur bir listede gösterir.
+ * Başlık satırının sağında bölümün AI düğmesi durur.
+ */
 export function KisiBilgileri({ kullanici, roller, ortakKodu }: KisiBilgileriOzellikleri) {
   const { t } = useTranslation();
   return (
     <section className={stiller.bolum} aria-labelledby="profil-kisi-basligi">
-      <h2 id="profil-kisi-basligi" className={stiller.baslik}>
-        {t('profil:kisi.baslik')}
-      </h2>
+      <AiBaslikSatiri ai={profilAi(t('profil:kisi.baslik'))} varsayilanEylemler={UCLU_EYLEMLER}>
+        <h2 id="profil-kisi-basligi" className={stiller.baslik}>
+          {t('profil:kisi.baslik')}
+        </h2>
+      </AiBaslikSatiri>
       <dl className={stiller.liste}>
         <div className={stiller.satir}>
           <dt className={stiller.ad}>{t('profil:kisi.ad')}</dt>

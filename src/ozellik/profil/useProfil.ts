@@ -13,6 +13,8 @@ export interface OrtakOzeti {
 }
 
 export interface VergiOzeti {
+  /** Vergi profilinin kodu. AI düğmesi açıklamayı bu kodla ister. */
+  kod: string;
   ad: string;
   aciklama: string;
   belgeTuru: Sema<'BelgeTuru'>;
@@ -92,6 +94,7 @@ export function useProfil(): ProfilModeli {
     if (!ortak) return null;
     const v = ortak.vergi_profili;
     return {
+      kod: v.kod,
       ad: v.ad,
       aciklama: v.aciklama,
       belgeTuru: v.belge_turu,

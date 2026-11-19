@@ -11,11 +11,14 @@ import { OrtakFormu } from './parcalar/OrtakFormu';
 import { VergiOzeti } from './parcalar/VergiOzeti';
 import stiller from './profil.module.css';
 import { useProfil } from './useProfil';
+import { profilAi } from './ai';
 
 /** Profil ekranı. Ortak türünün bilgilerini şemadan çizilen formda gösterir. */
 export default function ProfilSayfasi({ adresKimligi }: { adresKimligi: string }) {
   const { t } = useTranslation();
   const model = useProfil();
+  // Koyu cevap bölümünün AI düğmesini katalog çizer. Kayıt kişinin profilidir.
+  const cevapAi = profilAi(t('profil:ai.ozet'));
 
   let icerik: ReactNode;
   if (model.hata) {
@@ -31,7 +34,7 @@ export default function ProfilSayfasi({ adresKimligi }: { adresKimligi: string }
   } else if (model.kip === 'ortak' && model.ortak && model.sema && model.vergi) {
     icerik = (
       <>
-        <CevapBolumu>
+        <CevapBolumu ai={cevapAi}>
           <p>{t('profil:cevap.giris', { ad: model.kullanici.ad })}</p>
           <p>{t('profil:cevap.tur', { tur: model.ortak.turAdi })}</p>
         </CevapBolumu>
@@ -55,7 +58,7 @@ export default function ProfilSayfasi({ adresKimligi }: { adresKimligi: string }
     const roller = model.roller.map((r) => rolAdi(r, t)).join(', ');
     icerik = (
       <>
-        <CevapBolumu>
+        <CevapBolumu ai={cevapAi}>
           <p>{t('profil:cevap.giris', { ad: model.kullanici.ad })}</p>
           <p>{t('profil:cevap.rol', { rol: roller })}</p>
         </CevapBolumu>

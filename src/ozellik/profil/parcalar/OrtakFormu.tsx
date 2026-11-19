@@ -1,7 +1,10 @@
 import { useTranslation } from 'react-i18next';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { SemaForm, type FormVerisi, type JsonSema } from '@/katalog/semaForm';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
+import { profilAi } from '../ai';
 import stiller from '../profil.module.css';
 
 export interface OrtakFormuOzellikleri {
@@ -13,7 +16,10 @@ export interface OrtakFormuOzellikleri {
   kayitHatasi: string | null;
 }
 
-/** Türün alanlarını sunucunun şemasından çizer. Alan adları kodda yazılmaz. */
+/**
+ * Türün alanlarını sunucunun şemasından çizer. Alan adları kodda yazılmaz.
+ * Başlık satırının sağında bölümün AI düğmesi durur. Asistan alanları anlatır, formu doldurmaz.
+ */
 export function OrtakFormu({
   sema,
   baslangic,
@@ -25,9 +31,11 @@ export function OrtakFormu({
   const { t } = useTranslation();
   return (
     <section className={stiller.bolum} aria-labelledby="profil-form-basligi">
-      <h2 id="profil-form-basligi" className={stiller.baslik}>
-        {t('profil:form.baslik')}
-      </h2>
+      <AiBaslikSatiri ai={profilAi(t('profil:form.baslik'))} varsayilanEylemler={UCLU_EYLEMLER}>
+        <h2 id="profil-form-basligi" className={stiller.baslik}>
+          {t('profil:form.baslik')}
+        </h2>
+      </AiBaslikSatiri>
       <p className={stiller.metin}>{t('profil:form.aciklama')}</p>
       <SemaForm
         sema={sema}
