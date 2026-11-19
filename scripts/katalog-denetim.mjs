@@ -9,6 +9,11 @@
  *    Katalog dosyalarında elle yazılmış `data-katalog=` özniteliği kalmaz. Kaynak tektir.
  * 4. src/ozellik altındaki dosyalar, katalogda ana parçası olan Ant Design X parçalarını
  *    doğrudan almaz. Bu parçalar Actions, Prompts, Suggestion ve Sources'tur.
+ * 5. AI ana parçaları katalogda vardır: AI karakteri, AI düğmesi, eylem çubuğu ve rapor paneli.
+ * 6. Tanımdaki varsayılan AI eylemleri yalnız üçlü çubuğun eylemleridir: acikla, sor ve rapor.
+ *    "ozetle" ve "taslak" eski kayıtlarla uyum için tipte kalır. Varsayılan olarak yazılmaz.
+ * 7. src/ozellik altındaki dosyalar AI karakterini kendisi çizmez. Sarı daireli robot yüzü
+ *    yalnız katalogdaki AiKarakteri parçasındadır. Özellik bu parçayı kullanır.
  * Bir hata bulunursa betik 1 koduyla çıkar.
  */
 import { readdir, readFile, stat } from 'node:fs/promises';
@@ -26,7 +31,22 @@ export const ANA_PARCALI_X = {
 /** Parça klasörü olmayan katalog klasörleri. */
 const PARCA_DISI = new Set(['ai']);
 
-const AI_EYLEMLERI = new Set(['acikla', 'sor', 'taslak', 'ozetle']);
+const AI_EYLEMLERI = new Set(['acikla', 'sor', 'taslak', 'ozetle', 'rapor']);
+
+/** AI düğmesinin üçlü çubuğu. Tanımdaki varsayılan eylemler yalnız bunlar olabilir. */
+export const UCLU_EYLEMLER = new Set(['acikla', 'sor', 'rapor']);
+
+/**
+ * AI ana parçaları. Her alandaki AI davranışı bu parçalardan kalıtılır.
+ * Ana parça değişince AI her yerde değişir. Bu parçalar silinemez.
+ */
+export const AI_ANA_PARCALARI = ['AiKarakteri', 'AiDugmesi', 'AiEylemCubugu', 'RaporPaneli'];
+
+/**
+ * Özellik dosyasında AI karakterinin kendi kopyasını gösteren izler.
+ * Robot yüzü ve dikkat hareketleri yalnız katalogdaki AiKarakteri parçasındadır.
+ */
+const KARAKTER_KOPYASI = [/\bfunction\s+\w*Karakter\w*\s*\(/, /\buseDikkatHareketi\s*\(/];
 
 /** Tanımdaki `ai` bölümünü denetler. Dönüş: hata metinleri listesi. */
 export function aiTaniminiDenetle(ai) {
@@ -36,7 +56,11 @@ export function aiTaniminiDenetle(ai) {
     hatalar.push('"ai.anlam" boş olmayan bir cümle olmalı.');
   }
   if (!Array.isArray(ai.eylemler) || ai.eylemler.some((e) => !AI_EYLEMLERI.has(e))) {
-    hatalar.push('"ai.eylemler" yalnız acikla, sor, taslak ve ozetle içerebilir.');
+    hatalar.push('"ai.eylemler" yalnız acikla, sor, rapor, taslak ve ozetle içerebilir.');
+  } else if (ai.eylemler.some((e) => !UCLU_EYLEMLER.has(e))) {
+    hatalar.push(
+      '"ai.eylemler" varsayılanı yalnız üçlü çubuğun eylemleri olabilir: acikla, sor ve rapor.',
+    );
   }
   if (typeof ai.uretilebilir !== 'boolean')
     hatalar.push('"ai.uretilebilir" true ya da false olmalı.');
@@ -67,6 +91,12 @@ export function kokuDenetle(metin) {
 /** Bir katalog dosyasında elle yazılmış data-katalog özniteliğini bulur. */
 export function elleKatalogOzniteligi(metin) {
   return /\bdata-katalog=/.test(yorumlariSil(metin));
+}
+
+/** Özellik dosyası AI karakterinin kendi kopyasını çiziyorsa doğru döner. */
+export function karakterKopyasiMi(metin) {
+  const kod = yorumlariSil(metin);
+  return KARAKTER_KOPYASI.some((desen) => desen.test(kod));
 }
 
 /** Bir özellik dosyasının aldığı, katalogda ana parçası olan X parçalarını döner. */
@@ -114,6 +144,12 @@ async function calistir() {
     .map((g) => g.name)
     .sort();
 
+  for (const ad of AI_ANA_PARCALARI) {
+    if (!klasorler.includes(ad)) {
+      ekle(path.join(katalog, ad), 'AI ana parçası yok. Bu parça katalogda kalmalı.');
+    }
+  }
+
   for (const klasor of klasorler) {
     const tanimYolu = path.join(katalog, klasor, 'tanim.ts');
     if (!(await varMi(tanimYolu))) {
@@ -137,7 +173,14 @@ async function calistir() {
   }
 
   for (const yol of await dosyalar(path.join(kok, 'src/ozellik'), ['.ts', '.tsx'])) {
-    for (const ad of anaParcaliXAlimlari(await readFile(yol, 'utf8'))) {
+    const metin = await readFile(yol, 'utf8');
+    if (karakterKopyasiMi(metin)) {
+      ekle(
+        yol,
+        'AI karakteri özellikte çizilmiş. Yerine katalogdaki AiKarakteri parçasını kullanın.',
+      );
+    }
+    for (const ad of anaParcaliXAlimlari(metin)) {
       ekle(
         yol,
         `@ant-design/x "${ad}" doğrudan alınmış. Yerine katalogdaki ${ANA_PARCALI_X[ad]} parçasını kullanın.`,
