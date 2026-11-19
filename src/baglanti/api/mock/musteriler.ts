@@ -12,8 +12,11 @@ import {
 import { API, baglamAl, hata, HATALAR, yanit, type Baglam } from './yardimci';
 import { haftaGunluTarih, tutarMetni } from './bicim';
 
-/** Ortak kendi kapattığı ya da tanıştırdığı müşteriyi görür. Personel projenin bütün müşterilerini görür. */
-function gorebilir(b: Baglam, m: MusteriKaydi): boolean {
+/**
+ * Ortak kendi kapattığı ya da tanıştırdığı müşteriyi görür. Personel projenin bütün müşterilerini görür.
+ * Rapor ucu da bu kuralı kullanır.
+ */
+export function musteriGorebilir(b: Baglam, m: MusteriKaydi): boolean {
   if (b.personel) return m.proje === b.proje;
   return m.kapatan_kodu === b.ortakKodu || m.tanistiran_kodu === b.ortakKodu;
 }
@@ -87,7 +90,7 @@ export function musteriIzi(
   kod: string,
 ): { musteri: MusteriKaydi; cumleler: string[] } | null {
   const m = musteriHaritasi.get(kod);
-  if (!m || !gorebilir(b, m)) return null;
+  if (!m || !musteriGorebilir(b, m)) return null;
   const satir = musteriSatiri(b, m);
   const kapatan = musteriOrtagi(b, m.kapatan_kodu);
   const cumleler = [`${m.ad} ${haftaGunluTarih(m.satis_tarihi)} günü müşteri oldu.`];
@@ -134,7 +137,7 @@ export const musterilerIsleyicileri: HttpHandler[] = [
     }
     const toplamlar = hakedisToplamlari(b);
     const liste = musteriler
-      .filter((m) => gorebilir(b, m) && (durum === null || m.durum === durum))
+      .filter((m) => musteriGorebilir(b, m) && (durum === null || m.durum === durum))
       .map((m) => ({
         ...m,
         toplam_hakedis: kurus(toplamlar.get(m.kod) ?? 0),
@@ -148,7 +151,7 @@ export const musterilerIsleyicileri: HttpHandler[] = [
     const b = baglamAl();
     if (b instanceof HttpResponse) return b;
     const musteri = musteriHaritasi.get(String(params.kod));
-    if (!musteri || !gorebilir(b, musteri)) return HATALAR.kayitYok();
+    if (!musteri || !musteriGorebilir(b, musteri)) return HATALAR.kayitYok();
     return yanit({
       musteri: musteriSatiri(b, musteri),
       kapatan: musteriOrtagi(b, musteri.kapatan_kodu),
@@ -160,7 +163,7 @@ export const musterilerIsleyicileri: HttpHandler[] = [
     const b = baglamAl();
     if (b instanceof HttpResponse) return b;
     const musteri = musteriHaritasi.get(String(params.kod));
-    if (!musteri || !gorebilir(b, musteri)) return HATALAR.kayitYok();
+    if (!musteri || !musteriGorebilir(b, musteri)) return HATALAR.kayitYok();
     const odemeler = musteriOdemeleri
       .filter((o) => o.musteri_kodu === musteri.kod)
       .map((o) => ({ ...o, ay: o.tarih.slice(0, 7) }))

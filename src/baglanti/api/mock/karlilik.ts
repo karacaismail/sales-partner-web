@@ -85,8 +85,8 @@ function ortakSatirlari(proje: Proje): OrtakKarliligi[] {
     .sort((a, b) => b.sirkete_kalan - a.sirkete_kalan || a.ortak_kodu.localeCompare(b.ortak_kodu));
 }
 
-/** Projenin ilk ayından bu aya kadar her ay. Eski ay öncedir. */
-function aySatirlari(proje: Proje, ilkAy: string): AyKarliligi[] {
+/** Projenin ilk ayından bu aya kadar her ay. Eski ay öncedir. Rapor ucu da okur. */
+export function aySatirlari(proje: Proje, ilkAy: string): AyKarliligi[] {
   const kayitlar = new Map(
     aylikOzetler.projeler.filter((p) => p.proje === proje).map((p) => [p.ay, p]),
   );

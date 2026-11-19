@@ -9,10 +9,40 @@
  */
 import { http, HttpResponse, type HttpHandler } from 'msw';
 import { AY_DESENI, ayEkle, ayMetni, haftaGunluTarih, kurus, tutarMetni } from './bicim';
-import { ekToplam, etkinOrtakKodu, odemeBicimi, ortakAyiOzeti, projeEkToplami } from './hakedis';
+import {
+  ekToplam,
+  etkinOrtakKodu,
+  geriAlmaBul,
+  odemeBicimi,
+  ortakAyiOzeti,
+  projeEkToplami,
+} from './hakedis';
+import { gorunenler, politikaAl } from './ag';
 import { musteriIzi } from './musteriler';
 import { gorunenTalepler, vergiDokumu } from './odemeler';
-import { senaryoKaydi } from './senaryolar';
+import { KAYIT_RAPORLARI, kayitRaporu, talepAyiRaporu } from './raporKayitlari';
+import {
+  kuralSurumuRaporu,
+  ortakTuruRaporu,
+  senaryoRaporu,
+  turKarsilastirmasiRaporu,
+  turMatrisiRaporu,
+} from './raporKurallar';
+import {
+  aralik,
+  ayKaynagi,
+  degisimCifti,
+  kapanisKaynagi,
+  kuralKaynagi,
+  rapor,
+  sutun,
+  yuzdeMetni,
+  type Cift,
+  type Grafik,
+  type Kaynak,
+  type Rapor,
+  type Satir,
+} from './raporOrtak';
 import type { Sema } from './tipler';
 import {
   aylikOzetler,
@@ -20,14 +50,14 @@ import {
   hakedisKayitlari,
   kadrolu,
   karlilik,
-  meta,
+  kuralSetleri,
   musteriOdemeleri,
   oduller,
   ortakAyi,
   ortakHaritasi,
   ortakSatirlari,
   projesi,
-  turler,
+  vergiProfilleri,
 } from './veri';
 import { ayKapanisiBul, kararBul } from './yonetim';
 import {
@@ -42,37 +72,9 @@ import {
   type OrnekYanit,
 } from './yardimci';
 
-type Rapor = Sema<'Rapor'>;
-type Kaynak = Sema<'AciklamaKaynagi'>;
-type Sutun = Sema<'RaporSutunu'>;
-type Grafik = Sema<'RaporGrafigi'>;
-type Cift = Sema<'NedenSonuc'>;
-type Satir = Record<string, string | number | null>;
-type Govde = Omit<Rapor, 'nesne' | 'kimlik' | 'uretim' | 'veri_zamani'>;
-
 // ---------------------------------------------------------------------------
 // Ortak yardımcılar
 // ---------------------------------------------------------------------------
-
-function rapor(nesne: string, kimlik: string, govde: Govde): Rapor {
-  return { nesne, kimlik, ...govde, uretim: 'kural', veri_zamani: meta.bugun };
-}
-
-function sutun(anahtar: string, baslik: string, tur: Sutun['tur']): Sutun {
-  return { anahtar, baslik, tur };
-}
-
-const yuzdeBicimi = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 });
-
-/** Oranı yüzdeyle yazar: 0,15 → "%15". */
-function yuzdeMetni(oran: number): string {
-  return `%${yuzdeBicimi.format(oran * 100)}`;
-}
-
-/** `son` ayıyla biten `adet` ay. Eski ay öncedir. */
-function aralik(son: string, adet: number): string[] {
-  return Array.from({ length: adet }, (_, i) => ayEkle(son, i - adet + 1));
-}
 
 /** Ortağın başladığı aydan önceki aylar atılır. Son ay her zaman kalır. */
 function baslangictanSonra(aylar: string[], ortakKodu: string): string[] {
@@ -84,39 +86,6 @@ function baslangictanSonra(aylar: string[], ortakKodu: string): string[] {
 /** Sunucu ilk seviyeyi 0 olarak tutar. Okur ilk seviyeyi "1. seviye" diye bilir. */
 function seviyeMetni(seviye: number | null): string | null {
   return seviye === null ? null : `${seviye + 1}. seviye`;
-}
-
-function kuralKaynagi(b: Baglam, turKodu: string | undefined): Kaynak {
-  const surum = meta.kural_surumu;
-  const tur = turler.find((t) => t.kod === turKodu);
-  return {
-    tur: 'kural-seti',
-    kimlik: `${turKodu ?? 'genel'}-${surum}`,
-    surum,
-    baslik: tur ? `${tur.ad} kural seti, ${surum}. sürüm` : `Kural seti, ${surum}. sürüm`,
-    adres: b.personel && turKodu ? `/yonetim/turler/${turKodu}/kurallar/${surum}` : null,
-  };
-}
-
-function ayKaynagi(b: Baglam, ay: string, ortak: string | null): Kaynak {
-  const ek = b.personel && ortak ? `?ortak=${encodeURIComponent(ortak)}` : '';
-  return {
-    tur: 'hakedis-ayi',
-    kimlik: ortak ? `${ortak}-${ay}` : ay,
-    surum: null,
-    baslik: `${ayMetni(ay)} hakedişi`,
-    adres: `/hakedis/${ay}${ek}`,
-  };
-}
-
-function kapanisKaynagi(b: Baglam, ay: string): Kaynak {
-  return {
-    tur: 'ay-kapanisi',
-    kimlik: `${b.proje}-${ay}`,
-    surum: null,
-    baslik: `${ayMetni(ay)} ay kapanışı`,
-    adres: b.personel ? `/yonetim/ay-kapanisi/${ay}` : null,
-  };
 }
 
 const KAPANIS_DURUM_SOZU: Record<Sema<'AyKapanisiDurumu'>, string> = {
@@ -131,24 +100,6 @@ const TALEP_DURUM_SOZU: Record<Sema<'OdemeTalebi'>['durum'], string> = {
   onaylandi: 'Onaylandı',
   odendi: 'Ödendi',
 };
-
-/** İki ay arasındaki değişimi tek çift olarak anlatır. Yönler aynı değilse çift yazılmaz. */
-function degisimCifti(
-  onceki: { ay: string; neden: number; sonuc: number },
-  simdiki: { neden: number; sonuc: number },
-  sozler: { neden: string; sonuc: string },
-): Cift | null {
-  const nedenFarki = kurus(simdiki.neden - onceki.neden);
-  const sonucFarki = kurus(simdiki.sonuc - onceki.sonuc);
-  if (nedenFarki === 0 || sonucFarki === 0) return null;
-  if (Math.sign(nedenFarki) !== Math.sign(sonucFarki)) return null;
-  const yon = (fark: number) => (fark > 0 ? 'arttı' : 'azaldı');
-  const ayAdi = ayMetni(onceki.ay);
-  return {
-    neden: `${sozler.neden} ${ayAdi} ayına göre ${tutarMetni(Math.abs(nedenFarki))} ${yon(nedenFarki)}.`,
-    sonuc: `${sozler.sonuc} ${ayAdi} ayına göre ${tutarMetni(Math.abs(sonucFarki))} ${yon(sonucFarki)}.`,
-  };
-}
 
 // ---------------------------------------------------------------------------
 // Ortağın ayları: hakediş ayı, ortak ve seviye raporlarının ortak gövdesi
@@ -436,11 +387,19 @@ function ortakAyRaporu(b: Baglam, kimlik: string, ortakKodu: string, ay: string,
   });
 }
 
-function projeAyRaporu(b: Baglam, ay: string): Rapor | null {
+/**
+ * Projenin ayı: müşteri tahsilatı ve ortaklara ödenecek toplam.
+ * Hakediş ayı altı ayı, son 12 ayın grafiği on iki ayı gösterir.
+ */
+function projeAyRaporu(
+  b: Baglam,
+  ay: string,
+  secenek: { nesne?: string; kimlik?: string; adet?: number } = {},
+): Rapor | null {
   const kayitlar = aylikOzetler.projeler.filter((p) => p.proje === b.proje);
   const k = kayitlar.find((p) => p.ay === ay);
   if (!k) return null;
-  const aylar = aralik(ay, 6).filter((a) => kayitlar.some((p) => p.ay === a));
+  const aylar = aralik(ay, secenek.adet ?? 6).filter((a) => kayitlar.some((p) => p.ay === a));
   const satirlar = aylar.map((a) => {
     const p = kayitlar.find((x) => x.ay === a);
     const ek = projeEkToplami(b.proje, a);
@@ -490,7 +449,7 @@ function projeAyRaporu(b: Baglam, ay: string): Rapor | null {
     );
     if (degisim) ciftler.push(degisim);
   }
-  return rapor('hakedis-ayi', ay, {
+  return rapor(secenek.nesne ?? 'hakedis-ayi', secenek.kimlik ?? ay, {
     baslik: `Son ${aylar.length} ayın tahsilatı ve ödemesi`,
     ozet_cumlesi: `${ayAdi} ayında ortaklara toplam ${tutarMetni(bu?.odenecek ?? 0)} ödenecek.`,
     grafik: {
@@ -587,7 +546,9 @@ function seviyeRaporu(b: Baglam, kimlik: string, ortakSuzgeci: string | null): R
 // ---------------------------------------------------------------------------
 
 function hakedisSatiriRaporu(b: Baglam, kimlik: string): Rapor | null {
-  const kayit = hakedisHaritasi.get(kimlik);
+  // Geri alma satırı dosyada yoktur. Örnek sunucu onu eski satırın ters kaydı olarak kurar.
+  const geriAlma = geriAlmaBul(kimlik);
+  const kayit = hakedisHaritasi.get(kimlik) ?? geriAlma;
   const kod = etkinOrtakKodu(b);
   const izinli = kayit && (kod ? kayit.ortak_kodu === kod : gorebilir(b, kayit.ortak_kodu));
   if (!kayit || !izinli) return null;
@@ -607,8 +568,18 @@ function hakedisSatiriRaporu(b: Baglam, kimlik: string): Rapor | null {
       oran: s.oran,
     });
   }
+  if (geriAlma) {
+    // Geri alma satırı kendi ayında eksi tutarla yer alır.
+    const onceki = aylik.get(geriAlma.ay) ?? { odeme: 0, hakedis: 0, oran: geriAlma.oran };
+    aylik.set(geriAlma.ay, {
+      odeme: kurus(onceki.odeme + geriAlma.odeme_tutari),
+      hakedis: kurus(onceki.hakedis + geriAlma.hakedis),
+      oran: onceki.oran,
+    });
+  }
   const aylar = [...aylik.keys()].sort().slice(-12);
   const ayAdi = ayMetni(kayit.ay);
+  const gunu = haftaGunluTarih(kayit.tarih);
   const ciftler: Cift[] = [
     {
       neden:
@@ -633,19 +604,30 @@ function hakedisSatiriRaporu(b: Baglam, kimlik: string): Rapor | null {
         : `Oranı ${yuzdeMetni(kayit.oran)} oldu.`,
       kaynak: kuralKaynagi(b, ortak?.tur),
     },
-    {
-      neden: `${musteriAdi} ${haftaGunluTarih(kayit.tarih)} günü ${tutarMetni(kayit.odeme_tutari)} ödedi.`,
-      sonuc:
-        kayit.hakedis < 0
-          ? `Bu satır hakedişten ${tutarMetni(-kayit.hakedis)} düştü.`
-          : `Bu ödemeden ${yuzdeMetni(kayit.oran)} oranla ${tutarMetni(kayit.hakedis)} hakediş doğdu.`,
-    },
+    geriAlma
+      ? {
+          neden: `${musteriAdi} ${gunu} günü ${tutarMetni(-kayit.odeme_tutari)} ödemesini geri aldı.`,
+          sonuc: `Bu satır hakedişten ${tutarMetni(-kayit.hakedis)} düştü.`,
+        }
+      : {
+          neden: `${musteriAdi} ${gunu} günü ${tutarMetni(kayit.odeme_tutari)} ödedi.`,
+          sonuc:
+            kayit.hakedis < 0
+              ? `Bu satır hakedişten ${tutarMetni(-kayit.hakedis)} düştü.`
+              : `Bu ödemeden ${yuzdeMetni(kayit.oran)} oranla ${tutarMetni(kayit.hakedis)} hakediş doğdu.`,
+        },
   ];
+  const ozet =
+    kayit.hakedis < 0
+      ? siz
+        ? `Bu satırla hakedişiniz ${tutarMetni(-kayit.hakedis)} azaldı.`
+        : `Bu satırla ${ad} için hakediş ${tutarMetni(-kayit.hakedis)} azaldı.`
+      : siz
+        ? `Bu satırdan ${tutarMetni(kayit.hakedis)} hakediş kazandınız.`
+        : `${ad} bu satırdan ${tutarMetni(kayit.hakedis)} hakediş kazandı.`;
   return rapor('hakedis-satiri', kimlik, {
     baslik: `${musteriAdi} ödemelerinden doğan hakediş`,
-    ozet_cumlesi: siz
-      ? `Bu satırdan ${tutarMetni(kayit.hakedis)} hakediş kazandınız.`
-      : `${ad} bu satırdan ${tutarMetni(kayit.hakedis)} hakediş kazandı.`,
+    ozet_cumlesi: ozet,
     grafik: {
       tur: 'cubuk',
       ozet: `Grafik ${musteriAdi} ödemelerinden her ay doğan hakedişi gösterir.`,
@@ -1020,71 +1002,6 @@ function karlilikRaporu(b: Baglam, tur: string): Rapor | null {
 }
 
 // ---------------------------------------------------------------------------
-// Senaryo
-// ---------------------------------------------------------------------------
-
-function senaryoRaporu(b: Baglam, nesne: string, kimlik: string, no: string): Rapor | null {
-  const s = senaryoKaydi(b.proje, no);
-  if (!s || s.durum !== 'tamamlandi' || s.aylar.length === 0) return null;
-  const aylar = s.aylar.slice(-12);
-  const yon = (fark: number) => (fark < 0 ? 'daha az' : 'daha fazla');
-  const ciftler: Cift[] = [];
-  if (s.toplam.fark !== 0) {
-    ciftler.push({
-      neden: s.yeni_kural,
-      sonuc: `Bu dönemde toplam ${tutarMetni(Math.abs(s.toplam.fark))} ${yon(s.toplam.fark)} ödenirdi.`,
-    });
-  }
-  for (const d of s.en_buyuk_degisiklikler.slice(0, 3)) {
-    if (d.fark === 0) continue;
-    ciftler.push({
-      neden: `Taslak kural ${d.etiket} için de geçerli olurdu.`,
-      sonuc: `${d.etiket} ${tutarMetni(Math.abs(d.fark))} ${yon(d.fark)} alırdı.`,
-    });
-  }
-  const tur = turler.find((t) => t.kod === s.tur);
-  return rapor(nesne, kimlik, {
-    baslik: `Son ${aylar.length} ayda iki kuralın tutarı`,
-    ozet_cumlesi: s.ozet_cumlesi,
-    grafik: {
-      tur: 'cizgi',
-      ozet: `Grafik son ${aylar.length} ayda şimdiki kuralla ve taslak kuralla ödenecek tutarı gösterir.`,
-      etiketler: aylar.map((a) => ayMetni(a.ay)),
-      seriler: [
-        { ad: 'Şimdiki kural', degerler: aylar.map((a) => a.eski_tutar) },
-        { ad: 'Taslak kural', degerler: aylar.map((a) => a.yeni_tutar) },
-      ],
-      birim: 'tl',
-    },
-    tablo: {
-      sutunlar: [
-        sutun('ay', 'Ay', 'ay'),
-        sutun('eski', 'Şimdiki kural', 'tutar'),
-        sutun('yeni', 'Taslak kural', 'tutar'),
-        sutun('fark', 'Fark', 'tutar'),
-      ],
-      satirlar: aylar.map((a) => ({
-        ay: a.ay,
-        eski: a.eski_tutar,
-        yeni: a.yeni_tutar,
-        fark: a.fark,
-      })),
-    },
-    neden_sonuc: ciftler,
-    kaynaklar: [
-      {
-        tur: 'kural-seti',
-        kimlik: `${s.tur}-${s.kural_surumu ?? meta.kural_surumu}`,
-        surum: s.kural_surumu,
-        baslik: tur ? `${tur.ad} kural seti` : 'Kural seti',
-        adres:
-          s.kural_surumu === null ? null : `/yonetim/turler/${s.tur}/kurallar/${s.kural_surumu}`,
-      },
-    ],
-  });
-}
-
-// ---------------------------------------------------------------------------
 // Ödeme talebi
 // ---------------------------------------------------------------------------
 
@@ -1209,90 +1126,27 @@ function odemeRaporu(b: Baglam, nesne: string, no: string): Rapor | null {
 // Karar
 // ---------------------------------------------------------------------------
 
-/** Ödeme kararının raporu: o ayın talepleri durumlarına göre toplanır. */
-function odemeKarariRaporu(b: Baglam, no: string, ay: string, aciklama: string): Rapor | null {
-  const talepler = gorunenTalepler(b).filter((t) => t.ay === ay);
-  if (talepler.length === 0) return null;
-  const durumlar = (['bekliyor', 'onaylandi', 'odendi'] as const)
-    .map((durum) => {
-      const grup = talepler.filter((t) => t.durum === durum);
-      return {
-        durum,
-        sayi: grup.length,
-        tutar: kurus(grup.reduce((t, x) => t + x.tutar, 0)),
-      };
-    })
-    .filter((d) => d.sayi > 0);
-  const ayAdi = ayMetni(ay);
-  const ciftler: Cift[] = [];
-  const kapanis = ayKapanisiBul(b.proje, ay);
-  if (kapanis?.durum === 'odeme_talebi_acildi') {
-    ciftler.push({
-      neden: `${ayAdi} ay kapanışı tamamlandı.`,
-      sonuc: `${talepler.length} ödeme talebi açıldı.`,
-      kaynak: kapanisKaynagi(b, ay),
-    });
-  }
-  const belgesiz = talepler.filter((t) => t.belge_durumu === 'bekleniyor').length;
-  if (belgesiz > 0) {
-    ciftler.push({
-      neden: `${belgesiz} ortak henüz faturasını yüklemedi.`,
-      sonuc: 'Bu talepler fatura gelmeden onaylanmaz.',
-    });
-  }
-  return rapor('karar', no, {
-    baslik: `${ayAdi} ödeme talepleri`,
-    ozet_cumlesi: aciklama,
-    grafik: {
-      tur: 'halka',
-      ozet: `Grafik ${ayAdi} ödeme taleplerinin tutarını durumlarına göre gösterir.`,
-      etiketler: durumlar.map((d) => TALEP_DURUM_SOZU[d.durum]),
-      seriler: [{ ad: 'Talep tutarı', degerler: durumlar.map((d) => d.tutar) }],
-      birim: 'tl',
-    },
-    tablo: {
-      sutunlar: [
-        sutun('durum', 'Durum', 'metin'),
-        sutun('sayi', 'Talep sayısı', 'metin'),
-        sutun('tutar', 'Tutar', 'tutar'),
-      ],
-      satirlar: durumlar.map((d) => ({
-        durum: TALEP_DURUM_SOZU[d.durum],
-        sayi: `${d.sayi} talep`,
-        tutar: d.tutar,
-      })),
-    },
-    neden_sonuc: ciftler,
-    kaynaklar: [
-      {
-        tur: 'karar',
-        kimlik: no,
-        surum: null,
-        baslik: `${ayAdi} ödeme kararı`,
-        adres: '/yonetim/kararlar',
-      },
-      {
-        tur: 'odeme-talebi',
-        kimlik: ay,
-        surum: null,
-        baslik: `${ayAdi} ödeme talepleri`,
-        adres: `/yonetim/odemeler?ay=${ay}`,
-      },
-    ],
-  });
-}
-
 /**
  * Kararın raporu kararın konusundan kurulur.
- * Ödeme kararı o ayın taleplerini, kapanış kararı ay kapanışını, kural kararı senaryoyu raporlar.
- * Sayısal verisi olmayan kararın raporu yoktur.
+ * Ödeme kararı o ayın taleplerini, kapanış kararı ay kapanışını raporlar.
+ * Kural kararı senaryoyu ya da kural sürümünü, politika kararı ortak türünü raporlar.
  */
 function kararRaporu(b: Baglam, no: string): Rapor | null {
   const karar = kararBul(b.proje, no, b.rol);
   if (!karar) return null;
+  const kararKaynagi: Kaynak = {
+    tur: 'karar',
+    kimlik: no,
+    surum: null,
+    baslik: karar.baslik,
+    adres: '/yonetim/kararlar',
+  };
   const odemeAyi = /[?&]ay=([0-9]{4}-[0-9]{2})/.exec(karar.adres)?.[1];
   if (karar.tur === 'odeme_talebi' && odemeAyi) {
-    return odemeKarariRaporu(b, no, odemeAyi, karar.aciklama);
+    return talepAyiRaporu(b, 'karar', no, odemeAyi, {
+      ozet: karar.aciklama,
+      kaynaklar: [{ ...kararKaynagi, baslik: `${ayMetni(odemeAyi)} ödeme kararı` }],
+    });
   }
   const kapanisAyi = /\/ay-kapanisi\/([0-9]{4}-[0-9]{2})/.exec(karar.adres)?.[1];
   if (karar.tur === 'ay_kapanisi' && kapanisAyi) {
@@ -1300,7 +1154,246 @@ function kararRaporu(b: Baglam, no: string): Rapor | null {
   }
   const senaryoNo = /\/senaryolar\/(S-[0-9]+)/.exec(karar.adres)?.[1];
   if (senaryoNo) return senaryoRaporu(b, 'karar', no, senaryoNo);
-  return null;
+  const kuralAdresi = /\/turler\/([^/?]+)\/kurallar\/([0-9]+)/.exec(karar.adres);
+  const sonuc = kuralAdresi?.[1]
+    ? kuralSurumuRaporu(b, 'karar', no, kuralAdresi[1], Number(kuralAdresi[2]), karar.aciklama)
+    : (() => {
+        const tur = /\/turler\/([^/?]+)$/.exec(karar.adres)?.[1];
+        return tur ? ortakTuruRaporu(b, 'karar', no, tur, karar.aciklama) : null;
+      })();
+  if (!sonuc) return null;
+  // Kararın kendisi ilk kaynaktır. Kararın nedeni ilk çift olur.
+  return {
+    ...sonuc,
+    neden_sonuc: [
+      {
+        neden: karar.neden,
+        sonuc: karar.secenekler.length > 0 ? 'Bu kararı siz verirsiniz.' : 'Bu kararı Sahip verir.',
+      },
+      ...sonuc.neden_sonuc,
+    ],
+    kaynaklar: [kararKaynagi, ...sonuc.kaynaklar],
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Ağ kişisi, profil ve son 12 ayın grafiği
+// ---------------------------------------------------------------------------
+
+/**
+ * Bir ayın kazancını tek çiftle anlatır. Müşteri adı yazılmaz.
+ * Ağ kuralı müşteri adlarını gizleyebilir. Bu yüzden çift yalnız ortağın kendi sayılarını söyler.
+ */
+function kazancCifti(ortakKodu: string, ay: string, ad: string | null): Cift {
+  const o = ortakAyiOzeti(ortakKodu, ay);
+  const ayAdi = ayMetni(ay);
+  const siz = ad === null;
+  if (o.odeme_bicimi === 'bordro') {
+    const k = kadrolu.find((x) => x.ortak_kodu === ortakKodu && x.ay === ay);
+    if (!k) {
+      return {
+        neden: siz ? `${ayAdi} ayında kaydınız yok.` : `${ad} için ${ayAdi} ayında kayıt yok.`,
+        sonuc: 'Bu ay prim doğmadı.',
+      };
+    }
+    return {
+      neden: siz
+        ? `${ayAdi} ayında cironuz ${tutarMetni(k.ciro)} oldu.`
+        : `${ad} ${ayAdi} ayında ${tutarMetni(k.ciro)} ciro yaptı.`,
+      sonuc:
+        k.kota_tamam && k.prim > 0
+          ? `Ciro kotayı geçti ve ${tutarMetni(k.prim)} prim doğdu.`
+          : 'Ciro kotanın altında kaldı ve prim doğmadı.',
+    };
+  }
+  if (o.odeme_bicimi === 'ucretsiz_kullanim') {
+    const adet = oduller.filter(
+      (x) => x.ortak_kodu === ortakKodu && x.tarih.startsWith(ay) && x.durum === 'kazandi',
+    ).length;
+    return {
+      neden: siz
+        ? `${ayAdi} ayında ${adet} tavsiyeniz ödül kazandı.`
+        : `${ad} ${ayAdi} ayında ${adet} tavsiyeyle ödül kazandı.`,
+      sonuc: siz
+        ? `${o.ucretsiz_ay ?? 0} ay ücretsiz kullanım kazandınız.`
+        : `${ad} ${o.ucretsiz_ay ?? 0} ay ücretsiz kullanım kazandı.`,
+    };
+  }
+  if (o.tahsilat === null || o.tahsilat === 0) {
+    return {
+      neden: siz
+        ? `${ayAdi} ayında tahsilat yapmadınız.`
+        : `${ad} ${ayAdi} ayında tahsilat yapmadı.`,
+      sonuc: 'Bu ay hakediş doğmadı.',
+    };
+  }
+  return {
+    neden: siz
+      ? `${ayAdi} ayında toplam ${tutarMetni(o.tahsilat)} tahsilat yaptınız.`
+      : `${ad} ${ayAdi} ayında toplam ${tutarMetni(o.tahsilat)} tahsilat yaptı.`,
+    sonuc: `Bu tahsilattan ${tutarMetni(o.toplam_hakedis)} hakediş doğdu.`,
+  };
+}
+
+/** Kazancı yazar: tutar ya da ücretsiz kullanım ayı. */
+function kazancMetni(govde: OrtakAylari): string {
+  if (govde.bicim === 'ucretsiz_kullanim') return `${govde.toplam} ay ücretsiz kullanım`;
+  return `${tutarMetni(govde.toplam)} ${govde.bicim === 'bordro' ? 'prim' : 'hakediş'}`;
+}
+
+/**
+ * Ağdaki bir kişinin raporu. Kimlik ortağın kodudur.
+ * Kişi ağ kuralına göre görülür. Tutarı gizli kişinin raporu yoktur.
+ * Adı gizli kişi "Bu kişi" diye yazılır. Müşteri adları yazılmaz.
+ */
+function agPayiRaporu(b: Baglam, kod: string): Rapor | null {
+  const ortak = ortakHaritasi.get(kod);
+  if (!ortak || ortak.proje !== b.proje) return null;
+  const politika = politikaAl(b);
+  let kendisi = false;
+  if (!b.personel) {
+    if (!b.ortakKodu) return null;
+    const seviye = gorunenler(b.ortakKodu, politika.alt_seviye_sayisi).get(kod);
+    if (seviye === undefined) return null;
+    kendisi = seviye === 0;
+  }
+  if (!kendisi && !politika.toplam_gorunur) return null;
+  const ad = kendisi ? null : politika.ad_gorunur ? ortak.ad : 'Bu kişi';
+  const aylar = baslangictanSonra(aralik(BU_AY, 12), kod);
+  const govde = ortakAylari(kod, aylar);
+  const kuralSeti = kuralSetleri.find(
+    (k) => k.proje === b.proje && k.tur === ortak.tur && k.durum === 'yururlukte',
+  );
+  const ham = kuralSeti?.bloklar.find((x) => x.tur === 'ag-payi')?.ayarlar.seviye_oranlari;
+  const oranlar = Array.isArray(ham) ? ham.filter((o): o is number => typeof o === 'number') : [];
+  const ciftler: Cift[] = [kazancCifti(kod, BU_AY, ad)];
+  const ilkOran = oranlar[0];
+  if (ilkOran !== undefined && ilkOran > 0) {
+    ciftler.push({
+      neden: `“${ortak.tur_adi}” kural setinde ağ payı kuralı var.`,
+      sonuc: kendisi
+        ? `İlk üst ortağınız hakedişinizden ${yuzdeMetni(ilkOran)} pay alır.`
+        : `İlk üst ortak bu kişinin hakedişinden ${yuzdeMetni(ilkOran)} pay alır.`,
+      kaynak: kuralKaynagi(b, ortak.tur),
+    });
+  } else {
+    ciftler.push({
+      neden: `“${ortak.tur_adi}” kural setinde ağ payı kuralı yok.`,
+      sonuc: kendisi
+        ? 'Hakedişinizden üst ortaklara pay ayrılmaz.'
+        : 'Bu kişinin hakedişinden üst ortaklara pay ayrılmaz.',
+      kaynak: kuralKaynagi(b, ortak.tur),
+    });
+  }
+  return rapor('ag-payi', kod, {
+    baslik: govde.baslik,
+    ozet_cumlesi: kendisi
+      ? `Son ${aylar.length} ayda toplam ${kazancMetni(govde)} kazandınız.`
+      : `${ad} son ${aylar.length} ayda toplam ${kazancMetni(govde)} kazandı.`,
+    grafik: govde.grafik,
+    tablo: govde.tablo,
+    neden_sonuc: ciftler,
+    kaynaklar: [
+      {
+        tur: 'ortak',
+        kimlik: kod,
+        surum: null,
+        baslik: kendisi ? 'Sizin ağ kaydınız' : `${ad} ağ kaydı`,
+        adres: kendisi ? '/ag' : `/ag/${kod}`,
+      },
+      kuralKaynagi(b, ortak.tur),
+    ],
+  });
+}
+
+const BELGE_SOZU: Record<Sema<'BelgeTuru'>, string> = {
+  fatura: 'Her ödeme için fatura kesersiniz.',
+  serbest_meslek_makbuzu: 'Her ödeme için serbest meslek makbuzu kesersiniz.',
+  gider_pusulasi: 'Gider pusulasını şirket sizin adınıza düzenler.',
+  bordro: 'Priminiz bordronuza eklenir ve belge kesmezsiniz.',
+  yok: 'Ödülünüz ücretsiz kullanımdır ve belge kesmezsiniz.',
+};
+
+/** Kişinin kendi profili. Kimlik `ben` olur. Profili yalnız ortak ve ağ lideri açar. */
+function profilRaporu(b: Baglam): Rapor | null {
+  const kod = etkinOrtakKodu(b);
+  const ortak = kod ? ortakHaritasi.get(kod) : undefined;
+  if (!kod || !ortak) return null;
+  const aylar = baslangictanSonra(aralik(BU_AY, 12), kod);
+  const govde = ortakAylari(kod, aylar);
+  const profil = vergiProfilleri.find((v) => v.kod === ortak.vergi_profili_kodu);
+  const ciftler: Cift[] = [
+    {
+      neden: `Ortak türünüz “${ortak.tur_adi}”.`,
+      sonuc: `Kazancınız “${ortak.tur_adi}” kural setiyle hesaplanır.`,
+      kaynak: kuralKaynagi(b, ortak.tur),
+    },
+  ];
+  if (profil) {
+    ciftler.push({
+      neden: `Vergi profiliniz “${profil.ad}”.`,
+      sonuc: BELGE_SOZU[profil.belge_turu],
+    });
+  }
+  ciftler.push(kazancCifti(kod, BU_AY, null));
+  if (aylar.length < 12) {
+    ciftler.push({
+      neden: `Ortaklığınız ${haftaGunluTarih(ortak.baslangic_tarihi)} günü başladı.`,
+      sonuc: `Bu yüzden raporda ${aylar.length} ay var.`,
+    });
+  }
+  return rapor('profil', 'ben', {
+    baslik: govde.baslik,
+    ozet_cumlesi: `Son ${aylar.length} ayda toplam ${kazancMetni(govde)} kazandınız.`,
+    grafik: govde.grafik,
+    tablo: govde.tablo,
+    neden_sonuc: ciftler,
+    kaynaklar: [
+      { tur: 'ortak', kimlik: kod, surum: null, baslik: 'Profiliniz', adres: '/profil' },
+      kuralKaynagi(b, ortak.tur),
+    ],
+  });
+}
+
+/**
+ * Hakediş ekranındaki son 12 ayın grafiği. Kimlik `son-12-ay` olur.
+ * Ortak kendi aylarını görür. Yönetim ekibi projenin aylarını görür.
+ */
+function hakedisAylariRaporu(b: Baglam, kimlik: string): Rapor | null {
+  const kod = etkinOrtakKodu(b);
+  if (!kod) {
+    return b.personel
+      ? projeAyRaporu(b, BU_AY, { nesne: 'hakedis-aylari', kimlik, adet: 12 })
+      : null;
+  }
+  const aylar = baslangictanSonra(aralik(BU_AY, 12), kod);
+  const govde = ortakAylari(kod, aylar);
+  const ciftler: Cift[] = [kazancCifti(kod, BU_AY, null)];
+  const onceki = ortakAyiOzeti(kod, ayEkle(BU_AY, -1));
+  const simdiki = ortakAyiOzeti(kod, BU_AY);
+  if (govde.bicim === 'nakit') {
+    const degisim = degisimCifti(
+      { ay: onceki.ay, neden: onceki.tahsilat ?? 0, sonuc: onceki.toplam_hakedis },
+      { neden: simdiki.tahsilat ?? 0, sonuc: simdiki.toplam_hakedis },
+      { neden: 'Tahsilat', sonuc: 'Hakediş' },
+    );
+    if (degisim) ciftler.push(degisim);
+  }
+  const ek = ekToplam(kod, BU_AY);
+  if (ek < 0) {
+    ciftler.push({
+      neden: 'Bu ay bazı ödemeler geri alındı.',
+      sonuc: `Toplam hakediş ${tutarMetni(-ek)} azaldı.`,
+    });
+  }
+  return rapor('hakedis-aylari', kimlik, {
+    baslik: govde.baslik,
+    ozet_cumlesi: `Son ${aylar.length} ayda toplam ${kazancMetni(govde)} kazandınız.`,
+    grafik: govde.grafik,
+    tablo: govde.tablo,
+    neden_sonuc: ciftler,
+    kaynaklar: [ayKaynagi(b, BU_AY, null), kuralKaynagi(b, ortakHaritasi.get(kod)?.tur)],
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -1315,16 +1408,25 @@ const PERSONEL_NESNELERI = new Set([
   'karlilik-satiri',
   'senaryo',
   'odeme-talebi',
+  'ortak-turu',
+  'kural-surumu',
+  'tur-matrisi',
+  'tur-karsilastirmasi',
+  ...Object.keys(KAYIT_RAPORLARI).filter((nesne) => KAYIT_RAPORLARI[nesne]),
 ]);
 
 /** Raporu olan bütün türler. Diğer türler 404 döner. */
 const RAPOR_NESNELERI = new Set([
   ...PERSONEL_NESNELERI,
+  ...Object.keys(KAYIT_RAPORLARI),
   'hakedis-ayi',
   'hakedis-satiri',
+  'hakedis-aylari',
   'musteri',
   'odeme',
   'seviye',
+  'ag-payi',
+  'profil',
 ]);
 
 function raporKur(nesne: string, kimlik: string, ortak: string | null): Rapor | null | OrnekYanit {
@@ -1336,6 +1438,8 @@ function raporKur(nesne: string, kimlik: string, ortak: string | null): Rapor | 
       return hakedisAyiRaporu(b, kimlik, b.personel ? ortak : null);
     case 'hakedis-satiri':
       return hakedisSatiriRaporu(b, kimlik);
+    case 'hakedis-aylari':
+      return hakedisAylariRaporu(b, kimlik);
     case 'seviye':
       return seviyeRaporu(b, kimlik, b.personel ? ortak : null);
     case 'musteri':
@@ -1345,6 +1449,10 @@ function raporKur(nesne: string, kimlik: string, ortak: string | null): Rapor | 
       return odemeRaporu(b, nesne, kimlik);
     case 'ortak':
       return ortakRaporu(b, kimlik);
+    case 'ag-payi':
+      return agPayiRaporu(b, kimlik);
+    case 'profil':
+      return kimlik === 'ben' ? profilRaporu(b) : null;
     case 'karar':
       return kararRaporu(b, kimlik);
     case 'ay-kapanisi':
@@ -1353,8 +1461,20 @@ function raporKur(nesne: string, kimlik: string, ortak: string | null): Rapor | 
       return karlilikRaporu(b, kimlik);
     case 'senaryo':
       return senaryoRaporu(b, 'senaryo', kimlik, kimlik);
+    case 'ortak-turu':
+      return ortakTuruRaporu(b, 'ortak-turu', kimlik, kimlik);
+    case 'kural-surumu': {
+      const eslesme = /^(.+)-([0-9]+)$/.exec(kimlik);
+      return eslesme?.[1]
+        ? kuralSurumuRaporu(b, 'kural-surumu', kimlik, eslesme[1], Number(eslesme[2]))
+        : null;
+    }
+    case 'tur-matrisi':
+      return turMatrisiRaporu(b, kimlik);
+    case 'tur-karsilastirmasi':
+      return turKarsilastirmasiRaporu(b, kimlik);
     default:
-      return null;
+      return kayitRaporu(b, nesne, kimlik);
   }
 }
 

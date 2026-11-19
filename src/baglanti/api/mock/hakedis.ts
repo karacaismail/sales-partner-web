@@ -187,6 +187,11 @@ for (const kod of ortakHaritasi.keys()) {
   if (kayit) geriAlmalar.set(kayit.id, kayit);
 }
 
+/** Örnek geri alma satırı. Rapor ucu geri alma satırını bununla bulur. */
+export function geriAlmaBul(id: string): HamKayit | undefined {
+  return geriAlmalar.get(id);
+}
+
 function ekKayitlar(ortakKodu: string, ay: string): HamKayit[] {
   return [...geriAlmalar.values()].filter((k) => k.ortak_kodu === ortakKodu && k.ay === ay);
 }
