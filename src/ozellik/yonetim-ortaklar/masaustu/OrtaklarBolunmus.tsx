@@ -24,7 +24,7 @@ import {
   type OrtaklarSayfasiModeli,
   type OrtaklarSuzgeci,
 } from '../useOrtaklarSayfasi';
-import { BasHarf, OrtakDurumRozeti, TABLO_TEMASI } from './parcalar';
+import { aiSutunu, BasHarf, OrtakDurumRozeti, TABLO_TEMASI } from './parcalar';
 import stiller from './masaustu.module.css';
 
 const OrtakPaneli = lazy(() => import('./OrtakPaneli'));
@@ -242,6 +242,11 @@ function OrtakTablosu({ model, adres }: { model: OrtaklarSayfasiModeli; adres: B
         <span className={stiller.tutarHucresi}>{tutar(s.toplam_hakedis)}</span>
       ),
     },
+    aiSutunu<OrtakListeSatiri>(
+      t('yonetim-ortaklar:masaustu.aiSutunu'),
+      (s) => ortakAi(t, s.kod, s.ad),
+      hucre,
+    ),
   ];
 
   return (

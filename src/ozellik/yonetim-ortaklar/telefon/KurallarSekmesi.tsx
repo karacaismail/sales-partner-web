@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { tarihGunu } from '@/uygulama/bicim';
+import { bolumAi, kuralAi } from '../ai';
 import { useOrtakKuralSekmesi } from '../useOrtakSekmeleri';
 import stiller from './telefon.module.css';
 
@@ -37,15 +40,19 @@ export default function KurallarSekmesi({ tur }: { tur: string }) {
   }
 
   const surumAdresi = `/yonetim/turler/${tur}/kurallar/${kural.surum}`;
+  const ai = kuralAi(t, tur, model.turAdi ?? tur, kural.surum);
+  const bloklarBasligi = t('yonetim-ortaklar:telefon.kural.bloklarBasligi');
   return (
     <section className={stiller.bolum} aria-label={t('yonetim-ortaklar:telefon.sekme.kurallar')}>
       <div className={stiller.yuzey}>
-        <h3 className={stiller.satirBasligi}>
-          {t('yonetim-ortaklar:telefon.kural.surum', {
-            tur: model.turAdi ?? tur,
-            surum: kural.surum,
-          })}
-        </h3>
+        <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+          <h3 className={stiller.satirBasligi}>
+            {t('yonetim-ortaklar:telefon.kural.surum', {
+              tur: model.turAdi ?? tur,
+              surum: kural.surum,
+            })}
+          </h3>
+        </AiBaslikSatiri>
         {kural.yururluk_tarihi ? (
           <p className={stiller.ikincilCumle}>
             {t('yonetim-ortaklar:telefon.kural.yururluk', {
@@ -59,7 +66,9 @@ export default function KurallarSekmesi({ tur }: { tur: string }) {
         </Link>
       </div>
 
-      <h3 className={stiller.satirBasligi}>{t('yonetim-ortaklar:telefon.kural.bloklarBasligi')}</h3>
+      <AiBaslikSatiri ai={bolumAi(t, ai, bloklarBasligi)} varsayilanEylemler={UCLU_EYLEMLER}>
+        <h3 className={stiller.satirBasligi}>{bloklarBasligi}</h3>
+      </AiBaslikSatiri>
       <p className={stiller.ikincilCumle}>
         {t('yonetim-ortaklar:telefon.kural.bloklarSayi', { sayi: kural.bloklar.length })}
       </p>

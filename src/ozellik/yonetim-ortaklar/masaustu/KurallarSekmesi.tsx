@@ -4,7 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { tarihGunu } from '@/uygulama/bicim';
+import { bolumAi, kuralAi } from '../ai';
 import { useOrtakKuralSekmesi } from '../useOrtakSekmeleri';
 import { Bolum } from './parcalar';
 import stiller from './masaustu.module.css';
@@ -37,15 +40,19 @@ export default function KurallarSekmesi({ tur }: { tur: string }) {
     );
   }
 
+  const ai = kuralAi(t, tur, model.turAdi ?? tur, kural.surum);
+  const bloklarBasligi = t('yonetim-ortaklar:telefon.kural.bloklarBasligi');
   return (
     <div className={stiller.ikiSutun}>
       <div className={stiller.yuzey}>
-        <h3 className={stiller.altBaslik}>
-          {t('yonetim-ortaklar:telefon.kural.surum', {
-            tur: model.turAdi ?? tur,
-            surum: kural.surum,
-          })}
-        </h3>
+        <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+          <h3 className={stiller.altBaslik}>
+            {t('yonetim-ortaklar:telefon.kural.surum', {
+              tur: model.turAdi ?? tur,
+              surum: kural.surum,
+            })}
+          </h3>
+        </AiBaslikSatiri>
         {kural.yururluk_tarihi ? (
           <p className={stiller.ikincilCumle}>
             {t('yonetim-ortaklar:telefon.kural.yururluk', {
@@ -58,7 +65,7 @@ export default function KurallarSekmesi({ tur }: { tur: string }) {
           {t('yonetim-ortaklar:telefon.kural.ac')}
         </Link>
       </div>
-      <Bolum baslik={t('yonetim-ortaklar:telefon.kural.bloklarBasligi')} duzey={3}>
+      <Bolum baslik={bloklarBasligi} ai={bolumAi(t, ai, bloklarBasligi)} duzey={3}>
         <p className={stiller.ikincilCumle}>
           {t('yonetim-ortaklar:masaustu.bloklarSayi', { sayi: kural.bloklar.length })}
         </p>

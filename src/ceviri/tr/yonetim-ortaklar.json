@@ -171,11 +171,14 @@
     },
     "odenecekYok": "Henüz hesaplanmadı",
     "odenecekAciklama": "“Hesaba yatan” sütunu KDV ve stopajdan sonra ortağa ödenen tutarı gösterir.",
-    "bloklarSayi": "Hakediş bu {{sayi}} adımla hesaplanır. Bir adıma tıklarsanız açıklaması açılır."
+    "bloklarSayi": "Hakediş bu {{sayi}} adımla hesaplanır. Bir adıma tıklarsanız açıklaması açılır.",
+    "aiSutunu": "Yapay zekâ eylemleri"
   },
   "ai": {
     "ortak": "{{ad}} adlı çözüm ortağı",
     "musteri": "{{ad}} adlı müşteri",
-    "talep": "{{no}} numaralı ödeme talebi"
+    "talep": "{{no}} numaralı ödeme talebi",
+    "kural": "{{tur}} türünün {{surum}}. kural sürümü",
+    "bolum": "{{konu}} için {{bolum}}"
   }
 }

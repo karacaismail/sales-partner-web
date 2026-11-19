@@ -8,8 +8,9 @@ import { ay, tarihGunu } from '@/uygulama/bicim';
 import type { OdemeTalebi } from '../sorgular';
 import { useOrtakOdemeSekmesi } from '../useOrtakSekmeleri';
 import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
-import { aiOznitelikleri } from '@/katalog/ai';
-import { talepAi } from '../ai';
+import { aiOznitelikleri, UCLU_EYLEMLER } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { talepAi, yalnizBaglam } from '../ai';
 import stiller from './telefon.module.css';
 
 const TUTAR = '{{tutar}}';
@@ -39,20 +40,23 @@ function TalepSatiri({ talep }: { talep: OdemeTalebi }) {
   }[talep.belge_durumu];
   const odenecek = talep.dokum?.odenecek;
   const ai = talepAi(t, talep.no);
+  const icerik = yalnizBaglam(ai);
   return (
     <li
       className={stiller.satir}
       {...aiOznitelikleri('satir-listesi-satiri', ai, SATIR_AI_EYLEMLERI)}
     >
-      <h3 className={stiller.satirBasligi}>{ay(talep.ay)}</h3>
+      <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+        <h3 className={stiller.satirBasligi}>{ay(talep.ay)}</h3>
+      </AiBaslikSatiri>
       <div className={stiller.etiketler}>
-        <DurumEtiketi durum={ETIKETLER[talep.durum]} metin={durumMetni} ai={ai} />
+        <DurumEtiketi durum={ETIKETLER[talep.durum]} metin={durumMetni} ai={icerik} />
       </div>
       <p className={stiller.cumle}>
         <TutarCumlesi
           deger={talep.tutar}
           kalip={t('yonetim-ortaklar:telefon.odeme.tutar', { ay: ay(talep.ay), tutar: TUTAR })}
-          ai={ai}
+          ai={icerik}
         />
       </p>
       {odenecek !== null && odenecek !== undefined ? (
@@ -61,7 +65,7 @@ function TalepSatiri({ talep }: { talep: OdemeTalebi }) {
             deger={odenecek}
             vurgu={false}
             kalip={t('yonetim-ortaklar:telefon.odeme.odenecek', { tutar: TUTAR })}
-            ai={ai}
+            ai={icerik}
           />
         </p>
       ) : null}

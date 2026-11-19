@@ -19,14 +19,15 @@ import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
-import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
-import { musteriAi, ortakAi } from '../ai';
+import { aiOznitelikleri, type AiBaglami, UCLU_EYLEMLER } from '@/katalog/ai';
+import { AiBaslikSatiri, AiDugmesi } from '@/katalog/AiDugmesi';
+import { bolumAi, musteriAi, ortakAi, yalnizBaglam } from '../ai';
 import { ay, sayi, tarih, tarihGunu, tutar } from '@/uygulama/bicim';
 import type { AyToplami, OrtakAyrintisi as Ayrinti, OrtakMusterisi } from '../sorgular';
 import { sekmeOku } from '../useOrtakSekmeleri';
 import { useOrtakSayfasi, type AlanDegeri, type OrtakSayfasiModeli } from '../useOrtakSayfasi';
 import type { PanelAdresi } from './OrtaklarBolunmus';
-import { BasHarf, Bolum, OrtakDurumRozeti, TABLO_TEMASI } from './parcalar';
+import { aiSutunu, BasHarf, Bolum, OrtakDurumRozeti, TABLO_TEMASI } from './parcalar';
 import stiller from './masaustu.module.css';
 
 const OdemelerSekmesi = lazy(() => import('./OdemelerSekmesi'));
@@ -61,6 +62,7 @@ function AlanDegeriMetni({ deger }: { deger: AlanDegeri }) {
 function BaslikKarti({ ayrinti }: { ayrinti: Ayrinti }) {
   const { t } = useTranslation();
   const { ortak } = ayrinti;
+  const ai = ortakAi(t, ortak.kod, ortak.ad);
   return (
     <div className={stiller.yuzey}>
       <div className={stiller.baslikSatiri}>
@@ -75,6 +77,7 @@ function BaslikKarti({ ayrinti }: { ayrinti: Ayrinti }) {
             <OrtakDurumRozeti durum={ortak.durum} />
           </div>
         </div>
+        <AiDugmesi ai={ai} yer="baslik" />
       </div>
       <p className={stiller.cumle}>
         {t('yonetim-ortaklar:ayrinti.baslangicCumlesi', {
@@ -86,11 +89,29 @@ function BaslikKarti({ ayrinti }: { ayrinti: Ayrinti }) {
   );
 }
 
-/** Sayı sunucudan gelir. Statistic yalnız gösterir, hesap yapmaz. */
-function SayiKarti({ baslik, deger, cumle }: { baslik: string; deger: string; cumle: string }) {
+/**
+ * Sayı sunucudan gelir. Statistic yalnız gösterir, hesap yapmaz.
+ * Kartın AI düğmesi başlığın sağında durur. Sayı altta bütün genişliği alır.
+ * Kayıt ortağın kendisidir.
+ */
+function SayiKarti({
+  baslik,
+  deger,
+  cumle,
+  ai,
+}: {
+  baslik: string;
+  deger: string;
+  cumle: string;
+  ai: AiBaglami;
+}) {
+  const { t } = useTranslation();
   return (
     <li className={stiller.sayi}>
-      <Statistic title={baslik} value={deger} formatter={() => deger} />
+      <AiBaslikSatiri ai={bolumAi(t, ai, baslik)} varsayilanEylemler={UCLU_EYLEMLER}>
+        <span className={stiller.sayiBasligi}>{baslik}</span>
+      </AiBaslikSatiri>
+      <Statistic value={deger} formatter={() => deger} />
       <p className={stiller.ikincilCumle}>{cumle}</p>
     </li>
   );
@@ -100,15 +121,18 @@ function Sayilar({ ayrinti }: { ayrinti: Ayrinti }) {
   const { t } = useTranslation();
   const musteriSayisi = ayrinti.musteriler.length;
   const aktifSayisi = ayrinti.musteriler.filter((m) => m.durum === 'aktif').length;
+  const ai = ortakAi(t, ayrinti.ortak.kod, ayrinti.ortak.ad);
   return (
     <ul className={stiller.sayilar} aria-label={t('yonetim-ortaklar:telefon.sayilarBasligi')}>
       <SayiKarti
         baslik={t('yonetim-ortaklar:liste.sutun.toplam')}
+        ai={ai}
         deger={tutar(ayrinti.toplam_hakedis)}
         cumle={t('yonetim-ortaklar:telefon.toplamAciklama', { ad: ayrinti.ortak.ad })}
       />
       <SayiKarti
         baslik={t('yonetim-ortaklar:liste.sutun.buAy')}
+        ai={ai}
         deger={tutar(ayrinti.bu_ay_hakedis)}
         cumle={
           ayrinti.bu_ay_hakedis > 0
@@ -118,11 +142,13 @@ function Sayilar({ ayrinti }: { ayrinti: Ayrinti }) {
       />
       <SayiKarti
         baslik={t('yonetim-ortaklar:telefon.musteriSayisi')}
+        ai={ai}
         deger={sayi(musteriSayisi)}
         cumle={t('yonetim-ortaklar:telefon.musteriAciklama', { sayi: musteriSayisi })}
       />
       <SayiKarti
         baslik={t('yonetim-ortaklar:telefon.aktifMusteri')}
+        ai={ai}
         deger={sayi(aktifSayisi)}
         cumle={t('yonetim-ortaklar:telefon.aktifAciklama', { sayi: aktifSayisi })}
       />
@@ -130,7 +156,10 @@ function Sayilar({ ayrinti }: { ayrinti: Ayrinti }) {
   );
 }
 
-/** Aylık hakediş çubukları. Değerler sunucudan gelir. Eski ay solda durur. */
+/**
+ * Aylık hakediş çubukları. Değerler sunucudan gelir. Eski ay solda durur.
+ * Bölümün AI düğmesi bölüm başlığındadır. Grafik kendi düğmesini çizmez.
+ */
 function AylarGrafigi({ aylar, ad, ai }: { aylar: AyToplami[]; ad: string; ai: AiBaglami }) {
   const { t } = useTranslation();
   const secenek = useMemo<GrafikSecenegi>(() => {
@@ -156,6 +185,7 @@ function AylarGrafigi({ aylar, ad, ai }: { aylar: AyToplami[]; ad: string; ai: A
       yukseklik={320}
       yuzey="yok"
       ai={ai}
+      aiDugmesi={false}
     />
   );
 }
@@ -172,6 +202,7 @@ function OzetSekmesi({
   const { t } = useTranslation();
   const { ortak } = ayrinti;
   const ortakBaglami = ortakAi(t, ortak.kod, ortak.ad);
+  const bolum = (baslik: string) => ({ baslik, ai: bolumAi(t, ortakBaglami, baslik) });
   const bilgiler = [
     { key: 'tur', label: t('yonetim-ortaklar:ayrinti.tur'), children: ortak.tur_adi },
     {
@@ -190,7 +221,7 @@ function OzetSekmesi({
   return (
     <div className={stiller.bolum}>
       <div className={stiller.ikiSutun}>
-        <Bolum baslik={t('yonetim-ortaklar:ayrinti.performansBasligi')} duzey={3}>
+        <Bolum {...bolum(t('yonetim-ortaklar:ayrinti.performansBasligi'))} duzey={3}>
           {ayrinti.performans.length > 0 ? (
             <ul className={`${stiller.yuzey} ${stiller.cumleler}`}>
               {ayrinti.performans.map((cumle) => (
@@ -203,7 +234,7 @@ function OzetSekmesi({
             <p className={stiller.ikincilCumle}>{t('yonetim-ortaklar:ayrinti.performansBos')}</p>
           )}
         </Bolum>
-        <Bolum baslik={t('yonetim-ortaklar:ayrinti.bilgiBasligi')} duzey={3}>
+        <Bolum {...bolum(t('yonetim-ortaklar:ayrinti.bilgiBasligi'))} duzey={3}>
           <div className={stiller.yuzey}>
             <Descriptions
               className={stiller.bilgiler}
@@ -216,7 +247,7 @@ function OzetSekmesi({
         </Bolum>
       </div>
 
-      <Bolum baslik={t('yonetim-ortaklar:ayrinti.aylarBasligi')} duzey={3}>
+      <Bolum {...bolum(t('yonetim-ortaklar:ayrinti.aylarBasligi'))} duzey={3}>
         {model.toplamAySayisi === 0 ? (
           <p className={stiller.ikincilCumle}>{t('yonetim-ortaklar:ayrinti.aylarBos')}</p>
         ) : (
@@ -231,7 +262,12 @@ function OzetSekmesi({
                     })}
               </p>
             ) : null}
-            <AylarGrafigi aylar={model.gorunenAylar} ad={ortak.ad} ai={ortakBaglami} />
+            {/* Grafik ve altındaki tutarlar yalnız bağlamdır. Düğme bölüm başlığındadır. */}
+            <AylarGrafigi
+              aylar={model.gorunenAylar}
+              ad={ortak.ad}
+              ai={bolumAi(t, ortakBaglami, t('yonetim-ortaklar:ayrinti.aylarBasligi'))}
+            />
             <Timeline
               items={model.gorunenAylar.map((a) => ({
                 key: a.ay,
@@ -240,7 +276,7 @@ function OzetSekmesi({
                     deger={a.hakedis}
                     vurgu={false}
                     kalip={t('yonetim-ortaklar:ayrinti.aySatiri', { ay: ay(a.ay), tutar: TUTAR })}
-                    ai={ortakBaglami}
+                    ai={yalnizBaglam(ortakBaglami)}
                   />
                 ),
               }))}
@@ -301,7 +337,7 @@ function MusterilerSekmesi({ musteriler }: { musteriler: OrtakMusterisi[] }) {
         <DurumEtiketi
           durum={MUSTERI_ETIKETLERI[m.durum]}
           metin={durumMetinleri[m.durum]}
-          ai={musteriAi(t, m.kod, m.ad)}
+          ai={yalnizBaglam(musteriAi(t, m.kod, m.ad))}
         />
       ),
     },
@@ -325,6 +361,9 @@ function MusterilerSekmesi({ musteriler }: { musteriler: OrtakMusterisi[] }) {
         <span className={stiller.tutarHucresi}>{tutar(m.toplam_hakedis)}</span>
       ),
     },
+    aiSutunu<OrtakMusterisi>(t('yonetim-ortaklar:masaustu.aiSutunu'), (m) =>
+      musteriAi(t, m.kod, m.ad),
+    ),
   ];
   return (
     <Bolum baslik={t('yonetim-ortaklar:ayrinti.musterilerBasligi')} duzey={3}>

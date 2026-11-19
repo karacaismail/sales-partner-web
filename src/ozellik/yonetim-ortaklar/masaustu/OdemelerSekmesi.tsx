@@ -7,11 +7,11 @@ import { HataDurumu } from '@/katalog/HataDurumu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
 import { aiOznitelikleri } from '@/katalog/ai';
-import { talepAi } from '../ai';
+import { talepAi, yalnizBaglam } from '../ai';
 import { ay, tarih, tutar } from '@/uygulama/bicim';
 import type { OdemeTalebi } from '../sorgular';
 import { useOrtakOdemeSekmesi } from '../useOrtakSekmeleri';
-import { TABLO_TEMASI } from './parcalar';
+import { aiSutunu, TABLO_TEMASI } from './parcalar';
 import stiller from './masaustu.module.css';
 
 const ETIKETLER: Record<OdemeTalebi['durum'], EtiketDurumu> = {
@@ -69,7 +69,7 @@ export default function OdemelerSekmesi({ kod, ad }: { kod: string; ad: string }
         <DurumEtiketi
           durum={ETIKETLER[s.durum]}
           metin={durumMetni[s.durum]}
-          ai={talepAi(t, s.no)}
+          ai={yalnizBaglam(talepAi(t, s.no))}
         />
       ),
     },
@@ -110,6 +110,7 @@ export default function OdemelerSekmesi({ kod, ad }: { kod: string; ad: string }
         </div>
       ),
     },
+    aiSutunu<OdemeTalebi>(t('yonetim-ortaklar:masaustu.aiSutunu'), (s) => talepAi(t, s.no)),
   ];
 
   return (

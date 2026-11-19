@@ -23,7 +23,8 @@ import {
 import { BasHarf, OrtakDurumRozeti } from './parcalar';
 import { SATIR_AI_EYLEMLERI } from '@/katalog/VeriGorunumu/model';
 import { aiOznitelikleri } from '@/katalog/ai';
-import { ortakAi } from '../ai';
+import { AiDugmesi } from '@/katalog/AiDugmesi';
+import { ortakAi, yalnizBaglam } from '../ai';
 import stiller from './telefon.module.css';
 
 const LISTE_ADRESI = '/yonetim/ortaklar';
@@ -142,43 +143,57 @@ function SuzgecCumleleri({ model }: { model: OrtaklarSayfasiModeli }) {
   );
 }
 
+/**
+ * Ortak kartı. Ortağın adı bağlantıdır. Bağlantının görünmez alanı bütün kartı kaplar.
+ * Böylece kartın her yerine dokunulur. AI düğmesi kartın sağ üstünde, okun üstünde durur.
+ * Düğme bağlantının içinde değildir. Tutarlar kaydı yalnız bağlam olarak taşır.
+ */
 function OrtakKarti({ ortak }: { ortak: OrtakListeSatiri }) {
   const { t } = useTranslation();
   const ai = ortakAi(t, ortak.kod, ortak.ad);
+  const icerik = yalnizBaglam(ai);
   return (
-    <li {...aiOznitelikleri('satir-listesi-satiri', ai, SATIR_AI_EYLEMLERI)}>
-      <Link to={`${LISTE_ADRESI}/${ortak.kod}`} className={stiller.kart}>
-        <BasHarf ad={ortak.ad} />
-        <div className={stiller.kartGovdesi}>
-          <h2 className={stiller.kartAdi}>{ortak.ad}</h2>
-          <div className={stiller.etiketler}>
-            <Tag variant="filled" className={stiller.turEtiketi}>
-              {ortak.tur_adi}
-            </Tag>
-            <OrtakDurumRozeti durum={ortak.durum} />
-          </div>
-          <p className={stiller.cumle}>
-            {ortak.bu_ay_hakedis > 0 ? (
-              <TutarCumlesi
-                deger={ortak.bu_ay_hakedis}
-                kalip={t('yonetim-ortaklar:telefon.buAyKart', { tutar: TUTAR })}
-                ai={ai}
-              />
-            ) : (
-              t('yonetim-ortaklar:telefon.buAyYok')
-            )}
-          </p>
-          <p className={stiller.ikincilCumle}>
-            <TutarCumlesi
-              deger={ortak.toplam_hakedis}
-              vurgu={false}
-              kalip={t('yonetim-ortaklar:telefon.toplamKart', { tutar: TUTAR })}
-              ai={ai}
-            />
-          </p>
+    <li
+      className={stiller.kart}
+      {...aiOznitelikleri('satir-listesi-satiri', ai, SATIR_AI_EYLEMLERI)}
+    >
+      <BasHarf ad={ortak.ad} />
+      <div className={stiller.kartGovdesi}>
+        <h2 className={stiller.kartAdi}>
+          <Link to={`${LISTE_ADRESI}/${ortak.kod}`} className={stiller.kartBaglantisi}>
+            {ortak.ad}
+          </Link>
+        </h2>
+        <div className={stiller.etiketler}>
+          <Tag variant="filled" className={stiller.turEtiketi}>
+            {ortak.tur_adi}
+          </Tag>
+          <OrtakDurumRozeti durum={ortak.durum} />
         </div>
+        <p className={stiller.cumle}>
+          {ortak.bu_ay_hakedis > 0 ? (
+            <TutarCumlesi
+              deger={ortak.bu_ay_hakedis}
+              kalip={t('yonetim-ortaklar:telefon.buAyKart', { tutar: TUTAR })}
+              ai={icerik}
+            />
+          ) : (
+            t('yonetim-ortaklar:telefon.buAyYok')
+          )}
+        </p>
+        <p className={stiller.ikincilCumle}>
+          <TutarCumlesi
+            deger={ortak.toplam_hakedis}
+            vurgu={false}
+            kalip={t('yonetim-ortaklar:telefon.toplamKart', { tutar: TUTAR })}
+            ai={icerik}
+          />
+        </p>
+      </div>
+      <div className={stiller.kartSag}>
+        <AiDugmesi ai={ai} yer="baslik" className={stiller.aiDugmesi} />
         <RightOutlined aria-hidden="true" className={stiller.kartOku} />
-      </Link>
+      </div>
     </li>
   );
 }
