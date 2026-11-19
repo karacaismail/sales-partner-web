@@ -1,6 +1,7 @@
 import { Avatar, Skeleton } from 'antd';
 import { useId } from 'react';
 import { aiOznitelikleri } from '@/katalog/ai';
+import { AiDugmesi } from '@/katalog/AiDugmesi';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { Grafik } from '@/katalog/Grafik';
 import { HataDurumu } from '@/katalog/HataDurumu';
@@ -10,6 +11,7 @@ import stiller from './telefon.module.css';
 /**
  * Bağlantı hunisi: tıklama, kayıt, müşteri ve tahsilat.
  * Grafik kendi yüzeyinde durur. Grafik görsel yardımdır. Asıl bilgi adım satırlarındaki cümlelerdedir.
+ * Her adım satırının sonunda o adımın AI düğmesi durur.
  */
 export function HuniBolumu({ h, yukleniyorMetni }: { h: HuniGorunumu; yukleniyorMetni: string }) {
   const baslikKimligi = useId();
@@ -46,6 +48,7 @@ export function HuniBolumu({ h, yukleniyorMetni }: { h: HuniGorunumu; yukleniyor
                 <p className={stiller.cumle}>{s.cumle}</p>
                 {s.kayip ? <p className={stiller.kayip}>{s.kayip}</p> : null}
               </div>
+              <AiDugmesi ai={s.ai} yer="satir" />
             </li>
           );
         })}

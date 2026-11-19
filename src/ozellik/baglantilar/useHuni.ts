@@ -156,14 +156,28 @@ export function useHuni() {
     listeAdi: t('baglantilar:huni.listeAdi'),
     ozet,
     grafikCizilir: olculen.length >= 2,
-    /** Grafiğin AI bağlamı. Grafik tek bir adım değildir. Bu yüzden yalnız soru ve özet sunar. */
+    /** Grafiğin AI bağlamı. Grafik tek bir adım değildir. Bu yüzden yalnız soru ve rapor sunar. */
     grafikAi: {
       nesne: { tur: 'baglanti', kimlik: 'huni' },
       konu: t('baglantilar:huni.baslik'),
       uretim,
       veriZamani,
-      eylemler: ['sor', 'ozetle'],
+      eylemler: ['sor', 'rapor'],
     } satisfies AiBaglami,
+    /**
+     * Cevap bölümünün AI bağlamı. Bağlantı sayısı huninin kaydındadır.
+     * Cevap tek bir adım değildir. Bu yüzden yalnız soru ve rapor sunar.
+     * Kişi huniyi göremiyorsa bağlam yoktur ve AI düğmesi çizilmez.
+     */
+    cevapAi: yetkiYok
+      ? undefined
+      : ({
+          nesne: { tur: 'baglanti', kimlik: 'huni' },
+          konu: t('baglantilar:ai.cevapKonusu'),
+          uretim,
+          veriZamani,
+          eylemler: ['sor', 'rapor'],
+        } satisfies AiBaglami),
     secenek,
     satirlar,
     baglantiCumlesi: veri

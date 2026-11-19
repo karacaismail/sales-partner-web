@@ -30,7 +30,7 @@ export default function BaglantilarMasaustu({ adresKimligi }: { adresKimligi: st
   else {
     govde = (
       <>
-        <CevapBolumu>
+        <CevapBolumu ai={h.cevapAi}>
           <p className={stiller.cevap}>{v.cevap}</p>
         </CevapBolumu>
 

@@ -221,6 +221,44 @@
   inset-block: 30%;
 }
 
+/*
+ * Satır sonundaki AI düğmesinin hücresi. Düğme dokunma alanı kadardır.
+ * Hücre dar kalır. Düğme ilk satırla aynı yükseklikte durur.
+ * Tablo kendi bölgesinde yana kayınca hücre sağ kenarda kalır. Altından geçen yazıyı yüzey rengi örter.
+ * Soldaki ince çizgi sabit sütunu kayan sütunlardan ayırır.
+ */
+.tablo :global(.ant-table-thead > tr > th).aiHucresi,
+.tablo :global(.ant-table-tbody > tr > td).aiHucresi {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 1;
+  inline-size: 1%;
+  white-space: nowrap;
+  box-shadow: inset 1px 0 0 var(--sp-renk-ayirici);
+}
+
+.tablo :global(.ant-table-thead > tr > th).aiHucresi {
+  background: var(--sp-renk-yuzey-ikincil);
+}
+
+.tablo :global(.ant-table-tbody > tr > td).aiHucresi {
+  background: var(--sp-renk-yuzey);
+}
+
+.tablo :global(.ant-table-tbody > tr:hover > td).aiHucresi {
+  background: var(--sp-renk-zemin);
+}
+
+/* Yalnız ekran okuyucunun okuduğu yazı. Ekranda görünmez. */
+.gorunmez {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .sayiHucresi {
   white-space: nowrap;
   font-weight: var(--sp-agirlik-kalin);

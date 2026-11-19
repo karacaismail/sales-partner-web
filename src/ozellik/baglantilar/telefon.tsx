@@ -38,7 +38,7 @@ export default function BaglantilarTelefon({ adresKimligi }: { adresKimligi: str
   else {
     govde = (
       <>
-        <CevapBolumu>
+        <CevapBolumu ai={h.cevapAi}>
           <p className={stiller.cevap}>{v.cevap}</p>
         </CevapBolumu>
 

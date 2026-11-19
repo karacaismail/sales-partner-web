@@ -65,9 +65,10 @@
   list-style: none;
 }
 
+/* Adım satırı: sıra numarası, adımın cümleleri ve sonda AI düğmesi. */
 .adim {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--sp-bosluk-b3);
   align-items: start;
   padding-block: var(--sp-bosluk-b4);

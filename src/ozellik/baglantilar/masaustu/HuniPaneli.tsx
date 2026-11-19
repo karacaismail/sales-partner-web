@@ -2,6 +2,7 @@ import { Avatar, ConfigProvider, Skeleton, Table, type TableColumnsType } from '
 import { useId, type HTMLAttributes } from 'react';
 import { useTranslation } from 'react-i18next';
 import { aiOznitelikleri } from '@/katalog/ai';
+import { AiDugmesi } from '@/katalog/AiDugmesi';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { Grafik } from '@/katalog/Grafik';
 import { HataDurumu } from '@/katalog/HataDurumu';
@@ -14,6 +15,7 @@ type RenkliSatir = HuniSatiri & { renk: string | undefined };
 /**
  * Masaüstü huni paneli: solda huni grafiği, sağda adım tablosu.
  * Grafik görsel yardımdır. Asıl bilgi tablodaki cümlelerdedir.
+ * Her adım satırının son hücresinde o adımın AI düğmesi durur.
  */
 export function HuniPaneli({ h }: { h: HuniGorunumu }) {
   const { t } = useTranslation();
@@ -48,16 +50,27 @@ export function HuniPaneli({ h }: { h: HuniGorunumu }) {
     {
       key: 'durum',
       title: t('baglantilar:huni.tablo.durum'),
-      onCell: () => ({ style: { minWidth: '14rem' } }),
+      // Cümle sütunları 12rem altına inmez. Böylece AI sütunuyla tablo geniş ekranda kaymadan sığar.
+      onCell: () => ({ style: { minWidth: '12rem' } }),
       render: (_: unknown, s) => s.cumle,
     },
     {
       key: 'kayip',
       title: t('baglantilar:huni.tablo.kayip'),
-      onCell: () => ({ style: { minWidth: '14rem' } }),
+      onCell: () => ({ style: { minWidth: '12rem' } }),
       render: (_: unknown, s) => (
         <span className={stiller.ikincil}>{s.kayip ?? t('baglantilar:huni.tablo.ilkAdim')}</span>
       ),
+    },
+    {
+      // Satırın sonundaki AI düğmesi. Sütun başlığı yalnız ekran okuyucu içindir.
+      // Sütun tablo yana kaysa da sağ kenarda kalır. Böylece düğme her zaman görünür.
+      key: 'ai',
+      title: <span className={stiller.gorunmez}>{t('baglantilar:ai.sutun')}</span>,
+      align: 'right',
+      onHeaderCell: () => ({ className: stiller.aiHucresi }),
+      onCell: () => ({ className: stiller.aiHucresi }),
+      render: (_: unknown, s) => <AiDugmesi ai={s.ai} yer="satir" />,
     },
   ];
 

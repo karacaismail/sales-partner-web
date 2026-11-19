@@ -1,6 +1,7 @@
 import { ConfigProvider, Table, type TableColumnsType } from 'antd';
 import type { HTMLAttributes } from 'react';
 import { aiOznitelikleri } from '@/katalog/ai';
+import { AiDugmesi } from '@/katalog/AiDugmesi';
 import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AnaDugme } from '@/katalog/AnaDugme';
@@ -44,6 +45,7 @@ function BaglantiHucresi({ satir }: { satir: BaglantiSatiri }) {
 /**
  * Masaüstü bağlantı tablosu. Tablo kendi bölgesinde yana kayar.
  * Bir satır açılınca sayıların cümleleri ve hazır paylaşım metni görünür.
+ * Her satırın son hücresinde bağlantının AI düğmesi durur.
  */
 export function BaglantiTablosu({ v }: { v: BaglantilarGorunumu }) {
   const { t } = useTranslation();
@@ -99,6 +101,16 @@ export function BaglantiTablosu({ v }: { v: BaglantilarGorunumu }) {
           <Duyuru satir={s} hedef="adres" />
         </div>
       ),
+    },
+    {
+      // Satırın sonundaki AI düğmesi. Sütun başlığı yalnız ekran okuyucu içindir.
+      // Sütun tablo yana kaysa da sağ kenarda kalır. Böylece düğme her zaman görünür.
+      key: 'ai',
+      title: <span className={stiller.gorunmez}>{t('baglantilar:ai.sutun')}</span>,
+      align: 'right',
+      onHeaderCell: () => ({ className: stiller.aiHucresi }),
+      onCell: () => ({ className: stiller.aiHucresi }),
+      render: (_: unknown, s) => <AiDugmesi ai={s.ai} yer="satir" />,
     },
   ];
 

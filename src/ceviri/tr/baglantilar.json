@@ -126,6 +126,8 @@
     "olculmuyor": "Ölçülmüyor"
   },
   "ai": {
-    "adimKonusu": "Huninin “{{ad}}” adımı"
+    "adimKonusu": "Huninin “{{ad}}” adımı",
+    "cevapKonusu": "Bağlantıların özeti",
+    "sutun": "Yapay zekâ eylemleri"
   }
 }

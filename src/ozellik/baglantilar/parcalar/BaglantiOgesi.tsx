@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef } from 'react';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { AnaDugme } from '@/katalog/AnaDugme';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import type { BaglantiSatiri, KopyaHedefi } from '../useBaglantilar';
@@ -35,7 +37,10 @@ function Duyuru({ satir, hedef }: { satir: BaglantiSatiri; hedef: KopyaHedefi })
   );
 }
 
-/** Tek bağlantı: adres, süre, kopyalama düğmeleri, paylaşım metni ve sayılar. */
+/**
+ * Tek bağlantı: adres, süre, kopyalama düğmeleri, paylaşım metni ve sayılar.
+ * Başlık satırının sağında bağlantının AI düğmesi durur.
+ */
 export function BaglantiOgesi({
   satir,
   etiketler,
@@ -54,9 +59,11 @@ export function BaglantiOgesi({
 
   return (
     <article className={stiller.kok} aria-labelledby={baslikKimligi} data-baglanti={satir.kod}>
-      <h2 id={baslikKimligi} ref={baslikRef} tabIndex={-1} className={stiller.baslik}>
-        {satir.baslik}
-      </h2>
+      <AiBaslikSatiri ai={satir.ai} varsayilanEylemler={UCLU_EYLEMLER}>
+        <h2 id={baslikKimligi} ref={baslikRef} tabIndex={-1} className={stiller.baslik}>
+          {satir.baslik}
+        </h2>
+      </AiBaslikSatiri>
 
       <div className={stiller.grup}>
         <p className={stiller.etiket}>{etiketler.adres}</p>
