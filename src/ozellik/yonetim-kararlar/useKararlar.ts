@@ -68,11 +68,11 @@ function kartVerisi(k: Karar, veriZamani: string | undefined): KararKartVerisi {
   };
   return {
     ai,
-    // Tutar cümlesinde taslak istenmez. Açıklama ve soru yeter.
+    // Tutar cümlesinde taslak istenmez. Açıklama, soru ve rapor kalır.
     etkiAi: {
       ...ai,
-      eylemler: ai.eylemler?.filter((e) => e === 'acikla' || e === 'sor'),
-      yasakEylemler: [],
+      eylemler: ai.eylemler?.filter((e) => e === 'acikla' || e === 'sor' || e === 'rapor'),
+      yasakEylemler: ai.yasakEylemler?.filter((y) => y.eylem !== 'taslak'),
     },
     no: k.no,
     tur: k.tur,

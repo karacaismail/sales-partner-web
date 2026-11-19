@@ -14,7 +14,8 @@ import { Link } from '@tanstack/react-router';
 import { Card, Tag } from 'antd';
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { aiOznitelikleri } from '@/katalog/ai';
+import { aiOznitelikleri, UCLU_EYLEMLER } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
 import { tarih, tarihGunu } from '@/uygulama/bicim';
@@ -51,7 +52,8 @@ export interface KararKartiTelefonOzellikleri {
 
 /**
  * Telefonda tek karar kartı.
- * Üstte konu ve durum, ortada açıklama, neden, tutar ve son gün, altta tek eylem durur.
+ * Üstte konu, durum ve AI düğmesi durur. Ortada açıklama, neden, tutar ve son gün vardır.
+ * Altta tek eylem durur.
  * Geciken kartta son gün uyarı yüzeyinde, uyarı simgesi ve "Gecikti" sözüyle görünür.
  */
 export function KararKartiTelefon({ karar, kararVer, taslakAc }: KararKartiTelefonOzellikleri) {
@@ -115,19 +117,21 @@ export function KararKartiTelefon({ karar, kararVer, taslakAc }: KararKartiTelef
       {...aiOznitelikleri('karar-karti', karar.ai)}
     >
       <Card variant="borderless" classNames={{ root: stiller.kok, body: stiller.govde }}>
-        <div className={stiller.etiketler}>
-          <Tag variant="filled" icon={KONU_SIMGESI[karar.tur]} className={stiller.konu}>
-            {konuAdi(t, karar.tur)}
-          </Tag>
-          <Tag
-            variant="filled"
-            icon={DURUM_SIMGESI[durum]}
-            className={stiller.durum}
-            data-durum={durum}
-          >
-            {durumAdi(t, durum)}
-          </Tag>
-        </div>
+        <AiBaslikSatiri ai={karar.ai} varsayilanEylemler={UCLU_EYLEMLER}>
+          <div className={stiller.etiketler}>
+            <Tag variant="filled" icon={KONU_SIMGESI[karar.tur]} className={stiller.konu}>
+              {konuAdi(t, karar.tur)}
+            </Tag>
+            <Tag
+              variant="filled"
+              icon={DURUM_SIMGESI[durum]}
+              className={stiller.durum}
+              data-durum={durum}
+            >
+              {durumAdi(t, durum)}
+            </Tag>
+          </div>
+        </AiBaslikSatiri>
 
         <h2 id={baslikKimligi} className={stiller.baslik}>
           {karar.baslik}

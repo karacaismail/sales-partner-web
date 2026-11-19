@@ -27,10 +27,12 @@
   min-inline-size: 0;
 }
 
+/* Kartın üst satırındaki rozetler. AI düğmesini satırın sağına ana başlık satırı koyar. */
 .etiketler {
   display: flex;
   flex-wrap: wrap;
   gap: var(--sp-bosluk-b2);
+  min-inline-size: 0;
 }
 
 /* Konu ve durum rozetleri. Simge, yazı ve renk birlikte anlam taşır. */

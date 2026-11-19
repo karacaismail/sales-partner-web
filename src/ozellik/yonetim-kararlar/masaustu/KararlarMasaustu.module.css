@@ -95,13 +95,40 @@
   list-style: none;
 }
 
-/* Liste satırı. Seçili satır beyaz yüzey ve gölgeyle ayrılır. */
+/*
+ * Liste satırı. Solda kararı seçen düğme, sonda AI düğmesi durur.
+ * Yüzey satırın tamamındadır. Seçili satır beyaz yüzey ve gölgeyle ayrılır.
+ * Renk değişimi kısa hareket tokenlarıyla yavaşça olur.
+ */
+.satirKabi {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-bosluk-b1);
+  padding-inline-end: var(--sp-bosluk-b2);
+  border-radius: var(--sp-yaricap-buyuk);
+  background: transparent;
+  transition:
+    background-color var(--sp-sure-kisa-kapanis) var(--sp-egri),
+    box-shadow var(--sp-sure-kisa-kapanis) var(--sp-egri);
+}
+
+.satirKabi:hover {
+  background: var(--sp-renk-yuzey-ikincil);
+  transition-duration: var(--sp-sure-kisa-acilis);
+}
+
+.satirKabi[data-secili='evet'] {
+  background: var(--sp-renk-yuzey);
+  box-shadow: var(--sp-golge-yuzey);
+}
+
 .satir {
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--sp-bosluk-b2);
-  inline-size: 100%;
+  min-inline-size: 0;
   min-block-size: var(--sp-dokunma-alani);
   padding: var(--sp-bosluk-b3) var(--sp-bosluk-b4);
   border: 0;
@@ -113,15 +140,6 @@
   line-height: var(--sp-satir-govde);
   text-align: start;
   cursor: pointer;
-}
-
-.satir:hover {
-  background: var(--sp-renk-yuzey-ikincil);
-}
-
-.satir[data-secili='evet'] {
-  background: var(--sp-renk-yuzey);
-  box-shadow: var(--sp-golge-yuzey);
 }
 
 .satirEtiketleri,

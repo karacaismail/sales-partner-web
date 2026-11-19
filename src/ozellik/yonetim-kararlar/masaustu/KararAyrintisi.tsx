@@ -14,7 +14,8 @@ import { Link } from '@tanstack/react-router';
 import { Tag } from 'antd';
 import type { ReactNode } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { aiOznitelikleri } from '@/katalog/ai';
+import { aiOznitelikleri, UCLU_EYLEMLER } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { AnaDugme } from '@/katalog/AnaDugme';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { TutarCumlesi } from '@/katalog/TutarCumlesi';
@@ -54,7 +55,8 @@ export interface KararAyrintisiOzellikleri {
 
 /**
  * Seçili kararın ayrıntı paneli.
- * Üstte konu ve durum, ortada açıklama, neden, tutar ve son gün, altta eylemler durur.
+ * Üstte konu, durum ve AI düğmesi durur. Ortada açıklama, neden, tutar ve son gün vardır.
+ * Altta eylemler durur.
  * Ekranın tek ana düğmesi bu paneldeki "Onaylayın" düğmesidir.
  */
 export function KararAyrintisi({ karar, secimiAc, taslakAc }: KararAyrintisiOzellikleri) {
@@ -75,19 +77,21 @@ export function KararAyrintisi({ karar, secimiAc, taslakAc }: KararAyrintisiOzel
       aria-labelledby={baslikKimligi}
       {...aiOznitelikleri('karar-ayrintisi', karar.ai)}
     >
-      <div className={stiller.etiketler}>
-        <Tag variant="filled" icon={KONU_SIMGESI[karar.tur]} className={stiller.konu}>
-          {konuAdi(t, karar.tur)}
-        </Tag>
-        <Tag
-          variant="filled"
-          icon={DURUM_SIMGESI[durum]}
-          className={stiller.durum}
-          data-durum={durum}
-        >
-          {durumAdi(t, durum)}
-        </Tag>
-      </div>
+      <AiBaslikSatiri ai={karar.ai} varsayilanEylemler={UCLU_EYLEMLER}>
+        <div className={stiller.etiketler}>
+          <Tag variant="filled" icon={KONU_SIMGESI[karar.tur]} className={stiller.konu}>
+            {konuAdi(t, karar.tur)}
+          </Tag>
+          <Tag
+            variant="filled"
+            icon={DURUM_SIMGESI[durum]}
+            className={stiller.durum}
+            data-durum={durum}
+          >
+            {durumAdi(t, durum)}
+          </Tag>
+        </div>
+      </AiBaslikSatiri>
 
       <h2 id={baslikKimligi} className={stiller.ayrintiBasligi}>
         {karar.baslik}

@@ -6,6 +6,7 @@ import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { aiOznitelikleri } from '@/katalog/ai';
+import { AiDugmesi } from '@/katalog/AiDugmesi';
 import { BosDurum } from '@/katalog/BosDurum';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { SayfaBasligi } from '@/katalog/SayfaBasligi';
@@ -33,6 +34,7 @@ const EKRAN_YOLU = '/yonetim/kararlar';
 /**
  * Masaüstünde karar kutusu.
  * Üstte yapışan süzgeç çubuğu durur. Solda kararların listesi, sağda seçili kararın ayrıntısı vardır.
+ * Her liste satırının sonunda AI düğmesi durur. Ayrıntı panelinin üst satırında da AI düğmesi vardır.
  * Seçili sekme adreste `durum`, seçili karar adreste `karar` olarak durur.
  * Telefon da aynı `durum` değerini okur. Böylece paylaşılan adres aynı sekmeyi açar.
  */
@@ -167,12 +169,16 @@ export function KararlarMasaustu({ adresKimligi }: { adresKimligi: string }) {
                 const durum = kartDurumu(karar);
                 const seciliMi = karar.no === secili.no;
                 return (
-                  <li key={karar.no} {...aiOznitelikleri('karar-satiri', karar.ai)}>
+                  <li
+                    key={karar.no}
+                    className={stiller.satirKabi}
+                    data-secili={seciliMi ? 'evet' : 'hayir'}
+                    {...aiOznitelikleri('karar-satiri', karar.ai)}
+                  >
                     <button
                       type="button"
                       className={stiller.satir}
                       aria-current={seciliMi ? 'true' : undefined}
-                      data-secili={seciliMi ? 'evet' : 'hayir'}
                       onClick={() => adresiYaz(sekme, karar.no)}
                     >
                       <span className={stiller.satirEtiketleri}>
@@ -197,6 +203,7 @@ export function KararlarMasaustu({ adresKimligi }: { adresKimligi: string }) {
                         </span>
                       ) : null}
                     </button>
+                    <AiDugmesi ai={karar.ai} yer="satir" />
                   </li>
                 );
               })}
