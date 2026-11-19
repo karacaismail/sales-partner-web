@@ -41,6 +41,8 @@ tags:
     description: Aylar, hakediş satırları ve tutar açıklamaları.
   - name: aciklama
     description: Tutar ve durumların "Bu neden böyle?" açıklamaları.
+  - name: rapor
+    description: Bir kaydın grafik, tablo ve neden ile sonuç raporu.
   - name: ag
     description: Görünürlük politikasına göre ortak ağı.
   - name: musteriler
@@ -100,6 +102,8 @@ paths:
     $ref: ./paths/hakedis.yaml#/aciklama
   /aciklama/{nesne}/{kimlik}:
     $ref: ./paths/aciklama.yaml#/aciklama
+  /rapor/{nesne}/{kimlik}:
+    $ref: ./paths/rapor.yaml#/rapor
   /ag:
     $ref: ./paths/ag.yaml#/ag
   /ag/{ortak_kodu}:
@@ -327,6 +331,20 @@ components:
       $ref: ./schemas/aciklama.yaml#/AciklamaKaynagi
     Aciklama:
       $ref: ./schemas/aciklama.yaml#/Aciklama
+    RaporBirimi:
+      $ref: ./schemas/rapor.yaml#/RaporBirimi
+    RaporSerisi:
+      $ref: ./schemas/rapor.yaml#/RaporSerisi
+    RaporGrafigi:
+      $ref: ./schemas/rapor.yaml#/RaporGrafigi
+    RaporSutunu:
+      $ref: ./schemas/rapor.yaml#/RaporSutunu
+    RaporTablosu:
+      $ref: ./schemas/rapor.yaml#/RaporTablosu
+    NedenSonuc:
+      $ref: ./schemas/rapor.yaml#/NedenSonuc
+    Rapor:
+      $ref: ./schemas/rapor.yaml#/Rapor
     KadroluAyi:
       $ref: ./schemas/hakedis.yaml#/KadroluAyi
     KadroluListesi:

@@ -19,6 +19,7 @@ import { ortaklarIsleyicileri } from './ortaklar';
 import { oturumIsleyicileri } from './oturum';
 import { ozetIsleyicileri } from './ozet';
 import { profilIsleyicileri } from './profil';
+import { raporIsleyicileri } from './rapor';
 import { semaIsleyicileri } from './sema';
 import { senaryolarIsleyicileri } from './senaryolar';
 import { suzgecIsleyicileri } from './suzgec';
@@ -36,6 +37,7 @@ export const isleyiciler: HttpHandler[] = [
   ...yetkilerIsleyicileri,
   ...hakedisIsleyicileri,
   ...aciklamaIsleyicileri,
+  ...raporIsleyicileri,
   ...agIsleyicileri,
   ...musterilerIsleyicileri,
   ...baglantilarIsleyicileri,

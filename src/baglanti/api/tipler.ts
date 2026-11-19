@@ -215,6 +215,26 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/rapor/{nesne}/{kimlik}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Bir kaydın raporunu getirir.
+     * @description "Rapor oluşturun" eyleminin tek ucudur. Sunucu bir grafik, aynı verinin tablosu ve neden ile sonuç çiftleri döner. Rapor kurallardan ve kayıtlardan üretilir. Yapay zekâ tutar üretmez. Kullanıcı kaydı göremiyorsa ya da kayıt türünün raporu yoksa sunucu 404 döner. Böylece kaydın varlığı da sızmaz.
+     */
+    get: operations['raporGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/ag': {
     parameters: {
       query?: never;
@@ -1537,10 +1557,10 @@ export interface components {
       | 'musteri'
       | 'senaryo';
     /**
-     * @description Kayıt için sunulan yapay zekâ eylemi. `acikla` hesap izini açar. `sor` asistana sorar. `taslak` bir taslak ister. `ozetle` özet ister.
+     * @description Kayıt için sunulan yapay zekâ eylemi. `acikla` hesap izini açar. `sor` asistana sorar. `taslak` bir taslak ister. `ozetle` özet ister. `rapor` grafik, tablo ve neden ile sonuç raporunu açar.
      * @enum {string}
      */
-    KayitEylemiKimligi: 'acikla' | 'sor' | 'taslak' | 'ozetle';
+    KayitEylemiKimligi: 'acikla' | 'sor' | 'taslak' | 'ozetle' | 'rapor';
     /** @description Bir kayıtta bir yapay zekâ eyleminin izni (C6 sözleşmesi). Sunucu listeyi kullanıcının rolüne göre kurar. Ekran yalnız izinli eylemleri açar. İzinsiz eylemi kapalı gösterir ve nedenini söyler. Sunucu yetkiyi her istekte yeniden denetler. */
     KayitEylemi: {
       kimlik: components['schemas']['KayitEylemiKimligi'];
@@ -1646,6 +1666,111 @@ export interface components {
        * @enum {string}
        */
       uretim: 'kural';
+    };
+    /**
+     * @description Grafikteki değerlerin birimi. `tl` Türk lirası tutarıdır. `adet` sayıdır. `yuzde` 0 ile 1 arasında orandır, örneğin 0,15 yüzde 15 demektir.
+     * @enum {string}
+     */
+    RaporBirimi: 'tl' | 'adet' | 'yuzde';
+    /** @description Grafiğin bir serisi. Değerler etiketlerle aynı sıradadır. */
+    RaporSerisi: {
+      /**
+       * @description Serinin yalın adı. Ekranda açıklama olarak görünür.
+       * @example Hakediş
+       */
+      ad: string;
+      /** @description Serinin değerleri. Her değer aynı sıradaki etikete aittir. */
+      degerler: number[];
+    };
+    /** @description Raporun grafiği. Ön yüz grafiği bu veriden çizer. Renkleri tasarım tokenları verir. Halka grafikte tek seri olur ve etiketler dilimlerin adıdır. */
+    RaporGrafigi: {
+      /**
+       * @description Grafiğin türü. `cubuk` çubuk, `cizgi` çizgi, `halka` halka grafiktir.
+       * @enum {string}
+       */
+      tur: 'cubuk' | 'cizgi' | 'halka';
+      /**
+       * @description Grafiğin söylediği şeyin tek yalın cümlesi. Ekran okuyucu bu cümleyi okur.
+       * @example Grafik son 6 ayın hakedişini gösterir.
+       */
+      ozet: string;
+      /** @description Yatay eksenin ya da dilimlerin adları. Ay adı yazıyla gelir, örneğin "Kasım 2026". */
+      etiketler: string[];
+      /** @description Grafiğin serileri. */
+      seriler: components['schemas']['RaporSerisi'][];
+      birim: components['schemas']['RaporBirimi'];
+    };
+    /** @description Rapor tablosunun bir sütunu. Ön yüz değeri sütunun türüne göre yazar. */
+    RaporSutunu: {
+      /**
+       * @description Satırdaki değerin anahtarı.
+       * @example hakedis
+       */
+      anahtar: string;
+      /**
+       * @description Sütunun başlığı.
+       * @example Hakediş
+       */
+      baslik: string;
+      /**
+       * @description Değerin türü. `metin` olduğu gibi yazılır. `tutar` lira olarak yazılır. `yuzde` 0 ile 1 arasında orandır. `tarih` `2026-11-30` biçiminde gelir ve gün adıyla yazılır. `ay` `2026-11` biçiminde gelir ve "Kasım 2026" olarak yazılır.
+       * @enum {string}
+       */
+      tur: 'metin' | 'tutar' | 'yuzde' | 'tarih' | 'ay';
+    };
+    /** @description Raporun tablosu. Tablo grafikle aynı veriyi gösterir. Bazı sütunlar ek bilgi verir. */
+    RaporTablosu: {
+      /** @description Tablonun sütunları, ekrandaki sırayla. */
+      sutunlar: components['schemas']['RaporSutunu'][];
+      /** @description Tablonun satırları. Her satır sütun anahtarlarıyla değer taşır. */
+      satirlar: {
+        [key: string]: string | number | null;
+      }[];
+    };
+    /** @description Bir neden ve onun sonucu. Her çift tek bir neden ve tek bir sonuç taşır. İki alan da yalın Türkçe tam cümledir. Sunucu cümleleri kayıtlardan kurar. */
+    NedenSonuc: {
+      /**
+       * @description Nedeni anlatan tek cümle.
+       * @example Kasım 2026 ayında 22.068,69 ₺ tahsilat yaptınız.
+       */
+      neden: string;
+      /**
+       * @description Bu nedenin sonucunu anlatan tek cümle.
+       * @example Bu tahsilatla oranınız %15 oldu.
+       */
+      sonuc: string;
+      /** @description Çiftin dayandığı kayıt. Yoksa boştur. */
+      kaynak?: components['schemas']['AciklamaKaynagi'] | null;
+    };
+    /** @description Bir kaydın raporu: tek cümlelik özet, grafik, aynı verinin tablosu, neden ve sonuç çiftleri ve kaynaklar. Rapor kurallardan ve kayıtlardan üretilir. Yapay zekâ kullanılmaz. Tutarların hepsi sunucudan gelir. */
+    Rapor: {
+      /** @description Raporu istenen kaydın türü. */
+      nesne: string;
+      /** @description Raporu istenen kaydın kimliği. */
+      kimlik: string;
+      /**
+       * @description Grafiğin ve tablonun gösterdiği verinin kısa adı.
+       * @example Son 6 ayın hakedişi
+       */
+      baslik: string;
+      /** @description Raporun sonucunu anlatan tek yalın cümle. */
+      ozet_cumlesi: string;
+      grafik: components['schemas']['RaporGrafigi'];
+      tablo: components['schemas']['RaporTablosu'];
+      /** @description Neden ve sonuç çiftleri. Sıra ekrandaki sıradır. */
+      neden_sonuc: components['schemas']['NedenSonuc'][];
+      /** @description Raporun dayandığı kayıtlar. */
+      kaynaklar: components['schemas']['AciklamaKaynagi'][];
+      /**
+       * @description Raporu kimin ürettiği. Şimdilik yalnız `kural` vardır.
+       * @enum {string}
+       */
+      uretim: 'kural';
+      /**
+       * Format: date
+       * @description Verinin hangi güne ait olduğu. `2026-11-18` biçimindedir.
+       */
+      veri_zamani: string;
     };
     /** @description Kadrolu uzmanın bir aylık maaş, kota ve prim bilgisi. */
     KadroluAyi: {
@@ -3772,6 +3897,39 @@ export interface operations {
         };
         content: {
           'application/json': components['schemas']['Aciklama'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  raporGetir: {
+    parameters: {
+      query?: {
+        /** @description Yönetim ekibi için ortak süzgeci. Hakediş ayında kullanılır. Ortak rolünde yok sayılır. */
+        ortak?: string;
+      };
+      header?: never;
+      path: {
+        /** @description Raporu istenen kaydın türü. Örneğin `hakedis-ayi`, `ortak` ya da `karar`. Raporu olmayan tür 404 döner. */
+        nesne: string;
+        /** @description Kaydın kimliği. Kimlik açıklama ucundaki kimlikle aynıdır. Örneğin hakediş ayında `2026-11`, ödemede talep numarası olur. */
+        kimlik: string;
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Rapor'];
         };
       };
       400: components['responses']['GecersizIstek'];

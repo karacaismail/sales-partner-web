@@ -2,8 +2,9 @@ KayitEylemiKimligi:
   type: string
   description: >-
     Kayıt için sunulan yapay zekâ eylemi. `acikla` hesap izini açar. `sor` asistana sorar.
-    `taslak` bir taslak ister. `ozetle` özet ister.
-  enum: [acikla, sor, taslak, ozetle]
+    `taslak` bir taslak ister. `ozetle` özet ister. `rapor` grafik, tablo ve neden ile sonuç
+    raporunu açar.
+  enum: [acikla, sor, taslak, ozetle, rapor]
 KayitEylemi:
   type: object
   description: >-

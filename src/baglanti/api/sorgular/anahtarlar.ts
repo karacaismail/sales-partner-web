@@ -11,6 +11,8 @@ export const sorguAnahtari = {
   hakedisAciklamasi: (id: string) => ['hakedis', 'aciklama', id] as const,
   aciklama: (nesne: string, kimlik: string, ortak?: string | null) =>
     ['aciklama', nesne, kimlik, ortak ?? null] as const,
+  rapor: (nesne: string, kimlik: string, ortak?: string | null) =>
+    ['rapor', nesne, kimlik, ortak ?? null] as const,
   kadroluPrimleri: (ay?: string) => ['hakedis', 'prim', ay ?? null] as const,
   oduller: () => ['hakedis', 'oduller'] as const,
   ag: () => ['ag'] as const,
