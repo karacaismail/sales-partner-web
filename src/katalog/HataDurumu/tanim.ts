@@ -8,10 +8,12 @@ export const tanim: KatalogTanimi = {
     baslik: 'Hata başlığı. Verilmezse varsayılan metin kullanılır.',
     aciklama: 'Hata açıklaması. Verilmezse varsayılan metin kullanılır.',
     tekrarDene: 'Verilirse "Tekrar deneyin" düğmesi çizilir.',
+    yuzey:
+      '"kart" ya da "yok". Alan bir kartın ya da panelin içindeyse "yok" seçilir. Kutu içinde kutu olmaz.',
     ai: 'AI bağlamı: kayıt, konu, üretim, veri zamanı ve izin verilen eylemler.',
   },
   telefon: 'Açık kırmızı zeminde ikon, başlık, açıklama ve düğme alt alta ortalanır.',
-  masaustu: 'Telefonla aynı görünür.',
+  masaustu: 'Telefonla aynı görünür. Yüzey "yok" ise zemin ve köşe çizilmez.',
   erisilebilirlik: [
     'Rolü alert olur. Hata hemen okunur.',
     'Başlık h2 olarak okunur. İkon süstür ve ekran okuyucudan gizlenir.',

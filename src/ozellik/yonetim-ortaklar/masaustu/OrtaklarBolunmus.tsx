@@ -348,6 +348,7 @@ export default function OrtaklarBolunmus() {
                 ) : (
                   <div className={stiller.yuzey}>
                     <BosDurum
+                      yuzey="yok"
                       baslik={t('yonetim-ortaklar:masaustu.secimYok')}
                       aciklama={t('yonetim-ortaklar:masaustu.secimYokAciklama')}
                     />

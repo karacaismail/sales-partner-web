@@ -127,6 +127,7 @@ export function AciklamaPaneli({
             <YukleniyorDurumu metin={t('aciklama:panel.yukleniyor')} />
           ) : durum === 'hata' ? (
             <HataDurumu
+              yuzey="yok"
               baslik={t('aciklama:panel.hataBaslik')}
               aciklama={t('aciklama:panel.hataAciklama')}
               tekrarDene={tekrarDene}

@@ -390,6 +390,7 @@ export default function OrtakPaneli({
     return (
       <div className={stiller.yuzey}>
         <BosDurum
+          yuzey="yok"
           baslik={t('yonetim-ortaklar:hata.bulunamadiBaslik')}
           aciklama={t('yonetim-ortaklar:hata.bulunamadiAciklama')}
         />

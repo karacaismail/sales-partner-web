@@ -311,6 +311,7 @@ export default function MusteriPaneli({
     return (
       <div className={stiller.yuzey}>
         <BosDurum
+          yuzey="yok"
           baslik={t('musteriler:telefon.bulunamadi')}
           aciklama={t('musteriler:telefon.bulunamadiAciklama')}
         />

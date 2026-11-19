@@ -13,17 +13,27 @@ export interface HataDurumuOzellikleri {
   tekrarDene?: () => void;
   /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
   ai?: AiBaglami;
+  /** "kart" ya da "yok". Alan bir kartın ya da panelin içindeyse "yok" seçilir. Kutu içinde kutu olmaz. */
+  yuzey?: 'kart' | 'yok';
 }
 
 /** antd Result parçası. Renk ve boyutlar hata durum tokenlarından gelir. */
-export function HataDurumu({ baslik, aciklama, tekrarDene, ai }: HataDurumuOzellikleri) {
+export function HataDurumu({
+  baslik,
+  aciklama,
+  tekrarDene,
+  ai,
+  yuzey = 'kart',
+}: HataDurumuOzellikleri) {
   const { t } = useTranslation();
+  const kartli = yuzey === 'kart';
   return (
     <Result
       status="error"
       role="alert"
       {...aiOznitelikleri('hata-durumu', ai, tanim.ai.eylemler)}
       className={stiller.kok}
+      data-yuzey={yuzey}
       icon={
         <span className={stiller.ikon} aria-hidden="true">
           <ExclamationCircleOutlined />
@@ -39,9 +49,9 @@ export function HataDurumu({ baslik, aciklama, tekrarDene, ai }: HataDurumuOzell
       styles={{
         root: {
           paddingBlock: 'var(--sp-bosluk-b6)',
-          paddingInline: 'var(--sp-bosluk-b5)',
-          background: 'var(--sp-durum-hata-zemin)',
-          borderRadius: 'var(--sp-yaricap-buyuk)',
+          paddingInline: kartli ? 'var(--sp-bosluk-b5)' : 0,
+          background: kartli ? 'var(--sp-durum-hata-zemin)' : 'none',
+          borderRadius: kartli ? 'var(--sp-yaricap-buyuk)' : 0,
         },
         icon: { marginBlockEnd: 'var(--sp-bosluk-b4)' },
         title: { marginBlock: 0 },

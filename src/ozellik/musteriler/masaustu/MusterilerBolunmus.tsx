@@ -320,6 +320,7 @@ export default function MusterilerBolunmus() {
                 ) : (
                   <div className={stiller.yuzey}>
                     <BosDurum
+                      yuzey="yok"
                       baslik={t('musteriler:masaustu.secimYok')}
                       aciklama={t('musteriler:masaustu.secimYokAciklama')}
                     />
