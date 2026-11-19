@@ -89,11 +89,21 @@ glance, and the owner must grasp the first viewport in 5 seconds.
   carries the AI contract (`src/katalog/ai/`): its definition has an `ai` section (meaning, default AI
   actions, whether the assistant may render it, data schema, streaming) and its root spreads
   `aiOznitelikleri(...)` from an optional `ai` prop (record, topic, producer, data time, allowed actions).
-  The shell `AiKatmani` gives every such part the same AI behaviour (explain, ask, summarise, draft).
+  The shell `AiKatmani` gives every such part the same AI behaviour.
   Use Ant Design X 2 first. Where it is not enough, write a TypeScript component, but always as a
   master part in `src/katalog/` that features inherit; features never style or rebuild these parts.
+- **AI button and triple bar** (owner decision, 19 November 2026). The AI entry of every field is the
+  master `AiDugmesi`: a round yellow button with the animated robot from the master `AiKarakteri`
+  (the assistant bar uses the same mascot). It opens the master `AiEylemCubugu` in `uclu` mode with
+  exactly three actions side by side: "Açıklayın", "Asistana sorun", "Rapor oluşturun". Desktop: a
+  pill popover anchored to the button. Phone: a bottom sheet with three equal buttons. "Rapor
+  oluşturun" opens the master `RaporPaneli` (summary, tab 1 "Grafik", tab 2 "Tablo" with the same
+  data, numbered cause and effect pairs, sources) fed by `GET /rapor/{nesne}/{kimlik}`. Records do not
+  open a bar on hover. Alt+Enter on a focused record and a touch long-press open the same bar.
+  `ozetle` and `taslak` stay in the type for old records, but default AI actions are only
+  `acikla`, `sor` and `rapor` (enforced by `npm run denetim:katalog`).
 - **Calm hover** (owner decision, 19 November 2026). Moving the pointer must never make the screen
-  flicker, jump or teleport. Hover surfaces (AI bar, tooltips, previews) open only after the pointer rests
+  flicker, jump or teleport. Hover surfaces (tooltips, previews) open only after the pointer rests
   (hover intent, ~450 ms), stay while the pointer moves inside the same record, glide to a new record
   instead of jumping, never cover the record's own text, and leave slowly with an exit motion. Small state
   changes (hover colour, selection) use the short motion tokens, never instant swaps.
