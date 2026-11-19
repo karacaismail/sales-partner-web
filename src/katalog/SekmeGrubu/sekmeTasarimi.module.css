@@ -116,11 +116,17 @@
   border-radius: 0;
   font-size: var(--sp-yazi-govde);
   color: var(--sp-renk-metin);
-  transition: color var(--sp-sure-orta-kapanis) var(--sp-egri);
+  transition:
+    color var(--sp-sure-orta-kapanis) var(--sp-egri),
+    background-color var(--sp-sure-kisa-kapanis) var(--sp-egri);
 }
 
-.sekmeler :global(.ant-tabs-tab:hover) {
-  background: var(--sp-renk-ayirici);
+/* Seçili sekmenin üzerine gelince zemin değişmez. Yoksa açık zemin koyu dolguyu örter. */
+@media (hover: hover) {
+  .sekmeler :global(.ant-tabs-tab:not(.ant-tabs-tab-active):hover) {
+    background: var(--sp-renk-ayirici);
+    transition-duration: var(--sp-sure-orta-acilis), var(--sp-sure-kisa-acilis);
+  }
 }
 
 .sekmeler :global(.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn) {
