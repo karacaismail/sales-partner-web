@@ -27,17 +27,30 @@ export interface GecisOzellikleri {
 export function Gecis({ anahtar, tur = 'panel', children, ai }: GecisOzellikleri) {
   const [cikan, setCikan] = useState<{ anahtar: string; icerik: ReactNode } | null>(null);
   const onceki = useRef<{ anahtar: string; icerik: ReactNode }>({ anahtar, icerik: children });
+  const zamanlayici = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  /*
+   * Kimlik değişince eski içerik çıkış süresi kadar kalır, sonra silinir.
+   * İçerik çıkış sırasında yeniden çizilse de sayaç sıfırlanmaz. Böylece eski içerik takılı kalmaz.
+   */
   useEffect(() => {
     if (onceki.current.anahtar !== anahtar) {
       setCikan(onceki.current);
-      const zamanlayici = setTimeout(() => setCikan(null), CIKIS_SURESI);
-      onceki.current = { anahtar, icerik: children };
-      return () => clearTimeout(zamanlayici);
+      if (zamanlayici.current) clearTimeout(zamanlayici.current);
+      zamanlayici.current = setTimeout(() => {
+        zamanlayici.current = null;
+        setCikan(null);
+      }, CIKIS_SURESI);
     }
     onceki.current = { anahtar, icerik: children };
-    return undefined;
   }, [anahtar, children]);
+
+  useEffect(
+    () => () => {
+      if (zamanlayici.current) clearTimeout(zamanlayici.current);
+    },
+    [],
+  );
 
   return (
     <div
