@@ -3,13 +3,15 @@ import { Link } from '@tanstack/react-router';
 import { ConfigProvider, Timeline, type TimelineProps } from 'antd';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { bosluk } from '@/tasarim';
 import { ay, tarihGunu } from '@/uygulama/bicim';
 import type { OdemeAyi, OdemeSatiri } from '../useOdemeler';
 import { GecmisTutarCumlesi } from '../parcalar/GecmisTutarCumlesi';
-import { odemeAi } from '../parcalar/ai';
+import { odemeAi, yalnizBaglam } from '../parcalar/ai';
 import stiller from './telefon.module.css';
 
 /** Zaman çizgisindeki işaretin boyutu boşluk ölçeğinden gelir. */
@@ -39,23 +41,25 @@ function BelgeSatiri({ odeme, personel }: { odeme: OdemeSatiri; personel: boolea
 function Odeme({ odeme, personel }: { odeme: OdemeSatiri; personel: boolean }) {
   const { t } = useTranslation();
   const ayMetni = ay(odeme.ay);
-  /** Her ödeme kendi kaydıdır. Kabuk katmanı eylemleri durumda ve tutarda sunar. */
+  /** Her ödeme kendi kaydıdır. AI düğmesi satırın başlık sırasının sonunda durur. */
   const ai = odemeAi(t, odeme, personel);
   return (
     <div className={stiller.odeme}>
-      <div className={stiller.kartUst}>
-        <h4 className={stiller.odemeBasligi}>
-          {personel
-            ? t('odemeler:bekleyen.blokBaslikOrtak', { ad: odeme.ortakAdi, ay: ayMetni })
-            : t('odemeler:bekleyen.blokBaslik', { ay: ayMetni })}
-        </h4>
-        <DurumEtiketi durum={odeme.etiket} ai={ai} />
-      </div>
+      <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+        <div className={stiller.kartUst}>
+          <h4 className={stiller.odemeBasligi}>
+            {personel
+              ? t('odemeler:bekleyen.blokBaslikOrtak', { ad: odeme.ortakAdi, ay: ayMetni })
+              : t('odemeler:bekleyen.blokBaslik', { ay: ayMetni })}
+          </h4>
+          <DurumEtiketi durum={odeme.etiket} ai={yalnizBaglam(ai)} />
+        </div>
+      </AiBaslikSatiri>
       <p className={stiller.cumle}>
         {t('odemeler:bekleyen.tarihYapildi', { tarih: tarihGunu(odeme.odemeTarihi) })}
       </p>
       <p className={stiller.cumle}>
-        <GecmisTutarCumlesi satir={odeme.tutarSatiri} personel={personel} ai={ai} />
+        <GecmisTutarCumlesi satir={odeme.tutarSatiri} personel={personel} ai={yalnizBaglam(ai)} />
       </p>
       <BelgeSatiri odeme={odeme} personel={personel} />
     </div>

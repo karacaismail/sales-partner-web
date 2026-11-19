@@ -17,7 +17,7 @@ export function GecmisTutarCumlesi({
 }: {
   satir: CevapSatiri;
   personel: boolean;
-  /** Ödemenin AI bağlamı. Kabuk katmanı eylemleri tutarda sunar. */
+  /** Ödemenin AI bağlamı. Eylemleri satırın AI düğmesi sunar. Tutar yalnız bağlamdır. */
   ai?: AiBaglami;
 }) {
   const { t } = useTranslation();

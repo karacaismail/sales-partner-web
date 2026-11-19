@@ -1,9 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
-import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
 import type { AiBaglami } from '@/katalog/ai';
-import { AiEylemleri, type AiEylemleriOzellikleri } from '@/katalog/AiEylemleri';
 import { BilgiKutusu } from '@/katalog/BilgiKutusu';
 import { BosDurum } from '@/katalog/BosDurum';
 import { CevapBolumu } from '@/katalog/CevapBolumu';
@@ -12,7 +10,6 @@ import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { UyariKutusu } from '@/katalog/UyariKutusu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { ay, tarihGunu } from '@/uygulama/bicim';
-import { useAciklama, type AciklamaModeli } from '@/uygulama/hooks/useAciklama';
 import { OdemeZamanCizelgesi } from './masaustu/OdemeZamanCizelgesi';
 import { DokumCumlesi } from './parcalar/DokumCumlesi';
 import { OdemeBlogu } from './parcalar/OdemeBlogu';
@@ -21,31 +18,12 @@ import { odemeAi } from './parcalar/ai';
 import { useOdemeler, type OdemelerModeli } from './useOdemeler';
 import stiller from './masaustu/masaustu.module.css';
 
-/** Bir ödeme talebinin açıklama hedefi. Tutar gönderilmez. Yalnız talep numarası gider. */
-function odemeEylemleri(
-  t: ReturnType<typeof useTranslation>['t'],
-  eylemler: AciklamaModeli['eylemler'],
-  odeme: { no: string; ay: string; ortakAdi: string },
-  personel: boolean,
-): AiEylemleriOzellikleri {
-  return eylemler({
-    nesne: 'odeme',
-    kimlik: odeme.no,
-    konu: personel
-      ? t('aciklama:konu.ortakOdeme', { ortak: odeme.ortakAdi, ay: ay(odeme.ay) })
-      : t('aciklama:konu.odeme', { ay: ay(odeme.ay) }),
-  });
-}
-
 function Cevap({
   cevap,
-  eylemler,
   ai,
 }: {
   cevap: OdemelerModeli['cevap'];
-  /** Sıradaki ödemenin eylemleri. Sıradaki ödeme yoksa boştur. */
-  eylemler?: AiEylemleriOzellikleri;
-  /** Sıradaki ödemenin AI bağlamı. Satır içi eylemler olduğu için yalnız ekran bağlamına girer. */
+  /** Sıradaki ödemenin AI bağlamı. Bölümün AI düğmesi bu ödemenin eylemlerini açar. */
   ai?: AiBaglami;
 }) {
   const { t } = useTranslation();
@@ -57,7 +35,6 @@ function Cevap({
           <p>
             <DokumCumlesi satir={cevap.satir} personel={false} />
           </p>
-          {eylemler ? <AiEylemleri {...eylemler} /> : null}
         </CevapBolumu>
       );
     case 'bekleyenYok':
@@ -136,11 +113,7 @@ function YanSutun({ m }: { m: OdemelerModeli }) {
 
 function Icerik({ m }: { m: OdemelerModeli }) {
   const { t } = useTranslation();
-  const aciklama = useAciklama();
-  const siradakiEylemleri = m.siradaki
-    ? odemeEylemleri(t, aciklama.eylemler, m.siradaki, false)
-    : undefined;
-  const siradakiAi = m.siradaki ? odemeAi(t, m.siradaki, false, []) : undefined;
+  const siradakiAi = m.siradaki ? odemeAi(t, m.siradaki, false) : undefined;
   if (m.yukleniyor) return <YukleniyorDurumu metin={t('odemeler:yukleniyor')} />;
   if (m.hata !== null) {
     return (
@@ -150,16 +123,15 @@ function Icerik({ m }: { m: OdemelerModeli }) {
   if (m.bos) {
     return (
       <>
-        <Cevap cevap={m.cevap} eylemler={siradakiEylemleri} ai={siradakiAi} />
+        <Cevap cevap={m.cevap} ai={siradakiAi} />
         <BosDurum baslik={t('odemeler:bos.baslik')} aciklama={t('odemeler:bos.aciklama')} />
-        <AciklamaPaneli {...aciklama.panel} />
       </>
     );
   }
   return (
     <>
       <div className={stiller.ustSira}>
-        <Cevap cevap={m.cevap} eylemler={siradakiEylemleri} ai={siradakiAi} />
+        <Cevap cevap={m.cevap} ai={siradakiAi} />
         {m.ozet ? <YilOzeti ozet={m.ozet} personel={m.cokOrtakli} /> : null}
       </div>
       <div className={stiller.duzen}>
@@ -173,7 +145,6 @@ function Icerik({ m }: { m: OdemelerModeli }) {
         />
         <YanSutun m={m} />
       </div>
-      <AciklamaPaneli {...aciklama.panel} />
     </>
   );
 }

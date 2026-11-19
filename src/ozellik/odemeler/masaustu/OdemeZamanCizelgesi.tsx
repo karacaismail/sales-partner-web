@@ -3,12 +3,13 @@ import { Link } from '@tanstack/react-router';
 import { ConfigProvider, Timeline, type TimelineProps } from 'antd';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AiDugmesi } from '@/katalog/AiDugmesi';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
 import { bosluk } from '@/tasarim';
 import { ay, tarihGunu } from '@/uygulama/bicim';
 import { GecmisTutarCumlesi } from '../parcalar/GecmisTutarCumlesi';
-import { odemeAi } from '../parcalar/ai';
+import { odemeAi, yalnizBaglam } from '../parcalar/ai';
 import type { OdemeAyi, OdemeSatiri } from '../useOdemeler';
 import stiller from './masaustu.module.css';
 
@@ -41,8 +42,9 @@ function BelgeSatiri({ odeme, personel }: { odeme: OdemeSatiri; personel: boolea
 function Odeme({ odeme, personel }: { odeme: OdemeSatiri; personel: boolean }) {
   const { t } = useTranslation();
   const ayMetni = ay(odeme.ay);
-  /** Her ödeme kendi kaydıdır. Kabuk katmanı eylemleri durumda ve tutarda sunar. */
+  /** Her ödeme kendi kaydıdır. AI düğmesi satırın sonunda durur. Tutar ve durum yalnız bağlamdır. */
   const ai = odemeAi(t, odeme, personel);
+  const icAi = yalnizBaglam(ai);
   return (
     <div className={stiller.odeme}>
       <p className={stiller.odemeGunu}>{tarihGunu(odeme.odemeTarihi)}</p>
@@ -53,13 +55,14 @@ function Odeme({ odeme, personel }: { odeme: OdemeSatiri; personel: boolean }) {
             : t('odemeler:bekleyen.blokBaslik', { ay: ayMetni })}
         </h4>
         <p className={stiller.cumle}>
-          <GecmisTutarCumlesi satir={odeme.tutarSatiri} personel={personel} ai={ai} />
+          <GecmisTutarCumlesi satir={odeme.tutarSatiri} personel={personel} ai={icAi} />
         </p>
       </div>
       <div className={stiller.odemeYani}>
-        <DurumEtiketi durum={odeme.etiket} ai={ai} />
+        <DurumEtiketi durum={odeme.etiket} ai={icAi} />
         <BelgeSatiri odeme={odeme} personel={personel} />
       </div>
+      <AiDugmesi ai={ai} yer="satir" className={stiller.odemeAi} />
     </div>
   );
 }

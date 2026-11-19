@@ -11,7 +11,8 @@ export const VERI_URETIMI: AiUretim = ORNEK_VERI_ETKIN ? 'ornek' : 'kural';
 
 /**
  * Bir ödeme talebinin AI bağlamı. Kimlik talep numarasıdır. Tutar gönderilmez.
- * `eylemler` boş dizi ise kayıt yalnız ekran bağlamına girer. Yanında satır içi eylemler vardır.
+ * `eylemler` boş dizi ise kayıt yalnız ekran bağlamına girer.
+ * Bu, alanın kendi AI düğmesi olduğunda içindeki tutar ve etiket için kullanılır.
  */
 export function odemeAi(
   t: TFunction,
@@ -27,4 +28,25 @@ export function odemeAi(
     uretim: VERI_URETIMI,
     eylemler,
   };
+}
+
+/**
+ * Bu yıl yapılan ödemelerin özeti. Kimlik yıldır. Açıklama ucu bu türü açıklamaz.
+ * Bu yüzden soru ve rapor eylemleri vardır. Raporun olup olmadığını sunucu söyler.
+ */
+export function odemeYiliAi(t: TFunction, yil: number): AiBaglami {
+  return {
+    nesne: { tur: 'odeme-yili', kimlik: String(yil) },
+    konu: t('odemeler:ai.yilKonusu', { yil }),
+    uretim: VERI_URETIMI,
+    eylemler: ['sor', 'rapor'],
+  };
+}
+
+/**
+ * Alanın içindeki tutar ya da etiket için bağlam. Kayıt aynıdır, eylem yoktur.
+ * Alanın AI düğmesi bu kaydın eylemlerini zaten sunar. Böylece aynı kayıt iki kez odak almaz.
+ */
+export function yalnizBaglam(ai: AiBaglami): AiBaglami {
+  return { ...ai, eylemler: [] };
 }

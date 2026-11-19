@@ -54,6 +54,7 @@
   box-shadow: var(--sp-golge-yuzey);
 }
 
+/* Başlık ve durum. Ekran darsa durum başlığın altına iner. AI düğmesi sağ üstte kalır. */
 .kartUst {
   display: flex;
   flex-wrap: wrap;

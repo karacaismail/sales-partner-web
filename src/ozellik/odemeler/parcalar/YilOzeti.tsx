@@ -1,8 +1,11 @@
 import { Card, Statistic } from 'antd';
 import type { CSSProperties } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
+import { UCLU_EYLEMLER } from '@/katalog/ai';
 import { tutar } from '@/uygulama/bicim';
 import type { OdemeOzeti } from '../useOdemeler';
+import { odemeYiliAi } from './ai';
 import stiller from './YilOzeti.module.css';
 
 /*
@@ -45,18 +48,21 @@ const RAKAM_STILI: { title: CSSProperties; content: CSSProperties } = {
 /**
  * Bu yıl yapılan ödemelerin toplamı. Toplamı ve sayıyı sunucu verir.
  * Rakamın altında her zaman düz cümleler durur.
+ * AI düğmesi kartın sağ üstünde durur. Basınca yılın üçlü AI eylemleri açılır.
  */
 export function YilOzeti({ ozet, personel }: { ozet: OdemeOzeti; personel: boolean }) {
   const { t } = useTranslation();
   const deger = tutar(ozet.odenenToplam);
   return (
     <Card variant="borderless" styles={KART_STILI} data-bolum="yil-ozeti">
-      <Statistic
-        title={t('odemeler:telefon.ozet.baslik', { yil: ozet.yil })}
-        value={deger}
-        formatter={() => deger}
-        styles={RAKAM_STILI}
-      />
+      <AiBaslikSatiri ai={odemeYiliAi(t, ozet.yil)} varsayilanEylemler={UCLU_EYLEMLER}>
+        <Statistic
+          title={t('odemeler:telefon.ozet.baslik', { yil: ozet.yil })}
+          value={deger}
+          formatter={() => deger}
+          styles={RAKAM_STILI}
+        />
+      </AiBaslikSatiri>
       <div className={stiller.cumleler}>
         <p>
           {personel

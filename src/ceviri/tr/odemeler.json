@@ -112,5 +112,8 @@
   },
   "masaustu": {
     "yanSutun": "Bekleyen ödemeler ve bilgiler"
+  },
+  "ai": {
+    "yilKonusu": "{{yil}} yılında yapılan ödemeler"
   }
 }
