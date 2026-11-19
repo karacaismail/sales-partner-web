@@ -201,6 +201,8 @@ export const yerlesim = {
   tabletEsigi: 768,
   /** İçerik yeterince genişse masaüstü kabuğu açılır (CSS piksel). */
   masaustuEsigi: 1024,
+  /** Masaüstünde sağdan açılan rapor panelinin genişliği (CSS piksel). */
+  raporPaneliGenisligi: 720,
 } as const;
 
 /**
@@ -225,6 +227,15 @@ export const dokunma = {
   alanInce: 44,
   /** Kaba işaretçide (parmak) en küçük dokunma alanı. */
   alanKaba: 48,
+} as const;
+
+/**
+ * Simge dairesinin görünen çapı (CSS piksel). AI karakterinin sarı dairesi bu ölçüleri kullanır.
+ * Dokunma alanı ayrı tokendır. Küçük daire de en az dokunma alanı kadar düğmede durur.
+ */
+export const simgeDairesi = {
+  kucuk: 32,
+  orta: 44,
 } as const;
 
 /** Hareket tokenları. Varsayılan eğri simetrik easeInOut Cubic. */

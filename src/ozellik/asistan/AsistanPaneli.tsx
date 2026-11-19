@@ -5,11 +5,11 @@ import type { SenderRef } from './parcalar/senderRef';
 import { useEffect, useId, useRef, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { KipliOneri } from '@/baglanti/asistan';
+import { AiKarakteri } from '@/katalog/AiKarakteri';
 import { OneriListesi, type OneriOgesi } from '@/katalog/OneriListesi';
 import type { Mesaj } from './model/konusmaDeposu';
 import { useNiyetYuzeyi } from './model/useNiyetYuzeyi';
 import { NiyetYuzeyi } from './NiyetYuzeyi';
-import { AsistanKarakteri } from './parcalar/AsistanKarakteri';
 import { AsistanMesaji } from './parcalar/AsistanMesaji';
 import { CalismaDurumu } from './parcalar/CalismaDurumu';
 import { OrnekAsistanEtiketi } from './parcalar/OrnekAsistanEtiketi';
@@ -141,7 +141,7 @@ export function AsistanPaneli({
         {vm.mesajlar.length === 0 ? (
           <Welcome
             variant="borderless"
-            icon={<AsistanKarakteri bakis="asagi" bakiyor={vm.yukleniyor} />}
+            icon={<AiKarakteri boyut="orta" bakis="asagi" bakiyor={vm.yukleniyor} />}
             // Başlık alanı h4 çizer. Sayfada h1'den sonra h2 gelir. Bu yüzden selam düz metindir.
             description={
               <>

@@ -13,6 +13,7 @@ import {
   koyuDurumRenkleri,
   markaliRenkler,
   odak,
+  simgeDairesi,
   yaricap,
   yazi,
   yerlesim,
@@ -89,6 +90,9 @@ function ortakDegiskenler(): CssDegiskenHaritasi {
   }
   for (const [ad, deger] of Object.entries(yaricap)) {
     harita[`--sp-yaricap-${ad}`] = px(deger);
+  }
+  for (const [ad, deger] of Object.entries(simgeDairesi)) {
+    harita[`--sp-simge-${ad}`] = px(deger);
   }
   for (const [ad, deger] of Object.entries(hareket.sure)) {
     harita[`--sp-sure-${kebab(ad)}`] = `${deger}ms`;

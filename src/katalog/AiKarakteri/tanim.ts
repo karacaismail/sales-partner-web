@@ -1,0 +1,30 @@
+import type { KatalogTanimi } from '@/katalog/katalog';
+
+export const tanim: KatalogTanimi = {
+  kimlik: 'ai-karakteri',
+  ad: 'AiKarakteri',
+  amac: 'Yapay zekânın sarı dairedeki hareketli robot yüzüdür. Asistan çubuğu ve AI düğmesi bunu kullanır.',
+  ozellikler: {
+    boyut: '"kucuk" AI düğmesinde, "orta" asistan çubuğunda ve karşılamada kullanılır.',
+    bakis: 'Gözlerin baktığı yön: "sag" ya da "asagi".',
+    bakiyor: 'Doğruysa gözler sürekli bakış yönüne bakar. Örneğin asistan düşünürken.',
+    dikkat:
+      'Doğruysa karakter arada bir dikkat hareketi yapar. Ekranda her seferinde yalnız bir karakter hareket eder.',
+    className: 'Dışarıdan eklenen sınıf. Örneğin AI düğmesinin üzerine gelme gölgesi.',
+    ai: 'AI bağlamı. Karakter süstür. Genelde boş kalır.',
+  },
+  telefon: 'Sarı daire. Küçük boy 32, orta boy 44 CSS pikseldir.',
+  masaustu: 'Telefondakiyle aynıdır. Daire düğmenin ya da çubuğun içinde durur.',
+  erisilebilirlik: [
+    'Karakter süstür. Ekran okuyucudan gizlenir. Düğmenin adı ayrıca yazılır.',
+    'Az hareket tercihinde yüz durağandır ve dikkat hareketi oynamaz.',
+    'Dikkat hareketleri yanıp sönme değildir. Saniyede üç kezden az değişir.',
+  ],
+  ai: {
+    anlam: 'Yapay zekânın görünen yüzü. Bir kayıt göstermez.',
+    eylemler: [],
+    uretilebilir: false,
+    veriSemasi: {},
+    akis: false,
+  },
+};

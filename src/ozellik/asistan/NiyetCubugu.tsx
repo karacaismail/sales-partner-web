@@ -6,9 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { ORNEK_VERI_ETKIN } from '@/baglanti/api';
 import { useAktifAdres } from '@/uygulama/hooks/useAktifAdres';
 import { ASISTANA_SOR_OLAYI, type AsistanaSorAyrintisi } from '@/uygulama/hooks/asistanaSor';
+import { AiKarakteri } from '@/katalog/AiKarakteri';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { useKisayol } from './model/useKisayol';
-import { AsistanKarakteri, useDikkatHareketi } from './parcalar/AsistanKarakteri';
 import stiller from './parcalar/parcalar.module.css';
 
 /** Panel ağırdır. Ant Design X ve X Cards yalnız çekmece ilk açılınca iner. */
@@ -29,7 +29,6 @@ export function NiyetCubugu() {
   const [yuklendi, yuklendiAyarla] = useState(false);
   const girdi = useRef<SenderRef>(null);
   const dugme = useRef<HTMLButtonElement>(null);
-  const hareket = useDikkatHareketi();
   const sayfadaGorunur = kimlik !== 'asistan';
   const ac = useCallback(() => {
     yuklendiAyarla(true);
@@ -78,9 +77,7 @@ export function NiyetCubugu() {
         aria-keyshortcuts="Control+K Meta+K"
         onClick={ac}
       >
-        <span className={stiller.cubukIkonu} data-hareket={hareket ?? undefined} aria-hidden>
-          <AsistanKarakteri bakis="sag" hareket={hareket} />
-        </span>
+        <AiKarakteri boyut="orta" bakis="sag" />
         <span className={stiller.cubukMetni}>{t('asistan:niyet.acDugmesi')}</span>
         <span className={stiller.kisayollar}>
           <kbd className={stiller.kisayol}>Ctrl K</kbd>
