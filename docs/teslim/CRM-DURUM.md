@@ -82,15 +82,17 @@ Bu günün açık noktaları:
 
 ### Gönderim
 
-Gönderimler 22 Aralık 2026 Salı günü gece yapıldı.
+Gönderimler 22 Aralık 2026 Salı günü ve 23 Aralık 2026 Çarşamba günü yapıldı.
+
+İlk gönderimlerden sonra iki ekip deposunda Beta, RC ve Prod sürümleri elle başlatıldı. İlk commit'ler v1.27.0 sürümüne girdi.
 
 | Depo | Dal | Commit | Durum |
 |---|---|---|---|
-| `tradehub-tr/tradehub_core` | `version-15` | `ccc6e334` ve sonraki koruma commit'i | Ana dala gönderildi |
-| `tradehub-tr/admin-panel` | `master` | `5d966e85` | Ana dala gönderildi |
-| `cronbi-com/crm` | `main` | `148cbca` | Yeni depo, herkese açık, MIT lisanslı |
-| `sales-partner-web` | `feat/crm` | `887b478` | Yerel commit, gönderilmedi |
-| `sales-partner-core` | `feat/crm` | `2bb0f66` | Yerel commit, deponun uzak adresi yok |
+| `tradehub-tr/tradehub_core` | `version-15` | `ccc6e334` ve `14292d19` | Ana dala gönderildi |
+| `tradehub-tr/admin-panel` | `master` | `5d966e85` ve `94308347` | Ana dala gönderildi |
+| `cronbi-com/crm` | `main` | `148cbca` ve `2920937` | Herkese açık, MIT lisanslı |
+| `sales-partner-web` | `feat/crm` | Yerel commit'ler | GitHub'a gönderilmedi |
+| `sales-partner-core` | `feat/crm` | Yerel commit'ler | Deponun uzak adresi yok |
 
 - İki ekip deposunda ana dala gönderim alpha sunucusuna otomatik yayın başlatır.
 - `cronbi-com/crm` deposunun kökü Frappe uygulamasıdır. Ön yüz `frontend` klasöründedir.
