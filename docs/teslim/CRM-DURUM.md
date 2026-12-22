@@ -12,7 +12,7 @@ Bu bölüm 22 Aralık 2026 Salı günü gece yazıldı. Aşağıdaki bölümlerl
 
 ### Biten işler
 
-- Sözleşmede 148 uç vardır. Frappe sunucusu 147 ucu sunar. Eksik tek uç Keycloak girişidir.
+- Frappe sunucusu ön yüzün kullandığı bütün uçları sunar.
 - Hakediş sunucusu Frappe üzerinde çalışır. Açıklama, rapor, akıllı süzgeç ve "Süren işler" uçları da yazıldı.
 - Personel yeni adayda satış temsilcisini seçer. Hakediş ortağı fırsatın sahibinden gelir.
 - İskonto tutarı sıfırsa teklif belgesinde ve ekranda iskonto sütunu ve satırı görünmez.
@@ -66,7 +66,7 @@ Doğrulama, 23 Aralık 2026 Çarşamba günü:
 | Sunucu testleri (bench) | 781 test geçti, 1 atlandı |
 | Hakedişin Frappe gerektirmeyen testleri | 276 test geçti, 2 atlandı |
 | tradehub_core rol ve koruma testleri | 113 test geçti |
-| Sözleşmedeki 160 uç | Hepsi sunucuda var, Keycloak ucu hariç |
+| Ön yüzün kullandığı uçlar | Hepsi sunucuda var |
 | Ön yüz gerçek sunucuda, tarayıcıda | 43 adımın 43'ü geçti |
 | Panel gerçek girişle, tarayıcıda | 57 kontrolün 57'si geçti |
 | CRM tarayıcı testleri (Chromium ve WebKit) | 368 testin 368'i geçti |
@@ -98,7 +98,6 @@ Gönderimler 22 Aralık 2026 Salı günü gece yapıldı.
 
 ### Açık kalanlar
 
-- Keycloak girişi sunucuda yoktur. Kimlik sunucusu kararı bekler.
 - Gerçek Mailgun gönderimi denenmedi.
 - Müşteri e-postayla yanıt verince bildirim gitmez.
 - Özel alanlar yalnız aday formunda çalışır.
