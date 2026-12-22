@@ -121,6 +121,16 @@
     background-color var(--sp-sure-kisa-kapanis) var(--sp-egri);
 }
 
+/*
+ * Sekmenin dokunma alanı bütün sekmedir. Sekme rolünü içteki düğme taşır.
+ * İç düğme bu alanı sözde öğeyle kaplar. Böylece rolü taşıyan öğenin alanı da 44 pikseli bulur.
+ */
+.sekmeler :global(.ant-tabs-tab-btn)::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
 /* Seçili sekmenin üzerine gelince zemin değişmez. Yoksa açık zemin koyu dolguyu örter. */
 @media (hover: hover) {
   .sekmeler :global(.ant-tabs-tab:not(.ant-tabs-tab-active):hover) {

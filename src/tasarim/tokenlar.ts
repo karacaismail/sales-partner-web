@@ -153,7 +153,7 @@ export const koyuDurumRenkleri: DurumRenkleri = {
 };
 
 export const yazi = {
-  aile: "'Outfit', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif",
+  aile: "'Roboto', system-ui, -apple-system, 'Segoe UI', sans-serif",
   aileKod: "ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace",
   /** CSS piksel. Gövde 16, okunur metin tabanı 14. */
   boyut: {

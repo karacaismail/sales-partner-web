@@ -55,11 +55,15 @@ export async function yerlesimiDenetle(page: Page): Promise<void> {
 type AxeSayfasi = ConstructorParameters<typeof AxeBuilder>[0]['page'];
 const ETIKETLER = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
-/** WCAG 2.2 AA taraması. Ciddi ve kritik ihlal testi başarısız yapar. */
-export async function axeDenetle(page: Page): Promise<void> {
-  const sonuc = await new AxeBuilder({ page: page as unknown as AxeSayfasi })
-    .withTags(ETIKETLER)
-    .analyze();
+/**
+ * WCAG 2.2 AA taraması. Ciddi ve kritik ihlal testi başarısız yapar.
+ * `haric` seçicisi taramanın dışında kalır. Yalıtılmış önizleme çerçevesi böyle atlanır:
+ * çerçevede betik çalışmaz, bu yüzden axe içine giremez.
+ */
+export async function axeDenetle(page: Page, haric?: string): Promise<void> {
+  let tarama = new AxeBuilder({ page: page as unknown as AxeSayfasi }).withTags(ETIKETLER);
+  if (haric) tarama = tarama.exclude(haric);
+  const sonuc = await tarama.analyze();
   const agir = sonuc.violations
     .filter((i) => i.impact === 'serious' || i.impact === 'critical')
     .map((i) => ({ kural: i.id, ogeler: i.nodes.map((n) => n.target.join(' ')) }));

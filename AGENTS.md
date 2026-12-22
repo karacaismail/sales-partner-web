@@ -66,7 +66,8 @@ glance, and the owner must grasp the first viewport in 5 seconds.
   nested antd `ConfigProvider` (dark algorithm) fed by our own tokens. No global dark mode toggle.
 - **Contrast**: body text ≥ 7:1, large headings ≥ 4.5:1, control boundaries ≥ 3:1, measured
   separately in light and dark sections. Brand yellow is never body text on white.
-- Font: **Outfit** first in every font-family list (self-hosted WOFF2, 400/500/600, Latin
+- Font: **Roboto** first in every font-family list (owner decision of 22 December 2026, replaces
+  Outfit; it covers the app, e-mails and PDF documents; self-hosted WOFF2, 400/500/600, Latin
   Extended). Body text ≥ 16 CSS px, every readable text ≥ 14 CSS px. Never shrink text to fit.
 - All visual values from central semantic tokens in `src/tasarim/tokenlar.ts`, fed to antd theme
   and CSS variables from one source. Library defaults are not design decisions.

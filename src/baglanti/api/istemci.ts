@@ -34,6 +34,19 @@ export function csrfAyarla(okuyucu: CsrfOkuyucu): void {
   csrfOkuyucu = okuyucu;
 }
 
+/** İsteği sunucuya taşıyan işlev. Tarayıcının `fetch` işleviyle aynı sonucu verir. */
+export type Getirici = (istek: Request) => Promise<Response>;
+
+let getirici: Getirici | null = null;
+
+/**
+ * İstekleri taşıyan işlevi değiştirir. `null` verilirse tarayıcının `fetch` işlevi kullanılır.
+ * Modül girişi (`src/modul`) bunu kullanır. Örneğin adresi Frappe yöntemine çevirir.
+ */
+export function getiriciAyarla(yeni: Getirici | null): void {
+  getirici = yeni;
+}
+
 const OKUMA_YONTEMLERI = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 function hataGovdesiMi(deger: unknown): deger is { kod: string; mesaj: string } {
@@ -87,7 +100,8 @@ export function istemciOlustur(kok: string = varsayilanKok()) {
     baseUrl: kok,
     credentials: 'include',
     // fetch her istekte yeniden okunur. Böylece testlerde MSW'nin değiştirdiği fetch kullanılır.
-    fetch: (istek: Request) => globalThis.fetch(istek),
+    // Getirici ayarlandıysa istek ondan geçer. Ayarlanmadıysa davranış değişmez.
+    fetch: (istek: Request) => (getirici ?? globalThis.fetch)(istek),
   });
   istemci.use(csrfAraKatmani, hataAraKatmani);
   return istemci;

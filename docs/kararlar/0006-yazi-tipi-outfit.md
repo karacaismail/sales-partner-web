@@ -2,7 +2,7 @@
 
 Bu karar 18 Kasım 2026 Çarşamba günü alındı.
 
-Bu karar kabul edildi.
+Bu kararın yerine 22 Aralık 2026 Salı günü `0012-yazi-tipi-roboto.md` kararı geçti.
 
 ## Bağlam
 

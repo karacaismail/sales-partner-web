@@ -119,23 +119,23 @@ export async function kucukMetinleriBul(page: Page, enAz = 14): Promise<KucukMet
 export interface YaziBilgisi {
   govdeBoyutu: string;
   govdeAilesi: string;
-  outfitHazir: boolean;
-  outfitYuklendi: boolean;
+  yaziTipiHazir: boolean;
+  yaziTipiYuklendi: boolean;
 }
 
-/** Gövde yazı boyutunu, ailesini ve Outfit yazı tipinin yüklenip yüklenmediğini okur. */
+/** Gövde yazı boyutunu, ailesini ve Roboto yazı tipinin yüklenip yüklenmediğini okur. */
 export async function yaziBilgisi(page: Page): Promise<YaziBilgisi> {
   return page.evaluate(async () => {
     await document.fonts.ready;
     const stil = getComputedStyle(document.body);
-    const outfitYuzleri = Array.from(document.fonts).filter(
-      (yuz) => yuz.family.replace(/["']/g, '').trim() === 'Outfit',
+    const yaziTipiYuzleri = Array.from(document.fonts).filter(
+      (yuz) => yuz.family.replace(/["']/g, '').trim() === 'Roboto',
     );
     return {
       govdeBoyutu: stil.fontSize,
       govdeAilesi: stil.fontFamily,
-      outfitHazir: document.fonts.check('16px Outfit'),
-      outfitYuklendi: outfitYuzleri.some((yuz) => yuz.status === 'loaded'),
+      yaziTipiHazir: document.fonts.check('16px Roboto'),
+      yaziTipiYuklendi: yaziTipiYuzleri.some((yuz) => yuz.status === 'loaded'),
     };
   });
 }
@@ -155,6 +155,12 @@ export interface KucukHedef {
  * Öğenin `::before` ya da `::after` sözde öğesi de dokunma alanına sayılır.
  * Örneğin antd Switch görünür boyu 48 × 24 olsa da `::after` ile 44 × 44 alan alır.
  * Sözde öğe tıklanamıyorsa (`pointer-events: none`) alanı sayılmaz.
+ *
+ * Açılan seçim listesinin seçenekleri de ölçülür (`.ant-select-item-option`). antd görünen
+ * seçeneğe rol koymaz. Rol taşıyan kopya sıfır boyutlu gizli bir kutudadır ve sayılmaz.
+ * Liste açılırken kısa süre küçültülerek çizilir (`transform: scale`). Bu ölçek geçicidir.
+ * Bu yüzden seçenekte ekrandaki kutu değil, yerleşim kutusu ölçülür (`offsetHeight`).
+ * Aksi halde 44 piksellik seçenek açılış sırasında 35 piksel görünür.
  */
 export async function kucukHedefleriBul(page: Page, enAz = 44): Promise<KucukHedef[]> {
   return page.evaluate((sinir) => {
@@ -173,6 +179,7 @@ export async function kucukHedefleriBul(page: Page, enAz = 44): Promise<KucukHed
       '[role="menuitem"]',
       '[role="combobox"]',
       '[role="option"]',
+      '.ant-select-item-option',
     ].join(',');
     const SARMALAYICI = [
       'label',
@@ -191,6 +198,12 @@ export async function kucukHedefleriBul(page: Page, enAz = 44): Promise<KucukHed
         if (stil.display === 'none' || stil.visibility === 'hidden') return false;
         if (stil.clip === 'rect(0px, 0px, 0px, 0px)' || stil.clipPath === 'inset(50%)') {
           return false;
+        }
+        // Sıfır boyutlu ve taşanı kesen kutunun içindeki öğe görünmez.
+        // antd seçim listesinin ekran okuyucu kopyası böyle bir kutudadır.
+        if (o !== oge && stil.overflow === 'hidden') {
+          const ust = o.getBoundingClientRect();
+          if (ust.width === 0 || ust.height === 0) return false;
         }
       }
       const kutu = oge.getBoundingClientRect();
@@ -231,8 +244,19 @@ export async function kucukHedefleriBul(page: Page, enAz = 44): Promise<KucukHed
       const kutu = olculen.getBoundingClientRect();
       const kendiKutusu = oge.getBoundingClientRect();
       const sozde = sozdeAlan(oge);
-      const genislik = Math.max(kutu.width, kendiKutusu.width, sozde.genislik);
-      const yukseklik = Math.max(kutu.height, kendiKutusu.height, sozde.yukseklik);
+      // Açılan listenin seçeneğinde yerleşim kutusu ölçülür. Açılış ölçeği ölçümü bozmaz.
+      const acilanSecenek =
+        oge instanceof HTMLElement && oge.matches('.ant-select-dropdown .ant-select-item-option');
+      const yerlesim = acilanSecenek
+        ? { genislik: oge.offsetWidth, yukseklik: oge.offsetHeight }
+        : { genislik: 0, yukseklik: 0 };
+      const genislik = Math.max(kutu.width, kendiKutusu.width, sozde.genislik, yerlesim.genislik);
+      const yukseklik = Math.max(
+        kutu.height,
+        kendiKutusu.height,
+        sozde.yukseklik,
+        yerlesim.yukseklik,
+      );
       if (genislik + 0.5 < sinir || yukseklik + 0.5 < sinir) {
         const ad =
           oge.getAttribute('aria-label') ??

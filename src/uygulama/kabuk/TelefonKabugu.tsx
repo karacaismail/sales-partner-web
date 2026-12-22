@@ -12,7 +12,7 @@ import { CikisDugmesi } from '@/ozellik/giris/CikisDugmesi';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { yerlesim } from '@/tasarim/tokenlar';
-import type { GezinmeOgesi } from './gezinme';
+import type { GezinmeOgesi, MenuSayaci } from './gezinme';
 import { MENU_IKONLARI, tamEslesmeMi } from './menuIkonlari';
 import stiller from './TelefonKabugu.module.css';
 import { AiKatmani } from './AiKatmani';
@@ -34,26 +34,41 @@ function BaglantiListesi({
   ogeler,
   kapat,
   tumYollar,
+  sayaclar,
 }: {
   ogeler: GezinmeOgesi[];
   kapat: () => void;
   tumYollar: string[];
+  sayaclar: Readonly<Record<string, MenuSayaci>>;
 }) {
   return (
     <ul className={stiller.cekmeceListesi}>
-      {ogeler.map((oge) => (
-        <li key={oge.kimlik}>
-          <Link
-            to={oge.yol}
-            className={stiller.cekmeceBaglantisi}
-            activeOptions={{ exact: tamEslesmeMi(oge.yol, tumYollar) }}
-            onClick={kapat}
-          >
-            <span className={stiller.cekmeceIkonu}>{MENU_IKONLARI[oge.kimlik]}</span>
-            <span>{oge.etiket}</span>
-          </Link>
-        </li>
-      ))}
+      {ogeler.map((oge) => {
+        const sayac = sayaclar[oge.kimlik];
+        return (
+          <li key={oge.kimlik}>
+            {/* Sayaç varsa bağlantının adı sayıyı da söyler. Görünen sayı ikinci kez okunmaz. */}
+            <Link
+              to={oge.yol}
+              className={stiller.cekmeceBaglantisi}
+              activeOptions={{ exact: tamEslesmeMi(oge.yol, tumYollar) }}
+              onClick={kapat}
+              aria-label={sayac?.erisilebilirAd}
+            >
+              <span className={stiller.cekmeceIkonu}>{MENU_IKONLARI[oge.kimlik]}</span>
+              <span className={stiller.cekmeceEtiketi}>{oge.etiket}</span>
+              {/* Sayı CSS ile çizilir. Böylece bağlantının görünen yazısı adının içinde kalır. */}
+              {sayac ? (
+                <span
+                  className={stiller.menuSayaci}
+                  data-menu-sayaci={sayac.metin}
+                  aria-hidden="true"
+                />
+              ) : null}
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -61,13 +76,17 @@ function BaglantiListesi({
 /** Telefon kabuğu: üstte ekran adı ve rol, altta dört sekme. */
 export function TelefonKabugu({ children }: { children: ReactNode }) {
   const { t } = useTranslation();
-  const { gezinme, ekranAdi, rolAdi } = useKabukModeli();
+  const { gezinme, sayaclar, ekranAdi, rolAdi } = useKabukModeli();
   const [cekmeceAcik, cekmeceyiAc] = useState(false);
   const kapat = () => cekmeceyiAc(false);
   const yonetimKimlikleri = new Set(gezinme.yonetim.map((o) => o.kimlik));
   const genelKimlikleri = new Set(gezinme.genel.map((o) => o.kimlik));
+  const satisKimlikleri = new Set(gezinme.satis.map((o) => o.kimlik));
   const ortakOgeler = gezinme.dahaFazla.filter(
-    (o) => !yonetimKimlikleri.has(o.kimlik) && !genelKimlikleri.has(o.kimlik),
+    (o) =>
+      !yonetimKimlikleri.has(o.kimlik) &&
+      !genelKimlikleri.has(o.kimlik) &&
+      !satisKimlikleri.has(o.kimlik),
   );
   const genelOgeler = gezinme.dahaFazla.filter((o) => genelKimlikleri.has(o.kimlik));
   const tumYollar = gezinme.dahaFazla.map((o) => o.yol);
@@ -86,7 +105,7 @@ export function TelefonKabugu({ children }: { children: ReactNode }) {
       <main id="ana-icerik" tabIndex={-1} className={stiller.icerik}>
         {children}
         {/* Süren işler içerikten sonra gelir. Ana düğme ilk görünümde kalır. */}
-        <RunStripSlot className={stiller.yuva} />
+        <RunStripSlot className={stiller.surenIsler} />
       </main>
 
       <nav aria-label={t('ortak:kabuk.altSekmeler')} className={stiller.altSekmeler}>
@@ -126,6 +145,7 @@ export function TelefonKabugu({ children }: { children: ReactNode }) {
         size="auto"
         title={t('ortak:kabuk.dahaFazlaBaslik')}
         styles={altSayfaStilleri('icerik')}
+        classNames={{ close: stiller.cekmeceKapat }}
         destroyOnHidden
       >
         <nav aria-label={t('ortak:kabuk.dahaFazlaBaslik')} className={stiller.cekmece}>
@@ -134,15 +154,42 @@ export function TelefonKabugu({ children }: { children: ReactNode }) {
               <h2 id="cekmece-ana" className={stiller.grupBasligi}>
                 {t('ortak:kabuk.anaGrup')}
               </h2>
-              <BaglantiListesi ogeler={ortakOgeler} kapat={kapat} tumYollar={tumYollar} />
+              <BaglantiListesi
+                ogeler={ortakOgeler}
+                kapat={kapat}
+                tumYollar={tumYollar}
+                sayaclar={sayaclar}
+              />
             </section>
           ) : null}
+          {gezinme.satisGruplari.map((grup) => (
+            <section
+              key={grup.kimlik}
+              aria-labelledby={`cekmece-${grup.kimlik}`}
+              className={stiller.cekmeceGrubu}
+            >
+              <h2 id={`cekmece-${grup.kimlik}`} className={stiller.grupBasligi}>
+                {grup.baslik}
+              </h2>
+              <BaglantiListesi
+                ogeler={grup.ogeler}
+                kapat={kapat}
+                tumYollar={tumYollar}
+                sayaclar={sayaclar}
+              />
+            </section>
+          ))}
           {gezinme.yonetim.length > 0 ? (
             <section aria-labelledby="cekmece-yonetim" className={stiller.cekmeceGrubu}>
               <h2 id="cekmece-yonetim" className={stiller.grupBasligi}>
                 {t('ortak:kabuk.yonetimGrubu')}
               </h2>
-              <BaglantiListesi ogeler={gezinme.yonetim} kapat={kapat} tumYollar={tumYollar} />
+              <BaglantiListesi
+                ogeler={gezinme.yonetim}
+                kapat={kapat}
+                tumYollar={tumYollar}
+                sayaclar={sayaclar}
+              />
             </section>
           ) : null}
           {genelOgeler.length > 0 ? (
@@ -150,7 +197,12 @@ export function TelefonKabugu({ children }: { children: ReactNode }) {
               <h2 id="cekmece-genel" className={stiller.grupBasligi}>
                 {t('ortak:kabuk.genelGrup')}
               </h2>
-              <BaglantiListesi ogeler={genelOgeler} kapat={kapat} tumYollar={tumYollar} />
+              <BaglantiListesi
+                ogeler={genelOgeler}
+                kapat={kapat}
+                tumYollar={tumYollar}
+                sayaclar={sayaclar}
+              />
             </section>
           ) : null}
           <div className={stiller.cikis}>

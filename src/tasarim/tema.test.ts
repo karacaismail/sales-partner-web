@@ -41,7 +41,7 @@ describe('acikTema', () => {
 
   it('yazı, yarıçap ve yüksekliği tokenlardan alır', () => {
     expect(tema.token?.fontFamily).toBe(yazi.aile);
-    expect(tema.token?.fontFamily?.startsWith("'Outfit'")).toBe(true);
+    expect(tema.token?.fontFamily?.startsWith("'Roboto'")).toBe(true);
     expect(tema.token?.fontSize).toBe(16);
     expect(tema.token?.borderRadius).toBe(yaricap.orta);
     expect(tema.token?.controlHeight).toBe(dokunma.kontrolYuksekligi);

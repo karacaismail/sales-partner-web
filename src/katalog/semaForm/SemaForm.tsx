@@ -1,9 +1,9 @@
 import { Button, DatePicker, Form, Input, InputNumber, Select, Switch } from 'antd';
-import type { SwitchProps } from 'antd';
+import type { SelectProps, SwitchProps } from 'antd';
 import trTR from 'antd/es/date-picker/locale/tr_TR';
 import dayjs, { type Dayjs } from 'dayjs';
 import 'dayjs/locale/tr';
-import { useCallback, useEffect, useId, useMemo, type ReactElement } from 'react';
+import { useCallback, useEffect, useId, useMemo, useState, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { alanHatasi, antdKurallari, type Ceviri } from './dogrulama';
 import { alanTuruBelirle } from './eslestirme';
@@ -122,6 +122,34 @@ interface AlanOzellikleri {
   t: Ceviri;
 }
 
+/**
+ * Seçim kutusu. antd açılan listeye ad vermez. Liste alanın başlığıyla adlandırılır.
+ * Böylece ekran okuyucu listeyi adıyla okur. Form.Item kimliği ve değeri bu bileşene verir.
+ */
+function SecimAlani({ baslik, onOpenChange, ...ozellikler }: SelectProps & { baslik?: string }) {
+  const [acik, setAcik] = useState(false);
+  const kimlik = ozellikler.id;
+  useEffect(() => {
+    if (!acik || !kimlik || !baslik) return undefined;
+    const adVer = () => {
+      const liste = document.getElementById(`${kimlik}_list`);
+      if (liste?.getAttribute('role') === 'listbox') liste.setAttribute('aria-label', baslik);
+    };
+    adVer();
+    const zamanlayici = window.setTimeout(adVer, 0);
+    return () => window.clearTimeout(zamanlayici);
+  }, [acik, kimlik, baslik]);
+  return (
+    <Select
+      {...ozellikler}
+      onOpenChange={(durum) => {
+        setAcik(durum);
+        onOpenChange?.(durum);
+      }}
+    />
+  );
+}
+
 function secenekler(sema: JsonSema) {
   return (sema.enum ?? []).map((deger) => ({ value: deger, label: secenekEtiketi(sema, deger) }));
 }
@@ -144,15 +172,20 @@ function kontrolKur(sema: JsonSema, t: Ceviri): ReactElement {
       return <InputNumber decimalSeparator="," precision={0} className={stiller.kontrol} />;
     case 'secim':
       return (
-        <Select
+        <SecimAlani
+          baslik={sema.title}
           options={secenekler(sema)}
-          placeholder={t('form:secimYerTutucu')}
+          placeholder={sema['x-arama'] ? t('form:aramaliSecimYerTutucu') : t('form:secimYerTutucu')}
           className={stiller.kontrol}
+          showSearch={sema['x-arama'] === true}
+          optionFilterProp="label"
+          notFoundContent={t('form:secimBulunamadi')}
         />
       );
     case 'cokluSecim':
       return (
-        <Select
+        <SecimAlani
+          baslik={sema.title}
           mode="multiple"
           options={secenekler(sema.items ?? {})}
           placeholder={t('form:secimYerTutucu')}
@@ -170,6 +203,10 @@ function kontrolKur(sema: JsonSema, t: Ceviri): ReactElement {
       );
     case 'evetHayir':
       return <EvetHayirAlani />;
+    case 'parola':
+      return <Input.Password autoComplete="off" className={stiller.kontrol} />;
+    case 'cokSatir':
+      return <Input.TextArea autoSize={{ minRows: 3, maxRows: 10 }} className={stiller.kontrol} />;
     default:
       return <Input className={stiller.kontrol} />;
   }

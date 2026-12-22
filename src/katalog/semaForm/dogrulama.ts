@@ -181,6 +181,8 @@ export function alanHatasi(
     case 'eposta':
     case 'adres':
     case 'tarih':
+    case 'parola':
+    case 'cokSatir':
       return metinHatasi(sema, deger, t);
     case 'sayi':
     case 'tamSayi':

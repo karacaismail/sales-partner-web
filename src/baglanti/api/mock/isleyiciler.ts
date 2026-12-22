@@ -8,6 +8,19 @@ import { aciklamaIsleyicileri } from './aciklama';
 import { agIsleyicileri } from './ag';
 import { asistanIsleyicileri } from './asistan';
 import { baglantilarIsleyicileri } from './baglantilar';
+import { crmIsleyicileri } from './crm';
+import { crmGorunumIsleyicileri } from './crmGorunum';
+import { crmAbonelikIsleyicileri } from './crmAbonelik';
+import { crmAktarimIsleyicileri } from './crmAktarim';
+import { crmAramaIsleyicileri } from './crmArama';
+import { crmBildirimIsleyicileri } from './crmBildirim';
+import { crmIzinIsleyicileri } from './crmIzin';
+import { crmDestekIsleyicileri } from './crmDestek';
+import { crmEkIsleyicileri } from './crmEkler';
+import { crmOzelAlanIsleyicileri } from './crmOzelAlan';
+import { crmEpostaIsleyicileri } from './crmEposta';
+import { crmTeklifIsleyicileri } from './crmTeklif';
+import { crmYonetimIsleyicileri } from './crmYonetim';
 import { belgelerIsleyicileri } from './belgeler';
 import { hakedisIsleyicileri } from './hakedis';
 import { hareketlerIsleyicileri } from './hareketler';
@@ -57,4 +70,17 @@ export const isleyiciler: HttpHandler[] = [
   ...suzgecIsleyicileri,
   ...takvimIsleyicileri,
   ...taslaklarIsleyicileri,
+  ...crmIsleyicileri,
+  ...crmGorunumIsleyicileri,
+  ...crmTeklifIsleyicileri,
+  ...crmEpostaIsleyicileri,
+  ...crmAktarimIsleyicileri,
+  ...crmAramaIsleyicileri,
+  ...crmEkIsleyicileri,
+  ...crmDestekIsleyicileri,
+  ...crmAbonelikIsleyicileri,
+  ...crmYonetimIsleyicileri,
+  ...crmBildirimIsleyicileri,
+  ...crmIzinIsleyicileri,
+  ...crmOzelAlanIsleyicileri,
 ];

@@ -47,4 +47,52 @@ export const sorguAnahtari = {
   kuralBloguSemasi: (tur: string) => ['sema', 'kural-blogu', tur] as const,
   /** Asistan taslağı. Sürüm yanıtın içindedir. */
   taslak: (kimlik: string) => ['taslaklar', kimlik] as const,
+  /** CRM anahtarlarının hepsi 'crm' ile başlar. Yazma sonrası bu önek yenilenir. */
+  crm: () => ['crm'] as const,
+  crmAdaylar: (durum?: string) => ['crm', 'adaylar', durum ?? null] as const,
+  crmAday: (kod: string) => ['crm', 'aday', kod] as const,
+  crmFirsatlar: () => ['crm', 'firsatlar'] as const,
+  crmFirsat: (kod: string) => ['crm', 'firsat', kod] as const,
+  crmKisiler: () => ['crm', 'kisiler'] as const,
+  crmKisi: (kod: string) => ['crm', 'kisi', kod] as const,
+  crmKurumlar: () => ['crm', 'kurumlar'] as const,
+  crmKurum: (kod: string) => ['crm', 'kurum', kod] as const,
+  crmGorevler: (durum?: string) => ['crm', 'gorevler', durum ?? null] as const,
+  crmHuni: () => ['crm', 'huni'] as const,
+  crmPivot: (satir: string) => ['crm', 'pivot', satir] as const,
+  crmTakvim: (ay?: string, tur?: string) => ['crm', 'takvim', ay ?? null, tur ?? null] as const,
+  crmGruplar: (liste: string) => ['crm', 'gruplar', liste] as const,
+  crmAdayHunisi: () => ['crm', 'aday-hunisi'] as const,
+  crmSayim: (liste: string) => ['crm', 'sayim', liste] as const,
+  crmZamanCizelgesi: (hafta?: string) => ['crm', 'zaman-cizelgesi', hafta ?? null] as const,
+  crmSema: (form: string) => ['crm', 'sema', form] as const,
+  crmSorumlular: () => ['crm', 'sorumlular'] as const,
+  crmMukerrerler: () => ['crm', 'mukerrerler'] as const,
+  crmRapor: () => ['crm', 'rapor'] as const,
+  crmTeklifler: (firsat: string) => ['crm', 'teklifler', firsat] as const,
+  crmTeklif: (kod: string) => ['crm', 'teklif', kod] as const,
+  /** Teklif hesabı. Anahtar formun değerlerini taşır. Böylece eski hesap yeni değeri ezmez. */
+  crmTeklifOnizleme: (firsat: string, alanlar: string) =>
+    ['crm', 'teklif-onizleme', firsat, alanlar] as const,
+  crmEpostaSecenekleri: () => ['crm', 'eposta-secenekleri'] as const,
+  /** E-posta önizlemesi. Anahtar isteğin kendisini taşır. Böylece eski önizleme yenisini ezmez. */
+  crmEpostaOnizleme: (istek: string) => ['crm', 'eposta-onizleme', istek] as const,
+  crmEpostaAyarlari: () => ['crm', 'eposta-ayarlari'] as const,
+  crmArama: (q: string) => ['crm', 'arama', q] as const,
+  crmEkler: (tur: string, kod: string) => ['crm', 'ekler', tur, kod] as const,
+  crmOzelAlanlar: () => ['crm', 'ozel-alanlar'] as const,
+  crmBildirimler: () => ['crm', 'bildirimler'] as const,
+  /** Menüdeki okunmamış bildirim sayısı. CRM yazmaları bu anahtarı da yeniler. */
+  crmBildirimSayisi: () => ['crm', 'bildirim-sayisi'] as const,
+  /** Kullanıcının CRM izinleri. Oturum değişince yeniden okunur. */
+  crmIzinler: () => ['crm', 'izinler'] as const,
+  crmKullanicilar: () => ['crm', 'kullanicilar'] as const,
+  crmAbonelik: () => ['crm', 'abonelik'] as const,
+  crmTalepler: (suzgec: string) => ['crm', 'destek', 'talepler', suzgec] as const,
+  crmTalep: (kod: string) => ['crm', 'destek', 'talep', kod] as const,
+  crmHazirYanitlar: () => ['crm', 'destek', 'hazir-yanitlar'] as const,
+  crmDestekRaporu: () => ['crm', 'destek', 'rapor'] as const,
+  crmDenetimKaydi: (eylem: string | null, kullanici: string | null, sayfa: number) =>
+    ['crm', 'denetim-kaydi', eylem, kullanici, sayfa] as const,
+  crmEpostaImzasi: () => ['crm', 'eposta-imzasi'] as const,
 };

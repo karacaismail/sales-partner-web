@@ -3,6 +3,8 @@
   "evet": "Evet",
   "hayir": "Hayır",
   "secimYerTutucu": "Bir seçenek seçin",
+  "aramaliSecimYerTutucu": "Adı yazın ya da listeden seçin",
+  "secimBulunamadi": "Bu ada uyan kişi yok.",
   "tarihYerTutucu": "Bir tarih seçin",
   "dogrulama": {
     "zorunlu": "Bu alanı doldurun.",

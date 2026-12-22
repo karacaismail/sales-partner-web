@@ -142,6 +142,8 @@ export default tseslint.config(
   {
     ignores: [
       'dist',
+      'dist-modul',
+      'dist-modul-onizleme',
       'coverage',
       'playwright-report',
       'test-results',

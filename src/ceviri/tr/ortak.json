@@ -17,7 +17,11 @@
     "calismaAlani": "Çalışma alanı",
     "ayrintiPaneli": "Ayrıntı paneli",
     "ortamGelistirme": "Geliştirme ortamı",
-    "ortamYayin": "Yayın ortamı"
+    "ortamYayin": "Yayın ortamı",
+    "satisGrubu": "Satış takibi",
+    "destekGrubu": "Müşteri desteği",
+    "satisAyarGrubu": "Satış ayarları",
+    "okunmamisBildirim": "{{etiket}}, {{sayi}} okunmamış"
   },
   "gezinme": {
     "bugun": "Bugün",
@@ -38,7 +42,23 @@
     "yonetimOrtaklar": "Ortaklar",
     "yonetimTurler": "Ortak türleri",
     "yonetimSenaryolar": "Senaryolar",
-    "yonetimKarlilik": "Karlılık"
+    "yonetimKarlilik": "Karlılık",
+    "crmAdaylar": "Adaylar",
+    "crmFirsatlar": "Fırsatlar",
+    "crmKisiler": "Kişiler",
+    "crmKurumlar": "Kurumlar",
+    "crmGorevler": "Görevler",
+    "crmBildirimler": "Bildirimler",
+    "crmDestek": "Destek talepleri",
+    "crmDestekRapor": "Destek raporu",
+    "crmHazirYanitlar": "Hazır yanıtlar",
+    "crmRaporlar": "Raporlar",
+    "crmEpostaAyarlari": "E-posta ayarları",
+    "crmOzelAlanlar": "Özel alanlar",
+    "crmKullanicilar": "Kullanıcılar",
+    "crmDenetimKaydi": "Denetim kaydı",
+    "crmAbonelik": "Abonelik",
+    "crmAra": "Arama"
   },
   "roller": {
     "sahip": "Sahip",

@@ -12,6 +12,8 @@ export type AlanTuru =
   | 'eposta'
   | 'adres'
   | 'tarih'
+  | 'parola'
+  | 'cokSatir'
   | 'secim'
   | 'sayi'
   | 'tamSayi'
@@ -27,6 +29,8 @@ export const KONTROL_ESLEMESI: Readonly<Record<AlanTuru, string>> = {
   eposta: 'Input type="email"',
   adres: 'Input type="url"',
   tarih: 'DatePicker',
+  parola: 'Input.Password',
+  cokSatir: 'Input.TextArea',
   secim: 'Select',
   sayi: 'InputNumber',
   tamSayi: 'InputNumber precision={0}',
@@ -56,6 +60,14 @@ export function alanTuruBelirle(sema: JsonSema): AlanTuru {
       }
       if (sema.format === 'date') {
         return 'tarih';
+      }
+      // Gizli değer yazılırken görünmez. Örneğin API anahtarı.
+      if (sema.format === 'password') {
+        return 'parola';
+      }
+      // Uzun metin birkaç satırlık kutuda yazılır. Örneğin e-posta metni.
+      if (sema.format === 'cok-satir') {
+        return 'cokSatir';
       }
       return 'metin';
     case 'number':

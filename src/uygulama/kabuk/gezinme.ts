@@ -21,6 +21,17 @@ export interface GezinmeOgesi {
   etiket: string;
 }
 
+/** Menü öğesinin yanındaki sayaç. Örneğin okunmamış bildirim sayısı. */
+export interface MenuSayaci {
+  /** Görünen sayı. Ekran okuyucuya okunmaz. */
+  metin: string;
+  /** Bağlantının erişilebilir adı. Örnek: "Bildirimler, 3 okunmamış". */
+  erisilebilirAd: string;
+}
+
+/** Sayacı olan menü öğesi: "Bildirimler". */
+export const BILDIRIM_KIMLIGI = 'crm-bildirimler';
+
 export interface TelefonSekmesi {
   kimlik: string;
   /** `null` ise sekme "Daha fazla" listesini açar. */
@@ -28,10 +39,32 @@ export interface TelefonSekmesi {
   etiket: string;
 }
 
+export interface SatisGrubu {
+  kimlik: 'satis' | 'destek' | 'satis-ayarlari';
+  baslik: string;
+  ogeler: GezinmeOgesi[];
+}
+
+const DESTEK_KIMLIKLERI = new Set(['crm-destek', 'crm-destek-rapor', 'crm-destek-hazir-yanitlar']);
+const SATIS_AYAR_KIMLIKLERI = new Set([
+  'crm-eposta-ayarlari',
+  'crm-ozel-alanlar',
+  'crm-kullanicilar',
+  'crm-denetim-kaydi',
+  'crm-abonelik',
+]);
+
 export interface GezinmeModeli {
   telefonSekmeleri: TelefonSekmesi[];
   dahaFazla: GezinmeOgesi[];
   masaustuAna: GezinmeOgesi[];
+  /** Satış takibi (CRM) sayfaları: adaylar, fırsatlar, kişiler, kurumlar ve görevler. */
+  satis: GezinmeOgesi[];
+  /**
+   * Satış sayfalarının menüdeki grupları: satış takibi, müşteri desteği ve satış ayarları.
+   * Boş grup listede yer almaz. Uzun menü böylece okunur parçalara ayrılır.
+   */
+  satisGruplari: SatisGrubu[];
   yonetim: GezinmeOgesi[];
   genel: GezinmeOgesi[];
 }
@@ -96,6 +129,40 @@ export function gezinmeModeli(rol: Rol, t: Cevirmen, ay: string): GezinmeModeli 
       ])
     : [];
 
+  const satis = gorunur([
+    oge('crm-adaylar', t('ortak:gezinme.crmAdaylar'), ay),
+    oge('crm-firsatlar', t('ortak:gezinme.crmFirsatlar'), ay),
+    oge('crm-kisiler', t('ortak:gezinme.crmKisiler'), ay),
+    oge('crm-kurumlar', t('ortak:gezinme.crmKurumlar'), ay),
+    oge('crm-gorevler', t('ortak:gezinme.crmGorevler'), ay),
+    oge(BILDIRIM_KIMLIGI, t('ortak:gezinme.crmBildirimler'), ay),
+    oge('crm-destek', t('ortak:gezinme.crmDestek'), ay),
+    oge('crm-destek-rapor', t('ortak:gezinme.crmDestekRapor'), ay),
+    oge('crm-destek-hazir-yanitlar', t('ortak:gezinme.crmHazirYanitlar'), ay),
+    oge('crm-raporlar', t('ortak:gezinme.crmRaporlar'), ay),
+    oge('crm-ara', t('ortak:gezinme.crmAra'), ay),
+    oge('crm-eposta-ayarlari', t('ortak:gezinme.crmEpostaAyarlari'), ay),
+    oge('crm-ozel-alanlar', t('ortak:gezinme.crmOzelAlanlar'), ay),
+    oge('crm-kullanicilar', t('ortak:gezinme.crmKullanicilar'), ay),
+    oge('crm-denetim-kaydi', t('ortak:gezinme.crmDenetimKaydi'), ay),
+    oge('crm-abonelik', t('ortak:gezinme.crmAbonelik'), ay),
+  ]);
+
+  const destekOgeleri = satis.filter((o) => DESTEK_KIMLIKLERI.has(o.kimlik));
+  const ayarOgeleri = satis.filter((o) => SATIS_AYAR_KIMLIKLERI.has(o.kimlik));
+  const takipOgeleri = satis.filter(
+    (o) => !DESTEK_KIMLIKLERI.has(o.kimlik) && !SATIS_AYAR_KIMLIKLERI.has(o.kimlik),
+  );
+  const satisGruplari: SatisGrubu[] = [
+    { kimlik: 'satis' as const, baslik: t('ortak:kabuk.satisGrubu'), ogeler: takipOgeleri },
+    { kimlik: 'destek' as const, baslik: t('ortak:kabuk.destekGrubu'), ogeler: destekOgeleri },
+    {
+      kimlik: 'satis-ayarlari' as const,
+      baslik: t('ortak:kabuk.satisAyarGrubu'),
+      ogeler: ayarOgeleri,
+    },
+  ].filter((grup) => grup.ogeler.length > 0);
+
   const genel = gorunur([
     oge('asistan', t('ortak:gezinme.asistan'), ay),
     oge('yardim', t('ortak:gezinme.yardim'), ay),
@@ -115,8 +182,15 @@ export function gezinmeModeli(rol: Rol, t: Cevirmen, ay: string): GezinmeModeli 
       ...(ucuncuSekme ? [ucuncuSekme] : []),
       { kimlik: DAHA_FAZLA_KIMLIGI, yol: null, etiket: t('ortak:kabuk.dahaFazla') },
     ],
-    dahaFazla: [...isler.filter((o) => o.kimlik !== ucuncuSekme?.kimlik), ...yonetim, ...genel],
+    dahaFazla: [
+      ...isler.filter((o) => o.kimlik !== ucuncuSekme?.kimlik),
+      ...satis,
+      ...yonetim,
+      ...genel,
+    ],
     masaustuAna: [...gorunur([bugun, hakedis]), ...ag, ...isler],
+    satis,
+    satisGruplari,
     yonetim,
     genel,
   };

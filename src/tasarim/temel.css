@@ -4,10 +4,10 @@
  * Sayfa açıktır. Genel koyu mod yoktur. Koyu bölüm yalnız .sp-koyu sınıfıyla açılır.
  */
 
-/* Outfit yazı tipi kendi sunucumuzdan gelir. Bu dosyalar latin ve latin-ext alt kümelerini içerir. */
-@import '@fontsource/outfit/400.css';
-@import '@fontsource/outfit/500.css';
-@import '@fontsource/outfit/600.css';
+/* Roboto yazı tipi kendi sunucumuzdan gelir. Bu dosyalar latin ve latin-ext alt kümelerini içerir. */
+@import '@fontsource/roboto/400.css';
+@import '@fontsource/roboto/500.css';
+@import '@fontsource/roboto/600.css';
 @import './odak/odak.css';
 @import './hareket.css';
 

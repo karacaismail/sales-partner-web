@@ -8,7 +8,7 @@
  * - `type`: string, number, integer, boolean, array, object.
  *   `["string", "null"]` gibi bir dizi gelirse `null` dışındaki ilk tür kullanılır.
  * - `enum`, `const`, `title`, `description`, `default`, `required`.
- * - Metin: `minLength`, `maxLength`, `pattern`, `format` (`date`, `email`, `uri`).
+ * - Metin: `minLength`, `maxLength`, `pattern`, `format` (`date`, `email`, `uri`, `password`, `cok-satir`).
  * - Sayı: `minimum`, `maximum`, `exclusiveMinimum`, `exclusiveMaximum`, `multipleOf`.
  * - Liste: `items`, `minItems`, `maxItems`.
  * - Nesne: `properties`, `required`.
@@ -16,6 +16,7 @@
  * Bize özel uzantılar:
  * - `x-sira`: Alanın formdaki sırası. Küçük sayı önce çizilir.
  * - `x-yardim`: Alanın altında görünen yardım metni. `description` yerine kullanılır.
+ * - `x-arama`: Seçim alanında yazarak arama açılır. Kullanıcı adın bir parçasını yazar.
  * - `x-gizli`: `true` ise alan çizilmez. Değeri gönderimde korunur.
  * - `x-etiketler`: Seçenek değerinin ekranda görünen adı.
  *   Örnek: `{ "butun_tahsilat": "Bütün tahsilat" }`.
@@ -53,6 +54,8 @@ export interface JsonSema {
   properties?: Readonly<Record<string, JsonSema>>;
   'x-sira'?: number;
   'x-yardim'?: string;
+  /** Seçim alanında yazarak arama açılır. Uzun listelerde kullanılır. */
+  'x-arama'?: boolean;
   'x-gizli'?: boolean;
   'x-etiketler'?: Readonly<Record<string, string>>;
 }

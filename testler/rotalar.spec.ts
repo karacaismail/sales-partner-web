@@ -17,7 +17,7 @@ import {
  * - Sayfada yatay taşma yoktur.
  * - "Örnek veri" bandı görünür.
  * - Görünen her metin en az 14 CSS pikseldir. Gövde metni 16 CSS pikseldir.
- * - Gövde yazı tipi Outfit ile başlar ve Outfit yüklenmiştir.
+ * - Gövde yazı tipi Roboto ile başlar ve Roboto yüklenmiştir.
  */
 for (const adres of SINANACAK_ADRESLER) {
   test.describe(`${adres.kimlik} (${adres.ornekYol})`, () => {
@@ -37,9 +37,9 @@ for (const adres of SINANACAK_ADRESLER) {
 
         const yazi = await yaziBilgisi(page);
         expect(yazi.govdeBoyutu, 'gövde yazı boyutu').toBe('16px');
-        expect(yazi.govdeAilesi, 'gövde yazı ailesi').toMatch(/^["']?Outfit\b/);
-        expect(yazi.outfitHazir, 'document.fonts.check("16px Outfit")').toBe(true);
-        expect(yazi.outfitYuklendi, 'Outfit yazı tipi yüklenmiş olmalı').toBe(true);
+        expect(yazi.govdeAilesi, 'gövde yazı ailesi').toMatch(/^["']?Roboto\b/);
+        expect(yazi.yaziTipiHazir, 'document.fonts.check("16px Roboto")').toBe(true);
+        expect(yazi.yaziTipiYuklendi, 'Roboto yazı tipi yüklenmiş olmalı').toBe(true);
 
         expect(await kucukMetinleriBul(page), '14 pikselden küçük metin olmamalı').toEqual([]);
       });
