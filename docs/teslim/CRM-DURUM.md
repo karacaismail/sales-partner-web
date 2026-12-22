@@ -90,7 +90,7 @@ Proje sahibi 22 Aralık 2026 Salı günü üç liste verdi. Aşağıdaki tablo o
 | Aday (lead) yönetimi | Var | Kaynak tutulur. Yönetim ekibi sorumlu atar. Aday fırsata dönüşür. |
 | Satış hattı (pipeline) | Var | Aşama, tutar, kapanış günü, kazanma olasılığı ve kayıp nedeni var. |
 | Sürükle bırak pano | Var | Fareyle çalışan kullanıcı kartı başka aşamaya sürükler. Taşımayı sunucu yapar. Dokunmatik ekranda fırsat kendi sayfasından taşınır. |
-| Liste görünümleri | Var | Fırsat listesi yedi görünümle açılır. Aday listesi yedi, kurum listesi beş, kişi listesi dört görünümle açılır. Destek listesi üç görünümle açılır. Görünüm adreste durur. |
+| Liste görünümleri | Var | Fırsat listesi yedi görünümle açılır. Aday listesi yedi, kurum listesi beş, kişi listesi dört görünümle açılır. Destek listesi dört görünümle açılır. Görünüm adreste durur. |
 | Destek talepleri | Var | Satış öncesi soru ve satış sonrası destek aynı listededir. Ekip talebi yanıtlar, iç not yazar ve durumunu değiştirir. Sırayı, süreyi ve geçişi sunucu belirler. |
 | Fırsatın 11 temel sorusu | Var | Fırsat sayfası soruları cevaplar. Eksik cevabı sunucu söyler. |
 | Görüşme, görev ve not | Var | Arama, toplantı, e-posta ve ziyaret kaydedilir. Görev eklenir ve tamamlanır. |
@@ -107,7 +107,7 @@ Proje sahibi 22 Aralık 2026 Salı günü üç liste verdi. Aşağıdaki tablo o
 | Kayıt sorumluluğu | Var | Aday ve fırsat sorumluyu gösterir. |
 | Veri doğrulama | Var | Sunucu form değerlerini şemayla doğrular. |
 | Çok kiracılı yapı ve veri yalıtımı | Kısmen | Ortak yalnız kendi kaydını görür. Kiracı yalıtımı gerçek sunucunun işidir. |
-| Kullanıcı, rol ve izin yönetimi | Kısmen | "Kullanıcılar" ekranında işletme sahibi rolü değiştirir, hesabı kapatır ve açar. Sunucu son sahibi korur. Yeni kullanıcı ekleme ve izin tablosu yok. |
+| Kullanıcı, rol ve izin yönetimi | Kısmen | "Kullanıcılar" ekranında işletme sahibi rolü değiştirir, hesabı kapatır ve açar. Sunucu son sahibi korur. İşletme sahibi yeni kullanıcı davet eder. İzinleri sunucu verir. Davet e-postası ve daveti kabul ekranı yok. |
 | Abonelik, ücretlendirme ve hesap yaşam döngüsü | Kısmen | "Abonelik" ekranı planı, bitiş gününü ve ödeme geçmişini gösterir. Sahip havaleyle yaptığı ödemeyi bildirir. Sahip ya da muhasebe onaylar. Plan değiştirme ve kendiliğinden askıya alma yok. |
 | Denetim kaydı (audit log) | Var | "Denetim kaydı" ekranı kimin, ne zaman, ne yaptığını gösterir. Sunucu her yazma işlemini kaydeder, süzer ve sayfalar. |
 
@@ -379,7 +379,7 @@ Proje sahibi 22 Aralık 2026 Salı günü destek taleplerinin de bu modülle bir
 - Tabloda "Yok" ve "Kısmen" yazan konular kaldı.
 - Aday listesinde zaman çizelgesi yok. Sunucudaki süre kaydı yalnız fırsatları tutar.
 - Kişi ve kurum listesinde huni, takvim ve zaman çizelgesi yok. Nedeni aşağıda yazıyor.
-- Gerçek Frappe bağlantısı yok. Hangi Frappe CRM'in kullanılacağını proje sahibi seçecek.
+- Sunucu resmî Frappe CRM uygulamasının üstünde çalışır. Proje sahibi bu kararı 22 Aralık 2026 Salı günü verdi.
 - Görev tamamlanınca odak sayfanın başına düşebilir. Tarayıcıda denenmedi.
 - Aşama, aday durumu ve kaynak listeleri sözleşmede sabittir. Frappe CRM bunları veri olarak tutar.
 
