@@ -42,6 +42,22 @@ Bu bölüm 22 Aralık 2026 Salı günü gece yazıldı. Aşağıdaki bölümlerl
 | CRM tarayıcı testleri (Chromium ve WebKit) | 270 testin 270'i geçti |
 | Ön yüz birim testleri | 20 hata var. Hepsi bu işten önce de vardı |
 
+### Gönderim
+
+Gönderimler 22 Aralık 2026 Salı günü gece yapıldı.
+
+| Depo | Dal | Commit | Durum |
+|---|---|---|---|
+| `tradehub-tr/tradehub_core` | `version-15` | `ccc6e334` | Ana dala gönderildi |
+| `tradehub-tr/admin-panel` | `master` | `5d966e85` | Ana dala gönderildi |
+| `cronbi-com/crm` | `main` | `148cbca` | Yeni depo, herkese açık, MIT lisanslı |
+| `sales-partner-web` | `feat/crm` | `887b478` | Yerel commit, gönderilmedi |
+| `sales-partner-core` | `feat/crm` | `2bb0f66` | Yerel commit, deponun uzak adresi yok |
+
+- İki ekip deposunda ana dala gönderim alpha sunucusuna otomatik yayın başlatır.
+- `cronbi-com/crm` deposunun kökü Frappe uygulamasıdır. Ön yüz `frontend` klasöründedir.
+- `cronbi-com/crm` içeriğini `/Users/w6x/Developer/ajan-calisma/cronbi-crm/topla.sh` betiği iki kaynak depodan toplar.
+
 ### Açık kalanlar
 
 - Keycloak girişi sunucuda yoktur. Kimlik sunucusu kararı bekler.
