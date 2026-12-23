@@ -423,6 +423,85 @@ test.describe('Dashboard: klavye ve dönem değişimi', () => {
   });
 });
 
+test.describe('İlk ekran: 320 × 480 piksel', () => {
+  // iPhone 4 ekranı. Ortak genişlik listesinde yoktur, bu yüzden burada tanımlanır.
+  const KUCUK_TELEFON = { ad: '320x480', width: 320, height: 480 } as unknown as Genislik;
+
+  /** Öğenin alt kenarı ile alt sekmelerin üst kenarı. Öğe sekmelerin üstünde bitmelidir. */
+  async function altKenarlar(page: Page, secici: string) {
+    return page.evaluate((s) => {
+      const oge = document.querySelector(s);
+      const sekmeler = [...document.querySelectorAll('nav')].at(-1);
+      return {
+        oge: oge?.getBoundingClientRect().bottom ?? Number.POSITIVE_INFINITY,
+        sekmeler: sekmeler?.getBoundingClientRect().top ?? 0,
+        kaydirma: window.scrollY,
+      };
+    }, secici);
+  }
+
+  for (const rol of ['sahip', 'ortak'] as const) {
+    test(`${rol}: "Bugün" sayfasında özet ve ana düğme kaydırmadan görünür`, async ({ page }) => {
+      await bugunuAc(page, rol, KUCUK_TELEFON);
+      const dugme = await altKenarlar(page, 'main [data-katalog="ana-dugme"]');
+      expect(dugme.kaydirma, 'sayfa kaydırılmadı').toBe(0);
+      expect(dugme.oge, 'ana düğme alt sekmelerin üstünde biter').toBeLessThanOrEqual(
+        dugme.sekmeler,
+      );
+      const ozet = await altKenarlar(page, 'main [data-alan="ozet"] p');
+      expect(ozet.oge).toBeLessThan(dugme.oge);
+      await yerlesimiDenetle(page);
+    });
+
+    test(`${rol}: Dashboard sayfasında özet ve dönem seçimi kaydırmadan görünür`, async ({
+      page,
+    }) => {
+      await dashboardAc(page, rol, KUCUK_TELEFON);
+      const secim = await altKenarlar(page, 'main [data-alan="donem"] .ant-segmented');
+      expect(secim.kaydirma, 'sayfa kaydırılmadı').toBe(0);
+      expect(secim.oge, 'dönem seçimi alt sekmelerin üstünde biter').toBeLessThanOrEqual(
+        secim.sekmeler,
+      );
+      const ozet = await altKenarlar(page, 'main [data-alan="donem"] p');
+      expect(ozet.oge).toBeLessThan(secim.oge);
+    });
+  }
+});
+
+test.describe('Yapay zekâ yüzeyi', () => {
+  const UC_EYLEM = ['Açıklayın', 'Asistana sorun', 'Rapor oluşturun'];
+  const aiDugmesi = '[data-katalog="ai-dugmesi"]';
+
+  test('açıklanabilir satırda ana yapay zekâ düğmesi üç eylemi açar', async ({ page }) => {
+    await bugunuAc(page, 'sahip');
+    const once = bolum(page, 'Önce bunlar').getByRole('listitem');
+    // Ay kapanışı açıklanabilir. Görevin açıklama ucu yoktur, bu yüzden düğmesi de yoktur.
+    await expect(once.nth(0).locator(aiDugmesi)).toHaveCount(1);
+    await expect(once.nth(1).locator(aiDugmesi)).toHaveCount(0);
+    await expect(once.nth(0)).toHaveAttribute('data-ai-nesne', /ay-kapanisi/);
+    // Veri örnektir. Satır bunu dürüstçe işaretler.
+    await expect(once.nth(0)).toHaveAttribute('data-ai-uretim', 'ornek');
+    await once.nth(0).locator(aiDugmesi).click();
+    for (const eylem of UC_EYLEM) {
+      await expect(page.getByRole('button', { name: eylem }).first()).toBeVisible(BEKLEME);
+    }
+    // Düğme bağlantının dışındadır. Düğmeye basmak satırın sayfasını açmaz.
+    await expect(page).toHaveURL(/\/$/);
+  });
+
+  test('hakediş bölümünün başlığında yapay zekâ düğmesi vardır', async ({ page }) => {
+    await dashboardAc(page, 'sahip', MASAUSTU);
+    const hakedis = bolum(page, /^Hakediş/);
+    const dugme = hakedis.locator(aiDugmesi).first();
+    await expect(dugme).toBeVisible();
+    await dugme.click();
+    for (const eylem of UC_EYLEM) {
+      await expect(page.getByRole('button', { name: eylem }).first()).toBeVisible(BEKLEME);
+    }
+    await expect(hakedis.locator('[data-alan="kararlar"]').locator(aiDugmesi)).toHaveCount(4);
+  });
+});
+
 test.describe('Gezinme sırası', () => {
   for (const { rol } of ROLLER) {
     test(`${rol}: masaüstü menüsünde ilk öğe Dashboard, ikinci öğe Bugün olur`, async ({

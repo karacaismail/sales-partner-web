@@ -1,5 +1,7 @@
 import type { TFunction } from 'i18next';
 import type { Sema } from '@/baglanti/api';
+import type { AiBaglami } from '@/katalog/ai';
+import { kayitAi } from './ai';
 import { baglantiCoz, type BaglantiModeli } from './baglanti';
 
 export type SatirTuru = Sema<'BugunSatirTuru'>;
@@ -23,6 +25,8 @@ export interface SatirModeli {
   saat: string | null;
   /** Satırın tek bağlantısı. Adres çözülemezse `null`. */
   baglanti: BaglantiModeli | null;
+  /** Satırın yapay zekâ bağlamı. Sunucu açıklanabilir kayıt vermediyse yoktur. */
+  ai?: AiBaglami;
 }
 
 /**
@@ -45,5 +49,6 @@ export function satirModeli(
     vurgu: satir.vurgu,
     saat: saatli ? (satir.saat ?? t('bugun:satir.gunIcinde')) : null,
     baglanti: baglantiCoz(satir.baglanti),
+    ai: kayitAi(satir.kayit, satir.baslik),
   };
 }

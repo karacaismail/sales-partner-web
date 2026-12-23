@@ -1,8 +1,10 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Sema } from '@/baglanti/api';
+import type { AiBaglami } from '@/katalog/ai';
 import type { EtiketDurumu } from '@/katalog/DurumEtiketi';
 import { ay } from '@/uygulama/bicim';
+import { kayitAi } from '../ortak/ai';
 import { baglantiCoz, type BaglantiModeli } from '../ortak/baglanti';
 import { satirModeli, type SatirModeli } from '../ortak/satir';
 import { gostergeModeli, type GostergeModeli } from './gosterge';
@@ -38,6 +40,8 @@ export type HakedisModeli =
       /** "Kasım 2026" biçiminde ay. */
       ayAdi: string;
       cumle: string;
+      /** Bölümün yapay zekâ bağlamı: ayın kapanışı ya da ortağın hakediş ayı. */
+      ai?: AiBaglami;
       rakamlar: GostergeModeli[];
       dagilim: GrafikModeli | null;
       kapanis: KapanisModeli | null;
@@ -68,6 +72,7 @@ export function useHakedis(donem: Donem): HakedisModeli {
     baslik: veri.baslik,
     ayAdi: ay(veri.ay),
     cumle: veri.cumle,
+    ai: kayitAi(veri.kayit, `${veri.baslik}, ${ay(veri.ay)}`),
     rakamlar: veri.rakamlar.map(gostergeModeli),
     dagilim,
     kapanis: veri.kapanis

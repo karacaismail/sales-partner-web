@@ -11,12 +11,15 @@
   container-type: inline-size;
 }
 
-/* Günün özet cümlesi ve tek ana düğme. Dar alanda alt alta, geniş alanda yan yana durur. */
+/*
+ * Günün özet cümlesi ve tek ana düğme. Dar alanda alt alta, geniş alanda yan yana durur.
+ * Dar alanda cümle gövde boyundadır ve aralar dardır. Böylece cümle ve düğme ilk ekrana sığar.
+ */
 .gunOzeti {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: var(--sp-bosluk-b4);
+  gap: var(--sp-bosluk-b2);
   min-inline-size: 0;
 }
 
@@ -24,9 +27,9 @@
   margin: 0;
   max-inline-size: 44rem;
   color: var(--sp-renk-baslik);
-  font-size: var(--sp-yazi-baslik3);
+  font-size: var(--sp-yazi-govde);
   line-height: var(--sp-satir-baslik);
-  font-weight: var(--sp-agirlik-orta);
+  font-weight: var(--sp-agirlik-kalin);
   overflow-wrap: break-word;
   text-wrap: balance;
 }
@@ -112,6 +115,13 @@
   border-radius: var(--sp-yaricap-buyuk);
   background: var(--sp-renk-yuzey);
   box-shadow: var(--sp-golge-yuzey);
+}
+
+@container (min-width: 30rem) {
+  .ozet {
+    font-size: var(--sp-yazi-baslik3);
+    font-weight: var(--sp-agirlik-orta);
+  }
 }
 
 @container (min-width: 40rem) {

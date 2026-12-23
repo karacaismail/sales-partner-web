@@ -289,7 +289,7 @@ DashboardHakedisi:
   description: >-
     Dashboard sayfasının "Hakediş" bölümü. Hakediş ay ay hesaplanır. Bu yüzden bölüm, dönemin
     bittiği ayı gösterir. Yönetim ekibi şirketin ayını, ortak kendi ayını alır.
-  required: [baslik, ay, cumle, rakamlar, dagilim, kapanis, kararlar]
+  required: [baslik, ay, cumle, kayit, rakamlar, dagilim, kapanis, kararlar]
   properties:
     baslik:
       type: string
@@ -300,6 +300,13 @@ DashboardHakedisi:
       type: string
       description: Ayı tek cümleyle anlatır.
       examples: [Kasım 2026 için ortaklara 37.515, 60 ₺ ödenecek.]
+    kayit:
+      description: >-
+        Bölümün açıklanabilen asıl kaydı. Yönetim ekibinde ayın kapanışı, ortakta ortağın
+        hakediş ayıdır. Ekran bu kayıt için yapay zekâ düğmesini çizer. Yoksa boştur.
+      oneOf:
+        - $ref: '../openapi.yaml#/components/schemas/AciklamaHedefi'
+        - type: 'null'
     rakamlar:
       type: array
       description: Ayın rakamları. Rol yalnız kendi rakamlarını alır.

@@ -243,6 +243,13 @@ describe('useHakedis', () => {
       saat: null,
     });
     expect(m.kararlar?.tumu?.yol).toBe('/yonetim/kararlar');
+    expect(m.ai).toEqual({
+      nesne: { tur: 'ay-kapanisi', kimlik: '2026-11' },
+      konu: 'Hakediş, Kasım 2026',
+      uretim: 'ornek',
+      eylemler: ['acikla', 'sor', 'rapor'],
+    });
+    expect(m.kararlar?.satirlar[1]?.ai?.nesne).toEqual({ tur: 'karar', kimlik: 'K-0002' });
   });
 
   it('ortağa yalnız kendi hakedişini verir', async () => {
@@ -250,5 +257,6 @@ describe('useHakedis', () => {
     if (m.durum !== 'hazir') throw new Error('hazır değil');
     expect(m.rakamlar.map((r) => r.anahtar)).toEqual(['kazanc', 'tahsilat']);
     expect([m.dagilim, m.kapanis, m.kararlar]).toEqual([null, null, null]);
+    expect(m.ai?.nesne).toEqual({ tur: 'hakedis-ayi', kimlik: '2026-11' });
   });
 });

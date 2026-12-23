@@ -6,10 +6,11 @@ import {
 } from '@ant-design/icons';
 import { useId, useMemo, type ComponentType, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { UCLU_EYLEMLER, type AiBaglami } from '@/katalog/ai';
+import { AiBaslikSatiri } from '@/katalog/AiDugmesi';
 import { DurumEtiketi } from '@/katalog/DurumEtiketi';
 import { Grafik } from '@/katalog/Grafik';
 import { HataDurumu } from '@/katalog/HataDurumu';
-import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { SekmeGrubu } from '@/katalog/SekmeGrubu';
 import { VeriTablosu } from '@/katalog/VeriTablosu';
 import type { VeriModeli } from '@/katalog/VeriGorunumu/model';
@@ -17,6 +18,7 @@ import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { useAdresBasligi } from '@/uygulama/hooks/useAdresBasligi';
 import { BolumHatasi, BolumYukleniyor } from '../ortak/BolumDurumu';
 import { IsSatirlari } from '../ortak/IsSatirlari';
+import { SayfaBasi } from '../ortak/SayfaBasi';
 import { SayfaLinki } from '../ortak/SayfaLinki';
 import { useGecikme } from '../ortak/useGecikme';
 import type { DegisimModeli, DegisimYonu, GostergeModeli } from './gosterge';
@@ -49,21 +51,26 @@ function Bolum({
   baslik,
   ek,
   kimlik,
+  ai,
   children,
 }: {
   baslik: string;
   /** Başlığın yanındaki kısa ek. Örneğin ayın adı. */
   ek?: string;
   kimlik: string;
+  /** Bölümün yapay zekâ bağlamı. Kayıt varsa başlığın sağında ana yapay zekâ düğmesi durur. */
+  ai?: AiBaglami;
   children: ReactNode;
 }) {
   const baslikKimligi = useId();
   return (
     <section className={stiller.bolum} aria-labelledby={baslikKimligi} data-bolum={kimlik}>
-      <h2 id={baslikKimligi} className={stiller.bolumBasligi}>
-        {baslik}
-        {ek ? <span className={stiller.bolumEki}>{ek}</span> : null}
-      </h2>
+      <AiBaslikSatiri ai={ai} varsayilanEylemler={UCLU_EYLEMLER}>
+        <h2 id={baslikKimligi} className={stiller.bolumBasligi}>
+          {baslik}
+          {ek ? <span className={stiller.bolumEki}>{ek}</span> : null}
+        </h2>
+      </AiBaslikSatiri>
       {children}
     </section>
   );
@@ -278,7 +285,7 @@ function HakedisBolumu({ donem }: { donem: Donem }) {
   const { kapanis, kararlar, dagilim } = model;
   const yan = kapanis !== null || kararlar !== null;
   return (
-    <Bolum baslik={model.baslik} ek={model.ayAdi} kimlik="hakedis">
+    <Bolum baslik={model.baslik} ek={model.ayAdi} kimlik="hakedis" ai={model.ai}>
       <p className={stiller.cumle}>{model.cumle}</p>
       <Gostergeler baslik={t('bugun:dashboard.hakedis.rakamlar')} gostergeler={model.rakamlar} />
       {dagilim || yan ? (
@@ -339,7 +346,29 @@ export default function DashboardSayfasi({ adresKimligi }: { adresKimligi: strin
   const guncelleniyor = model.durum === 'hazir' && model.guncelleniyor;
   return (
     <div className={stiller.kok} data-sayfa="dashboard" aria-busy={guncelleniyor}>
-      <SayfaBasligi baslik={baslik} aciklama={soru} />
+      <SayfaBasi baslik={baslik} soru={soru}>
+        {model.durum === 'hazir' ? (
+          <div className={stiller.donem} data-alan="donem">
+            <p className={stiller.ozet}>{model.ozet}</p>
+            <div className={stiller.donemSecimi}>
+              <SekmeGrubu<Donem>
+                aria-label={t('bugun:dashboard.donem.etiket')}
+                options={model.donemler.map((d) => ({ value: d.kod, label: d.ad }))}
+                value={model.donem}
+                onChange={model.donemSec}
+              />
+            </div>
+            <div className={stiller.donemMetni}>
+              <p className={stiller.ikincil}>{model.aralik}</p>
+              <p className={stiller.ikincil}>{model.karsilastirma}</p>
+              {/* Dönem değişince eski rakamlar yerinde kalır. Ekran bunu söyler. */}
+              <p className={stiller.ikincil} role="status" data-alan="guncelleniyor">
+                {guncelleniyor ? t('bugun:dashboard.donem.guncelleniyor') : null}
+              </p>
+            </div>
+          </div>
+        ) : null}
+      </SayfaBasi>
       {gecikti ? <YukleniyorDurumu metin={t('bugun:dashboard.yukleniyor')} /> : null}
       {model.durum === 'hata' ? (
         <HataDurumu
@@ -350,23 +379,6 @@ export default function DashboardSayfasi({ adresKimligi }: { adresKimligi: strin
       ) : null}
       {model.durum === 'hazir' ? (
         <>
-          <div className={stiller.donem} data-alan="donem">
-            <SekmeGrubu<Donem>
-              aria-label={t('bugun:dashboard.donem.etiket')}
-              options={model.donemler.map((d) => ({ value: d.kod, label: d.ad }))}
-              value={model.donem}
-              onChange={model.donemSec}
-            />
-            <div className={stiller.donemMetni}>
-              <p className={stiller.ozet}>{model.ozet}</p>
-              <p className={stiller.ikincil}>{model.aralik}</p>
-              <p className={stiller.ikincil}>{model.karsilastirma}</p>
-              {/* Dönem değişince eski rakamlar yerinde kalır. Ekran bunu söyler. */}
-              <p className={stiller.ikincil} role="status" data-alan="guncelleniyor">
-                {guncelleniyor ? t('bugun:dashboard.donem.guncelleniyor') : null}
-              </p>
-            </div>
-          </div>
           <GostergelerBolumu donem={model.donem} />
           {model.grafikler.length > 0 ? (
             <Bolum baslik={t('bugun:dashboard.grafikler.baslik')} kimlik="grafikler">

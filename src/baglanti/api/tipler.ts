@@ -3170,6 +3170,8 @@ export interface components {
       saat: string | null;
       /** @description Satır bir tutarı anlatıyorsa tutar. Türk lirasıdır. Değilse boştur. */
       tutar: number | null;
+      /** @description Satırın açıklanabilen asıl kaydı. Ekran bu kayıt için yapay zekâ düğmesini çizer: "Açıklayın", "Asistana sorun" ve "Rapor oluşturun". Açıklama ucu bu kaydı tanımıyorsa boştur. Ekran o zaman düğme çizmez. */
+      kayit: components['schemas']['AciklamaHedefi'] | null;
       baglanti: components['schemas']['SayfaBaglantisi'];
     };
     /** @description Bir bölümün satırları. Sunucu en çok 7 satır döner. Fazlası için `tumu` bağlantısı süzülmüş listeyi açar. */
@@ -3405,6 +3407,8 @@ export interface components {
        * @example 60 ₺ ödenecek.
        */
       cumle: string;
+      /** @description Bölümün açıklanabilen asıl kaydı. Yönetim ekibinde ayın kapanışı, ortakta ortağın hakediş ayıdır. Ekran bu kayıt için yapay zekâ düğmesini çizer. Yoksa boştur. */
+      kayit: components['schemas']['AciklamaHedefi'] | null;
       /** @description Ayın rakamları. Rol yalnız kendi rakamlarını alır. */
       rakamlar: components['schemas']['DashboardGostergesi'][];
       /** @description Ödenecek tutarın ortak türlerine dağılımı. Rol görmüyorsa boştur. */

@@ -11,15 +11,30 @@
   container-type: inline-size;
 }
 
+/*
+ * Dönem bloğu. Dar alanda sıra şöyledir: özet cümlesi, dönem seçimi, dönemin günleri.
+ * Böylece telefonun ilk ekranında cevap ve dönem seçimi birlikte görünür.
+ * Geniş alanda cümle solda, seçim sağda durur.
+ */
 .donem {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-bosluk-b4);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'ozet'
+    'secim'
+    'metin';
+  justify-items: start;
+  gap: var(--sp-bosluk-b2);
   min-inline-size: 0;
 }
 
+.donemSecimi {
+  grid-area: secim;
+  max-inline-size: 100%;
+}
+
 .donemMetni {
+  grid-area: metin;
   display: flex;
   flex-direction: column;
   gap: var(--sp-bosluk-b1);
@@ -32,12 +47,13 @@
 }
 
 .ozet {
+  grid-area: ozet;
   margin: 0;
   max-inline-size: 44rem;
   color: var(--sp-renk-baslik);
-  font-size: var(--sp-yazi-baslik3);
+  font-size: var(--sp-yazi-govde);
   line-height: var(--sp-satir-baslik);
-  font-weight: var(--sp-agirlik-orta);
+  font-weight: var(--sp-agirlik-kalin);
   overflow-wrap: break-word;
   text-wrap: balance;
 }
@@ -340,12 +356,20 @@ a.hucre {
   }
 }
 
+@container (min-width: 30rem) {
+  .ozet {
+    font-size: var(--sp-yazi-baslik3);
+    font-weight: var(--sp-agirlik-orta);
+  }
+}
+
 @container (min-width: 40rem) {
   .donem {
-    flex-direction: row-reverse;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--sp-bosluk-b5);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'ozet secim'
+      'metin secim';
+    column-gap: var(--sp-bosluk-b5);
   }
 }
 

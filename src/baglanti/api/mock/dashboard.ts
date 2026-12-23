@@ -785,6 +785,7 @@ function ortakHakedisi(ortakKodu: string): Sema<'DashboardHakedisi'> {
       baslik: 'Hakediş',
       ay: BU_AY,
       cumle: `${kazancCumlesi(ozet).cumle} Toplam ${toplam} ücretsiz ayınız var.`,
+      kayit: null,
       rakamlar: [
         {
           anahtar: 'kazanc',
@@ -804,6 +805,7 @@ function ortakHakedisi(ortakKodu: string): Sema<'DashboardHakedisi'> {
     baslik: 'Hakediş',
     ay: BU_AY,
     cumle: `${kazancCumlesi(ozet).cumle} Ödeme günü ${haftaGunluTarih(ozet.odeme_tarihi)}.`,
+    kayit: { nesne: 'hakedis-ayi', kimlik: BU_AY },
     rakamlar: [
       rakam(
         'kazanc',
@@ -878,6 +880,7 @@ function yonetimHakedisi(b: Baglam): Sema<'DashboardHakedisi'> {
     baslik: 'Hakediş',
     ay: BU_AY,
     cumle: `${ay} için ortaklara ${tutarMetni(odenecek)} ödenecek.`,
+    kayit: { nesne: 'ay-kapanisi', kimlik: BU_AY },
     rakamlar,
     dagilim,
     kapanis: {
