@@ -297,6 +297,8 @@ export const yerlesim = {
   solMenuGenisligi: 264,
   denetciGenisligi: 360,
   altSekmeYuksekligi: 64,
+  /** Kısa ekranda (yatay telefon) alt sekmelerin yüksekliği. İkon ve ad yan yana durur. */
+  altSekmeKisaYuksekligi: 48,
   /** Bu genişlikten sonra sayfa kenarı tablet değerini alır (CSS piksel). */
   tabletEsigi: 768,
   /** İçerik yeterince genişse masaüstü kabuğu açılır (CSS piksel). */

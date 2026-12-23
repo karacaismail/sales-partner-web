@@ -379,11 +379,16 @@ test.describe('Hareket, 320 piksel', () => {
     expect(gizlenme?.t ?? 999, 'yer kısa sürede kapanır').toBeLessThanOrEqual(350);
   });
 
+  /*
+   * Telefon kabuğu ekran adını kendi üst satırında yazar. Sayfanın `h1` başlığı aynı adı ikinci kez
+   * çizmez (docs/tasarim/KABUK-320.md). Bu yüzden görünen `h1` sayısı 0 ya da 1 olur, 2 olmaz.
+   * Yerinde kalması beklenen satır sayfa başlığının bloğudur: soru cümlesi ve kapsam satırı.
+   */
   const TELEFON_OLCER: OlcerAyari = {
     bolge: 'main',
     baslik: 'h1',
     anaDugme: '[data-katalog="ana-dugme"]',
-    eylem: 'h1',
+    eylem: '[data-katalog="sayfa-basligi"]',
     secili: '[aria-selected="true"], [aria-checked="true"]',
   };
 
@@ -445,7 +450,7 @@ test.describe('Hareket, 320 piksel', () => {
     await page.waitForTimeout(900);
     const kareler = await olcumuBitir(page);
     const ozet = ozetle(kareler);
-    expect(ozet.enCokBaslik).toBe(1);
+    expect(ozet.enCokBaslik, 'aynı anda en çok bir sayfa başlığı görünür').toBeLessThanOrEqual(1);
     expect(ozet.kirpilanKare, `yazı kırpılmaz. Örnek: ${ozet.kirpilanOrnek}`).toBe(0);
     expect(ozet.eylemSapmasi, 'sayfa başlığı yerinden oynamaz').toBeLessThanOrEqual(PAY);
     expect(ozet.durulmaSuresi).toBeLessThanOrEqual(400);
