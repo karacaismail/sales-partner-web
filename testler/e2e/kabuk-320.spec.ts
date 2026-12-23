@@ -341,14 +341,24 @@ async function altKenar(oge: Locator): Promise<number> {
   return kutu ? kutu.y + kutu.height : Number.POSITIVE_INFINITY;
 }
 
+/**
+ * Açılan katmanın yerine oturmasını bekler.
+ * antd katmanı önce görünmez çizer, birkaç kare sonra giriş hareketini başlatır. O arada çalışan
+ * hareket yoktur ama katman henüz yerinde değildir: 8 piksel kaymış ve saydamdır.
+ * Bu yüzden yalnız "çalışan hareket yok" demek yetmez. Giriş ve çıkış sınıfı da kalmamalıdır.
+ */
 async function katmanDursun(page: Page): Promise<void> {
-  await page.waitForFunction(() =>
-    document
+  await page.waitForFunction(() => {
+    const hareketli = Array.from(
+      document.querySelectorAll('[class*="-appear"], [class*="-enter"], [class*="-leave"]'),
+    ).some((o) => /\bant-[\w-]*-(appear|enter|leave)(-\w+)?\b/.test(o.className.toString()));
+    if (hareketli) return false;
+    return document
       .getAnimations()
       .every(
         (a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity,
-      ),
-  );
+      );
+  });
 }
 
 test.describe('Katmanlar, 320 × 480 piksel', () => {
@@ -373,7 +383,10 @@ test.describe('Katmanlar, 320 × 480 piksel', () => {
     expect(l.x).toBeGreaterThanOrEqual(0);
     expect(l.x + l.width).toBeLessThanOrEqual(320);
     const ustUste = l.y < tetik.y + tetik.height - 0.5 && l.y + l.height > tetik.y + 0.5;
-    expect(ustUste, 'liste kendi seçim kutusunu örtmemeli').toBe(false);
+    expect(
+      ustUste,
+      `liste kendi seçim kutusunu örtmemeli. Liste ${Math.round(l.y)}–${Math.round(l.y + l.height)}, kutu ${Math.round(tetik.y)}–${Math.round(tetik.y + tetik.height)}`,
+    ).toBe(false);
     // Liste kullanıcıya en az üç buçuk seçenek gösterir ya da seçeneklerin hepsini gösterir.
     const secenekSayisi = await page
       .locator('.ant-select-dropdown:not(.ant-select-dropdown-hidden) .ant-select-item-option')
