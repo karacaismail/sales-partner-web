@@ -85,6 +85,8 @@ tags:
     description: Asistanın hazırladığı ve insanın onayladığı taslaklar.
   - name: crm
     description: Adaylar, fırsatlar, kişiler, kurumlar, görevler ve notlar.
+  - name: yapay-zeka
+    description: Yapay zekâ sağlayıcıları, anahtarları, sırası ve kullanım özeti.
 paths:
   /oturum:
     $ref: ./paths/oturum.yaml#/oturum
@@ -344,6 +346,26 @@ paths:
     $ref: ./paths/crm.yaml#/baglanti_baslat
   /crm/baglantilar/{tur}/esitle:
     $ref: ./paths/crm.yaml#/baglanti_esitle
+  /yapay-zeka/durum:
+    $ref: ./paths/yapay-zeka.yaml#/durum
+  /yapay-zeka/ayarlar:
+    $ref: ./paths/yapay-zeka.yaml#/ayarlar
+  /yapay-zeka/saglayicilar:
+    $ref: ./paths/yapay-zeka.yaml#/saglayicilar
+  /yapay-zeka/saglayicilar/sira:
+    $ref: ./paths/yapay-zeka.yaml#/saglayici_sirasi
+  /yapay-zeka/saglayicilar/{kod}:
+    $ref: ./paths/yapay-zeka.yaml#/saglayici
+  /yapay-zeka/saglayicilar/{kod}/anahtarlar:
+    $ref: ./paths/yapay-zeka.yaml#/saglayici_anahtarlari
+  /yapay-zeka/anahtarlar/{kimlik}:
+    $ref: ./paths/yapay-zeka.yaml#/anahtar
+  /yapay-zeka/anahtarlar/{kimlik}/dene:
+    $ref: ./paths/yapay-zeka.yaml#/anahtar_dene
+  /yapay-zeka/kullanim:
+    $ref: ./paths/yapay-zeka.yaml#/kullanim
+  /yapay-zeka/gecisler:
+    $ref: ./paths/yapay-zeka.yaml#/gecisler
 components:
   securitySchemes:
     frappeOturumu:
@@ -1065,3 +1087,57 @@ components:
       $ref: ./schemas/crm.yaml#/CrmBaglantiBaslatma
     CrmHareketEpostasi:
       $ref: ./schemas/crm.yaml#/CrmHareketEpostasi
+    YzApiTuru:
+      $ref: ./schemas/yapay-zeka.yaml#/YzApiTuru
+    YzKullanilamamaKodu:
+      $ref: ./schemas/yapay-zeka.yaml#/YzKullanilamamaKodu
+    YzHataSinifi:
+      $ref: ./schemas/yapay-zeka.yaml#/YzHataSinifi
+    YzKademeKodu:
+      $ref: ./schemas/yapay-zeka.yaml#/YzKademeKodu
+    YzKaynak:
+      $ref: ./schemas/yapay-zeka.yaml#/YzKaynak
+    YzModeller:
+      $ref: ./schemas/yapay-zeka.yaml#/YzModeller
+    YzDurum:
+      $ref: ./schemas/yapay-zeka.yaml#/YzDurum
+    YzAnahtar:
+      $ref: ./schemas/yapay-zeka.yaml#/YzAnahtar
+    YzSaglayici:
+      $ref: ./schemas/yapay-zeka.yaml#/YzSaglayici
+    YzEklenebilirSaglayici:
+      $ref: ./schemas/yapay-zeka.yaml#/YzEklenebilirSaglayici
+    YzKademe:
+      $ref: ./schemas/yapay-zeka.yaml#/YzKademe
+    YzFrappeEslenemeyen:
+      $ref: ./schemas/yapay-zeka.yaml#/YzFrappeEslenemeyen
+    YzFrappeEkrani:
+      $ref: ./schemas/yapay-zeka.yaml#/YzFrappeEkrani
+    YzAyarlar:
+      $ref: ./schemas/yapay-zeka.yaml#/YzAyarlar
+    YzAyarDegisikligi:
+      $ref: ./schemas/yapay-zeka.yaml#/YzAyarDegisikligi
+    YzSaglayiciEklemeIstegi:
+      $ref: ./schemas/yapay-zeka.yaml#/YzSaglayiciEklemeIstegi
+    YzSiraIstegi:
+      $ref: ./schemas/yapay-zeka.yaml#/YzSiraIstegi
+    YzSaglayiciDegisikligi:
+      $ref: ./schemas/yapay-zeka.yaml#/YzSaglayiciDegisikligi
+    YzAnahtarEklemeIstegi:
+      $ref: ./schemas/yapay-zeka.yaml#/YzAnahtarEklemeIstegi
+    YzAnahtarDegisikligi:
+      $ref: ./schemas/yapay-zeka.yaml#/YzAnahtarDegisikligi
+    YzDeneme:
+      $ref: ./schemas/yapay-zeka.yaml#/YzDeneme
+    YzKullanimToplami:
+      $ref: ./schemas/yapay-zeka.yaml#/YzKullanimToplami
+    YzKullanimKalemi:
+      $ref: ./schemas/yapay-zeka.yaml#/YzKullanimKalemi
+    YzKullanim:
+      $ref: ./schemas/yapay-zeka.yaml#/YzKullanim
+    YzGecisUcu:
+      $ref: ./schemas/yapay-zeka.yaml#/YzGecisUcu
+    YzGecis:
+      $ref: ./schemas/yapay-zeka.yaml#/YzGecis
+    YzGecisler:
+      $ref: ./schemas/yapay-zeka.yaml#/YzGecisler

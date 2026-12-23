@@ -46,6 +46,7 @@ import { taslaklarIsleyicileri } from './taslaklar';
 import { turlerIsleyicileri } from './turler';
 import { vergiIsleyicileri } from './vergi';
 import { yetkilerIsleyicileri } from './yetkiler';
+import { yapayZekaIsleyicileri } from './yapayZeka';
 import { yardimIsleyicileri } from './yardim';
 import { yonetimIsleyicileri } from './yonetim';
 
@@ -95,4 +96,5 @@ export const isleyiciler: HttpHandler[] = [
   ...crmIzinIsleyicileri,
   ...crmOzelAlanIsleyicileri,
   ...crmBaglantiIsleyicileri,
+  ...yapayZekaIsleyicileri,
 ];
