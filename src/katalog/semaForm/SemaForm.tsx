@@ -17,7 +17,7 @@ import {
 } from './sema';
 import stiller from './SemaForm.module.css';
 import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
-import { useAcilirYerlesimi } from '@/katalog/MarkaliSecim/acilirYerlesimi';
+import { secenekSayisiniSay, useAcilirYerlesimi } from '@/katalog/MarkaliSecim/acilirYerlesimi';
 import { tanim } from './tanim';
 
 export interface SemaFormOzellikleri {
@@ -137,7 +137,11 @@ function SecimAlani({ baslik, onOpenChange, ...ozellikler }: SelectProps & { bas
   const [acik, setAcik] = useState(false);
   const kimlik = ozellikler.id;
   // Liste açılmadan önce boş yer ölçülür. Liste ekrandan taşmaz ve kendi kutusunu örtmez.
-  const { yerlesim, olc } = useAcilirYerlesimi();
+  const { yerlesim, olc } = useAcilirYerlesimi(
+    kimlik,
+    acik,
+    secenekSayisiniSay(ozellikler.options),
+  );
   useEffect(() => {
     if (!acik || !kimlik || !baslik) return undefined;
     const adVer = () => {
@@ -154,7 +158,7 @@ function SecimAlani({ baslik, onOpenChange, ...ozellikler }: SelectProps & { bas
       placement={yerlesim.placement}
       listHeight={yerlesim.listHeight}
       onOpenChange={(durum) => {
-        if (durum) olc(kimlik, ozellikler.options?.length ?? 0);
+        if (durum) olc();
         setAcik(durum);
         onOpenChange?.(durum);
       }}
@@ -423,8 +427,16 @@ export function SemaForm({
     [onGonder],
   );
 
+  /*
+   * Gönderilmeyen formun özeti. Yalnız ekran okuyucu duyar: hatalar alanların altında zaten yazar.
+   * Gönder düğmesi çekmecenin sabit alt alanında olabilir. Hatalı alan o zaman ekranın dışında kalır.
+   * Form ilk hatalı alanı görünen yere getirir ve odağı o alana taşır (`scrollToFirstError`).
+   */
+  const [hataOzeti, setHataOzeti] = useState('');
+
   const degisti = useCallback(
     (_degisen: unknown, degerler: FormVerisi) => {
+      setHataOzeti('');
       if (!onDegis) return;
       const temiz = bosDegerleriAt(degerler);
       onDegis(nesneMi(temiz) ? temiz : {});
@@ -439,7 +451,14 @@ export function SemaForm({
       layout="vertical"
       className={stiller.form}
       initialValues={ilkDegerler}
-      onFinish={gonder}
+      onFinish={(degerler: FormVerisi) => {
+        setHataOzeti('');
+        gonder(degerler);
+      }}
+      onFinishFailed={({ errorFields }) =>
+        setHataOzeti(t('form:dogrulama.ozet', { sayi: errorFields.length }))
+      }
+      scrollToFirstError={{ focus: true, block: 'center' }}
       onValuesChange={degisti}
       disabled={devreDisi}
       requiredMark={(etiket, { required }) => (
@@ -454,6 +473,11 @@ export function SemaForm({
         </>
       )}
     >
+      {hataOzeti ? (
+        <p role="alert" className={stiller.gorunmez}>
+          {hataOzeti}
+        </p>
+      ) : null}
       <NesneAlanlari sema={sema} yol={[]} t={t} />
       {gonderYeri === 'form' ? (
         <Form.Item className={stiller.gonderAlani}>

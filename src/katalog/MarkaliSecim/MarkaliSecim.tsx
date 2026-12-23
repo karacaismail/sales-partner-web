@@ -4,7 +4,7 @@ import { useEffect, useId, useState } from 'react';
 import type { KeyboardEvent } from 'react';
 import stiller from './MarkaliSecim.module.css';
 import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
-import { useAcilirYerlesimi } from './acilirYerlesimi';
+import { secenekSayisiniSay, useAcilirYerlesimi } from './acilirYerlesimi';
 import { tanim } from './tanim';
 
 export type MarkaliSecimOzellikleri = Omit<SelectProps<string>, 'mode'> & {
@@ -42,10 +42,15 @@ export function MarkaliSecim({
   const kutuKimligi = id ?? `secim-${uretilen}`;
   const etiketKimligi = `${kutuKimligi}-etiket`;
   // Liste açılmadan önce boş yer ölçülür. Liste ekrandan taşmaz ve kendi kutusunu örtmez.
-  const { yerlesim, olc } = useAcilirYerlesimi();
+  // Liste açıkken gerçek satır boyu ve içerik izlenir: seçenekler sonradan da gelebilir.
+  const { yerlesim, olc } = useAcilirYerlesimi(
+    kutuKimligi,
+    acik,
+    secenekSayisiniSay(digerleri.options),
+  );
 
   function acikDegisti(yeni: boolean) {
-    if (yeni) olc(kutuKimligi, digerleri.options?.length ?? 0);
+    if (yeni) olc();
     setIcAcik(yeni);
     onOpenChange?.(yeni);
   }
