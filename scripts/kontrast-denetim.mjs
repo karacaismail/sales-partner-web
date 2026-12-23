@@ -263,6 +263,33 @@ function secicileriBol(secici) {
   return parcalar.map(bosluksuz).filter(Boolean);
 }
 
+/**
+ * CSS modülünün `:global(...)` sarmalını açar. Sarmal seçicinin anlamını değiştirmez.
+ * Örnek: ".a :global(.b:has(.c) .d)" şuna döner: ".a .b:has(.c) .d".
+ */
+function globalSarmaliniAc(secici) {
+  let sonuc = '';
+  let i = 0;
+  while (i < secici.length) {
+    if (!secici.startsWith(':global(', i)) {
+      sonuc += secici[i];
+      i += 1;
+      continue;
+    }
+    let derinlik = 1;
+    let j = i + ':global('.length;
+    const bas = j;
+    while (j < secici.length && derinlik > 0) {
+      if (secici[j] === '(') derinlik += 1;
+      else if (secici[j] === ')') derinlik -= 1;
+      j += 1;
+    }
+    sonuc += secici.slice(bas, j - 1);
+    i = j;
+  }
+  return bosluksuz(sonuc);
+}
+
 /** Gövde bu dolgulardan birini boyuyor mu? */
 function dolguBoyar(govde, dolgular) {
   return dolgular.some((dolgu) =>
@@ -292,9 +319,12 @@ export function ustuRenkleriDenetle(metin, yol) {
       if (!kullanim.test(kural.govde)) continue;
       if (dolguBoyar(kural.govde, dolgular)) continue;
       for (const secici of secicileriBol(kural.secici)) {
-        const ustKuralVar = dolgulular.some(
-          (ust) => secici.startsWith(ust) && /^[\s>+~:.[]/.test(secici.slice(ust.length)),
-        );
+        // Karşılaştırma :global() sarmalı açılmış seçiciyle yapılır.
+        const duz = globalSarmaliniAc(secici);
+        const ustKuralVar = dolgulular.some((ham) => {
+          const ust = globalSarmaliniAc(ham);
+          return duz.startsWith(ust) && /^[\s>+~:.[]/.test(duz.slice(ust.length));
+        });
         if (ustKuralVar) continue;
         if (USTU_ISTISNALARI.some((i) => i.yol === yol && bosluksuz(i.secici) === secici)) continue;
         hatalar.push({

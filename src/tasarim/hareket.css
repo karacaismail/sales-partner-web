@@ -221,6 +221,15 @@
 }
 
 /*
+ * Seçim grubunun kayan dolgusu. antd dolguyu taşırken genişliğini de hareket ettirir.
+ * Genişlik bir yerleşim özelliğidir. Dolgu yalnız yer değiştirir, genişliği hemen değişir.
+ * antd hareketin bittiğini `transform` geçişinin bitiş olayından da anlar.
+ */
+.ant-segmented .ant-segmented-thumb {
+  transition-property: transform !important;
+}
+
+/*
  * Düğme. antd `transition: all` yazar. O zaman düğmenin boyu ve dolgusu da hareket eder.
  * Burada yalnız boya özellikleri geçer. Düğmenin kutusu ve dokunma alanı sabit kalır.
  */

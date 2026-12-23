@@ -518,12 +518,14 @@ test.describe('Hareket, 320 piksel', () => {
 
   /*
    * Telefon kabuğu ekran adını kendi üst satırında yazar. Sayfanın `h1` başlığı aynı adı ikinci kez
-   * çizmez (docs/tasarim/KABUK-320.md). Bu yüzden görünen `h1` sayısı 0 ya da 1 olur, 2 olmaz.
-   * Yerinde kalması beklenen satır sayfa başlığının bloğudur: soru cümlesi ve kapsam satırı.
+   * çizmez: 1 × 1 piksele kırpılır ve yalnız ekran okuyucu okur (docs/tasarim/KABUK-320.md).
+   * Görünen `h1` sayısı bu yüzden hep sıfırdır ve iki başlığın üst üste binmesini göstermez.
+   * Telefonda sayılan ve yerinde kalması beklenen parça sayfa başlığının bloğudur:
+   * soru cümlesi ve kapsam satırı. Eski ve yeni sayfanın bloğu aynı anda görünmemelidir.
    */
   const TELEFON_OLCER: OlcerAyari = {
     bolge: 'main',
-    baslik: 'h1',
+    baslik: '[data-katalog="sayfa-basligi"]',
     anaDugme: '[data-katalog="ana-dugme"]',
     eylem: '[data-katalog="sayfa-basligi"]',
     secili: '[aria-selected="true"], [aria-checked="true"]',
@@ -637,9 +639,15 @@ test.describe('Hareket, 320 piksel', () => {
     await page.waitForTimeout(900);
     const kareler = await olcumuBitir(page);
     const ozet = ozetle(kareler);
-    expect(ozet.enCokBaslik, 'aynı anda en çok bir sayfa başlığı görünür').toBeLessThanOrEqual(1);
+    // Tam bir: blok ölçülmüştür (sıfır değil) ve iki blok üst üste binmemiştir (iki değil).
+    expect(ozet.enCokBaslik, 'aynı anda tam bir sayfa başlığı bloğu görünür').toBe(1);
     expect(ozet.kirpilanKare, `yazı kırpılmaz. Örnek: ${ozet.kirpilanOrnek}`).toBe(0);
     expect(ozet.eylemSapmasi, 'sayfa başlığı yerinden oynamaz').toBeLessThanOrEqual(PAY);
+    // Seçim grubunun kayan dolgusu yalnız yer değiştirir. Genişliği hareketle değişmez.
+    expect(
+      ozet.ozellikler.filter((ad) => !IZINLI_OZELLIKLER.includes(ad)),
+      'yalnız opacity ve transform hareket eder',
+    ).toEqual([]);
     expect(ozet.durulmaSuresi).toBeLessThanOrEqual(400);
   });
 
@@ -656,7 +664,8 @@ test.describe('Hareket, 320 piksel', () => {
     await page.waitForTimeout(900);
     const kareler = await olcumuBitir(page);
     const ozet = ozetle(kareler);
-    expect(ozet.enCokBaslik, 'aynı anda en çok bir sayfa başlığı görünür').toBeLessThanOrEqual(1);
+    // Tam bir: blok ölçülmüştür (sıfır değil) ve iki blok üst üste binmemiştir (iki değil).
+    expect(ozet.enCokBaslik, 'aynı anda tam bir sayfa başlığı bloğu görünür').toBe(1);
     expect(ozet.kirpilanKare, `yazı kırpılmaz. Örnek: ${ozet.kirpilanOrnek}`).toBe(0);
     expect(ozet.ozellikler.filter((ad) => !IZINLI_OZELLIKLER.includes(ad))).toEqual([]);
   });

@@ -31,6 +31,7 @@ export function grafikTemasi(oku: (ad: string) => string) {
   const ikincil = oku('--sp-renk-metin-ikincil');
   const ayirici = oku('--sp-renk-ayirici');
   const aile = oku('--sp-yazi-aile');
+  const yuzey = oku('--sp-renk-yuzey');
   const eksen = eksenTemasi(ikincil, ayirici);
   const tema = {
     color: [
@@ -43,6 +44,9 @@ export function grafikTemasi(oku: (ad: string) => string) {
     ],
     backgroundColor: 'transparent',
     textStyle: { fontFamily: aile, fontSize: YAZI_BOYU, color: metin },
+    // Dilimlerin kenarı yüzey rengidir. ECharts varsayılanı beyazdır ve karanlık yüzeyde parlar.
+    funnel: { itemStyle: { borderColor: yuzey } },
+    pie: { itemStyle: { borderColor: yuzey } },
     categoryAxis: eksen,
     valueAxis: eksen,
     logAxis: eksen,
@@ -59,7 +63,7 @@ export function grafikTemasi(oku: (ad: string) => string) {
       crossStyle: { color: oku('--sp-renk-kenar') },
     },
     tooltip: {
-      backgroundColor: oku('--sp-renk-yuzey'),
+      backgroundColor: yuzey,
       borderColor: ayirici,
       textStyle: { fontFamily: aile, fontSize: YAZI_BOYU, color: metin },
     },

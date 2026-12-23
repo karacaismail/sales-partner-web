@@ -1,9 +1,13 @@
 {
-  "aciklama": "Ekran ölçümünün sayıları. Önce: birlesim/hareket-tema dalı. Sonra: bu dal. Aynı betikler, 110 ekran, 320x480 ve 1440x900, iki tema, Chromium.",
+  "aciklama": "Ekran ölçümünün sayıları. Önce: ilk ölçüm (birlesim/hareket-tema dalı). Sonra: birleşmiş ürün, yeni Bugün ve Dashboard sayfalarıyla. Aynı betikler, 320x480 ve 1440x900, iki tema, Chromium.",
   "birim": "Sayı, kusurun görüldüğü ekran durumudur. Bir durumda iki ayrı kusur varsa iki kez sayılır.",
+  "ekranVeDurum": {
+    "once": "110 ekran",
+    "sonra": "111 ekran, 444 durum"
+  },
   "yaziKapisi": {
     "once": "660/660",
-    "sonra": "440/440"
+    "sonra": "444/444"
   },
   "metinDisiIsaret3e1Alti": {
     "once": {
@@ -99,7 +103,14 @@
     "sonra": [
       "div.ant-tabs-ink-bar.ant left 160 ms",
       "div.ant-tabs-ink-bar.ant width 160 ms",
+      "div.ant-segmented-thumb. width 160 ms",
       "div.ant-collapse-panel.a height 160 ms"
     ]
+  },
+  "dashboardGrafigiKaranlik": {
+    "eksenVeGostergeYazisi": "rgb(203, 198, 186) / rgb(28, 27, 24) = 10.11:1",
+    "izgaraCizgisi": "#35322C",
+    "enKucukYazi": "14 px",
+    "beyazCizgi": "önce 6, sonra 0"
   }
 }

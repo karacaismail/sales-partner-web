@@ -160,22 +160,11 @@ interface Katman {
   ac: (page: Page) => Promise<void>;
   /** Katmanda dokunma hedefi beklenir mi? İpucu gibi salt yazı katmanında beklenmez. */
   hedefli?: boolean;
-  /**
-   * Bilinen yerleşim kusuru. Yerleşimi `feat/kabuk-320` dalı düzeltir, bu dal dokunmaz.
-   * Test bu kusur varken başarısız olmalıdır. Kusur düzelince Playwright testin beklenmedik
-   * biçimde geçtiğini söyler. O zaman bu satır silinir.
-   */
-  bilinenKusur?: string;
 }
-
-/** Ekran ölçümü raporundaki kusurlar (RAPOR.md). İkisi de yerleşim işidir. */
-const R3 = 'R3: seçim listesi 264 piksel, 480 piksellik ekrana sığmıyor ve üstten 4 piksel taşıyor';
-const R5 = 'R5: çekmecenin kapatma düğmesi 26 × 26 piksel, en az 44 olmalı';
 
 const KATMANLAR: readonly Katman[] = [
   {
     ad: 'ai-alt-sayfasi',
-    bilinenKusur: R5,
     yol: '/yonetim/kararlar',
     rol: 'sahip',
     secici: '.ant-drawer-content-wrapper',
@@ -216,7 +205,6 @@ const KATMANLAR: readonly Katman[] = [
   },
   {
     ad: 'sayfadaki-secim-listesi',
-    bilinenKusur: R3,
     yol: '/crm/adaylar',
     rol: 'ortak',
     secici: '.ant-select-dropdown',
@@ -249,7 +237,6 @@ const KATMANLAR: readonly Katman[] = [
   },
   {
     ad: 'karar-alt-sayfasi',
-    bilinenKusur: R5,
     yol: '/yonetim/kararlar',
     rol: 'sahip',
     secici: '.ant-drawer-content-wrapper',
@@ -279,7 +266,6 @@ for (const tema of ['aydinlik', 'karanlik'] as const) {
         page,
       }, bilgi) => {
         test.setTimeout(90_000);
-        test.fail(Boolean(katman.bilinenKusur), katman.bilinenKusur);
         await page.emulateMedia({ colorScheme: tema === 'karanlik' ? 'dark' : 'light' });
         await ac(page, katman.yol, { rol: katman.rol, genislik: IPHONE4 });
         await katman.ac(page);

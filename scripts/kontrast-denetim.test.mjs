@@ -220,6 +220,28 @@ describe('ustuRenkleriDenetle', () => {
     expect(nedenler(iyi)).toBe('');
   });
 
+  it('aynı :global() içinde yazılan alt öğeyi dolgulu kuralın altında sayar', () => {
+    // CSS modülünde alt öğe çoğu zaman aynı :global() sarmalının içinde yazılır.
+    // Sarmal seçicinin anlamını değiştirmez. Kural dolgulu kuralın altındadır.
+    const iyi = `
+      .grup[data-sarili] :global(.ant-item:has(.ant-input:checked)) {
+        background: var(--sp-renk-birincil);
+        color: var(--sp-renk-birincil-ustu-metin);
+      }
+      .grup[data-sarili]
+        :global(.ant-item:has(.ant-input:checked) .ant-label) {
+        color: var(--sp-renk-birincil-ustu-metin);
+      }
+    `;
+    expect(nedenler(iyi)).toBe('');
+    // Sarmal yanlış kuralı kurtarmaz: başka öğenin altındaki kullanım yine hatadır.
+    const kotu = `
+      .grup :global(.ant-item-secili) { background: var(--sp-renk-birincil); }
+      .grup :global(.ant-item-secilmemis .ant-label) { color: var(--sp-renk-birincil-ustu-metin); }
+    `;
+    expect(ustuRenkleriDenetle(kotu, yol)).toHaveLength(1);
+  });
+
   it('ana düğme üstü metni ve işareti de yalnız ana yüzeyde kabul eder', () => {
     expect(nedenler('.a { color: var(--sp-renk-birincil-ustu-metin); }')).toContain(
       '--sp-renk-birincil',

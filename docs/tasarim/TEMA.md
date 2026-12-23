@@ -43,6 +43,7 @@ Grafik renklerini kendi durduğu bölgeden alır ve tema değişince yeniler.
 Grafiği kuran kod renk okumaz. Yalnız tokenın adını verir: `grafikRengi('--sp-renk-yuzey')`.
 Grafiğin eksen ve gösterge yazısı ikincil metin rengidir. Izgara çizgisi ayırıcı rengidir.
 Bu renkler grafiğin temasındadır ve her eksen türüne uygulanır (`grafikTemasi.ts`).
+Huni ve halka dilimlerinin kenarı yüzey rengidir. Karanlık yüzeyde beyaz kenar çizilmez.
 `color-scheme` de yazılır. Böylece tarayıcının kendi denetimleri ve kaydırma çubuğu temaya uyar.
 
 ## Ant Design renkleri

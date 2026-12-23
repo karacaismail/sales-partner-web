@@ -22,6 +22,7 @@ import {
   KARANLIK_YUZEY_SINIRI,
   kontrast,
   metinKontrastlari,
+  serittekiRenkPayi,
   yuzeyleriOrnekle,
 } from './temaYardimci';
 import {
@@ -342,6 +343,62 @@ for (const tema of ['aydinlik', 'karanlik'] as const) {
   });
 }
 
+for (const tema of ['aydinlik', 'karanlik'] as const) {
+  test(`sarılı seçim grubu, ${tema} tema: seçili seçenek kendi dolgusunda okunur`, async ({
+    page,
+  }) => {
+    // Dar ekranda seçenekler alt satıra geçer. Kayan dolgu o zaman görünmez.
+    // Seçili seçenek kendi zeminini boyar ve yazısı o zeminde okunur.
+    await page.emulateMedia({ colorScheme: tema === 'karanlik' ? 'dark' : 'light' });
+    await ac(page, '/yonetim/ay-kapanisi/2026-11', { rol: 'sahip', genislik: IPHONE4 });
+    const grup = page.getByRole('radiogroup', { name: /Takvimde gösterilecek olaylar/ });
+    await expect(grup).toBeVisible({ timeout: 15_000 });
+    await grup.evaluate((oge) => oge.scrollIntoView({ block: 'center' }));
+    await durulmayiBekle(page);
+
+    const olc = async () => {
+      const olcum = await grup.evaluate((oge) => {
+        const secili = oge.querySelector('.ant-segmented-item:has(input:checked)');
+        const etiket = secili?.querySelector('.ant-segmented-item-label');
+        const basparmak = oge.querySelector('.ant-segmented-thumb');
+        const kutu = secili?.getBoundingClientRect();
+        return {
+          satir: new Set(
+            Array.from(oge.querySelectorAll('.ant-segmented-item')).map((s) =>
+              Math.round(s.getBoundingClientRect().top),
+            ),
+          ).size,
+          dolgu: secili ? getComputedStyle(secili).backgroundColor : '',
+          yazi: etiket ? getComputedStyle(etiket).color : '',
+          basparmak: basparmak ? getComputedStyle(basparmak).opacity : '0',
+          kutu: kutu ? { x: kutu.x, y: kutu.y, width: kutu.width, height: kutu.height } : null,
+        };
+      });
+      expect(olcum.satir, 'seçenekler alt satıra geçmiştir').toBeGreaterThan(1);
+      expect(olcum.basparmak, 'kayan dolgu görünmez').toBe('0');
+      expect(olcum.kutu).not.toBeNull();
+      expect(
+        kontrast(olcum.yazi, olcum.dolgu),
+        `yazı ${olcum.yazi}, dolgu ${olcum.dolgu}`,
+      ).toBeGreaterThanOrEqual(7);
+      // Piksellerle: seçeneğin çoğu dolgu rengindedir, yazının pikselleri de yazı rengindedir.
+      const kutu = olcum.kutu as { x: number; y: number; width: number; height: number };
+      const dolguPayi = await serittekiRenkPayi(page, kutu, olcum.dolgu);
+      const yaziPayi = await serittekiRenkPayi(page, kutu, olcum.yazi);
+      expect(dolguPayi, 'dolgunun boyanan payı').toBeGreaterThan(0.6);
+      // Yazı incedir ve kenarları yumuşatılır. Tam yazı rengindeki piksel kutunun binde birkaçıdır.
+      expect(yaziPayi, 'yazının boyanan payı').toBeGreaterThan(0.003);
+    };
+
+    await olc();
+    // Başka bir seçenek seçilince dolgu ve yazı onunla birlikte gider.
+    const oteki = grup.locator('.ant-segmented-item:not(:has(input:checked))').last();
+    await oteki.click();
+    await durulmayiBekle(page);
+    await olc();
+  });
+}
+
 test.describe('Karanlık tema: yapay zekâ açıklaması', () => {
   for (const genislik of [IPHONE4, MASAUSTU]) {
     test(`${genislik.ad}: açıklamanın sonuç cümlesi okunur`, async ({ page }) => {
@@ -433,18 +490,30 @@ test.describe('Tema: canlı değişim', () => {
     await expect.poll(() => grafikRenkleri(page, 'main')).toContain('#0a4a8f');
   });
 
-  for (const [ad, yol, rol] of [
-    ['yatay çubuk grafiği', '/crm/raporlar', 'sahip'],
-    ['çizgi grafiği', '/yonetim/karlilik', 'sahip'],
+  for (const [ad, yol, rol, genislik] of [
+    ['yatay çubuk grafiği', '/crm/raporlar', 'sahip', MASAUSTU],
+    ['çizgi grafiği', '/yonetim/karlilik', 'sahip', MASAUSTU],
+    // Sahibin bulguyu gördüğü sayfa: yatay çubuklar ve dönem çizgisi buradadır.
+    ['Dashboard, ortak, masaüstü', '/dashboard', 'ortak', MASAUSTU],
+    ['Dashboard, sahip, masaüstü', '/dashboard', 'sahip', MASAUSTU],
+    ['Dashboard, ortak, 320 × 480', '/dashboard', 'ortak', IPHONE4],
   ] as const) {
     test(`karanlık temada ${ad}: eksen ve gösterge yazısı okunur`, async ({ page }) => {
       // Sahibin bulgusu: eksen yazıları karanlık yüzeyde çok silikti.
       // Yatay çubukta eksen türü değişir. Grafik o eksende tema rengini kaybediyordu.
+      test.setTimeout(60_000);
       await page.emulateMedia({ colorScheme: 'dark' });
-      await ac(page, yol, { rol, genislik: MASAUSTU });
-      await expect(page.locator('main [data-katalog="grafik"] svg text').first()).toBeVisible({
+      await ac(page, yol, { rol, genislik });
+      await expect(page.locator('main [data-katalog="grafik"]').first()).toBeAttached({
         timeout: 20_000,
       });
+      // Grafik ekrana gelince çizilir. Her grafik sırayla ekrana getirilir.
+      const grafikler = page.locator('main [data-katalog="grafik"]');
+      const adet = await grafikler.count();
+      for (let i = 0; i < adet; i += 1) {
+        await grafikler.nth(i).evaluate((oge) => oge.scrollIntoView({ block: 'center' }));
+        await expect(grafikler.nth(i).locator('svg').first()).toBeAttached({ timeout: 20_000 });
+      }
       await durulmayiBekle(page);
       expect(await page.evaluate(() => document.fonts.check('16px Roboto')), 'Roboto yüklü').toBe(
         true,
@@ -455,6 +524,18 @@ test.describe('Tema: canlı değişim', () => {
         .map((y) => ({ ...y, oran: Math.round(kontrast(y.renk, y.yuzey) * 100) / 100 }))
         .filter((y) => y.oran < 4.5);
       expect(silik, 'grafikteki her yazı en az 4,5:1 kontrast verir').toEqual([]);
+      // ECharts dilim kenarını ve gösterge simgesini varsayılan olarak beyaz çizer.
+      // Karanlık yüzeyde beyaz çizgi token dışı bir renktir. Grafik onu yüzey rengiyle çizer.
+      const beyazCizgi = await page.evaluate(
+        () =>
+          Array.from(document.querySelectorAll('main [data-katalog="grafik"] svg path')).filter(
+            (yol) =>
+              /^(#fff|#ffffff|white|rgb\(255, ?255, ?255\))$/i.test(
+                yol.getAttribute('stroke') ?? '',
+              ),
+          ).length,
+      );
+      expect(beyazCizgi, 'grafikte beyaz çizgi olmamalı').toBe(0);
     });
   }
 

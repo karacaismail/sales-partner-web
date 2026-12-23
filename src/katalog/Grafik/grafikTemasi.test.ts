@@ -29,6 +29,9 @@ describe('grafikTemasi', () => {
         expect(tema[eksen].axisTick.lineStyle.color, eksen).toBe(renkler.ayirici);
         expect(tema[eksen].splitLine.lineStyle.color, eksen).toBe(renkler.ayirici);
       }
+      // Dilimlerin kenarı yüzey rengidir. ECharts varsayılanı beyazdır ve karanlık yüzeyde parlar.
+      expect(tema.funnel.itemStyle.borderColor, 'huni').toBe(renkler.yuzey);
+      expect(tema.pie.itemStyle.borderColor, 'halka').toBe(renkler.yuzey);
       expect(tema.legend.textStyle.color).toBe(renkler.metinIkincil);
       expect(tema.textStyle.color).toBe(renkler.metin);
       expect(tema.tooltip.backgroundColor).toBe(renkler.yuzey);

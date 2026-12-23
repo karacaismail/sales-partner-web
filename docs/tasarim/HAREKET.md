@@ -177,6 +177,8 @@ Yeni bir süs hareketi isterseniz önce ürün sahibine sorun, sonra betiğe ger
 
 Sekme başparmağı da kayıtlı bir istisnadır. antd başparmağın yerini `left` ve `width` ile verir.
 Başparmak yazı taşımaz. Süresi orta süredir (160 ms), eğrisi token eğrisidir.
+Seçim grubunun kayan dolgusu istisna değildir. Dolgu yalnız yer değiştirir (`transform`).
+antd dolgunun genişliğini de hareket ettirir. `hareket.css` bu hareketi kaldırır.
 
 ## Ant Design
 
