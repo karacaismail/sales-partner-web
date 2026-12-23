@@ -1,4 +1,4 @@
-import { InfoCircleFilled } from '@ant-design/icons';
+import { InfoCircleFilled, UserSwitchOutlined } from '@ant-design/icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { Flex } from 'antd';
 import { useState } from 'react';
@@ -31,7 +31,9 @@ function OrnekRolSecimi() {
         value={rol}
         onChange={degistir}
         className={stiller.secim}
+        prefix={<UserSwitchOutlined aria-hidden />}
         popupMatchSelectWidth={false}
+        placement="bottomRight"
         options={ORNEK_ROLLER.map((r) => ({ value: r, label: rolAdi(r, (a) => t(a)) }))}
       />
     </div>
@@ -50,7 +52,6 @@ export function OrnekVeriSeridi({ rolSecimi = import.meta.env.DEV }: { rolSecimi
   return (
     <aside className={stiller.kok} aria-label={t('ortak:ornekVeri.etiket')}>
       <Flex
-        wrap
         align="center"
         justify="space-between"
         gap="small"

@@ -747,3 +747,43 @@ html[data-klavye='acik'] .kip:has(input:focus) {
     display: none;
   }
 }
+
+/*
+ * Kısa asistan girişi: telefon kabuğunun üst satırında durur.
+ * Düğme içeriği kadardır: küçük karakter ve "Asistan" yazısı. Yüksekliği dokunma alanıdır.
+ * Hap biçimi korunur: yarıçap tamdır, dolgu dört yanda aynıdır ve karakter eş merkezlidir.
+ * Kısayol ipuçları, gönder dairesi ve "Örnek" etiketi çizilmez. Çekmece örnek asistanı kendisi söyler.
+ */
+.cubuk[data-bicim='kisa'] {
+  container-type: normal;
+}
+
+.cubuk[data-bicim='kisa'] .cubukDugmesi {
+  flex: none;
+  gap: var(--sp-bosluk-b2);
+  min-block-size: var(--sp-dokunma-alani);
+  padding-inline-end: var(--sp-bosluk-b3);
+  color: var(--sp-renk-baslik);
+  font-weight: var(--sp-agirlik-orta);
+  cursor: pointer;
+}
+
+.cubuk[data-bicim='kisa'] .cubukMetni {
+  flex: none;
+  overflow: visible;
+}
+
+.cubuk[data-bicim='kisa'] .cubukEtiketi {
+  display: none;
+}
+
+/*
+ * Kısa ekranda (yatay telefon) üst satır dokunma alanı kadar incedir.
+ * Düğme satırın içinde düz durur: kenarı ve gölgesi yoktur. Böylece satıra yapışık görünmez.
+ */
+@media (max-height: 420px) {
+  .cubuk[data-bicim='kisa'] .cubukDugmesi {
+    border-color: transparent;
+    box-shadow: none;
+  }
+}
