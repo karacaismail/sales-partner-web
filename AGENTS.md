@@ -159,6 +159,25 @@ glance, and the owner must grasp the first viewport in 5 seconds.
 - **Motion carries the user between states** (owner decision, 19 November 2026). Selecting an item
   must not feel like a new page: keep scroll position and layout stable. How the changed part moves
   is set by the motion system above. Honour reduced motion.
+- **Phone shell and overlays** (owner request of 23 December 2026). The binding text is
+  `docs/tasarim/KABUK-320.md`. First acceptance screen: 320 × 480 CSS px (iPhone 4).
+  - One sticky header row: screen name plus the compact assistant entry. The screen name is drawn
+    once: when the page `h1` equals the shell title (`useKabukBasligi`), `SayfaBasligi` keeps the
+    `h1` in the DOM but does not draw it. Never add a second visible title on the phone.
+  - Without the sample strip the first content block starts at about y = 200 or higher up, and
+    fixed plus sticky bars take at most 30% of the height. Short screens (`max-height: 420px`) get
+    slimmer bars. `testler/e2e/kabuk-320.spec.ts` enforces the numbers.
+  - Every `Drawer` follows the one contract in `src/tasarim/katman.css`: title left, 44 px close
+    control, body scrolls, the primary action sits in the pinned footer, one inset
+    (`--katman-kenari`, the page gutter on phones), safe areas and the on-screen keyboard
+    (`gorunenAlan.ts`). Components do not restyle drawer padding or the close control. A form in a
+    sheet submits from the footer (`SemaForm gonderYeri="disari"`).
+  - A select popup must fit the free space and never cover its trigger (`acilirYerlesimi.ts`).
+    Sticky shell bars carry `data-kabuk-cubugu`.
+  - Tab and segmented strips wrap when they do not fit (`useSarma`). Never clip or shrink them.
+  - Hit area and visible size are separate: a dense-row link keeps its text height and gets a
+    44 px hit area with a pseudo-element. Locally defined CSS variables do not use the `--sp-`
+    prefix: that prefix belongs to the generated tokens.
 - Each content type has its own distinct look: warning ≠ info (different icon, colour and the
   word "Uyarı"/"Bilgi"). Ordered tasks are numbered lists. Phone uses row lists, desktop uses
   tables (contained horizontal scroll, never page overflow, no mid-word breaks in headers/ids).
