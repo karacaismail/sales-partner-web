@@ -30,6 +30,7 @@ const SATIR: Sema<'BugunSatiri'> = {
   vurgu: 'gecikti',
   saat: null,
   tutar: null,
+  kayit: null,
   baglanti: { metin: 'Adayı açın', adres_kimligi: 'crm-aday', parametreler: {}, arama: {} },
 };
 
@@ -161,6 +162,8 @@ describe('useBugunBolumu', () => {
         parametreler: { adayKodu: 'ADY-0002' },
         arama: {},
       },
+      // Görevin açıklama ucu yoktur. Bu yüzden yapay zekâ düğmesi çizilmez.
+      ai: undefined,
     });
     expect(m.fazlasi).toBeNull();
     expect(m.tumu).toMatchObject({ metin: 'Bütün görevleri açın', yol: '/crm/gorevler' });
@@ -186,6 +189,13 @@ describe('useBugunBolumu', () => {
     if (m.durum !== 'hazir') throw new Error('hazır değil');
     const gorev = m.satirlar.find((s) => s.tur === 'gorev');
     expect(gorev?.sorumlu).toBe('Sorumlusu Seda Özdemir.');
+    // Ay kapanışı açıklanabilir. Satır kaydını ve dürüst kaynak etiketini taşır.
+    expect(m.satirlar[0]?.ai).toEqual({
+      nesne: { tur: 'ay-kapanisi', kimlik: '2026-10' },
+      konu: 'Ekim 2026 ayını kapatın.',
+      uretim: 'ornek',
+      eylemler: ['acikla', 'sor', 'rapor'],
+    });
   });
 
   it('boş bölümde yalnız cümleyi verir', async () => {

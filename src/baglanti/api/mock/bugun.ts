@@ -163,6 +163,7 @@ function satir(
     sorumlu_cumlesi: null,
     saat: null,
     tutar: null,
+    kayit: null,
     oncelik: 0,
     ...alanlar,
   };
@@ -343,6 +344,10 @@ export function kararSatirlari(b: Baglam, hangisi: 'geciken' | 'bekleyen'): Sira
         baslik: `${k.baslik}.`,
         durum_cumlesi: durum,
         vurgu: k.gecikti ? 'gecikti' : 'bekliyor',
+        // Karar ve ay kapanışı açıklanabilir. Ekran bu satırda yapay zekâ düğmesini çizer.
+        kayit: kapanis
+          ? { nesne: 'ay-kapanisi', kimlik: ONCEKI_AY }
+          : { nesne: 'karar', kimlik: k.no },
         baglanti: kapanis
           ? bag('Ay kapanışını açın', 'yonetim-ay-kapanisi', { ay: ONCEKI_AY })
           : bag('Kararları açın', 'yonetim-kararlar'),
@@ -436,6 +441,7 @@ function belgeSatirlari(b: Baglam): SiraliSatir[] {
         durum_cumlesi: 'Ödeme için belgeniz bekleniyor.',
         vurgu: 'bekliyor',
         tutar: t.tutar,
+        kayit: { nesne: 'odeme', kimlik: t.no },
         baglanti: bag('Belgeleri açın', 'belgeler'),
       }),
     );
@@ -548,6 +554,8 @@ function paraSatirlari(b: Baglam): SiraliSatir[] {
       durum_cumlesi: cumle,
       vurgu: 'bilgi',
       tutar,
+      // Mevcut müşterinin hakediş ayı yoktur. Bu yüzden açıklanacak kayıt da yoktur.
+      kayit: tutar === null ? null : { nesne: 'hakedis-ayi', kimlik: BU_AY },
       baglanti: bag('Ayın hakedişini açın', 'hakedis-ay', { ay: BU_AY }),
     });
     const odemeler = gorunenOdemeTalepleri(b)
@@ -562,6 +570,7 @@ function paraSatirlari(b: Baglam): SiraliSatir[] {
           durum_cumlesi: `${tutarMetni(t.tutar)} ödeme ${haftaGunluTarih(t.odeme_tarihi)} günü bekleniyor.`,
           vurgu: 'bilgi',
           tutar: t.tutar,
+          kayit: { nesne: 'odeme', kimlik: t.no },
           baglanti: bag('Ödemelerinizi açın', 'odemeler'),
         }),
       );
@@ -606,6 +615,7 @@ function paraSatirlari(b: Baglam): SiraliSatir[] {
         durum_cumlesi: `${ayMetni(BU_AY)} için ortaklara ${tutarMetni(odenecek)} ödenecek.`,
         vurgu: 'bilgi',
         tutar: odenecek,
+        kayit: { nesne: 'ay-kapanisi', kimlik: BU_AY },
         baglanti: bag('Ay kapanışını açın', 'yonetim-ay-kapanisi', { ay: BU_AY }),
       }),
     ];

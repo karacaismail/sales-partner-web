@@ -4,11 +4,11 @@ import { AnaDugme } from '@/katalog/AnaDugme';
 import { BosDurum } from '@/katalog/BosDurum';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { IkincilDugme } from '@/katalog/IkincilDugme';
-import { SayfaBasligi } from '@/katalog/SayfaBasligi';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import { useAdresBasligi } from '@/uygulama/hooks/useAdresBasligi';
 import { BolumHatasi, BolumYukleniyor } from '../ortak/BolumDurumu';
 import { IsSatirlari } from '../ortak/IsSatirlari';
+import { SayfaBasi } from '../ortak/SayfaBasi';
 import { SayfaLinki, useSayfayaGit } from '../ortak/SayfaLinki';
 import { useGecikme } from '../ortak/useGecikme';
 import { useBugun, type BolumTanimi, type BosGun } from './useBugun';
@@ -94,11 +94,22 @@ export default function BugunSayfasi({ adresKimligi }: { adresKimligi: string })
   const anaEylem = model.durum === 'hazir' ? model.anaEylem : null;
   return (
     <div className={stiller.kok} data-sayfa="bugun">
-      <SayfaBasligi
+      <SayfaBasi
         baslik={baslik}
-        aciklama={soru}
-        ust={model.durum === 'hazir' ? <span data-alan="tarih">{model.tarih}</span> : undefined}
-      />
+        soru={soru}
+        tarih={model.durum === 'hazir' ? model.tarih : undefined}
+      >
+        {model.durum === 'hazir' && !model.bosGun ? (
+          <div className={stiller.gunOzeti} data-alan="ozet">
+            <p className={stiller.ozet}>{model.ozet}</p>
+            {anaEylem ? (
+              <AnaDugme className={stiller.anaEylem} onClick={() => git(anaEylem)}>
+                {anaEylem.metin}
+              </AnaDugme>
+            ) : null}
+          </div>
+        ) : null}
+      </SayfaBasi>
       {gecikti ? <YukleniyorDurumu metin={t('bugun:yukleniyor')} /> : null}
       {model.durum === 'hata' ? (
         <HataDurumu
@@ -109,16 +120,6 @@ export default function BugunSayfasi({ adresKimligi }: { adresKimligi: string })
       ) : null}
       {model.durum === 'hazir' ? (
         <>
-          {model.bosGun ? null : (
-            <div className={stiller.gunOzeti} data-alan="ozet">
-              <p className={stiller.ozet}>{model.ozet}</p>
-              {anaEylem ? (
-                <AnaDugme className={stiller.anaEylem} onClick={() => git(anaEylem)}>
-                  {anaEylem.metin}
-                </AnaDugme>
-              ) : null}
-            </div>
-          )}
           {model.bosGun ? <BosGunBolumu bosGun={model.bosGun} /> : null}
           {model.anaSutun.length + model.yanSutun.length > 0 ? (
             <div className={stiller.duzen} data-iki-sutun={model.ikiSutun ? 'evet' : 'hayir'}>

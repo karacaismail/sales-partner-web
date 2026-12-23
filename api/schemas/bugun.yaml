@@ -145,6 +145,7 @@ BugunSatiri:
     - vurgu
     - saat
     - tutar
+    - kayit
     - baglanti
   properties:
     anahtar:
@@ -185,6 +186,14 @@ BugunSatiri:
     tutar:
       type: [number, 'null']
       description: Satır bir tutarı anlatıyorsa tutar. Türk lirasıdır. Değilse boştur.
+    kayit:
+      description: >-
+        Satırın açıklanabilen asıl kaydı. Ekran bu kayıt için yapay zekâ düğmesini çizer:
+        "Açıklayın", "Asistana sorun" ve "Rapor oluşturun". Açıklama ucu bu kaydı tanımıyorsa
+        boştur. Ekran o zaman düğme çizmez.
+      oneOf:
+        - $ref: '../openapi.yaml#/components/schemas/AciklamaHedefi'
+        - type: 'null'
     baglanti:
       $ref: '../openapi.yaml#/components/schemas/SayfaBaglantisi'
 BugunBolumu:

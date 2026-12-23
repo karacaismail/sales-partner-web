@@ -38,6 +38,61 @@
 }
 
 /*
+ * Yapay zekâ düğmeli satır. Solda satırın bağlantısı, sağda ana düğme durur.
+ * Düğme bağlantının dışındadır. Düğmenin görünümü katalogdan gelir, burada değişmez.
+ */
+.satir[data-ai-dugmeli] {
+  display: flex;
+  align-items: center;
+}
+
+.satir[data-ai-dugmeli] > :is(.satirBaglantisi, .satirGovdesi) {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.satirSonu {
+  flex: none;
+  padding-inline-end: var(--sp-bosluk-b2);
+}
+
+/*
+ * Sayfanın başı. Telefonda başlık, özet ve ana eylem ilk ekrana sığsın diye aralar dardır.
+ * Tarih, soru ve asistanın gördüğü kapsam ana eylemin altında durur.
+ */
+.bas {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b4);
+  min-inline-size: 0;
+}
+
+.bas[data-yerlesim='telefon'] {
+  gap: var(--sp-bosluk-b2);
+}
+
+.basAlti {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b1);
+  min-inline-size: 0;
+  padding-block-start: var(--sp-bosluk-b3);
+}
+
+.basTarihi,
+.basSorusu {
+  margin: 0;
+  color: var(--sp-renk-metin-ikincil);
+  font-size: var(--sp-yazi-taban);
+  line-height: var(--sp-satir-govde);
+}
+
+.basTarihi {
+  color: var(--sp-renk-metin);
+  font-weight: var(--sp-agirlik-orta);
+}
+
+/*
  * Satırın yerleşimi. Dar alanda parçalar alt alta durur, ok sağda ortalanır.
  * Satırın en az yüksekliği dokunma alanıdır. Metin kesilmez, kelime arasından alt satıra geçer.
  */
