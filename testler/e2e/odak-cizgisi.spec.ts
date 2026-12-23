@@ -12,8 +12,8 @@
  */
 import { expect, test, type Page } from '@playwright/test';
 import { durulmayiBekle } from './hareketOlcer';
-import { kontrast } from './temaYardimci';
-import { ac, GENISLIKLER, type Genislik } from './yonetimYardimci';
+import { kontrast, serittekiRenkPayi } from './temaYardimci';
+import { ac, GENISLIKLER, IPHONE4, type Genislik } from './yonetimYardimci';
 
 const MASAUSTU = GENISLIKLER.find((g) => g.ad === 'masaustu') as Genislik;
 
@@ -64,46 +64,6 @@ async function odagiOlc(page: Page): Promise<OdakOlcumu | null> {
   });
 }
 
-/**
- * Ekranın bir şeridinde verilen renge boyanmış piksellerin payını ölçer (0 ile 1 arası).
- * Hesaplanan stil çizginin gerçekten göründüğünü söylemez: içerik ya da başka bir öğe onu örtebilir.
- * Bu yüzden ekran görüntüsünün pikselleri sayılır.
- */
-async function serittekiRenkPayi(
-  page: Page,
-  serit: { x: number; y: number; width: number; height: number },
-  renk: string,
-): Promise<number> {
-  const goruntu = await page.screenshot({ clip: serit, animations: 'disabled', caret: 'hide' });
-  return page.evaluate(
-    async ({ veri, hedef }) => {
-      const resim = new Image();
-      resim.src = `data:image/png;base64,${veri}`;
-      await resim.decode();
-      const tuval = document.createElement('canvas');
-      tuval.width = resim.naturalWidth;
-      tuval.height = resim.naturalHeight;
-      const cizim = tuval.getContext('2d');
-      if (!cizim) return 0;
-      cizim.drawImage(resim, 0, 0);
-      const [r, g, b] = (/rgba?\(([^)]+)\)/.exec(hedef)?.[1] ?? '').split(/[,\s]+/).map(Number);
-      const { data } = cizim.getImageData(0, 0, tuval.width, tuval.height);
-      let uyan = 0;
-      for (let i = 0; i < data.length; i += 4) {
-        if (
-          Math.abs(data[i] - r) < 12 &&
-          Math.abs(data[i + 1] - g) < 12 &&
-          Math.abs(data[i + 2] - b) < 12
-        ) {
-          uyan += 1;
-        }
-      }
-      return uyan / (data.length / 4);
-    },
-    { veri: goruntu.toString('base64'), hedef: renk },
-  );
-}
-
 /** Odak istenen öğeye gelene kadar Tab tuşuna basar. En çok 60 kez basar. */
 async function odagaGit(page: Page, secici: string, herOge = false): Promise<boolean> {
   for (let i = 0; i < 80; i += 1) {
@@ -134,6 +94,74 @@ test('odak çizgisi ekranın alt kenarının altında kalmaz', async ({ page, br
   expect(cizgili, 'çizgili durak ölçülmeli').toBeGreaterThan(20);
   expect(disarida, 'her odak çizgisi ekranın içindedir').toEqual([]);
 });
+
+for (const [ad, genislik, yol] of [
+  ['320 × 480', IPHONE4, '/crm/adaylar'],
+  ['masaüstü', MASAUSTU, '/musteriler'],
+] as const) {
+  test(`${ad}: klavyeyle odaklanan öğe kabuğun çubuklarının altında kalmaz`, async ({
+    page,
+    browserName,
+  }) => {
+    // Öğe aşağıdan gelirse alt sekmelerin arkasında, yukarıdan gelirse üst çubuğun altında kalıyordu.
+    // Tarayıcı çubukları bilmez. Kabuk çubuklarını `data-kabuk-cubugu` ile bildirir.
+    test.setTimeout(90_000);
+    await ac(page, yol, { rol: 'ortak', genislik });
+    await expect(page.locator('main').first()).toBeVisible({ timeout: 15_000 });
+    await durulmayiBekle(page);
+    const tus = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+    const ortulenler: unknown[] = [];
+    let olculen = 0;
+    const olc = async (yon: string, durak: number) => {
+      const sonuc = await page.evaluate(() => {
+        const oge = document.activeElement;
+        if (!oge || oge === document.body) return null;
+        // Çubuğun kendi öğeleri ve açılır katmanlar bu ölçümün dışındadır.
+        if (oge.closest('[data-kabuk-cubugu], .ant-drawer, .ant-modal, .ant-select-dropdown')) {
+          return null;
+        }
+        const kutu = oge.getBoundingClientRect();
+        if (kutu.width === 0 || kutu.height === 0) return null;
+        const golge = getComputedStyle(oge).boxShadow;
+        const cizgi = /\s(-?[\d.]+)px\s+0px\s+0px(?!.*inset)/.exec(golge);
+        const pay = cizgi ? Number(cizgi[1]) : 0;
+        const ust = Math.min(kutu.top, kutu.top + pay);
+        const alt = Math.max(kutu.bottom, kutu.bottom + pay);
+        for (const cubuk of Array.from(document.querySelectorAll('[data-kabuk-cubugu]'))) {
+          const konum = getComputedStyle(cubuk).position;
+          if (konum !== 'sticky' && konum !== 'fixed') continue;
+          const c = cubuk.getBoundingClientRect();
+          const yatay = kutu.left < c.right - 1 && kutu.right > c.left + 1;
+          const dikey = ust < c.bottom - 0.5 && alt > c.top + 0.5;
+          if (yatay && dikey) {
+            return {
+              ortulu: true,
+              cubuk: cubuk.getAttribute('data-kabuk-cubugu'),
+              oge: `${oge.tagName} ${(oge.textContent ?? '').trim().slice(0, 30)}`,
+              ust: Math.round(ust),
+              alt: Math.round(alt),
+              cubukKutusu: [Math.round(c.top), Math.round(c.bottom)],
+            };
+          }
+        }
+        return { ortulu: false };
+      });
+      if (!sonuc) return;
+      olculen += 1;
+      if (sonuc.ortulu) ortulenler.push({ yon, durak, ...sonuc });
+    };
+    for (let i = 0; i < 45; i += 1) {
+      await page.keyboard.press(tus);
+      await olc('ileri', i);
+    }
+    for (let i = 0; i < 45; i += 1) {
+      await page.keyboard.press(`Shift+${tus}`);
+      await olc('geri', i);
+    }
+    expect(olculen, 'içerikte durak ölçülmeli').toBeGreaterThan(20);
+    expect(ortulenler, 'hiçbir odaklı öğe çubuğun altında kalmaz').toEqual([]);
+  });
+}
 
 for (const tema of ['aydinlik', 'karanlik'] as const) {
   test.describe(`Odak çizgisi, ${tema} tema`, () => {

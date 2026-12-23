@@ -105,6 +105,9 @@ glance, and the owner must grasp the first viewport in 5 seconds.
   A focusable region (scrolling table, tab panel) can be taller than the screen, so its bar sits
   inside its top edge. On a primary fill (selected tab) the bar takes the "mark on primary" colour.
   In keyboard mode the focused element is scrolled to the nearest edge with room for the bar.
+  The shell's sticky bars carry `data-kabuk-cubugu`. `src/tasarim/odak/kaydirmaPayi.ts` is the one
+  place that measures them and writes `scroll-padding` on the root, so a keyboard-focused control
+  never sits under the top bar or behind the phone's bottom tabs. Never hard-code a bar height.
   `testler/e2e/odak-cizgisi.spec.ts` checks the bar on Chromium and WebKit (visible, ≥ 3:1).
 - **No coloured accent stripe on the edge of a rounded box.** If a straight accent line is used,
   the corners it touches must be square.

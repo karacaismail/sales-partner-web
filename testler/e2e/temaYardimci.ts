@@ -214,3 +214,43 @@ export async function metinKontrastlari(page: Page, kok: string): Promise<MetinK
     return sonuc;
   }, kok);
 }
+
+/**
+ * Ekranın bir şeridinde verilen renge boyanmış piksellerin payını ölçer (0 ile 1 arası).
+ * Hesaplanan stil çizginin gerçekten göründüğünü söylemez: içerik ya da başka bir öğe onu örtebilir.
+ * Bu yüzden ekran görüntüsünün pikselleri sayılır.
+ */
+export async function serittekiRenkPayi(
+  page: Page,
+  serit: { x: number; y: number; width: number; height: number },
+  renk: string,
+): Promise<number> {
+  const goruntu = await page.screenshot({ clip: serit, animations: 'disabled', caret: 'hide' });
+  return page.evaluate(
+    async ({ veri, hedef }) => {
+      const resim = new Image();
+      resim.src = `data:image/png;base64,${veri}`;
+      await resim.decode();
+      const tuval = document.createElement('canvas');
+      tuval.width = resim.naturalWidth;
+      tuval.height = resim.naturalHeight;
+      const cizim = tuval.getContext('2d');
+      if (!cizim) return 0;
+      cizim.drawImage(resim, 0, 0);
+      const [r, g, b] = (/rgba?\(([^)]+)\)/.exec(hedef)?.[1] ?? '').split(/[,\s]+/).map(Number);
+      const { data } = cizim.getImageData(0, 0, tuval.width, tuval.height);
+      let uyan = 0;
+      for (let i = 0; i < data.length; i += 4) {
+        if (
+          Math.abs(data[i] - r) < 12 &&
+          Math.abs(data[i + 1] - g) < 12 &&
+          Math.abs(data[i + 2] - b) < 12
+        ) {
+          uyan += 1;
+        }
+      }
+      return uyan / (data.length / 4);
+    },
+    { veri: goruntu.toString('base64'), hedef: renk },
+  );
+}

@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { kaydirmaPayiniYaz, odaktaGetir } from './kaydirmaPayi';
 
 /**
  * Klavye odak modu.
@@ -9,7 +10,8 @@ import { useSyncExternalStore } from 'react';
  * Mod açıkken odaklanan öğe ekrana getirilir. Tarayıcı kısmen görünen öğeyi her zaman
  * kaydırmaz (WebKit, metin girdisi). Odak çizgisi öğenin altındadır ve o zaman görünmez.
  * Öğe en yakın kenara gelir. Zaten görünen öğe yerinden oynamaz.
- * Bırakılan boşluk `odak.css` içindeki `scroll-margin` değeridir.
+ * Çizgi için bırakılan boşluk `odak.css` içindeki `scroll-margin` değeridir.
+ * Kabuğun çubukları için bırakılan yer `kaydirmaPayi.ts` içinde ölçülür ve yazılır.
  */
 
 export const KLAVYE_OZNITELIGI = 'data-klavye';
@@ -50,17 +52,22 @@ export function odakModunuBaslat(belge: Document = document): () => void {
   if (mevcut) {
     mevcut.sayac += 1;
   } else {
+    const ekranYuksekligi = () => belge.defaultView?.innerHeight ?? 0;
+    const modulIcinde = () => belge.querySelector(MODUL_KOKU) !== null;
     const tusaBasildi = (olay: KeyboardEvent) => {
-      if (olay.key === 'Tab') moduAyarla(belge, true);
+      if (olay.key !== 'Tab') return;
+      moduAyarla(belge, true);
+      // Pay odak taşınmadan önce yazılır. Tarayıcının kendi kaydırması da çubukları hesaba katar.
+      if (!modulIcinde()) kaydirmaPayiniYaz(belge, ekranYuksekligi());
     };
     const isaretciKullanildi = () => moduAyarla(belge, false);
     const odakGeldi = (olay: FocusEvent) => {
       if (!klavyeModu) return;
       const hedef = olay.target;
-      if (!(hedef instanceof Element) || typeof hedef.scrollIntoView !== 'function') return;
+      if (!(hedef instanceof Element)) return;
       // Modül panelin belgesinde çalışır. Panelin kendi öğelerine dokunulmaz.
-      if (belge.querySelector(MODUL_KOKU) && !hedef.closest(MODUL_ALANI)) return;
-      hedef.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      if (modulIcinde() && !hedef.closest(MODUL_ALANI)) return;
+      odaktaGetir(hedef, ekranYuksekligi());
     };
     const secenek: AddEventListenerOptions = { capture: true, passive: true };
 

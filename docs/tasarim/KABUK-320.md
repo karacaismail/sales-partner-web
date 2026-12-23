@@ -94,6 +94,8 @@ Liste açılmadan önce boş yer ölçülür. Hesap `acilirYerlesimi.ts` dosyas�
 5. Liste kayıyorsa son görünen seçenek yarım çizilir. Böylece listenin devam ettiği görünür.
 
 Kabuğun yapışık çubukları `data-kabuk-cubugu` özniteliğini taşır.
+Klavye odağı da bu özniteliği kullanır. Odaklanan öğe çubukların altında kalmaz.
+Çubukların kapladığı yeri `src/tasarim/odak/kaydirmaPayi.ts` ölçer ve belgenin köküne yazar.
 İşletim sisteminin açılır listesi kullanılmaz.
 
 ## Sekmeler ve seçim grubu

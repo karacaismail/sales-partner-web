@@ -133,11 +133,11 @@ html[data-klavye='acik']
  * Bu bölgelerde çizgi bölgenin üstünde durur. Öğeyi çevrelemez.
  * Çizgi kutunun dışındadır. İç gölge olsaydı bölgenin içeriği (tablo başlığı) onu örterdi.
  * Çizginin değdiği üst köşeler radiussuz olur.
- * Tarayıcı odaklanan bölgeyi ekrana getirirken üstte yer bırakır. Böylece çizgi
- * yapışan üst çubuğun altında kalmaz. Bırakılan yer üç dokunma alanı kadardır.
+ * Tarayıcı odaklanan bölgeyi ekrana getirirken üstte çizgi kadar yer bırakır.
+ * Yapışan üst çubuğun kapladığı yer ayrıca ölçülür ve köke yazılır (`kaydirmaPayi.ts`).
  */
 :is([role='region'], [role='tabpanel'], [role='group'], [role='document'])[tabindex] {
-  scroll-margin-block-start: calc(var(--sp-dokunma-alani) * 3);
+  scroll-margin-block-start: calc(var(--sp-odak-kalinlik) + var(--sp-bosluk-b2));
 }
 
 html[data-klavye='acik']
