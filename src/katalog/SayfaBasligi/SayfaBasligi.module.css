@@ -49,15 +49,21 @@
   margin-block: calc((var(--sp-yazi-govde) * var(--sp-satir-govde) - var(--sp-dokunma-alani)) / 2);
 }
 
-.baslik[data-gorunmez] {
-  position: absolute;
-  inline-size: 1px;
-  block-size: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+/*
+ * Kırpma yalnız ekranda geçerlidir. Yazdırılan sayfada kabuğun üst satırı basılmaz.
+ * Başlık da kırpılırsa basılı sayfanın adı kalmaz.
+ */
+@media screen {
+  .baslik[data-gorunmez] {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 
 .kok[data-yogun] .baslik:not([data-gorunmez]) {
@@ -72,6 +78,8 @@
  * Kapta yalnız görünmeyen başlık varsa kap akıştan çıkar. Böylece öğe arası boşluk iki kez sayılmaz.
  * Kap gizlenmez: gizlenirse ekran okuyucu h1 başlığını da okuyamaz.
  */
-.kok[data-yogun]:not(:has(> :not([data-gorunmez]))) {
-  position: absolute;
+@media screen {
+  .kok[data-yogun]:not(:has(> :not([data-gorunmez]))) {
+    position: absolute;
+  }
 }
