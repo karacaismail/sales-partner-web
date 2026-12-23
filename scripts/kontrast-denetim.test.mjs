@@ -9,9 +9,33 @@ function kotuOrnek() {
     markaliRenkler(marka) {
       const gercek = tokenlar.markaliRenkler(marka);
       return {
+        ...gercek,
         acik: { ...gercek.acik, metin: '#777777', vurguMetin: gercek.acik.vurguDolgu },
-        koyu: gercek.koyu,
       };
+    },
+  };
+}
+
+/**
+ * Karanlık temayı bozan kötü örnek. Açık tema sağlamdır, yalnız karanlık renkler kötüdür:
+ * soluk ikincil metin, zeminde kaybolan kenar ve koyu bölümde okunmayan durum metni.
+ */
+function kotuKaranlikOrnek() {
+  return {
+    ...tokenlar,
+    markaliRenkler(marka) {
+      const gercek = tokenlar.markaliRenkler(marka);
+      return {
+        ...gercek,
+        karanlik: { ...gercek.karanlik, metinIkincil: '#6B675F', kenar: '#2A2823' },
+      };
+    },
+    durumRenkleri: {
+      ...tokenlar.durumRenkleri,
+      karanlikKoyu: {
+        ...tokenlar.durumRenkleri.karanlikKoyu,
+        hata: { zemin: '#3D1010', metin: '#8A4A4A', ikon: '#5A2020' },
+      },
     },
   };
 }
@@ -43,10 +67,42 @@ describe('denetle', () => {
     expect(kalanlar.some((satir) => satir.on === 'vurguMetin' && satir.set === 'acik')).toBe(true);
   });
 
-  it('iki markayı ve iki seti denetler', () => {
+  it('kötü karanlık örnekte başarısız olur ve açık temayı suçlamaz', () => {
+    const sonuc = denetle(kotuKaranlikOrnek());
+    expect(sonuc.gecti).toBe(false);
+    const kalanlar = sonuc.satirlar.filter((satir) => !satir.gecti);
+    expect(kalanlar.some((s) => s.on === 'metinIkincil' && s.set === 'karanlik')).toBe(true);
+    expect(kalanlar.some((s) => s.on === 'kenar' && s.set === 'karanlik')).toBe(true);
+    expect(kalanlar.some((s) => s.on === 'durum.hata.metin' && s.set === 'karanlikKoyu')).toBe(
+      true,
+    );
+    expect(kalanlar.some((s) => s.on === 'durum.hata.ikon' && s.set === 'karanlikKoyu')).toBe(true);
+    expect(kalanlar.every((s) => s.set === 'karanlik' || s.set === 'karanlikKoyu')).toBe(true);
+  });
+
+  it('iki markayı ve iki temanın dört bölgesini denetler', () => {
     const sonuc = denetle(tokenlar);
-    const anahtarlar = new Set(sonuc.satirlar.map((satir) => `${satir.marka}/${satir.set}`));
-    expect(anahtarlar).toEqual(new Set(['istoc/acik', 'istoc/koyu', 'segika/acik', 'segika/koyu']));
+    const anahtarlar = new Set(
+      sonuc.satirlar.filter((s) => s.marka !== '-').map((satir) => `${satir.marka}/${satir.set}`),
+    );
+    const beklenen = new Set();
+    for (const marka of ['istoc', 'segika']) {
+      for (const set of ['acik', 'koyu', 'karanlik', 'karanlikKoyu'])
+        beklenen.add(`${marka}/${set}`);
+    }
+    expect(anahtarlar).toEqual(beklenen);
+    // Her çift iki temada da denetlenir: açık sayfanın her çifti karanlık sayfada da vardır.
+    const ciftler = (set) =>
+      sonuc.satirlar
+        .filter((s) => s.marka === 'istoc' && s.set === set && s.esik !== null)
+        .map((s) => `${s.on}>${s.arka}`);
+    for (const cift of ciftler('acik')) expect(ciftler('karanlik')).toContain(cift);
+    for (const cift of ciftler('koyu')) expect(ciftler('karanlikKoyu')).toContain(cift);
+  });
+
+  it('belge kâğıdındaki mürekkebi de denetler', () => {
+    const sonuc = denetle(tokenlar);
+    expect(sonuc.satirlar.some((s) => s.on === 'belge.murekkep' && s.gecti)).toBe(true);
   });
 
   it('gerçek tokenlarda geçer', () => {

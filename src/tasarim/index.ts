@@ -7,11 +7,26 @@ export {
   type Bolge,
   type CssDegiskenHaritasi,
 } from './cssDegiskenleri';
-export { acikTema, koyuTema, derinBirlestir, tokenRenkleriniKoru } from './tema';
+export {
+  acikTema,
+  karanlikTema,
+  koyuTema,
+  sayfaTemasi,
+  derinBirlestir,
+  tokenRenkleriniKoru,
+} from './tema';
+export {
+  evSahibiTemaKaynagi,
+  sistemTemaKaynagi,
+  temayiBagla,
+  TEMA_OZNITELIGI,
+  type TemaKaynagi,
+} from './temaSecimi';
 export {
   TasarimSaglayici,
   markaSec,
   useMarka,
+  useTemaModu,
   useAzHareket,
   type TasarimSaglayiciOzellikleri,
 } from './TasarimSaglayici';

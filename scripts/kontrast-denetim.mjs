@@ -3,7 +3,10 @@
  *
  * Bu betik src/tasarim/tokenlar.ts dosyasını doğrudan okur.
  * Her metin çiftinin WCAG kontrast oranını hesaplar.
- * Açık sayfa ve koyu bölüm ayrı denetlenir. İki marka da denetlenir.
+ * İki tema da denetlenir: aydınlık ve karanlık. Her temada sayfa ve koyu bölüm ayrı denetlenir.
+ * Yani dört bölge vardır: acik, koyu, karanlik ve karanlikKoyu. İki marka da denetlenir.
+ * Eşikler WCAG 2.2 AA eşiklerinden sıkıdır: gövde metni 7:1, devre dışı metin 4,5:1,
+ * kenar, odak çizgisi ve durum simgesi 3:1.
  * Bir çift eşiğin altında kalırsa betik 1 koduyla çıkar.
  */
 import { pathToFileURL } from 'node:url';
@@ -63,7 +66,8 @@ function ciftler(set, renkler, durumlar) {
   ekle('vurguUstuMetin', 'vurguDolgu', ESIK_METIN);
   for (const arka of ['zemin', 'yuzey']) {
     ekle('baglanti', arka, ESIK_METIN);
-    if (set === 'koyu') {
+    // Koyu zeminli bölgelerde vurgu rengi metin olur. Açık sayfada marka rengi metin olmaz.
+    if (set !== 'acik') {
       ekle('vurguMetin', arka, ESIK_METIN);
     }
     ekle('kenar', arka, ESIK_KENAR);
@@ -91,17 +95,19 @@ function ciftler(set, renkler, durumlar) {
 
 /**
  * Bir token modülünü denetler.
- * Modül tokenlar.ts ile aynı biçimdedir: markalar, markaliRenkler, acikDurumRenkleri, koyuDurumRenkleri.
+ * Modül tokenlar.ts ile aynı biçimdedir: markalar, markaliRenkler, durumRenkleri, BOLGELER ve belge.
  * Dönüş: { gecti, satirlar }. Her satır bir çifti ya da bir kuralı anlatır.
  */
 export function denetle(tokenModulu) {
   const satirlar = [];
   for (const marka of Object.keys(tokenModulu.markalar)) {
-    const { acik, koyu } = tokenModulu.markaliRenkler(marka);
-    const setler = [
-      ['acik', acik, tokenModulu.acikDurumRenkleri],
-      ['koyu', koyu, tokenModulu.koyuDurumRenkleri],
-    ];
+    const renkSetleri = tokenModulu.markaliRenkler(marka);
+    const { acik } = renkSetleri;
+    const setler = tokenModulu.BOLGELER.map((bolge) => [
+      bolge,
+      renkSetleri[bolge],
+      tokenModulu.durumRenkleri[bolge],
+    ]);
     for (const [set, renkler, durumlar] of setler) {
       for (const cift of ciftler(set, renkler, durumlar)) {
         const oran = kontrastOrani(cift.onRenk, cift.arkaRenk);
@@ -134,6 +140,19 @@ export function denetle(tokenModulu) {
       });
     }
   }
+  // Belge kâğıdı temaya bağlı değildir. Mürekkep kâğıtta her temada okunur.
+  const kagitOrani = kontrastOrani(tokenModulu.belge.murekkep, tokenModulu.belge.kagit);
+  satirlar.push({
+    marka: '-',
+    set: 'belge',
+    on: 'belge.murekkep',
+    arka: 'belge.kagit',
+    onRenk: tokenModulu.belge.murekkep,
+    arkaRenk: tokenModulu.belge.kagit,
+    oran: kagitOrani,
+    esik: ESIK_METIN,
+    gecti: kagitOrani >= ESIK_METIN,
+  });
   return { gecti: satirlar.every((satir) => satir.gecti), satirlar };
 }
 

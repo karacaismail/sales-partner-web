@@ -46,7 +46,11 @@
   block-size: 28px;
   border-radius: var(--sp-yaricap-orta);
   background:
-    linear-gradient(135deg, transparent 0 50%, rgba(20, 23, 28, 0.18) 50% 100%),
+    linear-gradient(
+      135deg,
+      transparent 0 50%,
+      color-mix(in srgb, var(--sp-renk-vurgu-ustu-metin) 18%, transparent) 50% 100%
+    ),
     var(--sp-renk-vurgu-dolgu);
 }
 

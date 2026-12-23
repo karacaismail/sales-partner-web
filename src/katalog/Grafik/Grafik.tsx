@@ -3,6 +3,7 @@ import type { EChartsCoreOption } from 'echarts/core';
 import stiller from './Grafik.module.css';
 import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
 import { aiAlani, kapSinifi } from '@/katalog/AiDugmesi';
+import { useTemaModu } from '@/tasarim';
 import { tanim } from './tanim';
 
 /** ECharts seçeneği. Grafiği kuran özellik bunu sunucu verisinden hazırlar. */
@@ -32,12 +33,13 @@ export interface GrafikOzellikleri {
   aiDugmesi?: boolean;
 }
 
-/** Tasarım tokenlarını CSS değişkenlerinden okur. Böylece grafik renkleri tek kaynaktan gelir. */
-function tokenOku(ad: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(ad).trim();
-}
-
-function temaSecenegi(): GrafikSecenegi {
+/**
+ * Tasarım tokenlarını grafiğin kendi öğesinden okur. Böylece grafik renkleri tek kaynaktan gelir.
+ * Grafik bulunduğu bölgenin renklerini alır: açık sayfa, koyu bölüm ya da karanlık tema.
+ */
+function temaSecenegi(oge: Element): GrafikSecenegi {
+  const stil = getComputedStyle(oge);
+  const tokenOku = (ad: string): string => stil.getPropertyValue(ad).trim();
   const metin = tokenOku('--sp-renk-metin');
   const ikincil = tokenOku('--sp-renk-metin-ikincil');
   const ayirici = tokenOku('--sp-renk-ayirici');
@@ -86,6 +88,7 @@ export function Grafik({
   const kap = useRef<HTMLDivElement>(null);
   const aiAlan = aiAlani(ai, tanim.ai.eylemler, aiDugmesi);
   const [hazir, setHazir] = useState(false);
+  const temaModu = useTemaModu();
 
   useEffect(() => {
     let iptal = false;
@@ -94,7 +97,7 @@ export function Grafik({
     void import('./grafikMotoru').then(({ echarts }) => {
       if (iptal || !kap.current) return;
       const grafik = echarts.init(kap.current, null, { renderer: 'svg' });
-      const tema = temaSecenegi();
+      const tema = temaSecenegi(kap.current);
       grafik.setOption(tema);
       grafik.setOption(secenek);
       ornek = grafik;
@@ -107,7 +110,8 @@ export function Grafik({
       gozlemci?.disconnect();
       ornek?.dispose();
     };
-  }, [secenek]);
+    // Tema değişince grafik yeni renklerle yeniden kurulur.
+  }, [secenek, temaModu]);
 
   return (
     <figure
