@@ -2,7 +2,8 @@ import {
   ApartmentOutlined,
   AppstoreOutlined,
   CreditCardOutlined,
-  HomeOutlined,
+  CarryOutOutlined,
+  DashboardOutlined,
   WalletOutlined,
 } from '@ant-design/icons';
 import { Link } from '@tanstack/react-router';
@@ -20,7 +21,8 @@ import { useKabukModeli } from './useKabukModeli';
 import { IntentSurfaceSlot, RunStripSlot } from './Yuvalar';
 
 const IKONLAR: Record<string, ReactNode> = {
-  bugun: <HomeOutlined aria-hidden />,
+  dashboard: <DashboardOutlined aria-hidden />,
+  bugun: <CarryOutOutlined aria-hidden />,
   'hakedis-aylar': <WalletOutlined aria-hidden />,
   ag: <ApartmentOutlined aria-hidden />,
   odemeler: <CreditCardOutlined aria-hidden />,

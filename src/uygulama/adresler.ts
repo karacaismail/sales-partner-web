@@ -53,6 +53,15 @@ export interface AdresTanimi {
 }
 
 export const ADRESLER: readonly AdresTanimi[] = [
+  // Her rolün iki ana sayfası. Menüde ilk öğe "Dashboard", ikinci öğe "Bugün" olur.
+  // İki sayfa aynı özelliktedir: `src/ozellik/bugun`.
+  {
+    kimlik: 'dashboard',
+    yol: '/dashboard',
+    ozellik: 'bugun',
+    bolum: 'ortak',
+    ornekYol: '/dashboard',
+  },
   // Ortağın adresleri
   { kimlik: 'bugun', yol: '/', ozellik: 'bugun', bolum: 'ortak', ornekYol: '/' },
   {

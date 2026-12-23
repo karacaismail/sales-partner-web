@@ -107,6 +107,8 @@ function oge(kimlik: string, etiket: string, ay: string): GezinmeOgesi {
 }
 
 export function gezinmeModeli(rol: Rol, t: Cevirmen, ay: string): GezinmeModeli {
+  // Menünün ilk öğesi "Dashboard", ikinci öğesi "Bugün" olur. Sıra her kabukta aynıdır.
+  const dashboard = oge('dashboard', t('ortak:gezinme.dashboard'), ay);
   const bugun = oge('bugun', t('ortak:gezinme.bugun'), ay);
   const hakedis = oge('hakedis-aylar', t('ortak:gezinme.hakedis'), ay);
   const musteriler = oge('musteriler', t('ortak:gezinme.musteriler'), ay);
@@ -173,26 +175,23 @@ export function gezinmeModeli(rol: Rol, t: Cevirmen, ay: string): GezinmeModeli 
     oge('profil', t('ortak:gezinme.profil'), ay),
   ]);
 
-  // Ağı görmeyen rolde telefonun üçüncü sekmesi "Ödemeler" olur.
-  const ucuncuSekme: GezinmeOgesi | undefined = ag[0]
-    ? oge('ag', t('ortak:gezinme.agim'), ay)
-    : gorunur([odemeler])[0];
   const isler = gorunur([musteriler, baglantilar, odemeler, belgeler]);
 
   return {
+    // Telefonda dört sekme sığar: iki ana sayfa, hakediş ve "Daha fazla".
+    // Ağ ve ödemeler "Daha fazla" listesindedir.
     telefonSekmeleri: [
-      bugun,
-      hakedis,
-      ...(ucuncuSekme ? [ucuncuSekme] : []),
+      ...gorunur([dashboard, bugun, hakedis]),
       { kimlik: DAHA_FAZLA_KIMLIGI, yol: null, etiket: t('ortak:kabuk.dahaFazla') },
     ],
     dahaFazla: [
-      ...isler.filter((o) => o.kimlik !== ucuncuSekme?.kimlik),
+      ...ag.map((o) => ({ ...o, etiket: t('ortak:gezinme.agim') })),
+      ...isler,
       ...satis,
       ...yonetim,
       ...genel,
     ],
-    masaustuAna: [...gorunur([bugun, hakedis]), ...ag, ...isler],
+    masaustuAna: [...gorunur([dashboard, bugun, hakedis]), ...ag, ...isler],
     satis,
     satisGruplari,
     yonetim,

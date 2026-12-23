@@ -494,17 +494,41 @@ function yeniAtamalar(b: Baglam, sinir: string): SiraliSatir[] {
     );
 }
 
+/**
+ * Ortağın bu ayki kazancının cümlesi. Ödeme biçimine göre değişir:
+ * nakit ortak hakediş, kadrolu uzman prim, mevcut müşteri ücretsiz ay kazanır.
+ * Mevcut müşteri tutar görmez.
+ */
+export function kazancCumlesi(ozet: Sema<'OrtakOzeti'>): { cumle: string; tutar: number | null } {
+  if (ozet.odeme_bicimi === 'ucretsiz_kullanim') {
+    const ay = ozet.ucretsiz_kullanim?.bu_ay_ucretsiz_ay ?? 0;
+    return {
+      cumle: ay > 0 ? `Bu ay ${ay} ücretsiz ay kazandınız.` : 'Bu ay ücretsiz ay kazanmadınız.',
+      tutar: null,
+    };
+  }
+  const tutar = ozet.bu_ay_hakedis;
+  return {
+    cumle:
+      ozet.odeme_bicimi === 'bordro'
+        ? `Bu ay ${tutarMetni(tutar)} prim kazandınız.`
+        : `Bu ay ${tutarMetni(tutar)} kazandınız.`,
+    tutar,
+  };
+}
+
 function paraSatirlari(b: Baglam): SiraliSatir[] {
   if (ortakMi(b) && b.ortakKodu) {
     const ozet = ortakOzeti(b.ortakKodu);
+    const { cumle, tutar } = kazancCumlesi(ozet);
     const kazanc = satir({
       anahtar: 'kazanc',
       tur: 'hakedis',
       tur_adi: 'Hakediş',
       baslik: `${ayMetni(BU_AY)} kazancınız`,
-      durum_cumlesi: `Bu ay ${tutarMetni(ozet.bu_ay_hakedis)} kazandınız.`,
+      durum_cumlesi: cumle,
       vurgu: 'bilgi',
-      tutar: ozet.bu_ay_hakedis,
+      tutar,
       baglanti: bag('Ayın hakedişini açın', 'hakedis-ay', { ay: BU_AY }),
     });
     const odemeler = gorunenOdemeTalepleri(b)
@@ -660,30 +684,35 @@ function bolumCumlesi(b: Baglam, kimlik: BolumKimligi, adet: number): string {
   }
 }
 
+/**
+ * Muhasebenin ödeme listesi. Önceki ayın kapanışı bitmediyse ödeme talepleri açılmamıştır.
+ * O zaman bağlantı ay kapanışı sayfasına gider.
+ */
+function muhasebeListesi(b: Baglam, metin: string, arama: Record<string, string>): Baglanti {
+  return talepleriAcik(b, ONCEKI_AY)
+    ? bag(metin, 'yonetim-odemeler', {}, { ay: ONCEKI_AY, ...arama })
+    : bag('Ay kapanışını açın', 'yonetim-ay-kapanisi', { ay: ONCEKI_AY });
+}
+
 function tumBaglantisi(b: Baglam, kimlik: BolumKimligi): Baglanti | null {
   const muhasebe = b.rol === 'muhasebe';
   switch (kimlik) {
     case 'once':
       return muhasebe
-        ? bag('Ödeme taleplerini açın', 'yonetim-odemeler', {}, { ay: ONCEKI_AY })
+        ? muhasebeListesi(b, 'Ödeme taleplerini açın', {})
         : bag('Bütün görevleri açın', 'crm-gorevler');
     case 'isler':
       return bag('Bütün görevleri açın', 'crm-gorevler');
     case 'bekleyenler':
       return muhasebe
-        ? bag(
-            'Bekleyen ödeme taleplerini açın',
-            'yonetim-odemeler',
-            {},
-            { ay: ONCEKI_AY, durum: 'bekliyor' },
-          )
+        ? muhasebeListesi(b, 'Bekleyen ödeme taleplerini açın', { durum: 'bekliyor' })
         : bag('Açık destek taleplerini açın', 'crm-destek', {}, { durum: 'acik' });
     case 'yeniler':
       return bag('Yeni adayları açın', 'crm-adaylar', {}, { durum: 'yeni' });
     case 'para':
       if (ortakMi(b)) return bag('Ödemelerinizi açın', 'odemeler');
       return muhasebe
-        ? bag('Ödeme taleplerini açın', 'yonetim-odemeler', {}, { ay: ONCEKI_AY })
+        ? muhasebeListesi(b, 'Ödeme taleplerini açın', {})
         : bag('Ay kapanışını açın', 'yonetim-ay-kapanisi', { ay: BU_AY });
   }
 }
