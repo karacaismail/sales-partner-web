@@ -12,6 +12,7 @@
 @import '@fontsource/roboto/600.css';
 @import './odak/odak.css';
 @import './hareket.css';
+@import './katman.css';
 
 *,
 *::before,

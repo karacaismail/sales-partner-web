@@ -17,6 +17,7 @@ import {
 } from './sema';
 import stiller from './SemaForm.module.css';
 import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
+import { useAcilirYerlesimi } from '@/katalog/MarkaliSecim/acilirYerlesimi';
 import { tanim } from './tanim';
 
 export interface SemaFormOzellikleri {
@@ -34,8 +35,14 @@ export interface SemaFormOzellikleri {
   /** Gönder düğmesinin metni. Fiille biter, örneğin "Ayarları kaydedin". */
   gonderEtiketi: string;
   devreDisi?: boolean;
-  /** Sayfada birden çok form varsa alan kimliklerini ayırır. */
+  /** Sayfada birden çok form varsa alan kimliklerini ayırır. Form öğesinin `id` değeri de budur. */
   formKimligi?: string;
+  /**
+   * Gönder düğmesinin yeri. Varsayılan "form": düğme formun sonundadır.
+   * "disari" verilirse form düğme çizmez. Düğmeyi formu saran katman kendi sabit alt alanında çizer:
+   * `<button type="submit" form={formKimligi}>`. Böylece uzun formda ana düğme hep görünür.
+   */
+  gonderYeri?: 'form' | 'disari';
   /** Parçanın AI bağlamı: kayıt, konu, üretim ve izin verilen eylemler. */
   ai?: AiBaglami;
 }
@@ -129,6 +136,8 @@ interface AlanOzellikleri {
 function SecimAlani({ baslik, onOpenChange, ...ozellikler }: SelectProps & { baslik?: string }) {
   const [acik, setAcik] = useState(false);
   const kimlik = ozellikler.id;
+  // Liste açılmadan önce boş yer ölçülür. Liste ekrandan taşmaz ve kendi kutusunu örtmez.
+  const { yerlesim, olc } = useAcilirYerlesimi();
   useEffect(() => {
     if (!acik || !kimlik || !baslik) return undefined;
     const adVer = () => {
@@ -142,7 +151,10 @@ function SecimAlani({ baslik, onOpenChange, ...ozellikler }: SelectProps & { bas
   return (
     <Select
       {...ozellikler}
+      placement={yerlesim.placement}
+      listHeight={yerlesim.listHeight}
       onOpenChange={(durum) => {
+        if (durum) olc(kimlik, ozellikler.options?.length ?? 0);
         setAcik(durum);
         onOpenChange?.(durum);
       }}
@@ -391,6 +403,7 @@ export function SemaForm({
   gonderEtiketi,
   devreDisi = false,
   formKimligi,
+  gonderYeri = 'form',
   ai,
 }: SemaFormOzellikleri) {
   const { t: cevir } = useTranslation();
@@ -442,11 +455,13 @@ export function SemaForm({
       )}
     >
       <NesneAlanlari sema={sema} yol={[]} t={t} />
-      <Form.Item className={stiller.gonderAlani}>
-        <Button type="primary" htmlType="submit" className={stiller.gonder}>
-          {gonderEtiketi}
-        </Button>
-      </Form.Item>
+      {gonderYeri === 'form' ? (
+        <Form.Item className={stiller.gonderAlani}>
+          <Button type="primary" htmlType="submit" className={stiller.gonder}>
+            {gonderEtiketi}
+          </Button>
+        </Form.Item>
+      ) : null}
     </Form>
   );
 }

@@ -287,4 +287,33 @@ describe('SemaForm', () => {
     await kullanici.type(screen.getByRole('textbox', { name: /Adınız/ }), 'Ay');
     await waitFor(() => expect(degisti).toHaveBeenLastCalledWith({ ad: 'Ay' }));
   });
+
+  it('gönder düğmesi dışarıdaysa form düğme çizmez ve dışarıdaki düğme formu gönderir', async () => {
+    const gonder = vi.fn();
+    const sema: JsonSema = {
+      type: 'object',
+      properties: { ad: { type: 'string', title: 'Ad' } },
+    };
+    const { container } = render(
+      <>
+        <SemaForm
+          sema={sema}
+          baslangic={{ ad: 'Deneme' }}
+          onGonder={gonder}
+          gonderEtiketi="Bilgileri kaydedin"
+          formKimligi="dis-form"
+          gonderYeri="disari"
+        />
+        <button type="submit" form="dis-form">
+          Bilgileri kaydedin
+        </button>
+      </>,
+    );
+    // Formun içinde düğme yoktur. Form öğesinin kimliği verilen kimliktir.
+    const form = container.querySelector('form');
+    expect(form).toHaveAttribute('id', 'dis-form');
+    expect(form?.querySelector('button[type="submit"]')).toBeNull();
+    fireEvent.submit(form as HTMLFormElement);
+    await waitFor(() => expect(gonder).toHaveBeenCalledWith({ ad: 'Deneme' }));
+  });
 });

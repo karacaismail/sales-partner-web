@@ -423,7 +423,7 @@ export function AiKatmani() {
           title={konu}
           closeIcon={<CloseOutlined aria-label={t('ortak:aiKatmani.kapat')} />}
           focusable={{ focusTriggerAfterClose: false }}
-          styles={{ ...altSayfaStilleri('icerik'), body: { padding: 'var(--sp-bosluk-b4)' } }}
+          styles={altSayfaStilleri('icerik')}
           afterOpenChange={(gorunur) => {
             if (gorunur) sayfaCubugu.current?.querySelector('button')?.focus();
             else if (!acikRef.current) acikAyarla(null);

@@ -104,7 +104,7 @@ export function AciklamaPaneli({
       size={telefon ? 'auto' : 480}
       destroyOnHidden={false}
       rootClassName={stiller.cekmece}
-      classNames={{ body: stiller.govde, footer: stiller.alt }}
+      classNames={{ body: stiller.govde }}
       styles={telefon ? altSayfaStilleri('icerik') : undefined}
       title={
         <span className={stiller.baslik} id={baslikKimligi}>

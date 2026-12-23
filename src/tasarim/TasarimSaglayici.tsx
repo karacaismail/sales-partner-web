@@ -13,12 +13,14 @@ import trTR from 'antd/locale/tr_TR';
 import {
   createContext,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
 import { cssMetni } from './cssDegiskenleri';
+import { gorunenAlaniIzle } from './gorunenAlan';
 import { sayfaTemasi } from './tema';
 import {
   sistemTemaKaynagi,
@@ -120,6 +122,8 @@ export function TasarimSaglayici({
   // Yazma ve silme ayrı iştir. Tema değişince öznitelik silinmez, yalnız değeri değişir.
   useLayoutEffect(() => temayiYaz(mod, hedefler), [mod, hedefler]);
   useLayoutEffect(() => () => temayiSil(hedefler), [hedefler]);
+  // Ekran klavyesinin payı aynı öğelere yazılır. Alt sayfalar bu değerle klavyenin üstünde kalır.
+  useEffect(() => gorunenAlaniIzle(hedefler), [hedefler]);
 
   return (
     <MarkaBaglami.Provider value={seciliMarka}>
