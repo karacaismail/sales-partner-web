@@ -1,5 +1,5 @@
 import { act, renderHook } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { odakModunuBaslat, useKlavyeModu } from './odakModu';
 
 const kok = () => document.documentElement;
@@ -84,6 +84,65 @@ describe('odakModunuBaslat', () => {
     isaret('pointerdown');
     expect(document.activeElement).toBe(girdi);
     girdi.remove();
+  });
+});
+
+describe('odaklanan öğeyi ekrana getirme', () => {
+  // Tarayıcı kısmen görünen öğeyi her zaman kaydırmaz (WebKit, metin girdisi).
+  // Çizgi öğenin altındadır. Öğe ekranın altına taşarsa çizgi görünmez.
+  it('klavye modunda odaklanan öğeyi en yakın kenara getirir', () => {
+    const birak = odakModunuBaslat(document);
+    const dugme = document.createElement('button');
+    document.body.append(dugme);
+    const getir = vi.fn();
+    dugme.scrollIntoView = getir;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    dugme.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(getir).toHaveBeenCalledWith({ block: 'nearest', inline: 'nearest' });
+    dugme.remove();
+    birak();
+  });
+
+  it('fare ya da dokunma ile odaklanan öğeyi kaydırmaz', () => {
+    const birak = odakModunuBaslat(document);
+    const dugme = document.createElement('button');
+    document.body.append(dugme);
+    const getir = vi.fn();
+    dugme.scrollIntoView = getir;
+    dugme.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(getir).not.toHaveBeenCalled();
+    dugme.remove();
+    birak();
+    // Bağlantı bırakılınca dinleyici kalkar.
+    document.documentElement.setAttribute('data-klavye', 'acik');
+    dugme.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(getir).not.toHaveBeenCalled();
+    document.documentElement.removeAttribute('data-klavye');
+  });
+});
+
+describe('panelin içinde çalışan modül', () => {
+  it('panelin kendi öğesini kaydırmaz, modülün öğesini kaydırır', () => {
+    // Modül panelin belgesinde çalışır. Panelin öğeleri bizim değildir.
+    const birak = odakModunuBaslat(document);
+    const modul = document.createElement('div');
+    modul.className = 'sp-crm-modulu';
+    const icerideki = document.createElement('button');
+    modul.append(icerideki);
+    const paneldeki = document.createElement('button');
+    document.body.append(modul, paneldeki);
+    const iceriGetir = vi.fn();
+    const panelGetir = vi.fn();
+    icerideki.scrollIntoView = iceriGetir;
+    paneldeki.scrollIntoView = panelGetir;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Tab', bubbles: true }));
+    paneldeki.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    icerideki.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    expect(panelGetir).not.toHaveBeenCalled();
+    expect(iceriGetir).toHaveBeenCalledTimes(1);
+    modul.remove();
+    paneldeki.remove();
+    birak();
   });
 });
 

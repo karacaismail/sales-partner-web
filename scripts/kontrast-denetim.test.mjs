@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import * as tokenlar from '../src/tasarim/tokenlar.ts';
-import { denetle, kontrastOrani, hexRgb } from './kontrast-denetim.mjs';
+import {
+  denetle,
+  kontrastOrani,
+  hexRgb,
+  USTU_ISTISNALARI,
+  ustuRenkleriDenetle,
+} from './kontrast-denetim.mjs';
 
 /** Gerçek tokenları bozan kötü örnek: gri gövde metni ve açık zeminde sarı metin. */
 function kotuOrnek() {
@@ -172,5 +178,66 @@ describe('denetle', () => {
     const kalanlar = sonuc.satirlar.filter((satir) => !satir.gecti);
     expect(kalanlar).toEqual([]);
     expect(sonuc.gecti).toBe(true);
+  });
+});
+
+/*
+ * "Üstü" renkleri: vurgu üstü metin, ana düğme üstü metin ve ana yüzey üstü işaret.
+ * Bu renkler yalnız kendi dolgusunun üstünde okunur. Dolgu yoksa yazı zeminde kaybolur.
+ * Ekran ölçümünün bulgusu (R2): açıklama sonucunun dolgusu kaldırılmış ama yazı rengi kalmıştı.
+ * Karanlık temada yazı 1,04:1 kontrastla görünmez oldu. Token denetimi bunu göremez:
+ * iki token da geçerlidir, yanlış olan eşleşmedir.
+ */
+describe('ustuRenkleriDenetle', () => {
+  const yol = 'src/katalog/Yeni/Yeni.module.css';
+  const nedenler = (css, dosya = yol) =>
+    ustuRenkleriDenetle(css, dosya)
+      .map((h) => h.neden)
+      .join('\n');
+
+  it('dolgusu olmayan kuralda üstü rengini reddeder (R2 örneği)', () => {
+    const kotu = `
+      .sonucKarti { background: var(--sp-renk-vurgu-dolgu); color: var(--sp-renk-vurgu-ustu-metin); }
+      .bolum[data-yuzey='yok'] .sonucKarti { background: none; color: var(--sp-renk-metin); }
+      .sonuc .cumle { color: var(--sp-renk-vurgu-ustu-metin); }
+    `;
+    const hatalar = ustuRenkleriDenetle(kotu, yol);
+    expect(hatalar).toHaveLength(1);
+    expect(hatalar[0].satir).toBe(4);
+    expect(hatalar[0].neden).toContain('.sonuc .cumle');
+    expect(hatalar[0].neden).toContain('--sp-renk-vurgu-dolgu');
+  });
+
+  it('dolguyla aynı kuraldaki ve dolgulu üst kuralın altındaki üstü rengini kabul eder', () => {
+    const iyi = `
+      .kart { background: var(--sp-renk-vurgu-dolgu); color: var(--sp-renk-vurgu-ustu-metin); }
+      .dugme { background-color: var(--sp-renk-birincil); color: var(--sp-renk-birincil-ustu-metin); }
+      .menu[aria-current='page'] { background: var(--sp-renk-birincil); }
+      .menu[aria-current='page'] .ikon { color: var(--sp-renk-birincil-ustu-isaret); }
+      .cubuk { background: var(--sp-renk-birincil); --sp-odak-renk: var(--sp-renk-birincil-ustu-isaret); }
+      .kart .yazi { color: inherit; }
+    `;
+    expect(nedenler(iyi)).toBe('');
+  });
+
+  it('ana düğme üstü metni ve işareti de yalnız ana yüzeyde kabul eder', () => {
+    expect(nedenler('.a { color: var(--sp-renk-birincil-ustu-metin); }')).toContain(
+      '--sp-renk-birincil',
+    );
+    expect(nedenler('.a { fill: var(--sp-renk-birincil-ustu-isaret); }')).toContain(
+      '--sp-renk-birincil',
+    );
+    // Başka bir dolgunun üstünde de geçersizdir.
+    expect(
+      nedenler('.a { background: var(--sp-renk-yuzey); color: var(--sp-renk-vurgu-ustu-metin); }'),
+    ).toContain('--sp-renk-vurgu-dolgu');
+  });
+
+  it('istisna yalnız kayıtlı dosyada ve kayıtlı seçicide geçerlidir, gerekçesi yazılıdır', () => {
+    for (const istisna of USTU_ISTISNALARI) expect(istisna.neden.length).toBeGreaterThan(20);
+    const istisna = USTU_ISTISNALARI[0];
+    const css = `${istisna.secici} { color: var(--sp-renk-birincil-ustu-metin); }`;
+    expect(nedenler(css, istisna.yol)).toBe('');
+    expect(nedenler(css, yol)).not.toBe('');
   });
 });

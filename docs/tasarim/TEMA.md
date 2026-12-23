@@ -45,6 +45,30 @@ Grafiğin eksen ve gösterge yazısı ikincil metin rengidir. Izgara çizgisi ay
 Bu renkler grafiğin temasındadır ve her eksen türüne uygulanır (`grafikTemasi.ts`).
 `color-scheme` de yazılır. Böylece tarayıcının kendi denetimleri ve kaydırma çubuğu temaya uyar.
 
+## Ant Design renkleri
+
+Ant Design her rengi bir tohum renkten kendisi türetir. Türetilen renk bizim denetimimizden geçmez.
+Bu yüzden kullandığımız parçaların okuduğu her renk tokenı açıkça eşlenir.
+Eşleme `src/tasarim/antdRenkleri.ts` dosyasındadır. Her değer `tokenlar.ts` içindeki bir tokendır.
+Örneğin seçim kutusunun oku ve tarih simgesi kenar rengidir. Yüzeyde en az 3:1 kontrast verir.
+Açılan listede üzerinde durulan seçenek ikincil yüzeydedir. Seçili seçenek bilgi tonundadır.
+Katalogdaki seçim kutusu ile şema formunun seçim kutusu aynı durumları gösterir.
+
+`src/tasarim/antdRenkleri.test.tsx` kullanılan parçaları çizer.
+Test, parçaların okuduğu renk tokenlarını antd'nin kendi sayacından alır.
+Eşlenmemiş bir renk tokenı okunursa test durur.
+
+## "Üstü" renkleri
+
+Bazı renkler yalnız kendi dolgusunun üstünde okunur.
+Örneğin vurgu üstü metin marka sarısının üstünde okunur, karanlık yüzeyde kaybolur.
+Bu renkler şunlardır: `vurguUstuMetin`, `birincilUstuMetin` ve `birincilUstuIsaret`.
+
+Kural şudur. Üstü rengini dolguyu boyayan kurala yazın.
+İçindeki öğelerde `color: inherit` kullanın.
+Böylece dolgu kalkınca yazı rengi de kalkar.
+`npm run denetim:kontrast` dolgusuz kullanılan üstü rengini reddeder.
+
 ## Karanlık temada koyu bölüm
 
 Aydınlık temada koyu bölüm sayfanın en belirgin parçasıdır. Örneğin cevap bloğu ve özet kartı.

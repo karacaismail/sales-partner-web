@@ -3,6 +3,7 @@
  * antd varsayılanları tasarım kararı sayılmaz.
  */
 import { theme, type MappingAlgorithm, type ThemeConfig } from 'antd';
+import { antdParcaRenkleri, antdRenkTokenlari } from './antdRenkleri';
 import { odakTemaAyarlari } from './odak';
 import {
   bolgeAdi,
@@ -38,46 +39,18 @@ export function derinBirlestir<T extends object>(taban: T, ek: object): T {
 
 const ms = (deger: number): string => `${deger}ms`;
 
-function temaTokenlari(renkler: RenkSeti, durumlar: DurumRenkleri): ThemeConfig['token'] {
+type Golge = (typeof golgeler)[keyof typeof golgeler];
+
+function temaTokenlari(
+  renkler: RenkSeti,
+  durumlar: DurumRenkleri,
+  golge: Golge,
+): ThemeConfig['token'] {
   // Bütün eğriler varsayılan eğridir. Güçlü eğri bugün hiçbir ekranda kullanılmaz (HAREKET.md).
   const { varsayilan } = hareket.egri;
   return {
-    // Renk
-    colorText: renkler.metin,
-    colorTextSecondary: renkler.metinIkincil,
-    colorTextTertiary: renkler.metinIkincil,
-    colorTextHeading: renkler.baslik,
-    colorTextDisabled: renkler.devreDisiMetin,
-    colorTextPlaceholder: renkler.metinIkincil,
-    colorTextLightSolid: renkler.birincilUstuMetin,
-    colorBgLayout: renkler.zemin,
-    colorBgContainer: renkler.yuzey,
-    colorBgElevated: renkler.yuzey,
-    // İpucu balonu sayfanın tersi tondadır. Metni Tooltip parça tokenında verilir.
-    colorBgSpotlight: renkler.ipucuZemin,
-    colorFillSecondary: renkler.yuzeyIkincil,
-    colorPrimary: renkler.birincil,
-    colorPrimaryHover: renkler.birincilUzerinde,
-    colorPrimaryActive: renkler.birincilUzerinde,
-    colorBorder: renkler.kenar,
-    colorBorderSecondary: renkler.ayirici,
-    colorSplit: renkler.ayirici,
-    colorLink: renkler.baglanti,
-    colorLinkHover: renkler.baglanti,
-    colorLinkActive: renkler.baglanti,
-    // Durum
-    colorInfo: durumlar.bilgi.ikon,
-    colorInfoBg: durumlar.bilgi.zemin,
-    colorInfoText: durumlar.bilgi.metin,
-    colorWarning: durumlar.uyari.ikon,
-    colorWarningBg: durumlar.uyari.zemin,
-    colorWarningText: durumlar.uyari.metin,
-    colorSuccess: durumlar.basari.ikon,
-    colorSuccessBg: durumlar.basari.zemin,
-    colorSuccessText: durumlar.basari.metin,
-    colorError: durumlar.hata.ikon,
-    colorErrorBg: durumlar.hata.zemin,
-    colorErrorText: durumlar.hata.metin,
+    // Renkler. Kullanılan parçaların okuduğu her renk tokenı açıkça eşlenir (antdRenkleri.ts).
+    ...antdRenkTokenlari(renkler, durumlar, golge),
     // Yazı. Okunur metin en az 14 piksel.
     fontFamily: yazi.aile,
     fontFamilyCode: yazi.aileKod,
@@ -134,10 +107,15 @@ export const tokenRenkleriniKoru: Algoritma = (tohum, harita) => {
   };
 };
 
-function temaKur(algoritma: Algoritma, renkler: RenkSeti, durumlar: DurumRenkleri): ThemeConfig {
+function temaKur(
+  algoritma: Algoritma,
+  renkler: RenkSeti,
+  durumlar: DurumRenkleri,
+  golge: Golge,
+): ThemeConfig {
   const tema: ThemeConfig = {
     algorithm: [algoritma, tokenRenkleriniKoru],
-    token: temaTokenlari(renkler, durumlar),
+    token: temaTokenlari(renkler, durumlar, golge),
     components: {
       /*
        * Segmented bir düğme grubudur. Grubun zemini belirgin bir yüzeydir.
@@ -161,21 +139,10 @@ function temaKur(algoritma: Algoritma, renkler: RenkSeti, durumlar: DurumRenkler
         motionDurationSlow: ms(hareket.sure.ortaAcilis),
         motionEaseInOut: hareket.egri.varsayilan,
       },
-      /*
-       * Ana yüzeyin üstündeki işaretler. antd bunları her temada beyaz çizer.
-       * Karanlık sayfada ana yüzey kâğıt rengidir, beyaz işaret orada görünmez.
-       * Bu yüzden işaret bölgenin "ana düğme üstü metin" rengini alır.
-       * `npm run denetim:kontrast` bu çiftleri dört bölgede denetler.
-       */
-      Checkbox: { colorWhite: renkler.birincilUstuMetin },
-      Radio: { colorWhite: renkler.birincilUstuMetin },
-      Switch: {
-        handleBg: renkler.birincilUstuMetin,
-        // Kapalı yol kenar rengindedir. Topuz yolun üstünde en az 3:1 kontrast verir.
-        colorTextQuaternary: renkler.kenar,
-        colorTextTertiary: renkler.kenar,
-      },
-      Tooltip: { colorTextLightSolid: renkler.ipucuMetin },
+      // Renk okuyan parça tokenları: seçim listesi, onay kutusu, anahtar ve ipucu.
+      ...antdParcaRenkleri(renkler, durumlar),
+      // Sekme başparmağı orta sürede kayar. antd varsayılanı yavaş süredir.
+      Tabs: { motionDurationSlow: ms(hareket.sure.ortaAcilis) },
     },
   };
   return derinBirlestir(tema, odakTemaAyarlari);
@@ -184,17 +151,11 @@ function temaKur(algoritma: Algoritma, renkler: RenkSeti, durumlar: DurumRenkler
 /** Koyu zeminli bölgeler antd koyu algoritmasını kullanır. Renkler yine tokenlardan gelir. */
 const KOYU_ZEMINLI: readonly BolgeAdi[] = ['koyu', 'karanlik', 'karanlikKoyu'];
 
-/** Bir bölgenin antd teması. Açılır katmanların gölgesi temanın gölge tokenıdır. */
+/** Bir bölgenin antd teması. Renkler ve gölgeler bölgenin tokenlarıdır. */
 function bolgeTemasi(marka: MarkaKimligi, bolge: BolgeAdi): ThemeConfig {
   const algoritma = KOYU_ZEMINLI.includes(bolge) ? theme.darkAlgorithm : theme.defaultAlgorithm;
-  const tema = temaKur(algoritma, markaliRenkler(marka)[bolge], durumRenkleri[bolge]);
-  if (bolge === 'karanlik' || bolge === 'karanlikKoyu') {
-    const golge = golgeler.karanlik;
-    return derinBirlestir(tema, {
-      token: { boxShadow: golge.acilir, boxShadowSecondary: golge.acilir },
-    });
-  }
-  return tema;
+  const mod = bolge === 'karanlik' || bolge === 'karanlikKoyu' ? 'karanlik' : 'aydinlik';
+  return temaKur(algoritma, markaliRenkler(marka)[bolge], durumRenkleri[bolge], golgeler[mod]);
 }
 
 /** Sayfa teması. Aydınlık temada açık, karanlık temada karanlık renk setini kullanır. */

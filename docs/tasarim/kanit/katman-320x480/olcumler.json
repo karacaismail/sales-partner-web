@@ -79,9 +79,9 @@
   },
   "chromium/aydinlik/sayfadaki-secim-listesi": {
     "sol": 16,
-    "ust": -4,
+    "ust": 220,
     "sag": 16,
-    "alt": 220,
+    "alt": -4,
     "genislik": 288,
     "yukseklik": 264,
     "ekranaSigar": false,
@@ -169,9 +169,9 @@
   },
   "chromium/karanlik/sayfadaki-secim-listesi": {
     "sol": 16,
-    "ust": -4,
+    "ust": 220,
     "sag": 16,
-    "alt": 220,
+    "alt": -4,
     "genislik": 288,
     "yukseklik": 264,
     "ekranaSigar": false,

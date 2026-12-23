@@ -21,6 +21,7 @@ import {
   grafikYazilari,
   KARANLIK_YUZEY_SINIRI,
   kontrast,
+  metinKontrastlari,
   yuzeyleriOrnekle,
 } from './temaYardimci';
 import {
@@ -245,6 +246,126 @@ test.describe('Karanlık tema: ana yüzeydeki işaretler okunur', () => {
           JSON.stringify(renkler),
         ).toBeGreaterThanOrEqual(3);
       }
+    });
+  }
+});
+
+/** Yarı saydam bir rengi opak zeminle karıştırır. Dönüş `rgb(r, g, b)` biçimindedir. */
+function karistir(renk: string, zemin: string): string {
+  const coz = (deger: string) =>
+    (/rgba?\(([^)]+)\)/.exec(deger)?.[1] ?? '255, 255, 255')
+      .split(/[,\s/]+/)
+      .filter(Boolean)
+      .map(Number);
+  const [r, g, b, a = 1] = coz(renk);
+  const [zr, zg, zb] = coz(zemin);
+  const kat = (on: number, arka: number) => Math.round(on * a + arka * (1 - a));
+  return `rgb(${kat(r, zr)}, ${kat(g, zg)}, ${kat(b, zb)})`;
+}
+
+/** Açık seçim listesinin durum renkleri ve seçim kutusunun okunun kontrastı. */
+async function secimDurumlari(page: import('@playwright/test').Page) {
+  return page.evaluate(() => {
+    const liste = Array.from(document.querySelectorAll('.ant-select-dropdown'))
+      .filter((oge) => getComputedStyle(oge).display !== 'none')
+      .at(-1);
+    const durum = (secici: string) => {
+      const secenek = liste?.querySelector(secici);
+      if (!secenek) return null;
+      const icerik = secenek.querySelector('.ant-select-item-option-content') ?? secenek;
+      return {
+        zemin: getComputedStyle(secenek).backgroundColor,
+        yazi: getComputedStyle(icerik).color,
+      };
+    };
+    const ok = document.querySelector(
+      '.ant-select-open .ant-select-suffix, .ant-select-open .ant-select-arrow',
+    );
+    const kutu = document.querySelector('.ant-select-open');
+    return {
+      uzerinde: durum('.ant-select-item-option-active:not(.ant-select-item-option-selected)'),
+      secili: durum('.ant-select-item-option-selected'),
+      liste: liste ? getComputedStyle(liste).backgroundColor : null,
+      ok: ok ? getComputedStyle(ok).color : null,
+      kutu: kutu ? getComputedStyle(kutu).backgroundColor : null,
+    };
+  });
+}
+
+for (const tema of ['aydinlik', 'karanlik'] as const) {
+  test.describe(`Seçim kutuları, ${tema} tema`, () => {
+    test('şema formunun ve kataloğun seçim listesi aynı durumları gösterir ve okunur', async ({
+      page,
+    }) => {
+      // Ekran ölçümünün bulguları (R4 ve R8): şema formunda üzerinde durulan seçenek
+      // açık temada 2,11:1, karanlıkta 3,92:1 kontrast veriyordu. Seçim kutusunun oku 1,83:1 idi.
+      await page.emulateMedia({ colorScheme: tema === 'karanlik' ? 'dark' : 'light' });
+      const olc = async (yol: string, kok: string) => {
+        await ac(page, yol, { rol: 'ortak', genislik: MASAUSTU });
+        const kutu = page.locator(`${kok} .ant-select`).first();
+        await expect(kutu).toBeVisible({ timeout: 15_000 });
+        await durulmayiBekle(page);
+        await kutu.scrollIntoViewIfNeeded();
+        await kutu.click();
+        await katmaniBekle(page, '.ant-select-dropdown');
+        // Üzerinde durulan seçenek seçili olandan farklı olsun diye ok tuşuyla bir aşağı inilir.
+        await page.keyboard.press('ArrowDown');
+        await durulmayiBekle(page);
+        return secimDurumlari(page);
+      };
+      const sema = await olc('/profil', 'main form');
+      const katalog = await olc('/crm/adaylar', 'main');
+      for (const [ad, olcum] of [
+        ['şema formu', sema],
+        ['katalog', katalog],
+      ] as const) {
+        expect(olcum.uzerinde, `${ad}: üzerinde durulan seçenek ölçülmeli`).not.toBeNull();
+        expect(olcum.ok && olcum.kutu, `${ad}: ok ölçülmeli`).toBeTruthy();
+        // Yarı saydam dolgu listenin zeminiyle karışır. Kontrast karışmış renkten hesaplanır.
+        const zemin = (renk: string) => karistir(renk, olcum.liste ?? 'rgb(255, 255, 255)');
+        for (const durum of [olcum.uzerinde, olcum.secili]) {
+          if (!durum) continue;
+          expect(
+            kontrast(durum.yazi, zemin(durum.zemin)),
+            `${ad}: ${durum.yazi} / ${durum.zemin}`,
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+        expect(
+          kontrast(olcum.ok ?? '', zemin(olcum.kutu ?? '')),
+          `${ad}: ok ${olcum.ok} / ${olcum.kutu}`,
+        ).toBeGreaterThanOrEqual(3);
+      }
+      // İki seçim kutusu aynı durum renklerini gösterir.
+      expect(sema.uzerinde).toEqual(katalog.uzerinde);
+      if (sema.secili && katalog.secili) expect(sema.secili).toEqual(katalog.secili);
+    });
+  });
+}
+
+test.describe('Karanlık tema: yapay zekâ açıklaması', () => {
+  for (const genislik of [IPHONE4, MASAUSTU]) {
+    test(`${genislik.ad}: açıklamanın sonuç cümlesi okunur`, async ({ page }) => {
+      // Ekran ölçümünün bulgusu (R2): sonuç cümlesi karanlık temada 1,04:1 kontrastla görünmüyordu.
+      // Kartın sarı dolgusu kaldırılmış ama sarı üstü yazı rengi kalmıştı.
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await ac(page, '/hakedis/2026-11', { rol: 'ortak', genislik });
+      const dugme = page.getByRole('button', { name: /^Yapay zekâ eylemleri/ }).first();
+      await expect(dugme).toBeVisible({ timeout: 15_000 });
+      await durulmayiBekle(page);
+      await dugme.click();
+      await page
+        .getByRole('button', { name: /^Açıklayın/ })
+        .first()
+        .click();
+      const panel = page.locator('[data-katalog="aciklama-paneli"]');
+      await expect(panel.locator('[data-katalog="iz-adimlari"]')).toBeVisible({ timeout: 15_000 });
+      await katmaniBekle(page, '.ant-drawer-content-wrapper');
+      const yazilar = await metinKontrastlari(page, '[data-katalog="aciklama-paneli"]');
+      expect(yazilar.length, 'açıklamada yazı ölçülmeli').toBeGreaterThan(3);
+      expect(
+        yazilar.filter((y) => y.oran < 4.5),
+        'açıklamadaki her yazı en az 4,5:1 kontrast verir',
+      ).toEqual([]);
     });
   }
 });

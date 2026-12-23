@@ -82,6 +82,45 @@ export const ISTISNALAR = [
       'Tema değişirken renkler tek karede değişir. Eski ve yeni renk üst üste solmaz. ' +
       'İşaret yalnız iki kare durur, durum geçişlerini kapatmaz.',
   },
+  /*
+   * Süs hareketi. Bunlar durum geçişi değildir: içerik taşımaz, bir işi bekletmez.
+   * Süreleri ölçeğin dışındadır ve bu yüzden burada tek tek kayıtlıdır (HAREKET.md, "Süs hareketi").
+   * Az hareket tercihinde hiçbiri oynamaz.
+   */
+  {
+    yol: 'src/katalog/AiKarakteri/AiKarakteri.module.css',
+    icerir: 'calc(var(--sp-sure-uzun-acilis) * 3)',
+    neden:
+      'AI karakterinin dalga ve kalp jesti. Tek seferlik süstür, 660 milisaniye sürer. ' +
+      'Jest birkaç adımdan oluşur, ölçekteki sürede okunmaz.',
+  },
+  {
+    yol: 'src/katalog/AiKarakteri/AiKarakteri.module.css',
+    icerir: 'calc(var(--sp-sure-uzun-acilis) * 1.5)',
+    neden: 'AI karakterinin titreme jesti. Tek seferlik süstür, 330 milisaniye sürer.',
+  },
+  {
+    yol: 'src/katalog/AiKarakteri/AiKarakteri.module.css',
+    icerir: 'calc(var(--sp-sure-uzun-acilis) * 31)',
+    neden: 'AI karakterinin baş eğme döngüsü. Yavaş ve sürekli bir süstür, ilk 5 saniyede oynar.',
+  },
+  {
+    yol: 'src/katalog/AiKarakteri/AiKarakteri.module.css',
+    icerir: 'calc(var(--sp-sure-uzun-acilis) * 22)',
+    neden: 'AI karakterinin bakış döngüsü. Yavaş ve sürekli bir süstür, ilk 5 saniyede oynar.',
+  },
+  {
+    yol: 'src/katalog/AiKarakteri/AiKarakteri.module.css',
+    icerir: 'calc(var(--sp-sure-uzun-acilis) * 13)',
+    neden: 'AI karakterinin göz kırpma döngüsü. Yavaş ve sürekli bir süstür, ilk 5 saniyede oynar.',
+  },
+  {
+    yol: 'src/katalog/YukleniyorDurumu/YukleniyorDurumu.module.css',
+    icerir: 'calc(var(--sp-sure-uzun-acilis) * 6)',
+    neden:
+      'İskelet parıltısının bir turu. Süren bir döngüdür, durum geçişi değildir. ' +
+      'Az hareket tercihinde parıltı durur.',
+  },
   {
     yol: 'src/katalog/AiKarakteri/AiKarakteri.module.css',
     icerir: 'animation: none',
@@ -530,6 +569,14 @@ export function metniDenetle(metin, hamYol, izinliEgriler) {
           `"${degisken[1]}" bir hareket tokenı değil. Yalnız --sp-sure-*, --sp-egri ve --sp-gecikme-* kullanın.`,
         );
       }
+    }
+
+    // Süre tokenı çarpılmaz. Çarpım süre ölçeğinin üst sınırını sessizce aşar.
+    if (/calc\([^;]*--sp-sure-[^;]*\*|calc\([^;]*\*[^;]*--sp-sure-/.test(deger)) {
+      ekle(
+        'Süre tokenı çarpılarak uzatılamaz. Ölçekteki bir süreyi kullanın. ' +
+          'Süs hareketi için gerekçeli istisna kaydedin (HAREKET.md).',
+      );
     }
 
     // none ve sıfır süre yalnız az hareket dalında olur. Normal durumda hareket iki yönde de pozitiftir.
