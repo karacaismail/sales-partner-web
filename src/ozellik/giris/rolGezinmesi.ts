@@ -127,6 +127,13 @@ export const ROL_ADRESLERI: Readonly<Record<Rol, readonly string[]>> = {
   ortak: ORTAK_EKRANLARI,
 };
 
+/**
+ * Rol listesinde olmayan adresler. Bu ekranları rol değil, sunucunun ayrı bir izni açar.
+ * Yapay zekâ ayarlarını yalnız sistem yöneticisi açar. Sistem yöneticisi bir rol değildir:
+ * işletme sahibi sistem yöneticisi olmayabilir. Menü bu öğeyi sunucunun cevabına göre gösterir.
+ */
+export const SISTEM_YONETICISI_ADRESLERI: readonly string[] = ['crm-yapay-zeka'];
+
 export function adresGorunurMu(rol: Rol, kimlik: string): boolean {
   const adres = ADRESLER.find((a) => a.kimlik === kimlik);
   if (adres?.acik) return true;
