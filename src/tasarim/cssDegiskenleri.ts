@@ -3,26 +3,36 @@
  *
  * Açık set :root üzerine yazılır. Koyu set .sp-koyu sınıfına yazılır.
  * Böylece koyu bölümün içinde aynı değişken adları koyu değerleri taşır.
+ *
+ * Karanlık tema `data-sp-tema="karanlik"` özniteliğiyle açılır. Özniteliği `temaSecimi.ts` yazar.
+ * Tek başına çalışan uygulamada öznitelik `html` öğesindedir.
+ * Modülde öznitelik modülün kökünde ve açılır pencere katmanındadır. Ev sahibinin sayfası etkilenmez.
  */
 import {
-  acikDurumRenkleri,
+  belge,
   bosluk,
   dokunma,
+  durumRenkleri,
   golge,
+  golgeler,
   hareket,
-  koyuDurumRenkleri,
   markaliRenkler,
   odak,
   simgeDairesi,
   yaricap,
   yazi,
   yerlesim,
+  type BolgeAdi,
   type DurumRenkleri,
   type MarkaKimligi,
   type RenkSeti,
+  type TemaModu,
 } from './tokenlar';
 
-export type Bolge = 'acik' | 'koyu';
+export type Bolge = BolgeAdi;
+
+/** Temanın yazıldığı öznitelik. Değeri "aydinlik" ya da "karanlik" olur. */
+export const TEMA_OZNITELIGI = 'data-sp-tema';
 
 export type CssDegiskenHaritasi = Record<string, string>;
 
@@ -74,6 +84,8 @@ function ortakDegiskenler(): CssDegiskenHaritasi {
     '--sp-egri-guclu': hareket.egri.guclu,
     '--sp-odak-kalinlik': px(odak.cizgiKalinligi),
     '--sp-odak-aralik': px(odak.cizgiAraligi),
+    '--sp-belge-kagit': belge.kagit,
+    '--sp-belge-murekkep': belge.murekkep,
     '--sp-golge-yuzey': golge.yuzey,
     '--sp-golge-acilir': golge.acilir,
     '--sp-golge-cizgi': golge.cizgi,
@@ -109,19 +121,29 @@ function ortakDegiskenler(): CssDegiskenHaritasi {
   return harita;
 }
 
+function golgeDegiskenleri(mod: TemaModu): CssDegiskenHaritasi {
+  const harita: CssDegiskenHaritasi = {};
+  for (const [ad, deger] of Object.entries(golgeler[mod])) {
+    harita[`--sp-golge-${ad}`] = deger;
+  }
+  return harita;
+}
+
 /**
  * Bir marka ve bölge için CSS değişken haritasını üretir.
- * Açık bölge bütün değişkenleri verir. Koyu bölge yalnız renk, durum ve odak rengini verir.
+ * Açık bölge bütün değişkenleri verir. Koyu bölgeler yalnız renk, durum ve odak rengini verir.
+ * Karanlık sayfa bunlara gölgeleri de ekler. Koyu zeminde gölge başka çizilir.
  */
 export function cssDegiskenleri(marka: MarkaKimligi, bolge: Bolge = 'acik'): CssDegiskenHaritasi {
   const renkler = markaliRenkler(marka)[bolge];
-  const durumlar = bolge === 'acik' ? acikDurumRenkleri : koyuDurumRenkleri;
   const bolgeyeBagli: CssDegiskenHaritasi = {
     ...renkDegiskenleri(renkler),
-    ...durumDegiskenleri(durumlar),
+    ...durumDegiskenleri(durumRenkleri[bolge]),
     '--sp-odak-renk': renkler.odakGosterge,
   };
-  return bolge === 'acik' ? { ...bolgeyeBagli, ...ortakDegiskenler() } : bolgeyeBagli;
+  if (bolge === 'acik') return { ...bolgeyeBagli, ...ortakDegiskenler() };
+  if (bolge === 'karanlik') return { ...bolgeyeBagli, ...golgeDegiskenleri('karanlik') };
+  return bolgeyeBagli;
 }
 
 function kural(secici: string, harita: CssDegiskenHaritasi): string {
@@ -147,9 +169,18 @@ export function cssMetni(marka: MarkaKimligi): string {
   for (const ad of Object.keys(hareket.mesafe)) {
     sifirSure[`--sp-mesafe-${kebab(ad)}`] = '0px';
   }
+  const karanlik = `[${TEMA_OZNITELIGI}='karanlik']`;
   return [
     kural(':root', cssDegiskenleri(marka, 'acik')),
     kural(`.${KOYU_SINIF}`, cssDegiskenleri(marka, 'koyu')),
+    /*
+     * Tema. Tarayıcının kendi denetimleri ve kaydırma çubuğu da temaya uyar (color-scheme).
+     * Karanlık kurallar açık kurallardan sonra gelir ve aynı adları yeniden yazar.
+     * Karanlık temadaki koyu bölüm yükseltilmiş yüzeydir. Seçicisi daha özgüldür.
+     */
+    kural(`[${TEMA_OZNITELIGI}='aydinlik']`, { 'color-scheme': 'light' }),
+    kural(karanlik, { 'color-scheme': 'dark', ...cssDegiskenleri(marka, 'karanlik') }),
+    kural(`${karanlik} .${KOYU_SINIF}`, cssDegiskenleri(marka, 'karanlikKoyu')),
     medya(`(min-width: ${yerlesim.tabletEsigi}px)`, {
       '--sp-sayfa-kenari': px(yerlesim.sayfaKenari.tablet),
     }),

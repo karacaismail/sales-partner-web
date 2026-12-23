@@ -136,6 +136,55 @@ export const koyuRenkler: RenkSeti = {
   devreDisiMetin: '#A5A9B0',
 };
 
+/**
+ * Karanlık temada sayfa. Sıcak, nötr koyu tonlar. Ev sahibi panelin karanlık zeminiyle aynıdır.
+ * Yüzeyler zeminden bir kat açıktır. Ana düğme kâğıt rengidir, marka rengi yalnız vurgudur.
+ */
+export const karanlikRenkler: RenkSeti = {
+  zemin: '#121110',
+  yuzey: '#1C1B18',
+  yuzeyIkincil: '#292723',
+  metin: '#F1EEE6',
+  metinIkincil: '#CBC6BA',
+  baslik: '#FFFFFF',
+  kenar: '#8C877C',
+  ayirici: '#35322C',
+  birincil: '#F1EEE6',
+  birincilUstuMetin: '#14171C',
+  birincilUzerinde: '#FFFFFF',
+  baglanti: '#A9CCFF',
+  vurguDolgu: markalar.istoc.vurguDolgu,
+  vurguUstuMetin: markalar.istoc.vurguUstuMetin,
+  vurguMetin: markalar.istoc.koyuVurguMetin,
+  odakGosterge: markalar.istoc.koyuVurguMetin,
+  devreDisiMetin: '#A39E93',
+};
+
+/**
+ * Karanlık temada koyu bölüm (cevap bloğu, özet kartı). Sayfa zaten koyudur.
+ * Bölüm bu yüzden yükseltilmiş bir yüzey olur: sayfadan açık ve mürekkep mavisi tonundadır.
+ * Böylece bölüm sayfadan ve sıradan kartlardan hem tonla hem renkle ayrılır.
+ */
+export const karanlikKoyuRenkler: RenkSeti = {
+  zemin: '#232A36',
+  yuzey: '#2C3442',
+  yuzeyIkincil: '#363F50',
+  metin: '#F4F2EC',
+  metinIkincil: '#DEDAD2',
+  baslik: '#FFFFFF',
+  kenar: '#A3ABB8',
+  ayirici: '#465064',
+  birincil: markalar.istoc.vurguDolgu,
+  birincilUstuMetin: '#14171C',
+  birincilUzerinde: '#FFD45C',
+  baglanti: '#B9D6FF',
+  vurguDolgu: markalar.istoc.vurguDolgu,
+  vurguUstuMetin: markalar.istoc.vurguUstuMetin,
+  vurguMetin: markalar.istoc.koyuVurguMetin,
+  odakGosterge: markalar.istoc.koyuVurguMetin,
+  devreDisiMetin: '#B4B9C2',
+};
+
 /** Durum renkleri açık sayfa için. Uyarı ve bilgi hem renkte hem ikonda ayrıdır. */
 export const acikDurumRenkleri: DurumRenkleri = {
   uyari: { zemin: '#FFF1CC', metin: '#4D3200', ikon: '#8A5A00' },
@@ -150,6 +199,57 @@ export const koyuDurumRenkleri: DurumRenkleri = {
   bilgi: { zemin: '#0D2744', metin: '#CFE3FF', ikon: '#9CC8FF' },
   basari: { zemin: '#0F2E1A', metin: '#C9F0D6', ikon: '#7FD89C' },
   hata: { zemin: '#3D1010', metin: '#FFD3D3', ikon: '#FF9C9C' },
+};
+
+/** Durum renkleri karanlık temada sayfa için. */
+export const karanlikDurumRenkleri: DurumRenkleri = {
+  uyari: { zemin: '#3A2C00', metin: '#FFE7A3', ikon: '#FFD45C' },
+  bilgi: { zemin: '#0D2744', metin: '#CFE3FF', ikon: '#9CC8FF' },
+  basari: { zemin: '#0F2E1A', metin: '#C9F0D6', ikon: '#7FD89C' },
+  hata: { zemin: '#3D1010', metin: '#FFD3D3', ikon: '#FF9C9C' },
+};
+
+/** Durum renkleri karanlık temadaki koyu bölüm için. Zeminler bölümden koyudur, içe gömük durur. */
+export const karanlikKoyuDurumRenkleri: DurumRenkleri = {
+  uyari: { zemin: '#3A2C00', metin: '#FFE7A3', ikon: '#FFD45C' },
+  bilgi: { zemin: '#0D2744', metin: '#CFE3FF', ikon: '#9CC8FF' },
+  basari: { zemin: '#0F2E1A', metin: '#C9F0D6', ikon: '#7FD89C' },
+  hata: { zemin: '#3D1010', metin: '#FFD3D3', ikon: '#FF9C9C' },
+};
+
+/**
+ * Belge renkleri. Teklif belgesi ve e-posta önizlemesi kâğıttır ve kendi renklerini taşır.
+ * Bu renkler temaya bağlı değildir. Karanlık temada da kâğıt beyaz, mürekkep koyu kalır.
+ */
+export const belge = {
+  kagit: '#FFFFFF',
+  murekkep: '#14171C',
+} as const;
+
+/** Tema: aydınlık ya da karanlık. Seçimi `temaSecimi.ts` yapar. */
+export type TemaModu = 'aydinlik' | 'karanlik';
+
+/**
+ * Renk bölgesi. Her temada iki bölge vardır: sayfa ve koyu bölüm.
+ * - `acik`: aydınlık temada sayfa. `koyu`: aydınlık temada koyu bölüm.
+ * - `karanlik`: karanlık temada sayfa. `karanlikKoyu`: karanlık temada koyu bölüm.
+ */
+export type BolgeAdi = 'acik' | 'koyu' | 'karanlik' | 'karanlikKoyu';
+
+export const BOLGELER: readonly BolgeAdi[] = ['acik', 'koyu', 'karanlik', 'karanlikKoyu'];
+
+/** Tema ve bölüm türünden bölge adını verir. */
+export function bolgeAdi(mod: TemaModu, koyuBolum: boolean): BolgeAdi {
+  if (mod === 'karanlik') return koyuBolum ? 'karanlikKoyu' : 'karanlik';
+  return koyuBolum ? 'koyu' : 'acik';
+}
+
+/** Her bölgenin durum renkleri. */
+export const durumRenkleri: Record<BolgeAdi, DurumRenkleri> = {
+  acik: acikDurumRenkleri,
+  koyu: koyuDurumRenkleri,
+  karanlik: karanlikDurumRenkleri,
+  karanlikKoyu: karanlikKoyuDurumRenkleri,
 };
 
 export const yazi = {
@@ -297,22 +397,41 @@ export const golge = {
   mikro: '0 1px 2px rgba(20, 23, 28, 0.16), 0 1px 1px rgba(20, 23, 28, 0.06)',
 } as const;
 
-/** Bir markanın vurgu renklerini açık ve koyu setlere uygular. */
-export function markaliRenkler(marka: MarkaKimligi): { acik: RenkSeti; koyu: RenkSeti } {
+/**
+ * Karanlık temanın gölgeleri. Koyu zeminde gölge az görünür.
+ * Bu yüzden yüzeyi ince ve açık bir çizgi de ayırır. Çizgi gölgenin parçasıdır, kenarlık değildir.
+ */
+export const karanlikGolge: Record<keyof typeof golge, string> = {
+  yuzey: '0 0 0 1px rgba(255, 255, 255, 0.06), 0 8px 24px -12px rgba(0, 0, 0, 0.6)',
+  acilir: '0 0 0 1px rgba(255, 255, 255, 0.1), 0 12px 32px -8px rgba(0, 0, 0, 0.7)',
+  cizgi: '0 1px 0 rgba(255, 255, 255, 0.08)',
+  mikro: '0 1px 2px rgba(0, 0, 0, 0.5), 0 1px 1px rgba(0, 0, 0, 0.3)',
+};
+
+/** Her temanın gölgeleri. */
+export const golgeler: Record<TemaModu, Record<keyof typeof golge, string>> = {
+  aydinlik: golge,
+  karanlik: karanlikGolge,
+};
+
+/** Bir markanın vurgu renklerini dört bölgenin renk setine uygular. */
+export function markaliRenkler(marka: MarkaKimligi): Record<BolgeAdi, RenkSeti> {
   const paket = markalar[marka];
+  const koyuVurgu = {
+    vurguDolgu: paket.vurguDolgu,
+    vurguUstuMetin: paket.vurguUstuMetin,
+    vurguMetin: paket.koyuVurguMetin,
+    odakGosterge: paket.koyuVurguMetin,
+  };
   return {
     acik: {
       ...acikRenkler,
       vurguDolgu: paket.vurguDolgu,
       vurguUstuMetin: paket.vurguUstuMetin,
     },
-    koyu: {
-      ...koyuRenkler,
-      birincil: paket.vurguDolgu,
-      vurguDolgu: paket.vurguDolgu,
-      vurguUstuMetin: paket.vurguUstuMetin,
-      vurguMetin: paket.koyuVurguMetin,
-      odakGosterge: paket.koyuVurguMetin,
-    },
+    koyu: { ...koyuRenkler, birincil: paket.vurguDolgu, ...koyuVurgu },
+    // Karanlık sayfada ana düğme kâğıt rengidir. Marka rengi yalnız vurgu ve odak çizgisidir.
+    karanlik: { ...karanlikRenkler, ...koyuVurgu },
+    karanlikKoyu: { ...karanlikKoyuRenkler, birincil: paket.vurguDolgu, ...koyuVurgu },
   };
 }

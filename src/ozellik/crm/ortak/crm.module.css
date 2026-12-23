@@ -834,12 +834,18 @@ button.takvimGunu {
 /*
  * E-posta önizlemesi. Çerçeve kendi kutusunda kayar. Çerçevenin içi tıklanmaz.
  * Böylece önizlemedeki bağlantı kullanıcıyı sayfadan çıkarmaz.
+ *
+ * Önizleme bir belgedir, kâğıt rengini kendi taşır. Karanlık temada da kâğıt beyaz kalır.
+ * Kutu ve çerçeve açık renk düzenindedir. Böylece tarayıcı belgenin zeminini koyulaştırmaz.
+ * Karanlık temada yüzey gölgesi kutuyu ince açık bir çizgiyle çerçeveler.
  */
 .epostaKutusu {
   max-block-size: 30rem;
   overflow: auto;
   border-radius: var(--sp-yaricap-buyuk);
-  background: var(--sp-renk-yuzey);
+  background: var(--sp-belge-kagit);
+  color: var(--sp-belge-murekkep);
+  color-scheme: light;
   box-shadow: var(--sp-golge-yuzey);
   overscroll-behavior: contain;
 }
@@ -849,6 +855,7 @@ button.takvimGunu {
   inline-size: 100%;
   block-size: 95rem;
   border: 0;
+  color-scheme: light;
   pointer-events: none;
 }
 
@@ -864,6 +871,7 @@ button.takvimGunu {
   inline-size: 794px;
   block-size: var(--crm-belge-yukseklik, 1123px);
   border: 0;
+  color-scheme: light;
   pointer-events: none;
   transform: scale(var(--crm-belge-olcek, 1));
   transform-origin: 0 0;
@@ -924,11 +932,13 @@ button.takvimGunu {
   white-space: normal;
 }
 
-/* Açık teklif sayfasındaki belge kutusu. Belgenin tamamı görünür, sayfa kayar. */
+/* Açık teklif sayfasındaki belge kutusu. Belgenin tamamı görünür, sayfa kayar. Kâğıt her temada beyazdır. */
 .belgeKutusu {
   overflow: hidden;
   border-radius: var(--sp-yaricap-buyuk);
-  background: var(--sp-renk-yuzey);
+  background: var(--sp-belge-kagit);
+  color: var(--sp-belge-murekkep);
+  color-scheme: light;
   box-shadow: var(--sp-golge-yuzey);
 }
 

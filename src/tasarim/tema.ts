@@ -5,16 +5,19 @@
 import { theme, type MappingAlgorithm, type ThemeConfig } from 'antd';
 import { odakTemaAyarlari } from './odak';
 import {
-  acikDurumRenkleri,
+  bolgeAdi,
   dokunma,
+  durumRenkleri,
+  golgeler,
   hareket,
-  koyuDurumRenkleri,
   markaliRenkler,
   yaricap,
   yazi,
+  type BolgeAdi,
   type DurumRenkleri,
   type MarkaKimligi,
   type RenkSeti,
+  type TemaModu,
 } from './tokenlar';
 
 type Nesne = Record<string, unknown>;
@@ -161,12 +164,41 @@ function temaKur(algoritma: Algoritma, renkler: RenkSeti, durumlar: DurumRenkler
   return derinBirlestir(tema, odakTemaAyarlari);
 }
 
-/** Açık sayfa teması. */
-export function acikTema(marka: MarkaKimligi): ThemeConfig {
-  return temaKur(theme.defaultAlgorithm, markaliRenkler(marka).acik, acikDurumRenkleri);
+/** Koyu zeminli bölgeler antd koyu algoritmasını kullanır. Renkler yine tokenlardan gelir. */
+const KOYU_ZEMINLI: readonly BolgeAdi[] = ['koyu', 'karanlik', 'karanlikKoyu'];
+
+/** Bir bölgenin antd teması. Açılır katmanların gölgesi temanın gölge tokenıdır. */
+function bolgeTemasi(marka: MarkaKimligi, bolge: BolgeAdi): ThemeConfig {
+  const algoritma = KOYU_ZEMINLI.includes(bolge) ? theme.darkAlgorithm : theme.defaultAlgorithm;
+  const tema = temaKur(algoritma, markaliRenkler(marka)[bolge], durumRenkleri[bolge]);
+  if (bolge === 'karanlik' || bolge === 'karanlikKoyu') {
+    const golge = golgeler.karanlik;
+    return derinBirlestir(tema, {
+      token: { boxShadow: golge.acilir, boxShadowSecondary: golge.acilir },
+    });
+  }
+  return tema;
 }
 
-/** Koyu bölüm teması. KoyuBolum iç içe ConfigProvider ile kullanır. */
-export function koyuTema(marka: MarkaKimligi): ThemeConfig {
-  return temaKur(theme.darkAlgorithm, markaliRenkler(marka).koyu, koyuDurumRenkleri);
+/** Sayfa teması. Aydınlık temada açık, karanlık temada karanlık renk setini kullanır. */
+export function sayfaTemasi(marka: MarkaKimligi, mod: TemaModu): ThemeConfig {
+  return bolgeTemasi(marka, bolgeAdi(mod, false));
+}
+
+/** Açık sayfa teması. */
+export function acikTema(marka: MarkaKimligi): ThemeConfig {
+  return sayfaTemasi(marka, 'aydinlik');
+}
+
+/** Karanlık sayfa teması. */
+export function karanlikTema(marka: MarkaKimligi): ThemeConfig {
+  return sayfaTemasi(marka, 'karanlik');
+}
+
+/**
+ * Koyu bölüm teması. KoyuBolum iç içe ConfigProvider ile kullanır.
+ * Karanlık temada bölüm yükseltilmiş yüzeydir ve kendi renk setini kullanır.
+ */
+export function koyuTema(marka: MarkaKimligi, mod: TemaModu = 'aydinlik'): ThemeConfig {
+  return bolgeTemasi(marka, bolgeAdi(mod, true));
 }
