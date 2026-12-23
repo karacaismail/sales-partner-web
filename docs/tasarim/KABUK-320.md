@@ -45,6 +45,7 @@ Telefon kabuğunda sayfa başlığı yoğun biçimdedir.
 - Ekran adı kapsam çubuğunda ikinci kez yazmaz. Ad listede kalır, ekran okuyucu okur.
 - Kaldırılabilen süzgeç hap olarak kalır. Düğmesinin dokunma alanı 44 pikseldir.
 - "Geri dönün" bağlantısının dokunma alanı 44 pikseldir. Bağlantı yerleşimde yazı kadar yer tutar.
+- Başlık yalnız ekranda kırpılır. Yazdırılan sayfada kabuğun üst satırı basılmaz, başlık görünür.
 
 ## Örnek veri şeridi
 
@@ -77,15 +78,47 @@ Kurallar tek dosyadadır: `src/tasarim/katman.css`. Bileşen bu değerleri yenid
 7. Alt sayfa güvenli alanı hesaba katar. Çentik ve ana ekran çizgisi içeriği örtmez.
 8. Ekran klavyesi açılınca alt sayfa klavyenin üstünde kalır.
 
+Telefon ve masaüstü değerleri tek eşikte değişir: `yerlesim.masaustuEsigi`, 1024 piksel.
+Kabuk da aynı tokenı kullanır. Değerleri `cssDegiskenleri.ts` üretir, stil dosyasına eşik yazılmaz.
+Çekmecenin yeri ve boyu hareket etmez. Yalnız açılış ve kapanış hareketi oynar.
+
+### Form çekmecesi
+
 Form çekmecesinde gönder düğmesi alt alandadır.
 `SemaForm` parçası `gonderYeri="disari"` alınca düğme çizmez. Düğmeyi çekmece çizer.
 Sunucunun hata cümlesi düğmenin üstünde görünür.
 
-Klavyenin yüksekliğini `src/tasarim/gorunenAlan.ts` ölçer ve `--klavye-payi` ile yazar.
+Kullanıcı eksik alanla gönderirse form şunları yapar.
+
+1. Form ilk hatalı alanı gövdenin görünen yerine getirir.
+2. Form odağı o alana taşır.
+3. Form özet cümlesini ekran okuyucuya duyurur. Örneğin "Form gönderilmedi. 2 alanı düzeltin."
+
+Alanda Enter tuşu formu bir kez gönderir.
+
+### Ekran klavyesi
+
+Klavyenin kapladığı yüksekliği `src/tasarim/gorunenAlan.ts` ölçer.
+Değer yalnız açık alt sayfaya yazılır: `--klavye-payi`. Belgenin köküne yazılmaz.
+
+- Klavyenin açık olduğuna büyütmeden bağımsız karar verilir. Parmakla büyütme klavye değildir.
+- iOS görünen alanı kaydırınca pay sürekli azalır. Pay sıfıra atlamaz.
+- Büyütme varken klavye açılırsa pay kaybolmaz.
+- Değer yuvarlanır ve yalnız değişince yazılır.
+
+Klavyenin üstünde 240 pikselden az yer kalırsa alan kısadır. Örneğin yatay telefonda böyledir.
+Başlık ve alt alan o zaman gövdeyle birlikte kayar. Kullanıcı yazdığı alanı görür.
+Ana düğme formun sonundadır ve kaydırınca gelir.
+
+Gerçek iOS ve Android klavyesiyle denenmedi. Testler görünen alanı taklit eder.
 
 ## Açılan seçim listesi
 
 Liste açılmadan önce boş yer ölçülür. Hesap `acilirYerlesimi.ts` dosyasındadır.
+Ölçü gerçek listeden gelir. Satır farede 44, parmakla kullanılan ekranda 48 pikseldir.
+Liste açılınca gerçek satır boyu ve içerik yüksekliği okunur.
+Seçenekler sonradan gelirse ya da süzülürse liste yeniden ölçülür.
+Ekranın boyu değişirse ya da sayfa kayarsa liste yeniden yerleşir.
 
 1. Önce yapışık çubukların arasındaki bant denenir. Liste çubukları örtmez.
 2. Bantta dört seçeneklik yer yoksa ekranın tamamı kullanılır. Liste o zaman bir çubuğun üstüne açılabilir.
@@ -96,12 +129,18 @@ Liste açılmadan önce boş yer ölçülür. Hesap `acilirYerlesimi.ts` dosyas�
 Kabuğun yapışık çubukları `data-kabuk-cubugu` özniteliğini taşır.
 Klavye odağı da bu özniteliği kullanır. Odaklanan öğe çubukların altında kalmaz.
 Çubukların kapladığı yeri `src/tasarim/odak/kaydirmaPayi.ts` ölçer ve belgenin köküne yazar.
+Pay kalıcı değildir. Yalnız odaklanan öğe ekrana getirilirken yazılıdır.
+Kalıcı pay çubuğun içindeki denetimi bozar: denetim odak alınca sayfa zıplar.
 İşletim sisteminin açılır listesi kullanılmaz.
 
 ## Sekmeler ve seçim grubu
 
 Seçenekler kabına sığmazsa alt satıra geçer. Yazı küçülmez ve seçenek kesilmez.
 Ölçümü `useSarma` kancası yapar.
+
+- Kanca metnin kendi genişliğini ölçer. Esnemiş kutunun genişliğini ölçmez.
+- Karar sınırda gidip gelmez. Sarılı şerit ancak 8 piksel boşluk kalınca açılır.
+- Seçenekler değişince ve yazı tipi yüklenince şerit yeniden ölçülür.
 
 - Seçim grubu her genişlikte böyledir.
 - Sekmeler telefon yerleşiminde böyledir. Masaüstünde antd'nin "daha fazla" listesi sürer.

@@ -174,10 +174,18 @@ glance, and the owner must grasp the first viewport in 5 seconds.
     control, body scrolls, the primary action sits in the pinned footer, one inset
     (`--katman-kenari`, the page gutter on phones), safe areas and the on-screen keyboard
     (`gorunenAlan.ts`). Components do not restyle drawer padding or the close control. A form in a
-    sheet submits from the footer (`SemaForm gonderYeri="disari"`).
+    sheet submits from the footer (`SemaForm gonderYeri="disari"`); a failed submit scrolls to and
+    focuses the first invalid field. The phone/desktop switch of the contract comes from the
+    generated `--sp-katman-*` variables at `yerlesim.masaustuEsigi`, the same token as
+    `useYerlesim`: never write an `em` breakpoint for something tied to the layout switch.
+    The keyboard inset is written only on open bottom sheets, never on the root.
   - A select popup must fit the free space and never cover its trigger (`acilirYerlesimi.ts`).
-    Sticky shell bars carry `data-kabuk-cubugu`.
+    It reads the real row height (48 px on coarse pointers) and re-measures while open.
+    Sticky shell bars carry `data-kabuk-cubugu`. Root `scroll-padding` for those bars is transient
+    (`odak/kaydirmaPayi.ts`): a persistent value makes the page jump when a bar control takes focus.
   - Tab and segmented strips wrap when they do not fit (`useSarma`). Never clip or shrink them.
+  - Touch-only behaviour is tested with `test.use({ hasTouch: true })`: both engines then report
+    `(pointer: coarse)`. Screen-only clipping lives in `@media screen` so that print keeps the title.
   - Hit area and visible size are separate: a dense-row link keeps its text height and gets a
     44 px hit area with a pseudo-element. Locally defined CSS variables do not use the `--sp-`
     prefix: that prefix belongs to the generated tokens.
