@@ -26,7 +26,6 @@ export function Sekmeler({ className, ai, ...ozellikler }: SekmelerOzellikleri) 
     () => kok.current?.nativeElement ?? null,
     '.ant-tabs-nav .ant-tabs-tab-btn',
     { etkin: telefon, dolguSecici: '.ant-tabs-tab' },
-    ozellikler.items,
   );
   return (
     <Tabs

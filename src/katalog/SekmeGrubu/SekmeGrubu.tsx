@@ -28,7 +28,7 @@ export function SekmeGrubu<D extends string | number>({
   ...ozellikler
 }: SekmeGrubuOzellikleri<D>) {
   const kok = useRef<HTMLDivElement>(null);
-  const sarili = useSarma(() => kok.current, '.ant-segmented-item-label', {}, ozellikler.options);
+  const sarili = useSarma(() => kok.current, '.ant-segmented-item-label');
   return (
     <Segmented<D>
       {...ozellikler}
