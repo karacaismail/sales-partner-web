@@ -54,6 +54,10 @@ Read this file fully before any change. Then read `docs/plan/03-FRONTEND_PLANI.m
   back button always returns to the previous screen.
 - Same URL for every role; data scope comes from the server.
 - Route table is defined once in `src/uygulama/adresler.ts`. Do not add routes elsewhere.
+- Two home pages for every role (owner decision, 23 December 2026): `dashboard` (`/dashboard`,
+  "İş nasıl gidiyor?") is the first menu item and the landing page after login; `bugun` (`/`,
+  "Bugün ne yapmalıyım?") is the second. Both live in `src/ozellik/bugun`; the backend decides
+  what each role sees and sends every sentence. Design note: `docs/tasarim/BUGUN-VE-DASHBOARD.md`.
 
 ## 5. Visual and comprehension rules (MUST)
 

@@ -101,6 +101,21 @@ Bütün iş satırları aynı yapıdadır. İki sayfa da aynı satır parçasın
 - Günün hiç işi yoksa sayfa sakin bir boş durum gösterir. Boş durum sıradaki işi adıyla söyler.
 - Grafiğin verisi yoksa grafik çizilmez. Yerine backend'in boş cümlesi yazılır.
 
+## Adresler ve menü
+
+| Sayfa | Adres kimliği | Uygulamadaki adres | Yönetim panelindeki adres |
+| --- | --- | --- | --- |
+| Dashboard | `dashboard` | `/dashboard` | `<ortaklık kökü>/dashboard` |
+| Bugün | `bugun` | `/` | `<ortaklık kökü>` |
+
+- İki sayfa aynı özellik klasöründedir: `src/ozellik/bugun`.
+- "Bugün" sayfasının adresi değişmedi. Eski bağlantılar çalışır.
+- Kullanıcı giriş yapınca Dashboard açılır. Kullanıcı belli bir sayfa istediyse o sayfa açılır.
+- Eski `/yonetim` adresi Dashboard sayfasına yönlenir.
+- Modülde iki sayfa da ortaklık kökünün altındadır. Modül bu kök verilmezse iki sayfayı çizmez.
+- Telefonun alt sekmeleri şunlardır: "Dashboard", "Bugün", "Hakediş" ve "Daha fazla".
+- "Ağım" ve "Ödemeler" telefonda "Daha fazla" listesine taşındı.
+
 ## Hareket
 
 Bu sayfalar yeni geçiş eklemez. Hareket sistemi ayrı bir işte yeniden kuruluyor.
