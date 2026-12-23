@@ -97,7 +97,7 @@ function GostergeIcerigi({ gosterge }: { gosterge: GostergeModeli }) {
  */
 function Gostergeler({ baslik, gostergeler }: { baslik: string; gostergeler: GostergeModeli[] }) {
   return (
-    <ul className={stiller.gostergeler} aria-label={baslik}>
+    <ul className={stiller.gostergeler} role="list" aria-label={baslik}>
       {gostergeler.map((gosterge) => (
         <li key={gosterge.anahtar} className={stiller.gosterge} data-gosterge={gosterge.anahtar}>
           {gosterge.baglanti ? (
@@ -174,7 +174,7 @@ function GrafikTablosu({ grafik }: { grafik: GrafikModeli }) {
       <div className={stiller.tabloGenis} data-tablo="genis">
         <VeriTablosu model={model} baslik={grafik.baslik} yuzey="yok" aiDugmesi={false} />
       </div>
-      <ul className={stiller.tabloDar} aria-label={grafik.baslik} data-tablo="dar">
+      <ul className={stiller.tabloDar} role="list" aria-label={grafik.baslik} data-tablo="dar">
         {grafik.tablo.satirlar.map((satir) => (
           <li key={satir.anahtar} className={stiller.degerSatiri}>
             <span className={stiller.degerAdi}>{satir.hucreler[0]}</span>
@@ -336,8 +336,9 @@ export default function DashboardSayfasi({ adresKimligi }: { adresKimligi: strin
   const { baslik, soru } = useAdresBasligi(adresKimligi);
   const model = useDashboard();
   const gecikti = useGecikme(model.durum === 'yukleniyor');
+  const guncelleniyor = model.durum === 'hazir' && model.guncelleniyor;
   return (
-    <div className={stiller.kok} data-sayfa="dashboard">
+    <div className={stiller.kok} data-sayfa="dashboard" aria-busy={guncelleniyor}>
       <SayfaBasligi baslik={baslik} aciklama={soru} />
       {gecikti ? <YukleniyorDurumu metin={t('bugun:dashboard.yukleniyor')} /> : null}
       {model.durum === 'hata' ? (
@@ -360,6 +361,10 @@ export default function DashboardSayfasi({ adresKimligi }: { adresKimligi: strin
               <p className={stiller.ozet}>{model.ozet}</p>
               <p className={stiller.ikincil}>{model.aralik}</p>
               <p className={stiller.ikincil}>{model.karsilastirma}</p>
+              {/* Dönem değişince eski rakamlar yerinde kalır. Ekran bunu söyler. */}
+              <p className={stiller.ikincil} role="status" data-alan="guncelleniyor">
+                {guncelleniyor ? t('bugun:dashboard.donem.guncelleniyor') : null}
+              </p>
             </div>
           </div>
           <GostergelerBolumu donem={model.donem} />

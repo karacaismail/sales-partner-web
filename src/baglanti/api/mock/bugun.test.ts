@@ -124,7 +124,7 @@ describe('Bugün örnek API: ortak', () => {
         'Çözüm süresi 1 saat önce doldu.',
       ],
     ]);
-    expect(b.satirlar.every((s) => s.vurgu === 'gecikti' && s.sorumlu_adi === null)).toBe(true);
+    expect(b.satirlar.every((s) => s.vurgu === 'gecikti' && s.sorumlu_cumlesi === null)).toBe(true);
     expect(b.satirlar[0]?.baglanti).toEqual({
       metin: 'Adayı açın',
       adres_kimligi: 'crm-aday',
@@ -152,6 +152,7 @@ describe('Bugün örnek API: ortak', () => {
       [null, 'gorev', 'Sözleşme taslağını gönderin.'],
     ]);
     expect(b.cumle).toBe('Bugün 7 işiniz var.');
+    expect(b.fazlasi_cumlesi).toBeNull();
     expect(b.tumu?.adres_kimligi).toBe('crm-gorevler');
   });
 
@@ -172,6 +173,19 @@ describe('Bugün örnek API: ortak', () => {
       parametreler: {},
       arama: { durum: 'acik' },
     });
+  });
+
+  it('"Yeni gelenler" aynı adayı iki kez göstermez', async () => {
+    // Dün gelen aday bugün ağ liderine atanır. Aday hem yeni hem yeni atanmış olur.
+    istocOl('sahip');
+    await api.PATCH('/crm/adaylar/{kod}', {
+      params: { path: { kod: 'ADY-0005' } },
+      body: { sahip_kodu: 'istoc-cozum-03', surum: '1' },
+    });
+    istocOl('ag-lideri');
+    const b = await bolum('yeniler');
+    const adaySatirlari = b.satirlar.filter((s) => s.baglanti.parametreler.adayKodu === 'ADY-0005');
+    expect(adaySatirlari.map((s) => s.baslik)).toEqual(['Gül Aydın']);
   });
 
   it('"Yeni gelenler" önceki iş gününden beri gelen adayı verir', async () => {
@@ -232,10 +246,18 @@ describe('Bugün örnek API: yönetim ekibi', () => {
     const geciken =
       gorevler?.gorevler.filter((g) => g.durum === 'acik' && g.zaman === 'gecikti') ?? [];
     expect(b.satirlar.filter((s) => s.tur === 'gorev')).toHaveLength(geciken.length);
-    expect(b.satirlar.filter((s) => s.tur === 'gorev').every((s) => s.sorumlu_adi !== null)).toBe(
-      true,
-    );
+    expect(
+      b.satirlar.filter((s) => s.tur === 'gorev').every((s) => s.sorumlu_cumlesi !== null),
+    ).toBe(true);
     expect(b.toplam).toBeGreaterThanOrEqual(b.satirlar.length);
+    expect(b.satirlar[1]?.sorumlu_cumlesi).toBe('Sorumlusu Seda Özdemir.');
+    // Sahibin bugünkü 8 işinden 7 tanesi döner. Fazlasını sunucu cümleyle söyler.
+    const isler = await bolum('isler');
+    expect([isler.toplam, isler.satirlar.length, isler.fazlasi_cumlesi]).toEqual([
+      8,
+      7,
+      '8 işin ilk 7 tanesi görünüyor.',
+    ]);
     // Kapanışı biten ay yoksa en çok geciken iş ay kapanışıdır. Satır kapanış sayfasına gider.
     expect([b.satirlar[0]?.tur, b.satirlar[0]?.baslik, b.satirlar[0]?.durum_cumlesi]).toEqual([
       'ay-kapanisi',

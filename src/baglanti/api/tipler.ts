@@ -3055,7 +3055,7 @@ export interface components {
      *     isler: bugünün işleri. Saatli işler öncedir.
      *     bekleyenler: kullanıcının cevabını ya da onayını bekleyen işler.
      *     yeniler: önceki iş gününden beri gelen kayıtlar.
-     *     para: role göre bugünün ve bu haftanın para bilgisi.
+     *     para: role göre bu ayın para bilgisi: kazanç, beklenen ödeme, tahsilat ve yapılacak ödeme.
      * @enum {string}
      */
     BugunBolumKimligi: 'once' | 'isler' | 'bekleyenler' | 'yeniler' | 'para';
@@ -3153,10 +3153,10 @@ export interface components {
        */
       kayit_adi: string | null;
       /**
-       * @description İşin sorumlusu. Yalnız projenin bütün işlerini gören role gelir. Kullanıcı kendi işini görüyorsa boştur.
-       * @example Sibel Şahin
+       * @description İşin sorumlusunu söyleyen cümle. Yalnız projenin bütün işlerini gören role gelir. Kullanıcı kendi işini görüyorsa boştur.
+       * @example Sorumlusu Sibel Şahin.
        */
-      sorumlu_adi: string | null;
+      sorumlu_cumlesi: string | null;
       /**
        * @description İşin ne kadar geciktiğini ya da neyi beklediğini söyleyen cümle.
        * @example 2 gün gecikti.
@@ -3185,7 +3185,12 @@ export interface components {
       /** @description Bölümdeki bütün işlerin sayısı. Dönen satır sayısından büyük olabilir. */
       toplam: number;
       satirlar: components['schemas']['BugunSatiri'][];
-      /** @description Bölümün bütün işlerini gösteren süzülmüş liste. Böyle bir liste yoksa boştur. */
+      /**
+       * @description Bölümde dönen satırdan fazla iş varsa bunu söyleyen cümle. Yoksa boştur.
+       * @example 8 işin ilk 7 tanesi görünüyor.
+       */
+      fazlasi_cumlesi: string | null;
+      /** @description Bölümün ana listesi. Liste süzülmüş açılır. Bölüm birden çok türde iş taşıyabilir. Bağlantı bölümün asıl iş türünün listesini açar. Böyle bir liste yoksa boştur. */
       tumu: components['schemas']['SayfaBaglantisi'] | null;
     };
     /**
@@ -3234,6 +3239,11 @@ export interface components {
        * @example Geçen ayın ilk 18 günü
        */
       onceki_donem_adi: string;
+      /**
+       * @description Rakamların hangi dönemle karşılaştırıldığını söyleyen cümle.
+       * @example Rakamlar şu dönemle karşılaştırılır: Geçen ayın ilk 18 günü.
+       */
+      karsilastirma_cumlesi: string;
       /** @description Seçilebilen dönemler. Sıra ekrandaki sıradır. */
       donemler: components['schemas']['DashboardDonemSecenegi'][];
       /**
@@ -3375,6 +3385,11 @@ export interface components {
     DashboardKararlari: {
       /** @example Onayınızı bekleyen 4 karar var. */
       cumle: string;
+      /**
+       * @description Dönen satırdan fazla karar varsa bunu söyleyen cümle. Yoksa boştur.
+       * @example 8 kararın ilk 5 tanesi görünüyor.
+       */
+      fazlasi_cumlesi: string | null;
       toplam: number;
       satirlar: components['schemas']['BugunSatiri'][];
       tumu: components['schemas']['SayfaBaglantisi'] | null;

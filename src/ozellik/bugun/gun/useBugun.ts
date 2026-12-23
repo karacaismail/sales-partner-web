@@ -45,9 +45,13 @@ const ANA_SUTUN: readonly BolumKimligi[] = ['once', 'isler'];
 
 export function useBugun(): BugunModeli {
   const sorgu = useBugunSorgusu();
-  if (sorgu.isPending) return { durum: 'yukleniyor' };
-  if (sorgu.isError) return { durum: 'hata', tekrarDene: () => void sorgu.refetch() };
   const veri = sorgu.data;
+  // Hata yalnız gösterilecek veri yoksa çizilir. Arka plandaki yenileme hatası eldeki içeriği silmez.
+  if (veri === undefined) {
+    return sorgu.isError
+      ? { durum: 'hata', tekrarDene: () => void sorgu.refetch() }
+      : { durum: 'yukleniyor' };
+  }
   const anaSutun = veri.bolumler.filter((b) => ANA_SUTUN.includes(b.kimlik));
   const yanSutun = veri.bolumler.filter((b) => !ANA_SUTUN.includes(b.kimlik));
   return {

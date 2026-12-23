@@ -12,7 +12,11 @@ export function useGrafik(kimlik: GrafikKimligi, donem: Donem): GrafikDurumu {
   const sorgu = useGrafikSorgusu(kimlik, donem);
   // Seçenek yalnız veri değişince yeniden kurulur. Böylece grafik her çizimde baştan kurulmaz.
   const model = useMemo(() => (sorgu.data ? grafikModeli(sorgu.data) : null), [sorgu.data]);
-  if (sorgu.isError) return { durum: 'hata', tekrarDene: () => void sorgu.refetch() };
-  if (!model) return { durum: 'yukleniyor' };
+  // Hata yalnız gösterilecek veri yoksa çizilir. Arka plandaki yenileme hatası eldeki içeriği silmez.
+  if (!model) {
+    return sorgu.isError
+      ? { durum: 'hata', tekrarDene: () => void sorgu.refetch() }
+      : { durum: 'yukleniyor' };
+  }
   return { durum: 'hazir', ...model };
 }

@@ -25,7 +25,7 @@ const SATIR: Sema<'BugunSatiri'> = {
   tur_adi: 'Görev',
   baslik: 'Adayı arayın.',
   kayit_adi: 'Ayşe Korkmaz',
-  sorumlu_adi: 'Seda Özdemir',
+  sorumlu_cumlesi: 'Sorumlusu Seda Özdemir.',
   durum_cumlesi: '2 gün gecikti.',
   vurgu: 'gecikti',
   saat: null,
@@ -40,6 +40,7 @@ function bolumYaniti(alanlar: Partial<Sema<'BugunBolumu'>>): Sema<'BugunBolumu'>
     cumle: 'Geciken 12 iş var.',
     toplam: 12,
     satirlar: [SATIR],
+    fazlasi_cumlesi: '12 işin ilk 1 tanesi görünüyor.',
     tumu: null,
     ...alanlar,
   };

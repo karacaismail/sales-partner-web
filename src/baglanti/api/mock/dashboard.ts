@@ -11,7 +11,14 @@
  */
 import { http, HttpResponse, type HttpHandler } from 'msw';
 import { ayEkle, ayinSonGunu, ayMetni, haftaGunluTarih, tutarMetni } from './bicim';
-import { bag, gunFarki, kararSatirlari, kazancCumlesi, sozlesmeSatiri } from './bugun';
+import {
+  bag,
+  fazlasiCumlesi,
+  gunFarki,
+  kararSatirlari,
+  kazancCumlesi,
+  sozlesmeSatiri,
+} from './bugun';
 import { acikMi, crmDeposu, gorunenFirsatlar, ortakAdi } from './crm';
 import { cozumBitisi, gorunenTalepler as gorunenDestekTalepleri } from './crmDestek';
 import { SIMDI } from './crmDestekVeri';
@@ -20,17 +27,7 @@ import { gorunenTalepler as gorunenOdemeTalepleri } from './odemeler';
 import { ortakOzeti, yonetimOzeti } from './ozet';
 import type { Rol, Sema } from './tipler';
 import { meta, musteriHaritasi, musteriOdemeleri } from './veri';
-import {
-  API,
-  baglamAl,
-  BU_AY,
-  gorebilir,
-  hata,
-  HATALAR,
-  ONCEKI_AY,
-  yanit,
-  type Baglam,
-} from './yardimci';
+import { API, baglamAl, BU_AY, gorebilir, hata, HATALAR, yanit, type Baglam } from './yardimci';
 
 type Donem = Sema<'DashboardDonemi'>;
 type Gosterge = Sema<'DashboardGostergesi'>;
@@ -435,7 +432,8 @@ function bekleyenOdemeGostergesi(b: Baglam): Gosterge {
         ? `${bekleyen.length} ödeme talebi ödenmeyi bekliyor.`
         : 'Ödenmeyi bekleyen talep yok.',
     degisim: null,
-    baglanti: bag('Ödeme taleplerini açın', 'yonetim-odemeler', {}, { ay: ONCEKI_AY }),
+    // Rakam bütün ayların ödenmemiş taleplerini sayar. Bu yüzden bağlantı ay süzgeci taşımaz.
+    baglanti: bag('Ödeme taleplerini açın', 'yonetim-odemeler'),
   };
 }
 
@@ -897,6 +895,7 @@ function yonetimHakedisi(b: Baglam): Sema<'DashboardHakedisi'> {
                 : 'Onayınızı bekleyen karar yok.',
             toplam: kararSatirlar.length,
             satirlar: kararSatirlar.slice(0, KARAR_SINIRI).map(sozlesmeSatiri),
+            fazlasi_cumlesi: fazlasiCumlesi(kararSatirlar.length, KARAR_SINIRI, 'karar'),
             tumu: bag('Bütün kararları açın', 'yonetim-kararlar'),
           }
         : null,
@@ -915,6 +914,7 @@ function cerceveYaniti(b: Baglam, d: DonemBilgisi): Sema<'Dashboard'> {
     donem_adi: d.ad,
     aralik_cumlesi: `${haftaGunluTarih(d.simdi.bas)} ile ${haftaGunluTarih(d.simdi.bit)} arası.`,
     onceki_donem_adi: d.oncekiAd,
+    karsilastirma_cumlesi: `Rakamlar şu dönemle karşılaştırılır: ${d.oncekiAd}.`,
     donemler: [...DONEMLER],
     ozet_cumlesi: satisRoluMu(b)
       ? donemCumlesi(d, yeni, kazanilan)
