@@ -7,9 +7,14 @@
  * Bu modül çubukları ölçer ve kapladıkları yeri belgenin köküne `scroll-padding` olarak yazar.
  * Payın yazıldığı tek yer burasıdır. Ölçü gerçek çubuktan gelir, sabit sayı yazılmaz.
  *
+ * Pay kalıcı değildir. Yalnız odaklanan öğe ekrana getirilirken yazılıdır (`odakModu.ts`).
+ * Çubuğun içindeki denetim odak alırken pay hiç yazılmaz.
+ * Kalıcı pay çubuğun içindeki denetimi bozar: denetim payın içinde durur, tarayıcı onu dışarı
+ * taşımak için sayfayı kaydırır ama çubuk sayfayla gelir. Sayfa her odakta zıplar.
+ *
  * Çubuk yoksa köke dokunulmaz. Modül panelin belgesinde çalışırken orada bizim çubuğumuz yoktur.
  */
-const CUBUK = '[data-kabuk-cubugu]';
+export const CUBUK = '[data-kabuk-cubugu]';
 
 /** Bu modülün köke yazdığı belgeler. Yalnız kendi yazdığımız pay kaldırılır. */
 const yazilanlar = new WeakSet<Document>();
@@ -50,12 +55,19 @@ export function kaydirmaPayiniYaz(belge: Document, ekranYuksekligi: number): Cub
     stil.scrollPaddingTop = `${paylar.ust}px`;
     stil.scrollPaddingBottom = `${paylar.alt}px`;
     yazilanlar.add(belge);
-  } else if (yazilanlar.has(belge)) {
-    stil.scrollPaddingTop = '';
-    stil.scrollPaddingBottom = '';
-    yazilanlar.delete(belge);
+  } else {
+    kaydirmaPayiniKaldir(belge);
   }
   return paylar;
+}
+
+/** Bu modülün köke yazdığı payı kaldırır. Başkasının yazdığı paya dokunmaz. */
+export function kaydirmaPayiniKaldir(belge: Document): void {
+  if (!yazilanlar.has(belge)) return;
+  const stil = belge.documentElement.style;
+  stil.scrollPaddingTop = '';
+  stil.scrollPaddingBottom = '';
+  yazilanlar.delete(belge);
 }
 
 /** Odak çizgisi ve çevresindeki küçük boşluk için bırakılan yer, piksel. */
@@ -72,6 +84,8 @@ const GORUNEN_BAS = 44;
  */
 export function odaktaGetir(hedef: Element, ekranYuksekligi: number): void {
   if (typeof hedef.scrollIntoView !== 'function') return;
+  // Çubuğun içindeki denetim kaydırılmaz. Çubuk yapışıktır, içindeki öğe zaten ekrandadır.
+  if (hedef.closest(CUBUK)) return;
   const belge = hedef.ownerDocument;
   const { ust, alt } = cubukPaylari(belge, ekranYuksekligi);
   const kutu = hedef.getBoundingClientRect();

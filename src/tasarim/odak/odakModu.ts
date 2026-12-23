@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { kaydirmaPayiniYaz, odaktaGetir } from './kaydirmaPayi';
+import { CUBUK, kaydirmaPayiniKaldir, kaydirmaPayiniYaz, odaktaGetir } from './kaydirmaPayi';
 
 /**
  * Klavye odak modu.
@@ -11,7 +11,8 @@ import { kaydirmaPayiniYaz, odaktaGetir } from './kaydirmaPayi';
  * kaydırmaz (WebKit, metin girdisi). Odak çizgisi öğenin altındadır ve o zaman görünmez.
  * Öğe en yakın kenara gelir. Zaten görünen öğe yerinden oynamaz.
  * Çizgi için bırakılan boşluk `odak.css` içindeki `scroll-margin` değeridir.
- * Kabuğun çubukları için bırakılan yer `kaydirmaPayi.ts` içinde ölçülür ve yazılır.
+ * Kabuğun çubukları için bırakılan yer `kaydirmaPayi.ts` içinde ölçülür.
+ * Pay yalnız öğe ekrana getirilirken yazılıdır. Kalıcı pay çubuğun içindeki denetimi zıplatır.
  */
 
 export const KLAVYE_OZNITELIGI = 'data-klavye';
@@ -19,6 +20,8 @@ export const KLAVYE_OZNITELIGI = 'data-klavye';
 const MODUL_KOKU = '.sp-crm-modulu';
 const MODUL_ALANI = '.sp-crm-modulu, .sp-crm-modulu-katman';
 const ACIK = 'acik';
+/** Çizim gelmezse (arka plandaki sekme) kök kaydırma payı bu süre sonunda kalkar, milisaniye. */
+const PAY_SURESI = 250;
 
 type Dinleyici = () => void;
 
@@ -54,11 +57,37 @@ export function odakModunuBaslat(belge: Document = document): () => void {
   } else {
     const ekranYuksekligi = () => belge.defaultView?.innerHeight ?? 0;
     const modulIcinde = () => belge.querySelector(MODUL_KOKU) !== null;
+    const pencere = belge.defaultView;
+    /** Payın kalkmasını bekleyen iş. Yeni odak gelirse iptal edilir. */
+    let bekleyen: { kare: number; sure: number } | undefined;
+    const bekleyeniIptalEt = () => {
+      if (!bekleyen) return;
+      pencere?.cancelAnimationFrame(bekleyen.kare);
+      pencere?.clearTimeout(bekleyen.sure);
+      bekleyen = undefined;
+    };
+    /**
+     * Payı tarayıcının kendi kaydırmasından sonra kaldırır: iki çizim sonra.
+     * Sekme arka plandaysa çizim gelmez. O zaman süre dolunca kaldırılır.
+     */
+    const payiSonraBirak = () => {
+      if (!pencere) {
+        kaydirmaPayiniKaldir(belge);
+        return;
+      }
+      const birak = () => {
+        bekleyeniIptalEt();
+        kaydirmaPayiniKaldir(belge);
+      };
+      const kayit = { kare: 0, sure: pencere.setTimeout(birak, PAY_SURESI) };
+      kayit.kare = pencere.requestAnimationFrame(() => {
+        kayit.kare = pencere.requestAnimationFrame(birak);
+      });
+      bekleyen = kayit;
+    };
     const tusaBasildi = (olay: KeyboardEvent) => {
       if (olay.key !== 'Tab') return;
       moduAyarla(belge, true);
-      // Pay odak taşınmadan önce yazılır. Tarayıcının kendi kaydırması da çubukları hesaba katar.
-      if (!modulIcinde()) kaydirmaPayiniYaz(belge, ekranYuksekligi());
     };
     const isaretciKullanildi = () => moduAyarla(belge, false);
     const odakGeldi = (olay: FocusEvent) => {
@@ -67,7 +96,32 @@ export function odakModunuBaslat(belge: Document = document): () => void {
       if (!(hedef instanceof Element)) return;
       // Modül panelin belgesinde çalışır. Panelin kendi öğelerine dokunulmaz.
       if (modulIcinde() && !hedef.closest(MODUL_ALANI)) return;
-      odaktaGetir(hedef, ekranYuksekligi());
+      const yukseklik = ekranYuksekligi();
+      if (modulIcinde()) {
+        odaktaGetir(hedef, yukseklik);
+        return;
+      }
+      /*
+       * Kök kaydırma payı kalıcı değildir. Kalıcı pay çubuğun içindeki denetimi zıplatır:
+       * denetim payın içinde durur, tarayıcı onu dışarı taşımak ister ama çubuk sayfayla gelir.
+       * Örneğin çekmece kapanınca odak üst satırdaki düğmeye döner ve sayfa yüzlerce piksel kayar.
+       *
+       * Tarayıcılar odak olayını ve kendi kaydırmasını farklı sırada yapar:
+       * - Chromium önce kaydırır, sonra olayı verir. Pay o anda yazılı olmamalıdır.
+       * - WebKit önce olayı verir, sonra kaydırır. Çubuktaki denetimde pay burada kaldırılır.
+       *   Sayfadaki öğede pay tarayıcının kaydırması bitene kadar durur. WebKit bu kaydırmayı
+       *   olaydan birkaç milisaniye sonra, bir sonraki çizimden önce yapar (ölçüm: 5 ms).
+       *   Pay bu yüzden iki çizim sonra kalkar.
+       * Pay her seferinde gerçek çubuktan ölçülür. Ekran dönünce eski ölçü kalmaz.
+       */
+      bekleyeniIptalEt();
+      if (hedef.closest(CUBUK)) {
+        kaydirmaPayiniKaldir(belge);
+        return;
+      }
+      kaydirmaPayiniYaz(belge, yukseklik);
+      odaktaGetir(hedef, yukseklik);
+      payiSonraBirak();
     };
     const secenek: AddEventListenerOptions = { capture: true, passive: true };
 
@@ -84,6 +138,8 @@ export function odakModunuBaslat(belge: Document = document): () => void {
         belge.removeEventListener('pointerdown', isaretciKullanildi, secenek);
         belge.removeEventListener('touchstart', isaretciKullanildi, secenek);
         belge.removeEventListener('focusin', odakGeldi, secenek);
+        bekleyeniIptalEt();
+        kaydirmaPayiniKaldir(belge);
         moduAyarla(belge, false);
       },
     });

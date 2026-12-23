@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { cubukPaylari, kaydirmaPayiniYaz, odaktaGetir } from './kaydirmaPayi';
+import { cubukPaylari, kaydirmaPayiniKaldir, kaydirmaPayiniYaz, odaktaGetir } from './kaydirmaPayi';
 
 /**
  * Kabul cümlesi: Klavyeyle odaklanan öğe kabuğun çubuklarının altında kalmaz.
@@ -102,5 +102,31 @@ describe('odaktaGetir', () => {
     const liste = cagrilar(bolge);
     odaktaGetir(bolge, 900);
     expect(liste).toEqual([]);
+  });
+
+  it('çubuğun içindeki denetimi kaydırmaz: çubuk zaten ekranda durur', () => {
+    // Yapışık çubuk kaydırma payının içindedir. Tarayıcı içindeki öğeyi payın dışına taşımaya
+    // çalışır ama çubuk sayfayla birlikte kayar. Sonuç: sayfa her odakta yüzlerce piksel zıplar.
+    const cubuk = cubukEkle('ust', 'sticky', { top: 0, bottom: 60, height: 60 });
+    const dugme = document.createElement('button');
+    cubuk.append(dugme);
+    kutuVer(dugme, { top: 8, bottom: 52, height: 44 });
+    const liste = cagrilar(dugme);
+    odaktaGetir(dugme, 480);
+    expect(liste).toEqual([]);
+  });
+});
+
+describe('kaydirmaPayiniKaldir', () => {
+  it('yazılan payı kaldırır, başkasının payına dokunmaz', () => {
+    cubukEkle('ust', 'sticky', { top: 0, bottom: 57, height: 57 });
+    kaydirmaPayiniYaz(document, 480);
+    expect(document.documentElement.style.scrollPaddingTop).toBe('57px');
+    kaydirmaPayiniKaldir(document);
+    expect(document.documentElement.style.scrollPaddingTop).toBe('');
+    // Modülün yazmadığı pay yerinde kalır.
+    document.documentElement.style.scrollPaddingTop = '12px';
+    kaydirmaPayiniKaldir(document);
+    expect(document.documentElement.style.scrollPaddingTop).toBe('12px');
   });
 });
