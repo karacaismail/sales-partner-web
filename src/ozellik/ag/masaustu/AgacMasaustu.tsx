@@ -125,7 +125,12 @@ function Dal({ satir, aciklik, seciliKod, baglantiRef }: DalOzellikleri) {
       </div>
 
       {altVar ? (
-        <div className={stiller.altKap} data-acik={acik || undefined} inert={!acik}>
+        <div
+          className={stiller.altKap}
+          data-gecis="acilir"
+          data-acik={acik || undefined}
+          inert={!acik}
+        >
           <ul
             id={listeKimligi}
             className={stiller.altlar}

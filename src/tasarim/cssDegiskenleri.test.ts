@@ -73,6 +73,9 @@ describe('cssDegiskenleri', () => {
     expect(harita['--sp-egri-guclu']).toBe(hareket.egri.guclu);
     expect(harita['--sp-sure-kisa-acilis']).toBe(`${hareket.sure.kisaAcilis}ms`);
     expect(harita['--sp-sure-uzun-kapanis']).toBe(`${hareket.sure.uzunKapanis}ms`);
+    expect(harita['--sp-gecikme-yukleniyor']).toBe(`${hareket.gecikme.yukleniyor}ms`);
+    expect(harita['--sp-mesafe-giris']).toBe(`${hareket.mesafe.giris}px`);
+    expect(harita['--sp-saydamlik-giris']).toBe(String(hareket.saydamlik.giris));
     expect(harita['--sp-odak-renk']).toBe(markaliRenkler('istoc').acik.odakGosterge);
     expect(harita['--sp-odak-kalinlik']).toBe('3px');
     expect(harita['--sp-golge-yuzey']).toBeTruthy();
@@ -126,6 +129,12 @@ describe('cssMetni', () => {
     for (const ad of sureler) {
       expect(blok?.[1]).toContain(`-${kebab(ad)}: 0ms;`);
     }
+  });
+
+  it('azaltılmış harekette giriş yolunu sıfırlar ama gecikmeyi korur', () => {
+    const blok = /@media \(prefers-reduced-motion: reduce\)\s*\{\s*:root\s*\{([^}]*)\}/.exec(metin);
+    expect(blok?.[1]).toContain('--sp-mesafe-giris: 0px;');
+    expect(blok?.[1]).not.toContain('--sp-gecikme-');
   });
 
   it('geçiş bildirimi içermez', () => {

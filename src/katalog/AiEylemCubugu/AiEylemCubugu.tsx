@@ -135,9 +135,9 @@ export interface AiEylemCubuguOzellikleri {
   className?: string;
   style?: React.CSSProperties;
   /**
-   * Yüzen çubuğun hareket durumu.
-   * "giriyor": yavaşça açılarak gelir. "yerinde": başka düğmeye geçince yeni yerine kayar.
-   * "cikiyor": yavaşça kapanarak gider. Süreler ve eğri hareket tokenlarındandır.
+   * Yüzen çubuğun hareket durumu. Hareket ortak katman kalıbından gelir (`tasarim/hareket.css`).
+   * "giriyor": çubuk görünür olur ve düğmeden kısa bir yol alır.
+   * "yerinde": başka düğmeye geçince yeni yerine kayar. "cikiyor": silikleşerek düğmeye döner.
    */
   hareket?: 'giriyor' | 'yerinde' | 'cikiyor';
   /** Yüzen çubuk düğmenin altındaysa "alt", üstündeyse "ust". Açılış bu yönden gelir. */
@@ -150,6 +150,13 @@ export interface AiEylemCubuguOzellikleri {
  * Araç çubuğu biçimlerinde ok tuşları, Home ve End odağı düğmeler arasında taşır.
  * Parça hiçbir işlemi kendisi yapmaz. Seçimi çağırana bildirir.
  */
+/** Hareket durumunun ortak katman kalıbındaki adı. */
+const KATMAN_KALIBI = {
+  giriyor: 'katman-gir',
+  yerinde: 'katman-kay',
+  cikiyor: 'katman-cik',
+} as const;
+
 export const AiEylemCubugu = forwardRef<HTMLDivElement, AiEylemCubuguOzellikleri>(
   function AiEylemCubugu(
     {
@@ -205,7 +212,7 @@ export const AiEylemCubugu = forwardRef<HTMLDivElement, AiEylemCubuguOzellikleri
         aria-label={etiket ?? t('katalog:aiEylemCubugu.baslik')}
         className={className ? `${stiller.kok} ${className}` : stiller.kok}
         data-bicim={bicim}
-        data-hareket={hareket}
+        data-gecis={hareket ? KATMAN_KALIBI[hareket] : undefined}
         data-yon={yon}
         {...aiOznitelikleri(parca, ai, tanim.ai.eylemler)}
         style={style}

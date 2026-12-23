@@ -238,25 +238,46 @@ export const simgeDairesi = {
   orta: 44,
 } as const;
 
-/** Hareket tokenları. Varsayılan eğri simetrik easeInOut Cubic. */
+/**
+ * Hareket tokenları. Hareket sistemi `docs/tasarim/HAREKET.md` dosyasında yazar.
+ * Varsayılan eğri simetrik easeInOut Cubic eğrisidir. Giriş ve çıkış aynı eğriyi kullanır.
+ */
 export const hareket = {
   egri: {
     varsayilan: 'cubic-bezier(.65, 0, .35, 1)',
     /** Yalnız belgeli güçlü geçiş profili. */
     guclu: 'cubic-bezier(.76, 0, .24, 1)',
   },
-  /** Milisaniye. Açılış ve kapanış için ayrı ve pozitif. */
+  /**
+   * Milisaniye. Açılış ve kapanış ayrıdır ve ikisi de pozitiftir.
+   * Kapanış açılıştan kısadır. Kullanıcı giden şeyi beklemez.
+   */
   sure: {
-    /* Üzerine gelme ve küçük durum değişimleri. Şimşek gibi değil, sakin değişir. */
-    kisaAcilis: 240,
-    kisaKapanis: 220,
-    ortaAcilis: 320,
-    ortaKapanis: 280,
-    uzunAcilis: 360,
-    uzunKapanis: 280,
-    /* Sahne: panel, sayfa içeriği ve liste girişleri. Yavaş girer, yavaş çıkar. */
-    sahneAcilis: 520,
-    sahneKapanis: 380,
+    /* Geri bildirim: üzerine gelme, basma ve seçim. Yalnız renk ve gölge değişir. */
+    kisaAcilis: 120,
+    kisaKapanis: 100,
+    /* İçerik: yerinde değişen içerik, açılan bölüm ve sekme başparmağı. */
+    ortaAcilis: 160,
+    ortaKapanis: 120,
+    /* Katman: çekmece, pencere, alt sayfa ve AI çubuğu. Bunlar yol alır. */
+    uzunAcilis: 220,
+    uzunKapanis: 160,
+  },
+  /** Milisaniye. Gecikme varsayılan olarak sıfırdır. Buradakiler gerekçeli istisnadır. */
+  gecikme: {
+    /* Yükleniyor iskeleti bu süreden önce görünmez. Hızlı cevapta iskelet hiç parlamaz. */
+    yukleniyor: 300,
+  },
+  /** CSS piksel. Giren katmanın aldığı yol. Küçüktür, içerik uzaktan gelmez. */
+  mesafe: {
+    giris: 8,
+  },
+  /**
+   * Yerinde değişen içeriğin ilk karedeki saydamlığı. Sıfır değildir.
+   * Böylece yeni içerik ilk karede okunur ve hızlı tıklamada ekran boş kalmaz.
+   */
+  saydamlik: {
+    giris: 0.4,
   },
 } as const;
 

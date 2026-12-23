@@ -61,6 +61,18 @@ const ETIKETLER = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
  * çerçevede betik çalışmaz, bu yüzden axe içine giremez.
  */
 export async function axeDenetle(page: Page, haric?: string): Promise<void> {
+  /*
+   * Kontrast durulmuş ekranda ölçülür. Yeni içerik kısa bir süre yarı belirgin girer.
+   * O anda ölçülen kontrast yanlış olur. Bu yüzden sonu olan hareketlerin bitmesi beklenir.
+   * Sonsuz döngüler (iskelet parıltısı, AI karakteri) beklenmez.
+   */
+  await page.waitForFunction(() =>
+    document
+      .getAnimations()
+      .every(
+        (a) => a.playState !== 'running' || a.effect?.getComputedTiming().iterations === Infinity,
+      ),
+  );
   let tarama = new AxeBuilder({ page: page as unknown as AxeSayfasi }).withTags(ETIKETLER);
   if (haric) tarama = tarama.exclude(haric);
   const sonuc = await tarama.analyze();
