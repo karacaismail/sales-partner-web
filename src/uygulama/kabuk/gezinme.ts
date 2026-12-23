@@ -54,7 +54,17 @@ const SATIS_AYAR_KIMLIKLERI = new Set([
   'crm-denetim-kaydi',
   'crm-abonelik',
   'crm-baglantilar',
+  'crm-yapay-zeka',
 ]);
+
+/** "Yapay zekâ" ayar sayfası. Menüde yalnız sistem yöneticisine görünür. */
+export const YAPAY_ZEKA_KIMLIGI = 'crm-yapay-zeka';
+
+/** Rolden bağımsız, sunucunun ayrıca verdiği izinler. */
+export interface EkIzinler {
+  /** Kullanıcı sistem yöneticisiyse doğrudur. Cevabı sunucu verir, rol adından çıkarılmaz. */
+  yapayZekaAyari?: boolean;
+}
 
 export interface GezinmeModeli {
   telefonSekmeleri: TelefonSekmesi[];
@@ -106,7 +116,12 @@ function oge(kimlik: string, etiket: string, ay: string): GezinmeOgesi {
   return { kimlik, yol: yolBul(kimlik, ay), etiket };
 }
 
-export function gezinmeModeli(rol: Rol, t: Cevirmen, ay: string): GezinmeModeli {
+export function gezinmeModeli(
+  rol: Rol,
+  t: Cevirmen,
+  ay: string,
+  ekIzinler: EkIzinler = {},
+): GezinmeModeli {
   const bugun = oge('bugun', t('ortak:gezinme.bugun'), ay);
   const hakedis = oge('hakedis-aylar', t('ortak:gezinme.hakedis'), ay);
   const musteriler = oge('musteriler', t('ortak:gezinme.musteriler'), ay);
@@ -131,7 +146,7 @@ export function gezinmeModeli(rol: Rol, t: Cevirmen, ay: string): GezinmeModeli 
       ])
     : [];
 
-  const satis = gorunur([
+  const rolunSatisOgeleri = gorunur([
     oge('crm-adaylar', t('ortak:gezinme.crmAdaylar'), ay),
     oge('crm-firsatlar', t('ortak:gezinme.crmFirsatlar'), ay),
     oge('crm-kisiler', t('ortak:gezinme.crmKisiler'), ay),
@@ -151,6 +166,10 @@ export function gezinmeModeli(rol: Rol, t: Cevirmen, ay: string): GezinmeModeli 
     oge('crm-abonelik', t('ortak:gezinme.crmAbonelik'), ay),
     oge('crm-baglantilar', t('ortak:gezinme.crmBaglantilar'), ay),
   ]);
+  // Bu öğe rol listesinden gelmez. Sunucu kullanıcıyı sistem yöneticisi saydıysa eklenir.
+  const satis = ekIzinler.yapayZekaAyari
+    ? [...rolunSatisOgeleri, oge(YAPAY_ZEKA_KIMLIGI, t('ortak:gezinme.crmYapayZeka'), ay)]
+    : rolunSatisOgeleri;
 
   const destekOgeleri = satis.filter((o) => DESTEK_KIMLIKLERI.has(o.kimlik));
   const ayarOgeleri = satis.filter((o) => SATIS_AYAR_KIMLIKLERI.has(o.kimlik));

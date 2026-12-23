@@ -310,6 +310,14 @@ export const ADRESLER: readonly AdresTanimi[] = [
     bolum: 'ortak',
     ornekYol: '/crm/ayarlar/baglantilar',
   },
+  // Yapay zekâ sağlayıcıları ve anahtarları. Ekranı yalnız sistem yöneticisi açar.
+  {
+    kimlik: 'crm-yapay-zeka',
+    yol: '/crm/ayarlar/yapay-zeka',
+    ozellik: 'crm',
+    bolum: 'ortak',
+    ornekYol: '/crm/ayarlar/yapay-zeka',
+  },
   // Örnek izin sayfası. Yalnız örnek veride açılır. Gerçek sunucuda sağlayıcının sayfası açılır.
   {
     kimlik: 'crm-baglanti-ornek-onay',
