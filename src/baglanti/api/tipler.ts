@@ -75,6 +75,151 @@ export interface paths {
     patch?: never;
     trace?: never;
   };
+  '/bugun': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Bugün sayfasının çerçevesini getirir.
+     * @description Günün tarihini, özet cümlesini, tek ana eylemi ve rolün gördüğü bölümlerin listesini döner.
+     *     Sayfa "Bugün ne yapmalıyım?" sorusuna cevap verir. Rapor değildir.
+     *     Rol ve proje oturumdan gelir. İstekte rol ya da proje parametresi yoktur.
+     *     Ortak ve ağ lideri yalnız kendi kayıtlarının işlerini alır.
+     *     Sahip ve operasyon projenin işlerini alır. Muhasebe yalnız para işlerini alır.
+     *     Başka projenin kaydı hiçbir cümlede ve sayıda yer almaz.
+     *     Gün boşsa `bolumler` boş gelir ve `bos_gun` dolar.
+     *     Bütün cümleleri ve sayıları sunucu yazar. Ön yüz hesap yapmaz.
+     */
+    get: operations['bugunuGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/bugun/bolumler/{bolum}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Bugün sayfasının bir bölümünü getirir.
+     * @description Bölümün satırlarını döner. En çok 7 satır gelir. `toplam` bütün işlerin sayısıdır.
+     *     Fazlası için `tumu` bağlantısı süzülmüş listeyi açar.
+     *     Her satır işin ne olduğunu, hangi kayda ait olduğunu ve durumunu söyler.
+     *     Sıra sunucunun sırasıdır. Geciken işlerde en çok geciken öncedir.
+     *     "Bugünün işleri" bölümünde saatli işler saat sırasıyla önce, saatsiz işler sonra gelir.
+     *     Rolün görmediği bölüm 404 döner. Rol ve proje oturumdan gelir.
+     */
+    get: operations['bugunBolumunuGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/dashboard': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Dashboard sayfasının çerçevesini getirir.
+     * @description Dönemi, dönemin özet cümlesini ve rolün gördüğü parçaları döner.
+     *     Sayfa "İş nasıl gidiyor?" sorusuna cevap verir.
+     *     Rol ve proje oturumdan gelir. Ortak yalnız kendi rakamlarını görür.
+     *     Sahip ve operasyon projenin rakamlarını görür. Muhasebe yalnız para rakamlarını görür.
+     *     Bütün cümleleri ve sayıları sunucu yazar. Ön yüz hesap yapmaz.
+     */
+    get: operations['dashboardGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/dashboard/gostergeler': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Dönemin ana rakamlarını getirir.
+     * @description Her rakamın değeri, cümlesi ve önceki döneme göre değişimi vardır.
+     *     Önceki dönem, bir önceki haftanın, ayın ya da çeyreğin aynı gün sayısıdır.
+     *     Her rakam özetlediği listeye ya da rapora bağlanır.
+     *     Rol yalnız kendi rakamlarını alır. Ortak yalnız kendi kayıtlarından hesaplanan rakamları alır.
+     */
+    get: operations['dashboardGostergeleriniGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/dashboard/grafikler/{grafik}': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Dashboard sayfasının bir grafiğini getirir.
+     * @description Grafiğin özet cümlesini, serilerini ve aynı verinin tablosunu döner.
+     *     Veri yoksa `bos_cumle` dolar ve seriler boş gelir.
+     *     Rolün görmediği grafik 404 döner. Örneğin ortak "temsilciler" grafiğini görmez.
+     */
+    get: operations['dashboardGrafiginiGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/dashboard/hakedis': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Dashboard sayfasının hakediş bölümünü getirir.
+     * @description Dönemin bittiği ayın hakediş özetini döner.
+     *     Yönetim ekibi ortaklara ödenecek tutarı, şirkete kalanı, tahsilatı, türlere göre dağılımı,
+     *     ay kapanışını ve bekleyen kararları rolüne göre alır.
+     *     Ortak ve ağ lideri yalnız kendi hakedişini ve ödeme gününü alır.
+     *     Rol bu bölümü görmüyorsa 404 döner.
+     */
+    get: operations['dashboardHakedisiniGetir'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
   '/yetkiler': {
     parameters: {
       query?: never;
@@ -2872,6 +3017,387 @@ export interface components {
       donus_adresi: string;
       /** @description Kimlik belirtecindeki `nonce` değeriyle karşılaştırılır. */
       nonce: string;
+    };
+    /** @description Uygulamanın içindeki bir sayfaya giden bağlantı. Sunucu adres yazmaz. Sunucu adres tablosundaki kimliği, yol parametrelerini ve süzgeç parametrelerini verir. Ön yüz adresi kendi tablosundan kurar. Böylece aynı bağlantı ana uygulamada ve yönetim panelinin içinde doğru adrese gider. */
+    SayfaBaglantisi: {
+      /**
+       * @description Bağlantının görünen metni. Yalın Türkçedir ve fiille biter.
+       * @example Geciken görevleri açın
+       */
+      metin: string;
+      /**
+       * @description Adres tablosundaki sayfa kimliği.
+       * @example crm-gorevler
+       */
+      adres_kimligi: string;
+      /**
+       * @description Yol parametreleri. Örneğin `talepKodu`. Parametre yoksa boş nesnedir.
+       * @example {
+       *       "talepKodu": "TLP-0003"
+       *     }
+       */
+      parametreler: {
+        [key: string]: string;
+      };
+      /**
+       * @description Süzgeç parametreleri. Liste bu süzgeçle açılır. Süzgeç yoksa boş nesnedir.
+       * @example {
+       *       "durum": "acik"
+       *     }
+       */
+      arama: {
+        [key: string]: string;
+      };
+    };
+    /**
+     * @description "Bugün" sayfasının bölümü.
+     *     once: geciken ve kullanıcıya ait işler.
+     *     isler: bugünün işleri. Saatli işler öncedir.
+     *     bekleyenler: kullanıcının cevabını ya da onayını bekleyen işler.
+     *     yeniler: önceki iş gününden beri gelen kayıtlar.
+     *     para: role göre bugünün ve bu haftanın para bilgisi.
+     * @enum {string}
+     */
+    BugunBolumKimligi: 'once' | 'isler' | 'bekleyenler' | 'yeniler' | 'para';
+    /** @description Kullanıcının rolüne açık olan bir bölüm. Sıra ekrandaki sıradır. */
+    BugunBolumTanimi: {
+      kimlik: components['schemas']['BugunBolumKimligi'];
+      /**
+       * @description Bölümün başlığı.
+       * @example Önce bunlar
+       */
+      baslik: string;
+    };
+    /** @description Günün hiç işi yoksa dolar. Ekran bölümleri çizmez. Yerine bu sakin boş durumu gösterir. */
+    BugunBosGun: {
+      /** @example Bugün bekleyen işiniz yok. */
+      baslik: string;
+      /**
+       * @description Durumu açıklayan cümle.
+       * @example Geciken iş
+       * @example bugünün işi ve yanıt bekleyen iş yok.
+       */
+      cumle: string;
+      /**
+       * @description Sıradaki işi adıyla söyleyen cümle. Sırada iş yoksa boştur.
+       * @example Sıradaki iş: “Marmara Bordro paket alımı” fırsatının kapanış günü 10 Aralık 2026 Perşembe.
+       */
+      siradaki_cumle: string | null;
+      /** @description Sıradaki işin sayfası. Sırada iş yoksa boştur. */
+      baglanti: components['schemas']['SayfaBaglantisi'] | null;
+    };
+    /** @description "Bugün" sayfasının çerçevesi: gün başlığı ve rolün gördüğü bölümlerin listesi. Bölümlerin satırları ayrı uçtan gelir. Böylece her bölüm kendi başına yüklenir ve hata verir. */
+    Bugun: {
+      tarih: components['schemas']['Tarih'];
+      /**
+       * @description Günü tek cümleyle anlatır. Sayıları sunucu sayar.
+       * @example Bugün 2 görüşmeniz
+       * @example 3 göreviniz ve yanıt bekleyen 1 talebiniz var.
+       */
+      ozet_cumlesi: string;
+      /** @description Sayfanın tek ana düğmesi. Sunucu en acil işi seçer. Acil iş yoksa boştur. */
+      ana_eylem: components['schemas']['SayfaBaglantisi'] | null;
+      /** @description Rolün gördüğü bölümler. Gün boşsa iş bölümleri gelmez. Rol para bilgisi görüyorsa yalnız `para` bölümü kalır. */
+      bolumler: components['schemas']['BugunBolumTanimi'][];
+      /** @description Gün boşsa dolar. Değilse boştur. */
+      bos_gun: components['schemas']['BugunBosGun'] | null;
+    };
+    /**
+     * @description Satırın anlattığı işin türü. Ekran simgeyi bu türe göre seçer.
+     * @enum {string}
+     */
+    BugunSatirTuru:
+      | 'gorev'
+      | 'gorusme'
+      | 'talep'
+      | 'aday'
+      | 'firsat'
+      | 'karar'
+      | 'odeme-bildirimi'
+      | 'odeme-talebi'
+      | 'ay-kapanisi'
+      | 'hakedis'
+      | 'tahsilat'
+      | 'belge';
+    /**
+     * @description Satırın durum vurgusu. Ekran simgeyi ve rengi buna göre seçer.
+     *     gecikti: günü ya da süresi geçti.
+     *     bugun: günü bugün.
+     *     bekliyor: kullanıcının cevabını ya da onayını bekliyor.
+     *     yeni: yeni geldi.
+     *     bilgi: yalnız bilgi verir.
+     * @enum {string}
+     */
+    BugunSatirVurgusu: 'gecikti' | 'bugun' | 'bekliyor' | 'yeni' | 'bilgi';
+    /** @description Tek iş satırı. Satır işin ne olduğunu, hangi kayda ait olduğunu ve durumunu söyler. Satırın tek bağlantısı vardır. */
+    BugunSatiri: {
+      /**
+       * @description Satırın bölüm içindeki tek kimliği.
+       * @example gorev-GRV-0002
+       */
+      anahtar: string;
+      tur: components['schemas']['BugunSatirTuru'];
+      /**
+       * @description Türün görünen adı.
+       * @example Görev
+       */
+      tur_adi: string;
+      /**
+       * @description İşin ne olduğunu söyler.
+       * @example Fiyat listesini gönderin.
+       */
+      baslik: string;
+      /**
+       * @description İşin ait olduğu kaydın adı. Kayıt yoksa boştur.
+       * @example Mehmet Öztürk
+       */
+      kayit_adi: string | null;
+      /**
+       * @description İşin sorumlusu. Yalnız projenin bütün işlerini gören role gelir. Kullanıcı kendi işini görüyorsa boştur.
+       * @example Sibel Şahin
+       */
+      sorumlu_adi: string | null;
+      /**
+       * @description İşin ne kadar geciktiğini ya da neyi beklediğini söyleyen cümle.
+       * @example 2 gün gecikti.
+       */
+      durum_cumlesi: string;
+      vurgu: components['schemas']['BugunSatirVurgusu'];
+      /**
+       * @description İşin saati. Saatsiz işte boştur.
+       * @example 10:30
+       */
+      saat: string | null;
+      /** @description Satır bir tutarı anlatıyorsa tutar. Türk lirasıdır. Değilse boştur. */
+      tutar: number | null;
+      baglanti: components['schemas']['SayfaBaglantisi'];
+    };
+    /** @description Bir bölümün satırları. Sunucu en çok 7 satır döner. Fazlası için `tumu` bağlantısı süzülmüş listeyi açar. */
+    BugunBolumu: {
+      kimlik: components['schemas']['BugunBolumKimligi'];
+      /** @example Önce bunlar */
+      baslik: string;
+      /**
+       * @description Bölümü tek cümleyle anlatır. Bölüm boşsa bunu söyler.
+       * @example Geciken 3 işiniz var.
+       */
+      cumle: string;
+      /** @description Bölümdeki bütün işlerin sayısı. Dönen satır sayısından büyük olabilir. */
+      toplam: number;
+      satirlar: components['schemas']['BugunSatiri'][];
+      /** @description Bölümün bütün işlerini gösteren süzülmüş liste. Böyle bir liste yoksa boştur. */
+      tumu: components['schemas']['SayfaBaglantisi'] | null;
+    };
+    /**
+     * @description Dashboard sayfasının dönemi. Dönem bugünde biter.
+     *     bu-hafta: pazartesiden bugüne.
+     *     bu-ay: ayın ilk gününden bugüne.
+     *     bu-ceyrek: çeyreğin ilk gününden bugüne.
+     *     Önceki dönem, bir önceki haftanın, ayın ya da çeyreğin aynı gün sayısıdır.
+     * @enum {string}
+     */
+    DashboardDonemi: 'bu-hafta' | 'bu-ay' | 'bu-ceyrek';
+    /** @description Seçilebilen bir dönem. */
+    DashboardDonemSecenegi: {
+      kod: components['schemas']['DashboardDonemi'];
+      /** @example Bu ay */
+      ad: string;
+    };
+    /**
+     * @description Dashboard grafiği.
+     *     huni: satış hunisi. Açık fırsatların aşamalara dağılımı.
+     *     zaman: dönem içinde gelen adaylar ve kazanılan fırsatlar.
+     *     temsilciler: satış temsilcisine ya da ortağa göre kazanılan satış.
+     *     talepler: destek taleplerinin duruma göre dağılımı.
+     *     kayip-nedenleri: kaybedilen fırsatların nedenleri.
+     * @enum {string}
+     */
+    DashboardGrafikKimligi: 'huni' | 'zaman' | 'temsilciler' | 'talepler' | 'kayip-nedenleri';
+    /** @description Rolün gördüğü bir grafik. Sıra ekrandaki sıradır. */
+    DashboardGrafikTanimi: {
+      kimlik: components['schemas']['DashboardGrafikKimligi'];
+      /** @example Satış hunisi */
+      baslik: string;
+    };
+    /** @description Dashboard sayfasının çerçevesi: dönem, özet cümlesi ve rolün gördüğü parçalar. Rakamlar, grafikler ve hakediş ayrı uçlardan gelir. Böylece her parça kendi başına yüklenir. */
+    Dashboard: {
+      donem: components['schemas']['DashboardDonemi'];
+      /** @example Bu ay */
+      donem_adi: string;
+      /**
+       * @description Dönemin ilk ve son gününü söyleyen cümle.
+       * @example 1 Kasım 2026 Pazar ile 18 Kasım 2026 Çarşamba arası.
+       */
+      aralik_cumlesi: string;
+      /**
+       * @description Karşılaştırılan önceki dönemin adı.
+       * @example Geçen ayın ilk 18 günü
+       */
+      onceki_donem_adi: string;
+      /** @description Seçilebilen dönemler. Sıra ekrandaki sıradır. */
+      donemler: components['schemas']['DashboardDonemSecenegi'][];
+      /**
+       * @description Dönemi tek cümleyle anlatır.
+       * @example Bu ay 7 yeni aday geldi ve 2 fırsat kazanıldı.
+       */
+      ozet_cumlesi: string;
+      /** @description Rolün gördüğü grafikler. Rol hiç grafik görmüyorsa liste boştur. */
+      grafikler: components['schemas']['DashboardGrafikTanimi'][];
+      /** @description Rol "Hakediş" bölümünü görüyorsa doğrudur. */
+      hakedis_var: boolean;
+    };
+    /**
+     * @description Rakamın önceki döneme göre yönü.
+     *     artti: rakam büyüdü. azaldi: rakam küçüldü. ayni: rakam değişmedi.
+     *     yok: karşılaştırma yapılamıyor. Örneğin önceki dönemde veri yok.
+     * @enum {string}
+     */
+    DashboardDegisimYonu: 'artti' | 'azaldi' | 'ayni' | 'yok';
+    /**
+     * @description Değişimin iş için anlamı. Örneğin açık talep sayısının azalması iyidir. Ekran rengi buna göre seçer.
+     * @enum {string}
+     */
+    DashboardDegisimTonu: 'iyi' | 'kotu' | 'notr';
+    /** @description Rakamın önceki döneme göre değişimi. */
+    DashboardDegisimi: {
+      yon: components['schemas']['DashboardDegisimYonu'];
+      ton: components['schemas']['DashboardDegisimTonu'];
+      /**
+       * @description Değişimin kısa yazımı.
+       * @example %40 arttı
+       */
+      metin: string;
+      /**
+       * @description Önceki dönemin değerini söyleyen cümle.
+       * @example Geçen ayın ilk 18 gününde 5 aday gelmişti.
+       */
+      cumle: string;
+    };
+    /** @description Tek ana rakam. Değeri sunucu hesaplar ve biçimler. Ön yüz hesap yapmaz. Rakam, özetlediği listeye ya da rapora bağlanır. */
+    DashboardGostergesi: {
+      /**
+       * @description Rakamın sabit adı.
+       * @example yeni-aday
+       */
+      anahtar: string;
+      /** @example Yeni aday */
+      baslik: string;
+      /**
+       * @description Biçimlenmiş değer.
+       * @example 7
+       * @example %67
+       * @example 128.500,00 ₺
+       * @example 2 saat 30 dakika
+       */
+      deger_metni: string;
+      /**
+       * @description Rakamı yalın Türkçeyle anlatan cümle.
+       * @example Bu ay 7 yeni aday geldi.
+       */
+      cumle: string;
+      /** @description Önceki döneme göre değişim. Karşılaştırması olmayan rakamda boştur. */
+      degisim: components['schemas']['DashboardDegisimi'] | null;
+      /** @description Rakamın özetlediği liste ya da rapor. Böyle bir sayfa yoksa boştur. */
+      baglanti: components['schemas']['SayfaBaglantisi'] | null;
+    };
+    /** @description Dönemin ana rakamları. Sıra ekrandaki sıradır. Rol yalnız kendi rakamlarını alır. */
+    DashboardGostergeleri: {
+      donem: components['schemas']['DashboardDonemi'];
+      gostergeler: components['schemas']['DashboardGostergesi'][];
+    };
+    /**
+     * @description Grafiğin çizim biçimi.
+     * @enum {string}
+     */
+    DashboardGrafikTuru: 'huni' | 'cizgi' | 'cubuk' | 'halka';
+    /** @description Grafiğin bir serisi. Değerler `kategoriler` ile aynı sıradadır. */
+    DashboardSerisi: {
+      /** @example Yeni aday */
+      ad: string;
+      degerler: number[];
+    };
+    /** @description Tablonun bir satırı. Hücreler `sutunlar` ile aynı sıradadır ve biçimlenmiştir. */
+    DashboardTabloSatiri: {
+      anahtar: string;
+      hucreler: string[];
+    };
+    /** @description Grafiğin aynı veriyi gösteren tablosu. İlk sütun satırın adıdır. */
+    DashboardTablosu: {
+      /**
+       * @example [
+       *       "Aşama",
+       *       "Fırsat sayısı",
+       *       "Toplam tutar"
+       *     ]
+       */
+      sutunlar: string[];
+      satirlar: components['schemas']['DashboardTabloSatiri'][];
+    };
+    /** @description Tek grafik: özet cümlesi, çizilecek seriler ve aynı verinin tablosu. Çizilecek veri yoksa `bos_cumle` dolar, seriler boş gelir ve ekran grafiği çizmez. Tablonun satırı varsa ekran tabloyu yine gösterir. */
+    DashboardGrafigi: {
+      /**
+       * @description Grafiğin sabit adı.
+       * @example huni
+       */
+      kimlik: string;
+      /** @example Satış hunisi */
+      baslik: string;
+      /**
+       * @description Grafiğin söylediği şeyin düz cümlesi. Ekran okuyucu bunu okur.
+       * @example 7 açık fırsatın toplam değeri 644.500
+       * @example 00 ₺. En çok fırsat Görüşme aşamasında.
+       */
+      ozet: string;
+      tur: components['schemas']['DashboardGrafikTuru'];
+      /** @description Eksen ya da dilim adları. */
+      kategoriler: string[];
+      seriler: components['schemas']['DashboardSerisi'][];
+      tablo: components['schemas']['DashboardTablosu'];
+      /**
+       * @description Veri yoksa bunu söyleyen cümle. Veri varsa boştur.
+       * @example Bu dönemde kaybedilen fırsat yok.
+       */
+      bos_cumle: string | null;
+      /** @description Grafiğin özetlediği liste ya da rapor. */
+      baglanti: components['schemas']['SayfaBaglantisi'] | null;
+    };
+    /** @description Ayın kapanış durumu. */
+    DashboardKapanisi: {
+      durum: components['schemas']['AyKapanisiDurumu'];
+      /** @example Açık */
+      durum_adi: string;
+      /** @example Kasım 2026 ayı açık. Ay bitince kapanışı başlatın. */
+      cumle: string;
+      /** @description Ay kapanışı sayfası. Rol bu sayfayı görmüyorsa boştur. */
+      baglanti: components['schemas']['SayfaBaglantisi'] | null;
+    };
+    /** @description Bekleyen kararlar. Sunucu en çok 5 karar döner. */
+    DashboardKararlari: {
+      /** @example Onayınızı bekleyen 4 karar var. */
+      cumle: string;
+      toplam: number;
+      satirlar: components['schemas']['BugunSatiri'][];
+      tumu: components['schemas']['SayfaBaglantisi'] | null;
+    };
+    /** @description Dashboard sayfasının "Hakediş" bölümü. Hakediş ay ay hesaplanır. Bu yüzden bölüm, dönemin bittiği ayı gösterir. Yönetim ekibi şirketin ayını, ortak kendi ayını alır. */
+    DashboardHakedisi: {
+      /** @example Hakediş */
+      baslik: string;
+      ay: components['schemas']['AyKodu'];
+      /**
+       * @description Ayı tek cümleyle anlatır.
+       * @example Kasım 2026 için ortaklara 37.515
+       * @example 60 ₺ ödenecek.
+       */
+      cumle: string;
+      /** @description Ayın rakamları. Rol yalnız kendi rakamlarını alır. */
+      rakamlar: components['schemas']['DashboardGostergesi'][];
+      /** @description Ödenecek tutarın ortak türlerine dağılımı. Rol görmüyorsa boştur. */
+      dagilim: components['schemas']['DashboardGrafigi'] | null;
+      /** @description Ayın kapanış durumu. Rol görmüyorsa boştur. */
+      kapanis: components['schemas']['DashboardKapanisi'] | null;
+      /** @description Bekleyen kararlar. Rol görmüyorsa boştur. */
+      kararlar: components['schemas']['DashboardKararlari'] | null;
     };
     /** @description Rolüne göre ana sayfa özeti. Ortak ve ağ lideri ortak özetini alır. Yönetim ekibi yönetim özetini alır. */
     Ozet: components['schemas']['OrtakOzeti'] | components['schemas']['YonetimOzeti'];
@@ -7355,6 +7881,174 @@ export interface operations {
           'application/json': components['schemas']['Ozet'];
         };
       };
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  bugunuGetir: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Bugun'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  bugunBolumunuGetir: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path: {
+        /** @description Bölümün kimliği. */
+        bolum: components['schemas']['BugunBolumKimligi'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['BugunBolumu'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  dashboardGetir: {
+    parameters: {
+      query?: {
+        /** @description Dönem. Verilmezse `bu-ay` kullanılır. Bilinmeyen dönem 400 döner. */
+        donem?: components['schemas']['DashboardDonemi'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Dashboard'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  dashboardGostergeleriniGetir: {
+    parameters: {
+      query?: {
+        /** @description Dönem. Verilmezse `bu-ay` kullanılır. Bilinmeyen dönem 400 döner. */
+        donem?: components['schemas']['DashboardDonemi'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DashboardGostergeleri'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  dashboardGrafiginiGetir: {
+    parameters: {
+      query?: {
+        /** @description Dönem. Verilmezse `bu-ay` kullanılır. Bilinmeyen dönem 400 döner. */
+        donem?: components['schemas']['DashboardDonemi'];
+      };
+      header?: never;
+      path: {
+        /** @description Grafiğin kimliği. */
+        grafik: components['schemas']['DashboardGrafikKimligi'];
+      };
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DashboardGrafigi'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
+      401: components['responses']['Yetkisiz'];
+      403: components['responses']['Yasak'];
+      404: components['responses']['Bulunamadi'];
+    };
+  };
+  dashboardHakedisiniGetir: {
+    parameters: {
+      query?: {
+        /** @description Dönem. Verilmezse `bu-ay` kullanılır. Bilinmeyen dönem 400 döner. */
+        donem?: components['schemas']['DashboardDonemi'];
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Başarılı yanıt. */
+      200: {
+        headers: {
+          'X-Ornek-Veri': components['headers']['OrnekVeri'];
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['DashboardHakedisi'];
+        };
+      };
+      400: components['responses']['GecersizIstek'];
       401: components['responses']['Yetkisiz'];
       403: components['responses']['Yasak'];
       404: components['responses']['Bulunamadi'];

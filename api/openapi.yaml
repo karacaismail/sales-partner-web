@@ -35,6 +35,10 @@ tags:
     description: Giriş, çıkış ve oturum bilgisi.
   - name: ozet
     description: Rolüne göre ana sayfa özeti.
+  - name: bugun
+    description: '"Bugün" sayfası: günün işleri, bekleyenler ve yeni gelenler.'
+  - name: dashboard
+    description: 'Dashboard sayfası: dönemin rakamları, grafikleri ve hakediş özeti.'
   - name: yetkiler
     description: Ekranlarda rolüne göre görünen bölüm, blok ve alanlar.
   - name: hakedis
@@ -92,6 +96,18 @@ paths:
     $ref: ./paths/oturum.yaml#/oturum_keycloak
   /ozet:
     $ref: ./paths/ozet.yaml#/ozet
+  /bugun:
+    $ref: ./paths/bugun.yaml#/bugun
+  /bugun/bolumler/{bolum}:
+    $ref: ./paths/bugun.yaml#/bugun_bolumu
+  /dashboard:
+    $ref: ./paths/dashboard.yaml#/dashboard
+  /dashboard/gostergeler:
+    $ref: ./paths/dashboard.yaml#/dashboard_gostergeler
+  /dashboard/grafikler/{grafik}:
+    $ref: ./paths/dashboard.yaml#/dashboard_grafik
+  /dashboard/hakedis:
+    $ref: ./paths/dashboard.yaml#/dashboard_hakedis
   /yetkiler:
     $ref: ./paths/yetkiler.yaml#/yetkiler
   /hakedis:
@@ -431,6 +447,60 @@ components:
       $ref: ./schemas/oturum.yaml#/OturumAcIstegi
     KeycloakDonusIstegi:
       $ref: ./schemas/oturum.yaml#/KeycloakDonusIstegi
+    SayfaBaglantisi:
+      $ref: ./schemas/bugun.yaml#/SayfaBaglantisi
+    BugunBolumKimligi:
+      $ref: ./schemas/bugun.yaml#/BugunBolumKimligi
+    BugunBolumTanimi:
+      $ref: ./schemas/bugun.yaml#/BugunBolumTanimi
+    BugunBosGun:
+      $ref: ./schemas/bugun.yaml#/BugunBosGun
+    Bugun:
+      $ref: ./schemas/bugun.yaml#/Bugun
+    BugunSatirTuru:
+      $ref: ./schemas/bugun.yaml#/BugunSatirTuru
+    BugunSatirVurgusu:
+      $ref: ./schemas/bugun.yaml#/BugunSatirVurgusu
+    BugunSatiri:
+      $ref: ./schemas/bugun.yaml#/BugunSatiri
+    BugunBolumu:
+      $ref: ./schemas/bugun.yaml#/BugunBolumu
+    DashboardDonemi:
+      $ref: ./schemas/dashboard.yaml#/DashboardDonemi
+    DashboardDonemSecenegi:
+      $ref: ./schemas/dashboard.yaml#/DashboardDonemSecenegi
+    DashboardGrafikKimligi:
+      $ref: ./schemas/dashboard.yaml#/DashboardGrafikKimligi
+    DashboardGrafikTanimi:
+      $ref: ./schemas/dashboard.yaml#/DashboardGrafikTanimi
+    Dashboard:
+      $ref: ./schemas/dashboard.yaml#/Dashboard
+    DashboardDegisimYonu:
+      $ref: ./schemas/dashboard.yaml#/DashboardDegisimYonu
+    DashboardDegisimTonu:
+      $ref: ./schemas/dashboard.yaml#/DashboardDegisimTonu
+    DashboardDegisimi:
+      $ref: ./schemas/dashboard.yaml#/DashboardDegisimi
+    DashboardGostergesi:
+      $ref: ./schemas/dashboard.yaml#/DashboardGostergesi
+    DashboardGostergeleri:
+      $ref: ./schemas/dashboard.yaml#/DashboardGostergeleri
+    DashboardGrafikTuru:
+      $ref: ./schemas/dashboard.yaml#/DashboardGrafikTuru
+    DashboardSerisi:
+      $ref: ./schemas/dashboard.yaml#/DashboardSerisi
+    DashboardTabloSatiri:
+      $ref: ./schemas/dashboard.yaml#/DashboardTabloSatiri
+    DashboardTablosu:
+      $ref: ./schemas/dashboard.yaml#/DashboardTablosu
+    DashboardGrafigi:
+      $ref: ./schemas/dashboard.yaml#/DashboardGrafigi
+    DashboardKapanisi:
+      $ref: ./schemas/dashboard.yaml#/DashboardKapanisi
+    DashboardKararlari:
+      $ref: ./schemas/dashboard.yaml#/DashboardKararlari
+    DashboardHakedisi:
+      $ref: ./schemas/dashboard.yaml#/DashboardHakedisi
     Ozet:
       $ref: ./schemas/ozet.yaml#/Ozet
     OrtakOzeti:

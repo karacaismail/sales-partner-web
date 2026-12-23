@@ -8,6 +8,8 @@ import { aciklamaIsleyicileri } from './aciklama';
 import { agIsleyicileri } from './ag';
 import { asistanIsleyicileri } from './asistan';
 import { baglantilarIsleyicileri } from './baglantilar';
+import { bugunIsleyicileri } from './bugun';
+import { dashboardIsleyicileri } from './dashboard';
 import { crmIsleyicileri } from './crm';
 import { crmGorunumIsleyicileri } from './crmGorunum';
 import { crmIsCizelgesiIsleyicileri } from './crmIsCizelgesi';
@@ -53,6 +55,8 @@ import { yonetimIsleyicileri } from './yonetim';
 export const isleyiciler: HttpHandler[] = [
   ...oturumIsleyicileri,
   ...ozetIsleyicileri,
+  ...bugunIsleyicileri,
+  ...dashboardIsleyicileri,
   ...yetkilerIsleyicileri,
   ...hakedisIsleyicileri,
   ...aciklamaIsleyicileri,
