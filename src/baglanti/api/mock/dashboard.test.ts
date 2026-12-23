@@ -79,6 +79,9 @@ describe('Dashboard örnek API: çerçeve ve dönem', () => {
     expect(c.donem_adi).toBe('Bu ay');
     expect(c.aralik_cumlesi).toBe('1 Kasım 2026 Pazar ile 18 Kasım 2026 Çarşamba arası.');
     expect(c.onceki_donem_adi).toBe('Geçen ayın ilk 18 günü');
+    expect(c.karsilastirma_cumlesi).toBe(
+      'Rakamlar şu dönemle karşılaştırılır: Geçen ayın ilk 18 günü.',
+    );
     expect(c.donemler).toEqual([
       { kod: 'bu-hafta', ad: 'Bu hafta' },
       { kod: 'bu-ay', ad: 'Bu ay' },

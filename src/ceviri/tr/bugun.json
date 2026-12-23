@@ -17,11 +17,9 @@
   "bolum": {
     "yukleniyor": "Bölüm yükleniyor",
     "hataBaslik": "Bu bölüm yüklenemedi.",
-    "hataAciklama": "Öteki bölümler çalışıyor. Bu bölümü tekrar deneyin.",
-    "fazlasi": "{{toplam}} işin ilk {{gorunen}} tanesi görünüyor."
+    "hataAciklama": "Öteki bölümler çalışıyor. Bu bölümü tekrar deneyin."
   },
   "satir": {
-    "sorumlu": "Sorumlusu {{ad}}.",
     "gunIcinde": "Gün içinde"
   },
   "bosGun": {
@@ -35,7 +33,7 @@
     },
     "donem": {
       "etiket": "Dönem",
-      "karsilastirma": "Rakamlar şu dönemle karşılaştırılır: {{onceki}}."
+      "guncelleniyor": "Yeni dönemin rakamları yükleniyor. Ekrandaki rakamlar önceki seçime aittir."
     },
     "gostergeler": {
       "baslik": "Ana rakamlar",
@@ -55,12 +53,6 @@
       "kapanis": "Ay kapanışı",
       "kararlar": "Bekleyen kararlar"
     },
-    "bolumHataAciklama": "Öteki bölümler çalışıyor. Bu bölümü tekrar deneyin.",
-    "degisim": {
-      "artti": "Arttı",
-      "azaldi": "Azaldı",
-      "ayni": "Aynı kaldı",
-      "yok": "Karşılaştırma yok"
-    }
+    "bolumHataAciklama": "Öteki bölümler çalışıyor. Bu bölümü tekrar deneyin."
   }
 }

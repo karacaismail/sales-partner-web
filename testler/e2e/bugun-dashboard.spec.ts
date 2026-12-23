@@ -379,6 +379,50 @@ test.describe('Dashboard: dönem', () => {
   });
 });
 
+test.describe('Dashboard: klavye ve dönem değişimi', () => {
+  test('rakam hücresinin odak çizgisi hücrenin içinde kalır ve kırpılmaz', async ({
+    page,
+    browserName,
+  }) => {
+    await dashboardAc(page, 'ortak');
+    const hucre = bolum(page, 'Ana rakamlar').locator('[data-gosterge]').last();
+    const baglanti = hucre.getByRole('link');
+    await baglanti.scrollIntoViewIfNeeded();
+    // Safari bağlantılara Option ve Tab ile gelir.
+    const tus = browserName === 'webkit' ? 'Alt+Tab' : 'Tab';
+    await expect(async () => {
+      await page.keyboard.press(tus);
+      await expect(baglanti).toBeFocused({ timeout: 100 });
+    }).toPass(BEKLEME);
+    const olcu = await baglanti.evaluate((oge) => ({
+      golge: getComputedStyle(oge).boxShadow,
+      cerceve: getComputedStyle(oge).outlineStyle,
+      altBosluk:
+        (oge.parentElement?.getBoundingClientRect().bottom ?? 0) -
+        oge.getBoundingClientRect().bottom,
+    }));
+    expect(olcu.golge, 'odak çizgisi çizilir').not.toBe('none');
+    expect(olcu.cerceve, 'çevreleyen odak halkası yoktur').toBe('none');
+    // Çizgi 3 pikseldir ve bağlantının altına çizilir. Hücre çizgiye yer bırakır.
+    expect(olcu.altBosluk).toBeGreaterThanOrEqual(3);
+  });
+
+  test('dönem değişirken sayfa eski rakamı yeni dönemin rakamı gibi sunmaz', async ({ page }) => {
+    await dashboardAc(page, 'sahip', MASAUSTU);
+    await page.locator('main [data-alan="donem"]').getByText('Bu çeyrek', { exact: true }).click();
+    // Yeni rakamlar gelince durum satırı boşalır ve sayfa meşgul görünmez.
+    await expect(bolum(page, 'Ana rakamlar')).toContainText(
+      'Bu çeyrek 12 yeni aday geldi.',
+      BEKLEME,
+    );
+    await expect(page.locator('main [data-alan="guncelleniyor"]')).toBeEmpty();
+    await expect(page.locator('main [data-sayfa="dashboard"]')).toHaveAttribute(
+      'aria-busy',
+      'false',
+    );
+  });
+});
+
 test.describe('Gezinme sırası', () => {
   for (const { rol } of ROLLER) {
     test(`${rol}: masaüstü menüsünde ilk öğe Dashboard, ikinci öğe Bugün olur`, async ({

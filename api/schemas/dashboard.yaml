@@ -47,6 +47,7 @@ Dashboard:
     - donem_adi
     - aralik_cumlesi
     - onceki_donem_adi
+    - karsilastirma_cumlesi
     - donemler
     - ozet_cumlesi
     - grafikler
@@ -65,6 +66,10 @@ Dashboard:
       type: string
       description: Karşılaştırılan önceki dönemin adı.
       examples: [Geçen ayın ilk 18 günü]
+    karsilastirma_cumlesi:
+      type: string
+      description: Rakamların hangi dönemle karşılaştırıldığını söyleyen cümle.
+      examples: ['Rakamlar şu dönemle karşılaştırılır: Geçen ayın ilk 18 günü.']
     donemler:
       type: array
       description: Seçilebilen dönemler. Sıra ekrandaki sıradır.
@@ -258,11 +263,15 @@ DashboardKapanisi:
 DashboardKararlari:
   type: object
   description: Bekleyen kararlar. Sunucu en çok 5 karar döner.
-  required: [cumle, toplam, satirlar, tumu]
+  required: [cumle, toplam, satirlar, fazlasi_cumlesi, tumu]
   properties:
     cumle:
       type: string
       examples: [Onayınızı bekleyen 4 karar var.]
+    fazlasi_cumlesi:
+      type: [string, 'null']
+      description: Dönen satırdan fazla karar varsa bunu söyleyen cümle. Yoksa boştur.
+      examples: [8 kararın ilk 5 tanesi görünüyor.]
     toplam:
       type: integer
       minimum: 0

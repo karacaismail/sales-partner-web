@@ -1,4 +1,3 @@
-import { useTranslation } from 'react-i18next';
 import { gostergeModeli, type GostergeModeli } from './gosterge';
 import { useGostergelerSorgusu, type Donem } from './model';
 
@@ -9,12 +8,13 @@ export type GostergelerModeli =
   | { durum: 'hazir'; gostergeler: GostergeModeli[] };
 
 export function useGostergeler(donem: Donem): GostergelerModeli {
-  const { t } = useTranslation();
   const sorgu = useGostergelerSorgusu(donem);
-  if (sorgu.isPending) return { durum: 'yukleniyor' };
-  if (sorgu.isError) return { durum: 'hata', tekrarDene: () => void sorgu.refetch() };
-  return {
-    durum: 'hazir',
-    gostergeler: sorgu.data.gostergeler.map((g) => gostergeModeli(g, t)),
-  };
+  const veri = sorgu.data;
+  // Hata yalnız gösterilecek veri yoksa çizilir. Arka plandaki yenileme hatası eldeki içeriği silmez.
+  if (veri === undefined) {
+    return sorgu.isError
+      ? { durum: 'hata', tekrarDene: () => void sorgu.refetch() }
+      : { durum: 'yukleniyor' };
+  }
+  return { durum: 'hazir', gostergeler: veri.gostergeler.map(gostergeModeli) };
 }

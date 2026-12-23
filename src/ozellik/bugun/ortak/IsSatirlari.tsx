@@ -61,7 +61,12 @@ export interface IsSatirlariOzellikleri {
  */
 export function IsSatirlari({ baslik, satirlar, saatli = false }: IsSatirlariOzellikleri) {
   return (
-    <ul className={stiller.liste} aria-label={baslik} data-saatli={saatli ? 'evet' : 'hayir'}>
+    <ul
+      className={stiller.liste}
+      role="list"
+      aria-label={baslik}
+      data-saatli={saatli ? 'evet' : 'hayir'}
+    >
       {satirlar.map((satir) => (
         <li
           key={satir.anahtar}

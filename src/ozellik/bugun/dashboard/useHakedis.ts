@@ -57,14 +57,18 @@ export function useHakedis(donem: Donem): HakedisModeli {
   const veri = sorgu.data;
   // Grafik seçeneği yalnız veri değişince yeniden kurulur.
   const dagilim = useMemo(() => (veri?.dagilim ? grafikModeli(veri.dagilim) : null), [veri]);
-  if (sorgu.isError) return { durum: 'hata', tekrarDene: () => void sorgu.refetch() };
-  if (!veri) return { durum: 'yukleniyor' };
+  // Hata yalnız gösterilecek veri yoksa çizilir. Arka plandaki yenileme hatası eldeki içeriği silmez.
+  if (!veri) {
+    return sorgu.isError
+      ? { durum: 'hata', tekrarDene: () => void sorgu.refetch() }
+      : { durum: 'yukleniyor' };
+  }
   return {
     durum: 'hazir',
     baslik: veri.baslik,
     ayAdi: ay(veri.ay),
     cumle: veri.cumle,
-    rakamlar: veri.rakamlar.map((r) => gostergeModeli(r, t)),
+    rakamlar: veri.rakamlar.map(gostergeModeli),
     dagilim,
     kapanis: veri.kapanis
       ? {
@@ -78,13 +82,7 @@ export function useHakedis(donem: Donem): HakedisModeli {
       ? {
           cumle: veri.kararlar.cumle,
           satirlar: veri.kararlar.satirlar.map((satir) => satirModeli(satir, t, false)),
-          fazlasi:
-            veri.kararlar.toplam > veri.kararlar.satirlar.length
-              ? t('bugun:bolum.fazlasi', {
-                  toplam: veri.kararlar.toplam,
-                  gorunen: veri.kararlar.satirlar.length,
-                })
-              : null,
+          fazlasi: veri.kararlar.fazlasi_cumlesi,
           tumu: baglantiCoz(veri.kararlar.tumu),
         }
       : null,

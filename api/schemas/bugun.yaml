@@ -34,7 +34,7 @@ BugunBolumKimligi:
     isler: bugünün işleri. Saatli işler öncedir.
     bekleyenler: kullanıcının cevabını ya da onayını bekleyen işler.
     yeniler: önceki iş gününden beri gelen kayıtlar.
-    para: role göre bugünün ve bu haftanın para bilgisi.
+    para: role göre bu ayın para bilgisi: kazanç, beklenen ödeme, tahsilat ve yapılacak ödeme.
   enum: [once, isler, bekleyenler, yeniler, para]
 BugunBolumTanimi:
   type: object
@@ -140,7 +140,7 @@ BugunSatiri:
     - tur_adi
     - baslik
     - kayit_adi
-    - sorumlu_adi
+    - sorumlu_cumlesi
     - durum_cumlesi
     - vurgu
     - saat
@@ -165,12 +165,12 @@ BugunSatiri:
       type: [string, 'null']
       description: İşin ait olduğu kaydın adı. Kayıt yoksa boştur.
       examples: [Mehmet Öztürk]
-    sorumlu_adi:
+    sorumlu_cumlesi:
       type: [string, 'null']
       description: >-
-        İşin sorumlusu. Yalnız projenin bütün işlerini gören role gelir. Kullanıcı kendi işini
-        görüyorsa boştur.
-      examples: [Sibel Şahin]
+        İşin sorumlusunu söyleyen cümle. Yalnız projenin bütün işlerini gören role gelir.
+        Kullanıcı kendi işini görüyorsa boştur.
+      examples: [Sorumlusu Sibel Şahin.]
     durum_cumlesi:
       type: string
       description: İşin ne kadar geciktiğini ya da neyi beklediğini söyleyen cümle.
@@ -192,7 +192,7 @@ BugunBolumu:
   description: >-
     Bir bölümün satırları. Sunucu en çok 7 satır döner. Fazlası için `tumu` bağlantısı süzülmüş
     listeyi açar.
-  required: [kimlik, baslik, cumle, toplam, satirlar, tumu]
+  required: [kimlik, baslik, cumle, toplam, satirlar, fazlasi_cumlesi, tumu]
   properties:
     kimlik:
       $ref: '../openapi.yaml#/components/schemas/BugunBolumKimligi'
@@ -212,8 +212,14 @@ BugunBolumu:
       maxItems: 7
       items:
         $ref: '../openapi.yaml#/components/schemas/BugunSatiri'
+    fazlasi_cumlesi:
+      type: [string, 'null']
+      description: Bölümde dönen satırdan fazla iş varsa bunu söyleyen cümle. Yoksa boştur.
+      examples: [8 işin ilk 7 tanesi görünüyor.]
     tumu:
-      description: Bölümün bütün işlerini gösteren süzülmüş liste. Böyle bir liste yoksa boştur.
+      description: >-
+        Bölümün ana listesi. Liste süzülmüş açılır. Bölüm birden çok türde iş taşıyabilir.
+        Bağlantı bölümün asıl iş türünün listesini açar. Böyle bir liste yoksa boştur.
       oneOf:
         - $ref: '../openapi.yaml#/components/schemas/SayfaBaglantisi'
         - type: 'null'

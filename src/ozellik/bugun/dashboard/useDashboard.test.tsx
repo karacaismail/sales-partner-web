@@ -50,6 +50,7 @@ describe('useDashboard', () => {
       'kayip-nedenleri',
     ]);
     expect(m.hakedisVar).toBe(true);
+    expect(m.guncelleniyor).toBe(false);
   });
 
   it('dönemi adresten okur ve seçimi adrese yazar', async () => {
@@ -97,7 +98,6 @@ describe('useGostergeler', () => {
         ton: 'iyi',
         metin: '4 fazla',
         cumle: 'Geçen ayın ilk 18 gününde 1 aday gelmişti.',
-        yonAdi: 'Arttı',
       },
       baglanti: { metin: 'Adayları açın', yol: '/crm/adaylar', parametreler: {}, arama: {} },
     });

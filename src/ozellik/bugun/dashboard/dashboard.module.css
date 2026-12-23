@@ -26,6 +26,11 @@
   min-inline-size: 0;
 }
 
+/* Durum satırı boşken yer tutmaz. Böylece metin gelince sayfa az oynar. */
+.donemMetni > [role='status']:empty {
+  display: none;
+}
+
 .ozet {
   margin: 0;
   max-inline-size: 44rem;
@@ -79,6 +84,8 @@
 /*
  * Rakam şeridi. Hücreler satırı doldurur. Bu yüzden boyları eşit kalır ve boş hücre kalmaz.
  * Hücreleri ince çizgi ayırır. Çizgi, hücrelerin arasından görünen ayırıcı rengidir.
+ * Şerit köşeleri için içeriği kırpar. Klavye odak çizgisi bağlantının altına çizilir.
+ * Bu yüzden bağlantı hücrenin altına değmez. Çizgi hücrenin içinde kalır ve kırpılmaz.
  */
 .gostergeler {
   display: flex;
@@ -98,6 +105,7 @@
   display: flex;
   flex: 1 1 18rem;
   min-inline-size: 0;
+  padding-block-end: calc(var(--sp-odak-kalinlik) + var(--sp-odak-aralik));
   background: var(--sp-renk-yuzey);
 }
 

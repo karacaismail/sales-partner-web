@@ -28,19 +28,20 @@ export type BolumModeli =
 export function useBugunBolumu(kimlik: BolumKimligi): BolumModeli {
   const { t } = useTranslation();
   const sorgu = useBugunBolumuSorgusu(kimlik);
-  if (sorgu.isPending) return { durum: 'yukleniyor' };
-  if (sorgu.isError) return { durum: 'hata', tekrarDene: () => void sorgu.refetch() };
   const veri = sorgu.data;
+  // Hata yalnız gösterilecek veri yoksa çizilir. Arka plandaki yenileme hatası eldeki içeriği silmez.
+  if (veri === undefined) {
+    return sorgu.isError
+      ? { durum: 'hata', tekrarDene: () => void sorgu.refetch() }
+      : { durum: 'yukleniyor' };
+  }
   const saatli = kimlik === 'isler';
   return {
     durum: 'hazir',
     cumle: veri.cumle,
     satirlar: veri.satirlar.map((satir) => satirModeli(satir, t, saatli)),
     saatli,
-    fazlasi:
-      veri.toplam > veri.satirlar.length
-        ? t('bugun:bolum.fazlasi', { toplam: veri.toplam, gorunen: veri.satirlar.length })
-        : null,
+    fazlasi: veri.fazlasi_cumlesi,
     tumu: baglantiCoz(veri.tumu),
   };
 }

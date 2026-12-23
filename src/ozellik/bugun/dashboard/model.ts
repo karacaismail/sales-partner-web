@@ -21,6 +21,8 @@ export function donemOku(deger: unknown): Donem {
 
 /** Dashboard sayfasının sorgu anahtarları. Yalnız bu özellik kullanır. */
 export const dashboardAnahtari = {
+  /** Sayfanın bütün sorgularının ortak öneki. */
+  hepsi: () => ['dashboard'] as const,
   cerceve: (donem: Donem) => ['dashboard', 'cerceve', donem] as const,
   gostergeler: (donem: Donem) => ['dashboard', 'gostergeler', donem] as const,
   grafik: (kimlik: GrafikKimligi, donem: Donem) => ['dashboard', 'grafik', kimlik, donem] as const,

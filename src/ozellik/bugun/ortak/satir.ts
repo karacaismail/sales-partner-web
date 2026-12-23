@@ -40,7 +40,7 @@ export function satirModeli(
     turAdi: satir.tur_adi,
     baslik: satir.baslik,
     kayit: satir.kayit_adi,
-    sorumlu: satir.sorumlu_adi ? t('bugun:satir.sorumlu', { ad: satir.sorumlu_adi }) : null,
+    sorumlu: satir.sorumlu_cumlesi,
     durum: satir.durum_cumlesi,
     vurgu: satir.vurgu,
     saat: saatli ? (satir.saat ?? t('bugun:satir.gunIcinde')) : null,

@@ -133,8 +133,26 @@ function gunSozu(gun: string): string {
   return `${haftaGunluTarih(gun)} günü`;
 }
 
-/** Sıralamada kullanılan satır. `oncelik` büyükse satır öncedir. */
+/**
+ * Sıralamada kullanılan satır. `oncelik` büyükse satır öncedir.
+ * `talepKodu` aynı talebin iki bölümde görünmesini önler.
+ */
 type SiraliSatir = Satir & { oncelik: number; talepKodu?: string };
+
+/** Satırın açtığı sayfa. Aynı kayıt bir bölümde iki kez görünmesin diye kullanılır. */
+const hedefAnahtari = (s: Satir) =>
+  `${s.baglanti.adres_kimligi}|${JSON.stringify(s.baglanti.parametreler)}`;
+
+/** Aynı kaydı açan satırlardan yalnız ilki kalır. Örnek: yeni gelen ve yeni atanan aynı aday. */
+function kayitBasinaTek(satirlar: SiraliSatir[]): SiraliSatir[] {
+  const gorulen = new Set<string>();
+  return satirlar.filter((s) => {
+    const anahtar = hedefAnahtari(s);
+    if (gorulen.has(anahtar)) return false;
+    gorulen.add(anahtar);
+    return true;
+  });
+}
 
 function satir(
   alanlar: Pick<Satir, 'anahtar' | 'tur' | 'tur_adi' | 'baslik' | 'durum_cumlesi' | 'vurgu'> &
@@ -142,7 +160,7 @@ function satir(
 ): SiraliSatir {
   return {
     kayit_adi: null,
-    sorumlu_adi: null,
+    sorumlu_cumlesi: null,
     saat: null,
     tutar: null,
     oncelik: 0,
@@ -151,14 +169,15 @@ function satir(
 }
 
 /** Kullanıcının kendi işi mi? Yönetim ekibi projenin işini görür ve sorumlusunu okur. */
-const sorumlu = (b: Baglam, sahipKodu: string) => (b.personel ? ortakAdi(sahipKodu) : null);
+const sorumlu = (b: Baglam, sahipKodu: string) =>
+  b.personel ? `Sorumlusu ${ortakAdi(sahipKodu)}.` : null;
 
 function talepSorumlusu(b: Baglam, t: TalepKaydi): string | null {
   if (!b.personel || t.sorumlu_kodu === null) return null;
   const kullanici = crmDeposu().kullanicilar.find(
     (k) => (k.ortak_kodu ?? `personel:${k.eposta}`) === t.sorumlu_kodu,
   );
-  return kullanici?.ad ?? null;
+  return kullanici ? `Sorumlusu ${kullanici.ad}.` : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -180,7 +199,7 @@ function gorevSatirlari(b: Baglam, zaman: 'gecikti' | 'bugun'): SiraliSatir[] {
         tur_adi: 'Görev',
         baslik: g.baslik,
         kayit_adi: kayit?.ad ?? null,
-        sorumlu_adi: kayit ? sorumlu(b, kayit.sahip) : null,
+        sorumlu_cumlesi: kayit ? sorumlu(b, kayit.sahip) : null,
         durum_cumlesi: zaman === 'gecikti' ? `${gecikme} gün gecikti.` : 'Günü bugün.',
         vurgu: zaman,
         baglanti: kayitBaglantisi(g.kayit_turu, g.kayit_kodu),
@@ -200,7 +219,7 @@ function talepSatiri(
     tur_adi: 'Destek talebi',
     baslik: t.konu,
     kayit_adi: t.musteri_adi,
-    sorumlu_adi: talepSorumlusu(b, t),
+    sorumlu_cumlesi: talepSorumlusu(b, t),
     baglanti: kayitBaglantisi('talep', t.kod),
     talepKodu: t.kod,
     ...ek,
@@ -280,7 +299,7 @@ function gecikenFirsatlar(b: Baglam): SiraliSatir[] {
         tur_adi: 'Fırsat',
         baslik: 'Kapanış gününü güncelleyin.',
         kayit_adi: f.ad,
-        sorumlu_adi: sorumlu(b, f.sahip_kodu),
+        sorumlu_cumlesi: sorumlu(b, f.sahip_kodu),
         durum_cumlesi: `Beklenen kapanış günü ${gecikme} gün önceydi.`,
         vurgu: 'gecikti',
         tutar: f.tutar,
@@ -461,7 +480,7 @@ function yeniAdaylar(b: Baglam, sinir: string): SiraliSatir[] {
         tur_adi: 'Aday',
         baslik: a.ad,
         kayit_adi: a.kurum_adi,
-        sorumlu_adi: sorumlu(b, a.sahip_kodu),
+        sorumlu_cumlesi: sorumlu(b, a.sahip_kodu),
         durum_cumlesi: `${gunSozu(a.kayit_tarihi)} geldi.`,
         vurgu: 'yeni',
         baglanti: kayitBaglantisi('aday', a.kod),
@@ -638,11 +657,9 @@ function gunuKur(b: Baglam): Gun {
     ...odemeTalebiSatirlari(b, 'bekleyen'),
     ...belgeSatirlari(b),
   ]);
-  const yeniler = tekrarsiz([
-    ...yeniAdaylar(b, sinir),
-    ...yeniAtamalar(b, sinir),
-    ...yeniTalepler(b, sinir),
-  ]);
+  const yeniler = kayitBasinaTek(
+    tekrarsiz([...yeniAdaylar(b, sinir), ...yeniAtamalar(b, sinir), ...yeniTalepler(b, sinir)]),
+  );
   return { once, isler, bekleyenler, yeniler, para: paraSatirlari(b) };
 }
 
@@ -725,6 +742,12 @@ export function sozlesmeSatiri(s: SiraliSatir): Satir {
   return geri;
 }
 
+/** Dönen satırdan fazla kayıt varsa bunu söyleyen cümle. Örnek: "8 işin ilk 7 tanesi görünüyor." */
+export function fazlasiCumlesi(toplam: number, sinir: number, ne: 'iş' | 'karar'): string | null {
+  if (toplam <= sinir) return null;
+  return `${toplam} ${ne === 'iş' ? 'işin' : 'kararın'} ilk ${sinir} tanesi görünüyor.`;
+}
+
 function bolumYaniti(b: Baglam, kimlik: BolumKimligi): Sema<'BugunBolumu'> {
   const satirlar = gunuKur(b)[kimlik];
   return {
@@ -733,6 +756,7 @@ function bolumYaniti(b: Baglam, kimlik: BolumKimligi): Sema<'BugunBolumu'> {
     cumle: bolumCumlesi(b, kimlik, satirlar.length),
     toplam: satirlar.length,
     satirlar: satirlar.slice(0, SATIR_SINIRI).map(sozlesmeSatiri),
+    fazlasi_cumlesi: fazlasiCumlesi(satirlar.length, SATIR_SINIRI, 'iş'),
     tumu: tumBaglantisi(b, kimlik),
   };
 }
