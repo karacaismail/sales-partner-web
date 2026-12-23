@@ -1,0 +1,119 @@
+/*
+ * Katman sözleşmesi: çekmece ve alt sayfa.
+ *
+ * Uygulamadaki bütün çekmeceler antd Drawer parçasıdır. Hepsi bu tek dosyadan aynı yerleşimi alır:
+ * 1. Başlık: solda ad, sağda kapatma düğmesi. Düğmenin dokunma alanı en az 44 pikseldir.
+ * 2. Gövde: kendi içinde kayar. Başlık ve alt alan yerinde kalır.
+ * 3. Alt alan: ana eylem buradadır ve her zaman görünür.
+ * 4. İç kenar tek değerdir: `--katman-kenari`. Telefonda sayfa kenarıyla aynıdır (16 piksel).
+ * 5. Alt sayfa güvenli alanı ve ekran klavyesini hesaba katar.
+ *
+ * Bileşen bu değerleri yeniden yazmaz. Gövdesi kenarsız olması gereken bileşen yalnız
+ * gövdenin yan dolgusunu sıfırlar ve içeriğine `--katman-kenari` verir.
+ * Seçici iki kez yazılır. Böylece kural antd'nin kendi kuralının önüne geçer.
+ */
+.ant-drawer.ant-drawer {
+  --katman-kenari: var(--sp-sayfa-kenari);
+}
+
+/* Masaüstünde çekmece yan paneldir. Sayfa kenarı orada 32 pikseldir, panelin iç kenarı 24 pikseldir. */
+@media (min-width: 64em) {
+  .ant-drawer.ant-drawer {
+    --katman-kenari: var(--sp-bosluk-b5);
+  }
+}
+
+.ant-drawer.ant-drawer .ant-drawer-header {
+  padding: var(--sp-bosluk-b2) var(--katman-kenari);
+}
+
+.ant-drawer.ant-drawer .ant-drawer-title {
+  min-inline-size: 0;
+  font-size: var(--sp-yazi-buyuk);
+  line-height: var(--sp-satir-baslik);
+  overflow-wrap: break-word;
+}
+
+/*
+ * Kapatma düğmesi. Görünen çarpı küçüktür, dokunma alanı 44 pikseldir (kaba işaretçide 48).
+ * Görsel boyut ve dokunma alanı ayrı değerlerdir.
+ */
+.ant-drawer.ant-drawer .ant-drawer-close {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sp-dokunma-alani);
+  block-size: var(--sp-dokunma-alani);
+  margin-inline: 0 var(--sp-bosluk-b2);
+  padding: 0;
+  font-size: var(--sp-yazi-govde);
+}
+
+.ant-drawer.ant-drawer .ant-drawer-body {
+  padding: var(--sp-bosluk-b4) var(--katman-kenari);
+  overscroll-behavior: contain;
+}
+
+.ant-drawer.ant-drawer .ant-drawer-footer {
+  padding: var(--sp-bosluk-b3) var(--katman-kenari);
+}
+
+/*
+ * Telefon ve tablet. Ad solda sayfa kenarı hizasında durur, kapatma düğmesi sağdadır.
+ * Belgedeki sıra değişmez: klavye ve ekran okuyucu önce kapatma düğmesine gelir.
+ * Çarpının sağ kenarı iç kenara hizalanır. Dokunma alanının fazlası dolgunun içine taşar.
+ */
+@media (max-width: 63.99em) {
+  .ant-drawer.ant-drawer .ant-drawer-header-title {
+    flex-direction: row-reverse;
+    gap: var(--sp-bosluk-b2);
+  }
+
+  .ant-drawer.ant-drawer .ant-drawer-close {
+    margin-inline: 0 calc((var(--sp-yazi-govde) - var(--sp-dokunma-alani)) / 2);
+  }
+}
+
+/*
+ * Alt sayfa: alttan açılan çekmece.
+ * Güvenli alan: çentik ve ana ekran çizgisi içeriği örtmez.
+ * Ekran klavyesi: `gorunenAlan.ts` klavyenin kapladığı yüksekliği `--klavye-payi` ile yazar.
+ * Sayfa o kadar yukarı kayar ve boyu görünen alana sığar. Böylece alt alandaki ana düğme
+ * klavyenin altında kalmaz. Klavye yokken değer sıfırdır.
+ */
+.ant-drawer.ant-drawer-bottom > .ant-drawer-content-wrapper {
+  inset-block-end: var(--klavye-payi, 0px);
+  max-block-size: calc(100dvh - var(--klavye-payi, 0px));
+}
+
+/*
+ * İçeriğe göre boylanan alt sayfa en çok ekranın yüzde 88'ini kaplar (`katalog/altSayfa.ts`).
+ * Kısa ekranda (yatay telefon) yüzde 12'lik boşluk gövdeye yer bırakmaz. Sayfa bütün yüksekliği alır.
+ */
+@media (max-height: 420px) {
+  .ant-drawer.ant-drawer-bottom {
+    --alt-sayfa-payi: 100dvh;
+  }
+}
+
+/* Gövde bu sınırın içinde kayar. Bütün ekranı kaplayan alt sayfa da klavyenin üstünde kalır. */
+.ant-drawer.ant-drawer-bottom .ant-drawer-section {
+  max-block-size: calc(100dvh - var(--klavye-payi, 0px));
+  padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
+}
+
+.ant-drawer.ant-drawer-bottom .ant-drawer-body:last-child {
+  padding-block-end: max(var(--sp-bosluk-b4), env(safe-area-inset-bottom));
+}
+
+.ant-drawer.ant-drawer-bottom .ant-drawer-footer {
+  padding-block-end: max(var(--sp-bosluk-b3), env(safe-area-inset-bottom));
+}
+
+/* Alt alandaki tek düğme telefonda tam genişliktedir. Böylece başparmak her yerden ulaşır. */
+@media (max-width: 47.99em) {
+  .ant-drawer.ant-drawer-bottom .ant-drawer-footer > .ant-btn:only-child {
+    inline-size: 100%;
+  }
+}

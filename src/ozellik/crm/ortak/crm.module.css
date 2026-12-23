@@ -831,6 +831,20 @@ button.takvimGunu {
   min-block-size: var(--sp-dokunma-alani);
 }
 
+/* Form çekmecesinin sabit alt alanı: varsa hata cümlesi, altında ana düğme. Telefonda düğme tam genişliktir. */
+.cekmeceAlti {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-bosluk-b2);
+  min-inline-size: 0;
+}
+
+@media (min-width: 48em) {
+  .cekmeceAlti {
+    align-items: flex-start;
+  }
+}
+
 /*
  * E-posta önizlemesi. Çerçeve kendi kutusunda kayar. Çerçevenin içi tıklanmaz.
  * Böylece önizlemedeki bağlantı kullanıcıyı sayfadan çıkarmaz.
