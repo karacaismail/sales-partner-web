@@ -10,6 +10,7 @@ import { ApiHatasi, istemciOlustur } from '../istemci';
 import { tutarMetni } from './bicim';
 import { crmSifirla } from './crm';
 import { oturumDurumunuSifirla } from './oturumDurumu';
+import { ornekOrtakSec } from './oturumOrtakSecimi';
 import { ornekRolSec } from './oturumSecimi';
 import { sunucu } from './sunucu';
 import type { Rol, Sema } from './tipler';
@@ -65,6 +66,7 @@ afterEach(() => {
   oturumDurumunuSifirla();
   crmSifirla();
   vi.unstubAllGlobals();
+  ornekOrtakSec(null);
   ornekRolSec('sahip');
 });
 afterAll(() => sunucu.close());
@@ -312,6 +314,21 @@ describe('Dashboard örnek API: hakediş', () => {
     expect(data?.rakamlar[0]?.deger_metni).toBe(tutarMetni(ozet.bu_ay_hakedis));
     expect([data?.dagilim, data?.kapanis, data?.kararlar]).toEqual([null, null, null]);
     expect(data?.cumle).toContain('Ödeme günü 31 Aralık 2026 Perşembe.');
+  });
+});
+
+describe('Dashboard örnek API: mevcut müşteri', () => {
+  it('tutar görmez, ücretsiz ayını görür', async () => {
+    istocOl('ortak');
+    ornekOrtakSec('istoc-musteri-03');
+    const liste = await gostergeler();
+    expect(bul(liste, 'kazanc')).toMatchObject({
+      deger_metni: '0 ücretsiz ay',
+      cumle: 'Bu ay ücretsiz ay kazanmadınız.',
+    });
+    const { data } = await hakedis();
+    expect(data?.rakamlar.map((r) => r.anahtar)).toEqual(['kazanc']);
+    expect(JSON.stringify(data)).not.toContain('₺');
   });
 });
 

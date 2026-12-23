@@ -11,7 +11,7 @@
  */
 import { http, HttpResponse, type HttpHandler } from 'msw';
 import { ayEkle, ayinSonGunu, ayMetni, haftaGunluTarih, tutarMetni } from './bicim';
-import { bag, gunFarki, kararSatirlari, sozlesmeSatiri } from './bugun';
+import { bag, gunFarki, kararSatirlari, kazancCumlesi, sozlesmeSatiri } from './bugun';
 import { acikMi, crmDeposu, gorunenFirsatlar, ortakAdi } from './crm';
 import { cozumBitisi, gorunenTalepler as gorunenDestekTalepleri } from './crmDestek';
 import { SIMDI } from './crmDestekVeri';
@@ -439,13 +439,20 @@ function bekleyenOdemeGostergesi(b: Baglam): Gosterge {
   };
 }
 
+/** Mevcut müşteri tutar görmez. Değer ücretsiz ay sayısıdır. */
+function kazancDegeri(ozet: Sema<'OrtakOzeti'>): string {
+  return ozet.odeme_bicimi === 'ucretsiz_kullanim'
+    ? `${ozet.ucretsiz_kullanim?.bu_ay_ucretsiz_ay ?? 0} ücretsiz ay`
+    : tutarMetni(ozet.bu_ay_hakedis);
+}
+
 function kazancGostergesi(ortakKodu: string): Gosterge {
-  const kazanc = ortakOzeti(ortakKodu).bu_ay_hakedis;
+  const ozet = ortakOzeti(ortakKodu);
   return {
     anahtar: 'kazanc',
     baslik: 'Kazancınız',
-    deger_metni: tutarMetni(kazanc),
-    cumle: `${ayMetni(BU_AY)} için ${tutarMetni(kazanc)} kazandınız.`,
+    deger_metni: kazancDegeri(ozet),
+    cumle: kazancCumlesi(ozet).cumle,
     degisim: null,
     baglanti: bag('Ayın hakedişini açın', 'hakedis-ay', { ay: BU_AY }),
   };
@@ -773,10 +780,32 @@ function ortakHakedisi(ortakKodu: string): Sema<'DashboardHakedisi'> {
   const ozet = ortakOzeti(ortakKodu);
   const ay = ayMetni(BU_AY);
   const ayBaglantisi = bag('Ayın hakedişini açın', 'hakedis-ay', { ay: BU_AY });
+  if (ozet.odeme_bicimi === 'ucretsiz_kullanim') {
+    // Mevcut müşteri para almaz. Ödülü ücretsiz kullanım ayıdır. Tutar gösterilmez.
+    const toplam = ozet.ucretsiz_kullanim?.toplam_ucretsiz_ay ?? 0;
+    return {
+      baslik: 'Hakediş',
+      ay: BU_AY,
+      cumle: `${kazancCumlesi(ozet).cumle} Toplam ${toplam} ücretsiz ayınız var.`,
+      rakamlar: [
+        {
+          anahtar: 'kazanc',
+          baslik: 'Kazancınız',
+          deger_metni: kazancDegeri(ozet),
+          cumle: `${ay} için kazandığınız ücretsiz kullanım.`,
+          degisim: null,
+          baglanti: ayBaglantisi,
+        },
+      ],
+      dagilim: null,
+      kapanis: null,
+      kararlar: null,
+    };
+  }
   return {
     baslik: 'Hakediş',
     ay: BU_AY,
-    cumle: `${ay} için ${tutarMetni(ozet.bu_ay_hakedis)} kazandınız. Ödeme günü ${haftaGunluTarih(ozet.odeme_tarihi)}.`,
+    cumle: `${kazancCumlesi(ozet).cumle} Ödeme günü ${haftaGunluTarih(ozet.odeme_tarihi)}.`,
     rakamlar: [
       rakam(
         'kazanc',

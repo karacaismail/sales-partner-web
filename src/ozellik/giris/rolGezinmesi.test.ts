@@ -71,6 +71,7 @@ describe('rolGezinmesi', () => {
     const sira = ADRESLER.map((a) => a.kimlik);
     const gorunen = gorunurAdresler('muhasebe').map((a) => a.kimlik);
     expect(gorunen).toEqual([...gorunen].sort((a, b) => sira.indexOf(a) - sira.indexOf(b)));
-    expect(gorunen[0]).toBe('bugun');
+    // Menünün ilk öğesi Dashboard, ikinci öğesi "Bugün" olur.
+    expect(gorunen.slice(0, 2)).toEqual(['dashboard', 'bugun']);
   });
 });

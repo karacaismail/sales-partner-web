@@ -9,6 +9,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 import { ApiHatasi, istemciOlustur } from '../istemci';
 import { crmSifirla } from './crm';
 import { oturumDurumunuSifirla } from './oturumDurumu';
+import { ornekOrtakSec } from './oturumOrtakSecimi';
 import { ornekRolSec } from './oturumSecimi';
 import { sunucu } from './sunucu';
 import type { Rol, Sema } from './tipler';
@@ -52,6 +53,7 @@ afterEach(() => {
   oturumDurumunuSifirla();
   crmSifirla();
   vi.unstubAllGlobals();
+  ornekOrtakSec(null);
   ornekRolSec('sahip');
 });
 afterAll(() => sunucu.close());
@@ -194,6 +196,19 @@ describe('Bugün örnek API: ortak', () => {
       adres_kimligi: 'hakedis-ay',
       parametreler: { ay: '2026-11' },
     });
+  });
+
+  it('mevcut müşteri tutar görmez, kadrolu uzman primini görür', async () => {
+    istocOl('ortak');
+    ornekOrtakSec('istoc-musteri-03');
+    const musteri = await bolum('para');
+    expect(musteri.satirlar.map((s) => [s.durum_cumlesi, s.tutar])).toEqual([
+      ['Bu ay ücretsiz ay kazanmadınız.', null],
+    ]);
+    expect(JSON.stringify(musteri)).not.toContain('₺');
+    ornekOrtakSec('istoc-kadrolu-01');
+    const kadrolu = await bolum('para');
+    expect(kadrolu.satirlar[0]?.durum_cumlesi).toMatch(/^Bu ay .+ ₺ prim kazandınız\.$/);
   });
 
   it('başka ortağın işini görmez', async () => {

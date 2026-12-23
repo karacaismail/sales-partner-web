@@ -51,6 +51,7 @@ const CRM = [
 
 /** Ortağın kendi işleri: kazancı, müşterileri, bağlantıları, ödemeleri, belgeleri ve profili. */
 const ORTAK_EKRANLARI = [
+  'dashboard',
   'bugun',
   ...HAKEDIS,
   'musteriler',
@@ -63,11 +64,19 @@ const ORTAK_EKRANLARI = [
 ] as const;
 
 /** Yönetim ekibinin ortak ekranları. Ekip bütün ortakların verisini görür. */
-const PERSONEL_EKRANLARI = ['bugun', ...HAKEDIS, ...AG, 'musteriler', ...CRM, ...GENEL] as const;
+const PERSONEL_EKRANLARI = [
+  'dashboard',
+  'bugun',
+  ...HAKEDIS,
+  ...AG,
+  'musteriler',
+  ...CRM,
+  ...GENEL,
+] as const;
 
 /**
- * Eski "Özet" adresi. Özet artık "Bugün" ekranındadır.
- * Adres yalnız paylaşılmış bağlantılar için durur ve "Bugün" ekranına yönlenir. Menüde yoktur.
+ * Eski "Özet" adresi. Özet artık Dashboard sayfasındadır.
+ * Adres yalnız paylaşılmış bağlantılar için durur ve Dashboard sayfasına yönlenir. Menüde yoktur.
  */
 const ESKI_OZET = 'yonetim-ozet';
 

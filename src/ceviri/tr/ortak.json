@@ -24,6 +24,7 @@
     "okunmamisBildirim": "{{etiket}}, {{sayi}} okunmamış"
   },
   "gezinme": {
+    "dashboard": "Dashboard",
     "bugun": "Bugün",
     "hakedis": "Hakediş",
     "ag": "Ağ",

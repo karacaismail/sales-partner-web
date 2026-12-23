@@ -17,7 +17,8 @@ import {
   FileTextOutlined,
   FormOutlined,
   HistoryOutlined,
-  HomeOutlined,
+  CarryOutOutlined,
+  DashboardOutlined,
   LineChartOutlined,
   MailOutlined,
   MessageOutlined,
@@ -41,7 +42,8 @@ import type { ReactNode } from 'react';
  * Okumakta zorlanan kişi sayfayı ikondan da tanır.
  */
 export const MENU_IKONLARI: Record<string, ReactNode> = {
-  bugun: <HomeOutlined aria-hidden />,
+  dashboard: <DashboardOutlined aria-hidden />,
+  bugun: <CarryOutOutlined aria-hidden />,
   'hakedis-aylar': <WalletOutlined aria-hidden />,
   ag: <ApartmentOutlined aria-hidden />,
   musteriler: <TeamOutlined aria-hidden />,
