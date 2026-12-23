@@ -309,7 +309,17 @@ export interface OlcumOzeti {
   iskeletKaresi: number;
   /** Başlığın hiç görünmediği kare sayısı. Boş kare demektir. */
   bosKare: number;
+  /**
+   * Tıklamadan sonraki ilk `ISKELET_GECIKMESI` milisaniyede iskeletin göründüğü kare sayısı.
+   * İskelet bu süreden önce görünmez. Hızlı cevapta iskelet hiç parlamaz.
+   */
+  erkenIskeletKaresi: number;
 }
+
+/** İskeletin görünmeden önce beklediği süre, milisaniye. Token: `hareket.gecikme.yukleniyor`. */
+export const ISKELET_GECIKMESI = 300;
+/** Ölçüm payı, milisaniye. Kare zamanı ile gecikmenin başlangıcı birkaç kare ayrışabilir. */
+const ISKELET_PAYI = 40;
 
 /** Kareleri özetler. Sayılar hareket sözleşmesinin kabul ölçütleridir. */
 export function ozetle(kareler: readonly Kare[]): OlcumOzeti {
@@ -355,6 +365,12 @@ export function ozetle(kareler: readonly Kare[]): OlcumOzeti {
         : 0,
     bolgeKaymasi: Math.round(kayma * 10) / 10,
     iskeletKaresi: sonra.filter((k) => k.iskelet).length,
+    erkenIskeletKaresi: sonra.filter((kare) => {
+      if (!kare.iskelet) return false;
+      // Karenin tıklamasından beri geçen süre. Her tıklamanın ilk karesi tıklama anıdır.
+      const tikBasi = kareler.find((k) => k.tik === kare.tik)?.t ?? kare.t;
+      return kare.t - tikBasi < ISKELET_GECIKMESI - ISKELET_PAYI;
+    }).length,
     bosKare: sonra.filter((k) => k.basliklar.length === 0).length,
   };
 }
@@ -395,4 +411,26 @@ export function tikSonrasiIlkKareler(kareler: readonly Kare[]): Kare[] {
     }
   }
   return ilkler;
+}
+
+/**
+ * Açılan katmanın yerine oturmasını bekler: katman tam görünür olur ve hareketi biter.
+ * antd katmanı hareketten önce bir iki kare saydam bekletir. O anda süren animasyon yoktur.
+ * Yalnız animasyona bakan bekleyiş bu yüzden erken döner ve kontrast yarı saydam yazıda ölçülür.
+ */
+export async function katmaniBekle(page: Page, secici: string): Promise<void> {
+  await page.waitForFunction(
+    (s) => {
+      const katmanlar = Array.from(document.querySelectorAll(s)).filter(
+        (oge) => getComputedStyle(oge).display !== 'none',
+      );
+      const katman = katmanlar.at(-1);
+      if (!katman) return false;
+      if (parseFloat(getComputedStyle(katman).opacity) < 1) return false;
+      return katman.getAnimations({ subtree: true }).every((a) => a.playState !== 'running');
+    },
+    secici,
+    { timeout: 10_000 },
+  );
+  await durulmayiBekle(page);
 }

@@ -4,7 +4,9 @@ import stiller from './Grafik.module.css';
 import { aiOznitelikleri, type AiBaglami } from '@/katalog/ai';
 import { aiAlani, kapSinifi } from '@/katalog/AiDugmesi';
 import { useTemaModu } from '@/tasarim';
+import { grafikTemasi } from './grafikTemasi';
 import { tanim } from './tanim';
+import { tokenlariCoz } from './tokenCoz';
 
 /** ECharts seçeneği. Grafiği kuran özellik bunu sunucu verisinden hazırlar. */
 export type GrafikSecenegi = EChartsCoreOption;
@@ -12,7 +14,11 @@ export type GrafikSecenegi = EChartsCoreOption;
 export interface GrafikOzellikleri {
   /** Grafiğin söylediği şeyin düz cümlesi. Ekranda görünür ve ekran okuyucu bunu okur. */
   ozet: string;
-  /** ECharts seçeneği. Renkleri vermeyin. Renkler tasarım tokenlarından gelir. */
+  /**
+   * ECharts seçeneği. Renkleri vermeyin. Renkler tasarım tokenlarından gelir.
+   * Özel bir renk gerekiyorsa `grafikRengi('--sp-...')` yazın. Grafik rengi kendi bölgesinden çözer.
+   * Rengi `getComputedStyle` ile kendiniz okumayın. Okunan renk temayı izlemez.
+   */
   secenek: GrafikSecenegi;
   /** CSS piksel. Telefonda varsayılan 240. */
   yukseklik?: number;
@@ -31,44 +37,6 @@ export interface GrafikOzellikleri {
    * Özellik aynı alana kendi AI düğmesini koyduysa bunu kullanır. Böylece alanda tek düğme olur.
    */
   aiDugmesi?: boolean;
-}
-
-/**
- * Tasarım tokenlarını grafiğin kendi öğesinden okur. Böylece grafik renkleri tek kaynaktan gelir.
- * Grafik bulunduğu bölgenin renklerini alır: açık sayfa, koyu bölüm ya da karanlık tema.
- */
-function temaSecenegi(oge: Element): GrafikSecenegi {
-  const stil = getComputedStyle(oge);
-  const tokenOku = (ad: string): string => stil.getPropertyValue(ad).trim();
-  const metin = tokenOku('--sp-renk-metin');
-  const ikincil = tokenOku('--sp-renk-metin-ikincil');
-  const ayirici = tokenOku('--sp-renk-ayirici');
-  const aile = tokenOku('--sp-yazi-aile');
-  return {
-    color: [
-      tokenOku('--sp-renk-birincil'),
-      tokenOku('--sp-renk-vurgu-dolgu'),
-      tokenOku('--sp-durum-bilgi-ikon'),
-      tokenOku('--sp-durum-basari-ikon'),
-      tokenOku('--sp-durum-uyari-ikon'),
-      tokenOku('--sp-durum-hata-ikon'),
-    ],
-    textStyle: { fontFamily: aile, fontSize: 14, color: metin },
-    aria: { enabled: true },
-    animationDuration: Number.parseInt(tokenOku('--sp-sure-orta-acilis'), 10) || 0,
-    animationEasing: 'cubicInOut',
-    grid: { left: 8, right: 8, top: 16, bottom: 8, containLabel: true },
-    tooltip: { textStyle: { fontFamily: aile, fontSize: 14 } },
-    legend: { textStyle: { fontSize: 14, color: ikincil }, itemGap: 16 },
-    xAxis: {
-      axisLabel: { fontSize: 14, color: ikincil },
-      axisLine: { lineStyle: { color: ayirici } },
-    },
-    yAxis: {
-      axisLabel: { fontSize: 14, color: ikincil },
-      splitLine: { lineStyle: { color: ayirici } },
-    },
-  };
 }
 
 /**
@@ -96,10 +64,15 @@ export function Grafik({
     let gozlemci: ResizeObserver | null = null;
     void import('./grafikMotoru').then(({ echarts }) => {
       if (iptal || !kap.current) return;
-      const grafik = echarts.init(kap.current, null, { renderer: 'svg' });
-      const tema = temaSecenegi(kap.current);
-      grafik.setOption(tema);
-      grafik.setOption(secenek);
+      // Tokenlar grafiğin kendi öğesinden okunur. Grafik bulunduğu bölgenin renklerini alır.
+      const stil = getComputedStyle(kap.current);
+      const oku = (ad: string) => stil.getPropertyValue(ad).trim();
+      const { tema, taban } = grafikTemasi(oku);
+      // Renkler ECharts temasındadır. Tema her eksen türüne uygulanır (grafikTemasi.ts).
+      const grafik = echarts.init(kap.current, tema, { renderer: 'svg' });
+      grafik.setOption(taban);
+      // Seçenekteki renk tokenları da grafiğin kendi bölgesinden çözülür.
+      grafik.setOption(tokenlariCoz(secenek, oku) as GrafikSecenegi);
       ornek = grafik;
       gozlemci = new ResizeObserver(() => grafik.resize());
       gozlemci.observe(kap.current);

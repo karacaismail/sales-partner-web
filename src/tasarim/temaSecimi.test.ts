@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   evSahibiTemaKaynagi,
   sistemTemaKaynagi,
-  temayiBagla,
+  temayiSil,
   temayiYaz,
   TEMA_DEGISIM_OZNITELIGI,
   TEMA_OZNITELIGI,
@@ -10,7 +10,8 @@ import {
 
 /**
  * Kabul cümlesi: Modül ev sahibinin temasını hemen izler. Tek başına çalışan uygulama sistemi izler.
- * Tema değişince sayfa yenilenmez. Modülün kökü ve açılır pencere katmanı birlikte değişir.
+ * Bu dosya kaynakları ve yazma işlevini sınar. Kaynağı dinleyip öğelere yazan yol
+ * `TasarimSaglayici` parçasıdır. O yol `karanlikTema.test.tsx` ve `modul/bagla.test.tsx` içinde sınanır.
  */
 function sahtePencere(karanlik: boolean) {
   const dinleyenler = new Set<() => void>();
@@ -80,7 +81,21 @@ describe('evSahibiTemaKaynagi', () => {
   });
 });
 
-describe('temayiYaz', () => {
+describe('temayiYaz ve temayiSil', () => {
+  it('temayı ve renk düzenini bütün hedeflere yazar ve siler', () => {
+    const kok = document.createElement('div');
+    const katman = document.createElement('div');
+    temayiYaz('karanlik', [kok, katman]);
+    expect(kok.getAttribute(TEMA_OZNITELIGI)).toBe('karanlik');
+    expect(katman.getAttribute(TEMA_OZNITELIGI)).toBe('karanlik');
+    // Tarayıcının kendi denetimleri ve kaydırma çubuğu da temaya uyar.
+    expect(kok.style.colorScheme).toBe('dark');
+    expect(katman.style.colorScheme).toBe('dark');
+    temayiSil([kok, katman]);
+    expect(kok.hasAttribute(TEMA_OZNITELIGI)).toBe(false);
+    expect(katman.style.colorScheme).toBe('');
+  });
+
   it('tema değişirken geçişleri iki kare boyunca kapatır', () => {
     const kareler: FrameRequestCallback[] = [];
     vi.spyOn(globalThis, 'requestAnimationFrame').mockImplementation((geri) => {
@@ -103,43 +118,5 @@ describe('temayiYaz', () => {
     expect(kok.hasAttribute(TEMA_DEGISIM_OZNITELIGI)).toBe(false);
     expect(kok.getAttribute(TEMA_OZNITELIGI)).toBe('karanlik');
     vi.restoreAllMocks();
-  });
-});
-
-describe('temayiBagla', () => {
-  it('temayı köke ve açılır pencere katmanına hemen yazar', () => {
-    document.documentElement.classList.add('dark');
-    const kok = document.createElement('div');
-    const katman = document.createElement('div');
-    document.body.append(kok, katman);
-    const birak = temayiBagla(evSahibiTemaKaynagi(document), [kok, katman]);
-    // İlk yazma eşzamanlıdır. İlk çizimde yanlış tema görünmez.
-    expect(kok.getAttribute(TEMA_OZNITELIGI)).toBe('karanlik');
-    expect(katman.getAttribute(TEMA_OZNITELIGI)).toBe('karanlik');
-    // İlk yazma bir değişim değildir. Geçişler kapatılmaz.
-    expect(kok.hasAttribute(TEMA_DEGISIM_OZNITELIGI)).toBe(false);
-    // Tarayıcının kendi denetimleri ve kaydırma çubuğu da temaya uyar.
-    expect(kok.style.colorScheme).toBe('dark');
-    expect(katman.style.colorScheme).toBe('dark');
-    birak();
-    expect(kok.style.colorScheme).toBe('');
-    expect(kok.hasAttribute(TEMA_OZNITELIGI)).toBe(false);
-    expect(katman.hasAttribute(TEMA_OZNITELIGI)).toBe(false);
-  });
-
-  it('ev sahibi tema değiştirince iki öğe de hemen değişir', async () => {
-    const kok = document.createElement('div');
-    const katman = document.createElement('div');
-    document.body.append(kok, katman);
-    const birak = temayiBagla(evSahibiTemaKaynagi(document), [kok, katman]);
-    expect(kok.getAttribute(TEMA_OZNITELIGI)).toBe('aydinlik');
-    document.documentElement.classList.add('dark');
-    await vi.waitFor(() => expect(katman.getAttribute(TEMA_OZNITELIGI)).toBe('karanlik'));
-    expect(kok.getAttribute(TEMA_OZNITELIGI)).toBe('karanlik');
-    document.documentElement.classList.remove('dark');
-    await vi.waitFor(() => expect(kok.getAttribute(TEMA_OZNITELIGI)).toBe('aydinlik'));
-    expect(katman.getAttribute(TEMA_OZNITELIGI)).toBe('aydinlik');
-    birak();
-    expect(kok.hasAttribute(TEMA_DEGISIM_OZNITELIGI)).toBe(false);
   });
 });

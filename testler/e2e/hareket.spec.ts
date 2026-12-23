@@ -22,7 +22,7 @@ import {
   type Kare,
   type OlcerAyari,
 } from './hareketOlcer';
-import { ac, GENISLIKLER, ILK_GENISLIK, type Genislik, type OrnekRol } from './yonetimYardimci';
+import { ac, GENISLIKLER, IPHONE4, type Genislik, type OrnekRol } from './yonetimYardimci';
 
 const MASAUSTU = GENISLIKLER.find((g) => g.ad === 'masaustu') as Genislik;
 
@@ -141,6 +141,8 @@ function kareleriDenetle(kareler: readonly Kare[]): void {
   ).toEqual([]);
   expect(ozet.eylemSapmasi, 'eylem satırı yerinden oynamaz').toBeLessThanOrEqual(PAY);
   expect(ozet.bolgeKaymasi, 'bölge ve sayfa kaymaz').toBeLessThanOrEqual(PAY);
+  // İskelet 300 milisaniye bekler. Cevap hızlıysa hiç görünmez, yavaşsa bekleyişten sonra görünür.
+  expect(ozet.erkenIskeletKaresi, 'iskelet bekleyişten önce parlamaz').toBe(0);
 }
 
 for (const ekran of [KARARLAR, FIRSATLAR]) {
@@ -172,6 +174,10 @@ for (const ekran of [KARARLAR, FIRSATLAR]) {
 
       // Son tıklama kazanır. Sırada bekleyen hareket kalmaz.
       const ozet = ozetle(kareler);
+      if (ekran === KARARLAR) {
+        // Karar verisi hazırdır. Yeni içerik ilk karede okunur, boş kare olmaz.
+        expect(ozet.bosKare, 'yeni içerik ilk karede görünür').toBe(0);
+      }
       expect(ozet.durulmaSuresi, 'hareket kısa sürer').toBeLessThanOrEqual(400);
       const son = kareler.at(-1) as Kare;
       const sonOge = await page.locator(ekran.oge).nth(2).innerText();
@@ -258,6 +264,102 @@ test.describe('Hareket, masaüstü: katman ve açılan bölüm', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
   });
 
+  test('AI çubuğu hızlı aç, kapat, aç sırasında kaldığı yerden döner ve sıçramaz', async ({
+    page,
+  }) => {
+    // İnceleme bulgusu: çubuk çıkarken yeniden açılınca saydamlık sıfıra sıçrıyordu.
+    await bolunmusuAc(page, KARARLAR);
+    const dugme = page.locator('main nav [data-katalog="ai-dugmesi"]').nth(1);
+    await expect(dugme).toBeVisible();
+
+    /*
+     * Çubuğun saydamlığı her karede ölçülür. Tıklamalar sayfanın içinden, ölçülen duruma göre gelir:
+     * açılış yarıdayken kapatılır, kapanış sürerken yeniden açılır. Böylece test zamana bağlı kalmaz.
+     */
+    const kareler = await dugme.evaluate(async (oge) => {
+      const olcumler: { t: number; acik: boolean; saydamlik: number; ayni: boolean }[] = [];
+      let ilk: Element | null = null;
+      const bas = performance.now();
+      const cubukBul = () =>
+        document.querySelector('[data-katalog="ai-eylem-cubugu"][data-bicim="yuzen"]');
+      const kare = () => new Promise((bitti) => requestAnimationFrame(bitti));
+      const olc = () => {
+        const cubuk = cubukBul();
+        if (!cubuk) return null;
+        ilk ??= cubuk;
+        const olcum = {
+          t: Math.round(performance.now() - bas),
+          acik: cubuk.hasAttribute('data-acik'),
+          saydamlik: parseFloat(getComputedStyle(cubuk).opacity),
+          ayni: cubuk === ilk,
+        };
+        olcumler.push(olcum);
+        return olcum;
+      };
+      /** Koşul sağlanana kadar her kareyi ölçer. En çok 120 kare bekler. */
+      const bekle = async (kosul: (o: { acik: boolean; saydamlik: number } | null) => boolean) => {
+        for (let i = 0; i < 120; i += 1) {
+          await kare();
+          if (kosul(olc())) return;
+        }
+      };
+      const dugmeOgesi = oge as HTMLElement;
+      dugmeOgesi.click();
+      await bekle((o) => o !== null && o.acik && o.saydamlik > 0.4 && o.saydamlik < 0.95);
+      dugmeOgesi.click();
+      await bekle((o) => o !== null && !o.acik && o.saydamlik < 0.9);
+      dugmeOgesi.click();
+      await bekle((o) => o !== null && o.acik && o.saydamlik === 1);
+      for (let i = 0; i < 10; i += 1) {
+        await kare();
+        olc();
+      }
+      return olcumler;
+    });
+    expect(kareler.length, 'çubuk ölçülmeli').toBeGreaterThan(20);
+    // Üç yön de ölçülmüş olmalı: açılış, kapanış ve yeniden açılış.
+    const yonler = kareler
+      .map((k) => k.acik)
+      .filter((acik, i, dizi) => i === 0 || dizi[i - 1] !== acik);
+    expect(yonler, 'aç, kapat, aç').toEqual([true, false, true]);
+    expect(
+      kareler.every((k) => k.ayni),
+      'çubuk yeniden kurulmaz',
+    ).toBe(true);
+    for (let i = 1; i < kareler.length; i += 1) {
+      const once = kareler[i - 1];
+      const simdi = kareler[i];
+      const fark = simdi.saydamlik - once.saydamlik;
+      if (simdi.acik === once.acik) {
+        // Aynı yönde saydamlık tek yöne gider.
+        if (simdi.acik)
+          expect(fark, `kare ${simdi.t} ms açılırken azalmaz`).toBeGreaterThanOrEqual(-0.02);
+        else expect(fark, `kare ${simdi.t} ms kapanırken artmaz`).toBeLessThanOrEqual(0.02);
+      }
+      // Yön değişince hareket kaldığı yerden döner. İki kare arasında sıçrama olmaz.
+      const sure = Math.max(16, simdi.t - once.t);
+      expect(Math.abs(fark), `kare ${simdi.t} ms sıçramaz`).toBeLessThanOrEqual(0.02 + sure / 60);
+    }
+    // Yeniden açılış kapanışın bıraktığı yerden başlar: sıfıra dönmez.
+    const yenidenAcilis = kareler.findIndex((k, i) => i > 0 && k.acik && !kareler[i - 1].acik);
+    expect(kareler[yenidenAcilis].saydamlik, 'yeniden açılış sıfırdan başlamaz').toBeGreaterThan(
+      0.1,
+    );
+    expect(kareler.at(-1)?.saydamlik).toBe(1);
+    await expect(
+      page.locator('[data-katalog="ai-eylem-cubugu"][data-bicim="yuzen"]'),
+    ).toBeVisible();
+
+    // Kapanınca çubuk gerçek bitiş olayıyla ağaçtan kalkar.
+    await page.keyboard.press('Escape');
+    await expect(page.locator('[data-katalog="ai-eylem-cubugu"][data-bicim="yuzen"]')).toHaveCount(
+      0,
+      {
+        timeout: 2000,
+      },
+    );
+  });
+
   test('ağaçta alt liste açılınca yer hemen açılır ve yazı kırpılmaz', async ({ page }) => {
     await ac(page, '/ag', { rol: 'ag-lideri', genislik: MASAUSTU });
     const tutamak = page.locator('main button[aria-expanded="false"][aria-controls]').first();
@@ -316,7 +418,15 @@ test.describe('Hareket, masaüstü: katman ve açılan bölüm', () => {
 /** antd açılır panelinin başlığına basar ve 40 kare boyunca içeriği ölçer. */
 async function paneliOlc(page: Page): Promise<{
   genisleme: string | null;
-  kareler: { boy: number; tasma: string; saydamlik: number; gizli: boolean; t: number }[];
+  kareler: {
+    boy: number;
+    tasma: string;
+    saydamlik: number;
+    gizli: boolean;
+    t: number;
+    /** antd'nin hareket sınıfı ve satır içi yüksekliği duruyor mu? Hareket bitince ikisi de kalkar. */
+    hareketSuruyor: boolean;
+  }[];
 }> {
   return page.evaluate(async () => {
     const baslik = document.querySelector<HTMLElement>('main .ant-collapse-header');
@@ -336,6 +446,10 @@ async function paneliOlc(page: Page): Promise<{
         saydamlik: stil ? parseFloat(stil.opacity) : 0,
         gizli: !icerik || stil?.display === 'none',
         t: Math.round(performance.now() - bas),
+        hareketSuruyor:
+          Boolean(icerik?.className.includes('motion-collapse')) ||
+          Boolean(icerik?.style.height) ||
+          Boolean(icerik?.style.opacity),
       });
     }
     const dugme = oge.querySelector('[aria-expanded]');
@@ -347,7 +461,7 @@ test.describe('Hareket, 320 piksel', () => {
   test('antd açılır paneli: yer hemen açılır, yazı kırpılmaz ve panel kapanınca yer hemen kapanır', async ({
     page,
   }) => {
-    await ac(page, '/odemeler', { rol: 'ortak', genislik: ILK_GENISLIK });
+    await ac(page, '/odemeler', { rol: 'ortak', genislik: IPHONE4 });
     await expect(page.locator('main .ant-collapse-header').first()).toBeVisible({
       timeout: 15_000,
     });
@@ -364,6 +478,11 @@ test.describe('Hareket, 320 piksel', () => {
       expect(kare.tasma, 'içerik kırpılmaz').toBe('visible');
     }
     expect(acilis.kareler.at(-1)?.saydamlik).toBe(1);
+    // İnceleme bulgusu: açılış antd'nin 500 milisaniyelik süre sınırında bitiyordu.
+    // Hareket token süresinde biter: sınıf ve satır içi yükseklik o zaman kalkar.
+    const acilisBitisi = acilis.kareler.find((k) => !k.gizli && !k.hareketSuruyor);
+    expect(acilisBitisi, 'açılış biter').toBeTruthy();
+    expect(acilisBitisi?.t ?? 999, 'açılış token süresinde biter').toBeLessThanOrEqual(320);
 
     const kapanis = await paneliOlc(page);
     expect(kapanis.genisleme).toBe('false');
@@ -387,52 +506,101 @@ test.describe('Hareket, 320 piksel', () => {
     secili: '[aria-selected="true"], [aria-checked="true"]',
   };
 
-  test('seçim listesi ölçeksiz açılır: seçenek her karede kendi boyundadır', async ({ page }) => {
-    await ac(page, '/crm/adaylar', { rol: 'ortak', genislik: ILK_GENISLIK });
+  test('seçim listesi ölçeksiz açılır ve kapanır: iki yönde de kısa bir yol alır', async ({
+    page,
+  }) => {
+    await ac(page, '/crm/adaylar', { rol: 'ortak', genislik: IPHONE4 });
     const kutu = page.getByRole('combobox', {
       name: 'Hangi durumdaki adayları görmek istiyorsunuz?',
     });
     await expect(kutu).toBeVisible({ timeout: 15_000 });
     await durulmayiBekle(page);
+
+    /** Listeyi 40 kare boyunca ölçer: seçeneğin boyu, listenin kayması, ölçeği ve saydamlığı. */
+    const olc = () =>
+      page.evaluate(async () => {
+        const olcumler: {
+          ekran: number;
+          yerlesim: number;
+          kayma: number;
+          olcek: [number, number];
+          saydamlik: number;
+          ad: string[];
+        }[] = [];
+        for (let i = 0; i < 40; i += 1) {
+          await new Promise((bitti) => requestAnimationFrame(bitti));
+          const liste = document.querySelector<HTMLElement>('.ant-select-dropdown');
+          const secenek = liste?.querySelector<HTMLElement>('.ant-select-item-option');
+          if (!liste || !secenek) continue;
+          const stil = getComputedStyle(liste);
+          if (stil.display === 'none') continue;
+          const matris = new DOMMatrixReadOnly(stil.transform === 'none' ? '' : stil.transform);
+          olcumler.push({
+            ekran: secenek.getBoundingClientRect().height,
+            yerlesim: secenek.offsetHeight,
+            kayma: matris.f,
+            olcek: [matris.a, matris.d],
+            saydamlik: parseFloat(stil.opacity),
+            ad: liste.getAnimations().map((a) => (a as CSSAnimation).animationName ?? ''),
+          });
+        }
+        return olcumler;
+      });
+
+    const kareleriDenetle = (kareler: Awaited<ReturnType<typeof olc>>) => {
+      for (const kare of kareler.filter((k) => k.saydamlik > 0)) {
+        expect(kare.ekran, 'seçenek hareket ederken de en az 44 pikseldir').toBeGreaterThanOrEqual(
+          44,
+        );
+        expect(Math.abs(kare.ekran - kare.yerlesim), 'ölçek yoktur').toBeLessThanOrEqual(0.5);
+        expect(kare.olcek, 'dönüşüm yalnız kaymadır').toEqual([1, 1]);
+        expect(Math.abs(kare.kayma), 'yol en çok 8 pikseldir').toBeLessThanOrEqual(8.5);
+      }
+      expect(
+        [...new Set(kareler.flatMap((k) => k.ad))].filter((ad) => ad.startsWith('ant')),
+      ).toEqual([]);
+    };
+
     await kutu.click();
-    // Liste açılırken her karede ölçülür. Ekrandaki boy ile yerleşim boyu aynı olmalıdır.
-    const kareler = await page.evaluate(async () => {
-      const olcumler: { ekran: number; yerlesim: number; donusum: string; ad: string[] }[] = [];
-      for (let i = 0; i < 40; i += 1) {
-        await new Promise((bitti) => requestAnimationFrame(bitti));
-        const liste = document.querySelector<HTMLElement>('.ant-select-dropdown');
-        const secenek = liste?.querySelector<HTMLElement>('.ant-select-item-option');
-        if (!liste || !secenek) continue;
-        olcumler.push({
-          ekran: secenek.getBoundingClientRect().height,
-          yerlesim: secenek.offsetHeight,
-          donusum: getComputedStyle(liste).transform,
-          ad: liste.getAnimations().map((a) => (a as CSSAnimation).animationName ?? ''),
-        });
-      }
-      return olcumler;
-    });
-    expect(kareler.length, 'liste açılırken kare ölçülmeli').toBeGreaterThan(10);
-    for (const kare of kareler) {
-      expect(kare.ekran, 'seçenek açılırken de en az 44 pikseldir').toBeGreaterThanOrEqual(44);
-      expect(Math.abs(kare.ekran - kare.yerlesim), 'ölçek yoktur').toBeLessThanOrEqual(0.5);
-      // Dönüşüm yalnız kaymadır: matrisin ölçek değerleri 1'dir.
-      const matris = /^matrix\(([^)]+)\)$/.exec(kare.donusum);
-      if (matris) {
-        const [a, , , d] = matris[1].split(',').map(Number);
-        expect(a).toBe(1);
-        expect(d).toBe(1);
-      }
-    }
-    const adlar = new Set(kareler.flatMap((k) => k.ad));
-    expect([...adlar].filter((ad) => ad.startsWith('ant'))).toEqual([]);
-    expect(adlar.has('spKatmanGir'), 'liste ortak katman kalıbıyla açılır').toBe(true);
+    const acilis = await olc();
+    expect(acilis.length, 'liste açılırken kare ölçülmeli').toBeGreaterThan(10);
+    kareleriDenetle(acilis);
+    expect(
+      acilis.some((k) => k.ad.includes('spKatmanGir')),
+      'ortak katman kalıbı',
+    ).toBe(true);
+    // Giriş de yol alır. İnceleme bulgusu: giriş yalnız saydamlıktı, çıkış ise kayıyordu.
+    const girisYolu = Math.max(...acilis.map((k) => Math.abs(k.kayma)));
+    expect(girisYolu, 'liste açılırken kısa bir yol alır').toBeGreaterThan(1);
+    expect(acilis.at(-1)?.kayma, 'liste yerine oturur').toBe(0);
+    expect(acilis.at(-1)?.saydamlik).toBe(1);
+
+    await page.keyboard.press('Escape');
+    const kapanis = await olc();
+    kareleriDenetle(kapanis);
+    expect(
+      kapanis.some((k) => k.ad.includes('spKatmanCik')),
+      'ortak katman kalıbı',
+    ).toBe(true);
+    const cikisYolu = Math.max(...kapanis.map((k) => Math.abs(k.kayma)));
+    expect(cikisYolu, 'liste kapanırken de aynı yolu alır').toBeGreaterThan(1);
+    // Giriş ve çıkış aynı yöndedir: liste geldiği yere döner.
+    const yon = (kareler: typeof acilis) =>
+      Math.sign(
+        kareler.reduce(
+          (enBuyuk, k) => (Math.abs(k.kayma) > Math.abs(enBuyuk) ? k.kayma : enBuyuk),
+          0,
+        ),
+      );
+    expect(yon(kapanis)).toBe(yon(acilis));
   });
 
   test('kararlar: sekmeler hızlı değişince yazı kırpılmaz ve başlık oynamaz', async ({ page }) => {
-    await ac(page, KARARLAR.yol, { rol: 'sahip', genislik: ILK_GENISLIK });
+    await ac(page, KARARLAR.yol, { rol: 'sahip', genislik: IPHONE4 });
     const sekmeler = page.locator('main .ant-segmented-item');
     await expect(sekmeler.first()).toBeVisible({ timeout: 15_000 });
+    // 480 piksel yükseklikte sekmeler alt çubuğun arkasında kalabilir. Önce ekranın ortasına getirilir.
+    await sekmeler.first().evaluate((oge) => oge.scrollIntoView({ block: 'center' }));
     await durulmayiBekle(page);
     const sayi = await sekmeler.count();
     expect(sayi).toBeGreaterThanOrEqual(2);
@@ -454,7 +622,7 @@ test.describe('Hareket, 320 piksel', () => {
   test('CRM: kayıt sayfası açılırken iki başlık üst üste görünmez ve yazı kırpılmaz', async ({
     page,
   }) => {
-    await ac(page, '/crm/firsatlar?gorunum=bolunmus', { rol: 'ortak', genislik: ILK_GENISLIK });
+    await ac(page, '/crm/firsatlar?gorunum=bolunmus', { rol: 'ortak', genislik: IPHONE4 });
     const ilk = page.locator('main ul[aria-label] > li a').first();
     await expect(ilk).toBeVisible({ timeout: 15_000 });
     await durulmayiBekle(page);
@@ -471,9 +639,10 @@ test.describe('Hareket, 320 piksel', () => {
 
   test('az hareket tercihinde 320 pikselde de hareket yoktur', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await ac(page, KARARLAR.yol, { rol: 'sahip', genislik: ILK_GENISLIK });
+    await ac(page, KARARLAR.yol, { rol: 'sahip', genislik: IPHONE4 });
     const sekmeler = page.locator('main .ant-segmented-item');
     await expect(sekmeler.first()).toBeVisible({ timeout: 15_000 });
+    await sekmeler.first().evaluate((oge) => oge.scrollIntoView({ block: 'center' }));
     await olcumuBaslat(page, TELEFON_OLCER);
     await sekmeler.nth(1).click({ force: true });
     await page.waitForTimeout(500);

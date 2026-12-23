@@ -10,7 +10,7 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { BosDurum } from '@/katalog/BosDurum';
 import { Gecis } from '@/katalog/Gecis';
-import { Grafik, type GrafikSecenegi } from '@/katalog/Grafik';
+import { Grafik, grafikRengi, type GrafikSecenegi } from '@/katalog/Grafik';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { KaynakListesi, icKaynakMi } from '@/katalog/KaynakListesi';
 import { Sekmeler } from '@/katalog/Sekmeler';
@@ -99,10 +99,6 @@ const KISA_SAYI = new Intl.NumberFormat('tr-TR', { notation: 'compact', maximumF
 /** Eksen etiketinin en çok genişliği (CSS piksel). Uzun ad kelime arasından alt satıra geçer. */
 const ETIKET_GENISLIGI = 72;
 
-function tokenOku(ad: string): string {
-  return getComputedStyle(document.documentElement).getPropertyValue(ad).trim();
-}
-
 function degerMetni(birim: RaporGrafigi['birim'], deger: number): string {
   if (birim === 'tl') return tutar(deger);
   if (birim === 'yuzde') return yuzde(deger);
@@ -138,7 +134,7 @@ function grafikSecenegi(g: RaporGrafigi): GrafikSecenegi {
           avoidLabelOverlap: true,
           label: { show: false },
           labelLine: { show: false },
-          itemStyle: { borderColor: tokenOku('--sp-renk-yuzey'), borderWidth: 3 },
+          itemStyle: { borderColor: grafikRengi('--sp-renk-yuzey'), borderWidth: 3 },
           data: g.etiketler.map((ad, i) => ({ name: ad, value: seri?.degerler[i] ?? 0 })),
         },
       ],

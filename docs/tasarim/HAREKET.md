@@ -59,23 +59,39 @@ Bileşen kalıbı `data-gecis` özniteliğiyle seçer. Bileşen kendi `@keyframe
 
 ### 1. Yerinde değişim
 
-Aynı yerde duran içerik değişir. Örneğin kullanıcı listeden başka bir karar seçer.
+Aynı yerde duran bir kayıt başka bir kayıtla değişir.
+Örneğin kullanıcı listeden başka bir karar seçer.
 
-1. Eski içerik hemen gider.
-2. Yeni içerik hemen çizilir.
-3. Yeni içerik 160 milisaniyede belirginleşir. Yalnız saydamlık değişir.
+1. Eski kayıt hemen gider.
+2. Yeni kayıt hemen çizilir.
+3. Yeni kayıt 160 milisaniyede belirginleşir. Yalnız saydamlık değişir.
 
 Bu işi katalogdaki `Gecis` parçası yapar.
 `Gecis` parçası `belir` kalıbını ve `--sp-sure-orta-acilis` süresini kullanır.
 Yüzeyi (zemin, gölge, dolgu) `Gecis` parçasının `className` özelliğine verin.
 Böylece yüzey yerinde kalır ve yalnız içerik değişir.
-Yeni içerik henüz yükleniyorsa `Gecis` eski yüksekliği tutar. Sayfa kısalıp uzamaz.
+Yeni kayıt henüz yükleniyorsa `Gecis` eski yüksekliği tutar. Sayfa kısalıp uzamaz.
+Giriş bitince hareket işareti kalkar. Gizlenip yeniden görünen içerik girişi tekrar oynamaz.
 
-### 2. Giriş ve çıkış
+Bu bir metin ve anlam güncellemesidir.
+Sahibin sözleşmesi metin güncellemesini bekletmeyi ve zorla soldurmayı istemez.
+Bu yüzden eski kayıt çıkış hareketi oynamaz. Bu belge sözleşmeden ayrılmaz.
 
-Akıştaki bir parça ekrana gelir ya da gider. Örneğin bir sonuç cümlesi.
-Parça `Gecis` içinde durur ve kimliği değişince yerinde değişim kalıbıyla gelir.
-Giden parça hemen gider. Bu bir metin güncellemesidir, sözleşme metin güncellemesini bekletmez.
+`Gecis` yalnız bir kaydın yerine başka bir kayıt geldiğinde kullanılır.
+Bir parça akışta beliriyor ya da kayboluyorsa 2. kalıp kullanılır.
+
+### 2. Akışta belirme ve kaybolma
+
+Bir parça akışta belirir ya da kaybolur. Örneğin düğmeye basınca açılan küçük form.
+Bu bir açılma ve kapanmadır. Sözleşme iki yönde de pozitif süre ister.
+
+1. Belirirken yer hemen açılır. İçerik sonra 160 milisaniyede görünür olur.
+2. Kaybolurken içerik 120 milisaniyede silikleşir. Yer sonra kapanır.
+
+Bu işi katalogdaki `Acilir` parçası yapar. `Acilir` parçası `acilir` kalıbını kullanır.
+Hareket bir CSS geçişidir. Kullanıcı vazgeçerse geçiş kaldığı yerden geri döner.
+İçerik ağaçtan geçişin gerçek bitiş olayıyla kalkar. Zamanlayıcı kullanılmaz.
+Parça kapanınca içerik hemen odaklanamaz olur ve ekran okuyucudan gizlenir.
 
 ### 3. Açılma ve kapanma
 
@@ -91,10 +107,13 @@ Kalıp: `acilir` ve `data-acik`. antd panelleri için uyarlama `hareket.css` iç
 ### 4. Katman açılışı ve kapanışı
 
 Çekmece, pencere, alt sayfa, açılan seçim listesi ve AI çubuğu bu kalıptadır.
-Katman saydamlık ve küçük bir kayma ile gelir ve gider.
+Katman saydamlık ve 8 piksel kayma ile gelir. Aynı yolla gider.
 Açılış 220, kapanış 160 milisaniyedir.
 antd katmanları süreyi ve eğriyi temadan alır.
-Kendi katmanımız `katman-gir`, `katman-cik` ve `katman-kay` kalıplarını kullanır.
+Kendi katmanımız `katman` kalıbını ve `data-acik` özniteliğini kullanır.
+Kendi katmanımızın hareketi bir geçiştir. Kullanıcı hareket bitmeden vazgeçerse katman sıçramaz.
+Katman kaldığı yerden geri döner.
+Katman ağaçtan geçişin gerçek bitiş olayıyla kalkar. Zamanlayıcı kullanılmaz.
 
 ### 5. Sayfa değişimi
 
@@ -127,46 +146,51 @@ Ekran okuyucu "yükleniyor" durumunu hemen duyar. Bekleyen yalnız görüntüdü
 5. `clip-path` hareket etmez.
 6. Hızlı tıklamada son hedef hemen kazanır. Sıra oluşmaz ve eski kare kalmaz.
 7. Odak, `aria-*` değerleri, adres ve veri hemen güncellenir. Hareket bunları bekletmez.
+   Odak sessizce kaybolmaz. Odak çoğu zaman listededir ve orada kalır.
+   Odak değişen içeriğin içindeyse yeni içeriğin başlığına geçer.
 8. İlk çizimde hareket yoktur.
 9. Hızlı cevapta iskelet parlamaz.
 10. Kaydırma yeri ve tıklanan öğe yerinde kalır.
 11. Kullanıcı az hareket isterse (`prefers-reduced-motion`) hiçbir hareket oynamaz.
 12. `transition: all` yazılmaz. Geçen özellikler tek tek yazılır.
 13. Süre ve eğri yalnız tokenlardan gelir. Her açılışın bir kapanışı vardır ve ikisi de pozitiftir.
-14. Zamanlayıcıyla hareket taklit edilmez. Kod bir hareketi bekleyecekse `hareketSuresi` kullanır.
+14. Zamanlayıcıyla hareket taklit edilmez. Hareketin bitişi gerçek bitiş olayından öğrenilir.
+15. Açılma ve kapanma iki yönde de pozitif sürelidir ve yarıda geri dönebilir.
+16. `none` ve sıfır süre yalnız az hareket dalında yazılır.
 
 ## Ant Design
 
 - Tema bütün eğrileri varsayılan eğriye bağlar. Hızlı, orta ve yavaş süre kısa, orta ve uzun tokendir.
 - Seçim listesi, açılır menü, ipucu ve pencere ölçeklenerek açılır. Uyarlama ölçeği kaldırır.
-  Bu katmanlar ortak katman kalıbıyla açılır: saydamlık ve 8 piksel kayma.
+  Bu katmanlar saydamlık ve 8 piksel kayma ile açılır ve aynı yolla kapanır.
   Böylece listedeki seçenek açılırken de kendi boyundadır.
-- Açılır panel yüksekliği hareket ettirir ve yazıyı kırpar. Uyarlama bunu kapatır, 3. kalıbı uygular.
-- Düğme `transition: all` yazar. Uyarlama yalnız boya özelliklerini bırakır.
 - Sekmelerde içerik geçişi kapalıdır. Yalnız başparmak kayar.
 - Az hareket tercihinde antd hareketi tamamen kapanır.
 
-## Sözleşme ile ayrıldığımız tek nokta
-
-Sözleşme der ki normal durum değişiminde giriş de çıkış da pozitif sürelidir.
-Yerinde değişimde eski içerik hareketsiz gider. Bunu bilerek seçtik.
-Eski içerik çıkışını oynarsa iki sürüm aynı anda görünür ya da yeni içerik bekler.
-Sözleşme metin ve anlam güncellemesini bekletmeyi ve zorla soldurmayı zaten istemez.
-Katman, açılan bölüm, üzerine gelme ve seçim iki yönde de pozitif sürelidir.
-Sözleşmenin öteki maddelerinin hepsi aynen geçerlidir.
-
 ## Kapılar
 
-- `npm run denetim:hareket` kaynağı tarar. Yukarıdaki 2, 4, 5, 12 ve 13. kuralları reddeder.
+- `npm run denetim:hareket` kaynağı tarar. Yukarıdaki 2, 4, 5, 12, 13 ve 16. kuralları reddeder.
   Ortak dosya dışında `@keyframes` ve adlı `animation` yazılmasını da reddeder.
   Eski ve yeni içeriği üst üste gösterebilen araçları da reddeder.
   Örneğin view transition ve hareket kütüphaneleri reddedilir.
-- İstisnalar betikte gerekçesiyle kayıtlıdır. Bugün iki istisna vardır.
-  Birincisi antd açılır panelinin kapanış sinyalidir. İkincisi sekme başparmağıdır.
+  Hareket bildiriminde hareket tokenı olmayan değişkeni reddeder.
+  Yalnız `:hover` içinde tanımlı geçişi reddeder. Böyle geçişin dönüş yolu yoktur.
+  Betikle yazılan hareketi ve tema dışındaki kütüphane hareket ayarını reddeder.
+- İstisnalar betikte gerekçesiyle kayıtlıdır. Kullanılmayan istisna denetimi durdurur.
+  Bugün beş istisna vardır.
+  1. antd açılır panelinin basamaklı yüksekliği.
+  2. Sekme başparmağı.
+  3. Odak çizgisinin geçişsiz görünmesi.
+  4. Tema değişimi.
+  5. AI karakterinin süs döngüsü.
 - `src/katalog/Gecis/Gecis.test.tsx` 1, 6, 7 ve 8. kuralları sınar.
+- `src/katalog/Gecis/Acilir.test.tsx` 15. kuralı sınar.
 - `testler/e2e/hareket.spec.ts` gerçek tarayıcıda kareleri ölçer.
   Test karar ekranını ve CRM fırsat listesini Chromium ve WebKit ile açar.
   Test masaüstünde ve 320 pikselde çalışır. Az hareket tercihini de sınar.
+- `testler/e2e/katmanlar-320x480.spec.ts` katmanları 320 × 480 pikselde (iPhone 4) ölçer.
+  Test çekmeceyi, pencereyi, alt sayfayı ve seçim listesini iki temada açar.
+  Katman ekrana sığmalıdır. Düğmeler en az 44, yazı en az 14 piksel olmalıdır.
 - Ölçüm aracı `testler/olcum/hareket.olcum.ts` dosyasıdır. Kabul testi değildir, sayı ve kare toplar.
 
 ## Ölçüm: önce ve sonra

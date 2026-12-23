@@ -32,8 +32,17 @@ Dört renk bölgesi vardır.
 | `karanlikKoyu` | Karanlık temada koyu bölüm                | `#232A36` |
 
 Her bölgenin yüzey, metin, kenar, ayırıcı, bağlantı, odak ve durum renkleri vardır.
+Ana yüzeyin üstündeki işaretin de kendi rengi vardır: `birincilUstuIsaret`.
+Simge, odak çizgisi ve seçili nokta bu rengi kullanır.
+Karanlık sayfada ana yüzey kâğıt rengidir. Marka sarısı orada okunmaz, işaret koyu tondadır.
+İpucu balonu sayfanın tersi tondadır: `ipucuZemin` ve `ipucuMetin`.
+Onay kutusunun işareti, seçim noktası ve anahtarın topuzu ana düğme üstü metin rengindedir.
 Gölgeler temaya göre ayrıdır. Karanlık temada yüzeyi ince açık bir çizgi de ayırır.
 Ant Design aynı renkleri temadan alır. Açılan liste, çekmece, pencere ve tablo da temaya uyar.
+Grafik renklerini kendi durduğu bölgeden alır ve tema değişince yeniler.
+Grafiği kuran kod renk okumaz. Yalnız tokenın adını verir: `grafikRengi('--sp-renk-yuzey')`.
+Grafiğin eksen ve gösterge yazısı ikincil metin rengidir. Izgara çizgisi ayırıcı rengidir.
+Bu renkler grafiğin temasındadır ve her eksen türüne uygulanır (`grafikTemasi.ts`).
 `color-scheme` de yazılır. Böylece tarayıcının kendi denetimleri ve kaydırma çubuğu temaya uyar.
 
 ## Karanlık temada koyu bölüm
@@ -54,6 +63,8 @@ Karanlık temada kutuyu yüzey gölgesinin ince açık çizgisi çerçeveler.
 - `npm run denetim:kontrast` her metin ve zemin çiftini dört bölgede denetler.
 - `src/tasarim/temaSecimi.test.ts` kararı sınar: panel sınıfı, sistem tercihi ve canlı değişim.
 - `testler/e2e/karanlik-tema.spec.ts` beş ekranı iki temada açar ve yüzey renklerini ölçer.
+  İlk ekran 320 × 480 pikseldir (iPhone 4). İkinci ekran masaüstüdür.
+- `testler/e2e/katmanlar-320x480.spec.ts` her katmanı 320 × 480 pikselde iki temada ölçer.
 - `testler/e2e/karanlik-tema-modul.spec.ts` modülün derlemesini küçük bir ev sahibi sayfaya bağlar.
   Test ayrıca modülün stil dosyasındaki hiçbir kuralın dışarı sızmadığını denetler.
 

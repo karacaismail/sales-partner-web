@@ -53,6 +53,8 @@ function temaTokenlari(renkler: RenkSeti, durumlar: DurumRenkleri): ThemeConfig[
     colorBgLayout: renkler.zemin,
     colorBgContainer: renkler.yuzey,
     colorBgElevated: renkler.yuzey,
+    // İpucu balonu sayfanın tersi tondadır. Metni Tooltip parça tokenında verilir.
+    colorBgSpotlight: renkler.ipucuZemin,
     colorFillSecondary: renkler.yuzeyIkincil,
     colorPrimary: renkler.birincil,
     colorPrimaryHover: renkler.birincilUzerinde,
@@ -159,6 +161,21 @@ function temaKur(algoritma: Algoritma, renkler: RenkSeti, durumlar: DurumRenkler
         motionDurationSlow: ms(hareket.sure.ortaAcilis),
         motionEaseInOut: hareket.egri.varsayilan,
       },
+      /*
+       * Ana yüzeyin üstündeki işaretler. antd bunları her temada beyaz çizer.
+       * Karanlık sayfada ana yüzey kâğıt rengidir, beyaz işaret orada görünmez.
+       * Bu yüzden işaret bölgenin "ana düğme üstü metin" rengini alır.
+       * `npm run denetim:kontrast` bu çiftleri dört bölgede denetler.
+       */
+      Checkbox: { colorWhite: renkler.birincilUstuMetin },
+      Radio: { colorWhite: renkler.birincilUstuMetin },
+      Switch: {
+        handleBg: renkler.birincilUstuMetin,
+        // Kapalı yol kenar rengindedir. Topuz yolun üstünde en az 3:1 kontrast verir.
+        colorTextQuaternary: renkler.kenar,
+        colorTextTertiary: renkler.kenar,
+      },
+      Tooltip: { colorTextLightSolid: renkler.ipucuMetin },
     },
   };
   return derinBirlestir(tema, odakTemaAyarlari);

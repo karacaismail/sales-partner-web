@@ -16,50 +16,82 @@ export interface GecisOzellikleri {
   ai?: AiBaglami;
 }
 
+/** Öğede oynayan bir giriş animasyonu var mı? Az hareket tercihinde ve test ortamında yoktur. */
+function animasyonVarMi(oge: Element): boolean {
+  const stil = getComputedStyle(oge);
+  return Boolean(stil.animationName) && stil.animationName !== 'none';
+}
+
+/** İçeriğin kendisi yükleniyor mu? Katalogdaki yükleniyor parçası `aria-busy="true"` taşır. */
+function icerikYukleniyor(kap: Element): boolean {
+  // Yalnız içeriğin en üstteki öğesine bakılır. Derindeki meşgul parça içeriğin hazır olduğunu değiştirmez.
+  return kap.querySelector(':scope > * > [aria-busy="true"]') !== null;
+}
+
 /**
- * Yerinde değişim parçası. Aynı yerde duran içerik değişince hareket bu parçadan gelir.
+ * Yerinde değişim parçası. Aynı yerde duran bir kayıt başka bir kayıtla değişince kullanılır.
+ * Akışta beliren ve kaybolan parça için `Acilir` kullanılır.
  *
  * Kurallar (`docs/tasarim/HAREKET.md`):
  * - Ekranda aynı anda yalnız bir içerik durur. Eski içerik hemen gider, üst üste binme olmaz.
  * - Yeni içerik hemen çizilir. Anlam, odak ve adres hareketi beklemez.
- * - Hareket yalnız yeni içeriğin kısa girişidir: saydamlık 0'dan 1'e çıkar. Boyut hareket etmez.
+ * - Hareket yalnız yeni içeriğin kısa girişidir: içerik belirginleşir. Boyut hareket etmez.
  * - İlk çizimde hareket yoktur. Az hareket tercihinde de hareket yoktur.
  * - Parça zamanlayıcı kurmaz. Hızlı art arda değişimde son içerik hemen kazanır.
+ * - Giriş bitince hareket işareti kalkar. Gizlenip yeniden görünen içerik girişi tekrar oynamaz.
  * - Yeni içerik henüz yükleniyorsa kap eski yüksekliğini tutar. Böylece sayfa kısalıp uzamaz,
  *   kaydırma yeri ve tıklanan öğe yerinde kalır. İçerik gelince kap yeni boyunu hemen alır.
+ * - Odak sessizce kaybolmaz. Odak çoğu zaman dışarıdaki listededir ve orada kalır.
+ *   Odak değişen içeriğin içindeyse yeni içeriğin başlığına geçer. Başlık yoksa içeriğin kabına geçer.
  */
 export function Gecis({ anahtar, children, className, ai }: GecisOzellikleri) {
-  // İlk kimlik saklanır. Kimlik bir kez değişince giriş hareketi açılır.
-  const [ilkAnahtar] = useState(anahtar);
-  const [degisti, degistiAyarla] = useState(false);
-  if (!degisti && anahtar !== ilkAnahtar) degistiAyarla(true);
+  /** Son çizilen kimlik ve girişi süren kimlik. Kimlik değişince giriş açılır. */
+  const [izlenen, izleneniAyarla] = useState(anahtar);
+  const [giren, gireniAyarla] = useState<string | null>(null);
+  if (izlenen !== anahtar) {
+    izleneniAyarla(anahtar);
+    gireniAyarla(anahtar);
+  }
 
   const kap = useRef<HTMLDivElement>(null);
-  /** Kabın ekranda son görülen yüksekliği. Yer tutulurken güncellenmez. */
+  /** Kabın ekranda son görülen yüksekliği. */
   const sonYukseklik = useRef(0);
   const oncekiAnahtar = useRef(anahtar);
+  /** Odak içeriğin içinde mi? İçerik değişince odak kaybolmasın diye izlenir. */
+  const odakIceride = useRef(false);
 
   useEffect(() => {
     const oge = kap.current;
     if (!oge || typeof ResizeObserver === 'undefined') return undefined;
+    // Yer tutulurken de ölçülür. Kap o sırada uzarsa saklanan yükseklik eskimez.
     const izleyici = new ResizeObserver(() => {
-      if (!oge.style.minBlockSize) sonYukseklik.current = oge.offsetHeight;
+      sonYukseklik.current = oge.offsetHeight;
     });
     izleyici.observe(oge);
     return () => izleyici.disconnect();
   }, []);
 
-  // Bu iş boyamadan önce yapılır. Böylece kısalmış kap hiçbir karede görünmez.
+  // Bu iş boyamadan önce yapılır. Böylece kısalmış kap ve kaybolmuş odak hiçbir karede görünmez.
   useLayoutEffect(() => {
     const oge = kap.current;
     if (!oge || oncekiAnahtar.current === anahtar) return undefined;
     oncekiAnahtar.current = anahtar;
-    // Katalogdaki yükleniyor parçası `aria-busy="true"` taşır.
-    const yukleniyor = () => oge.querySelector('[aria-busy="true"]') !== null;
-    if (!yukleniyor() || sonYukseklik.current <= 0) return undefined;
+
+    // Odak eski içerikle birlikte gittiyse yeni içeriğe taşınır.
+    if (odakIceride.current && !oge.contains(document.activeElement)) {
+      const icerik = oge.firstElementChild as HTMLElement | null;
+      const hedef =
+        icerik?.querySelector<HTMLElement>('h1, h2, h3, h4, h5, h6, [role="heading"]') ?? icerik;
+      if (hedef) {
+        if (!hedef.hasAttribute('tabindex')) hedef.setAttribute('tabindex', '-1');
+        hedef.focus({ preventScroll: true });
+      }
+    }
+
+    if (!icerikYukleniyor(oge) || sonYukseklik.current <= 0) return undefined;
     oge.style.minBlockSize = `${sonYukseklik.current}px`;
     const izleyici = new MutationObserver(() => {
-      if (!yukleniyor()) birak();
+      if (!icerikYukleniyor(oge)) birak();
     });
     function birak() {
       izleyici.disconnect();
@@ -74,13 +106,35 @@ export function Gecis({ anahtar, children, className, ai }: GecisOzellikleri) {
     return birak;
   }, [anahtar]);
 
+  // Animasyon yoksa bitiş olayı da gelmez. İşaret hemen kalkar.
+  useLayoutEffect(() => {
+    const icerik = kap.current?.firstElementChild;
+    if (giren !== null && icerik && !animasyonVarMi(icerik)) gireniAyarla(null);
+  }, [giren]);
+
   return (
     <div
       ref={kap}
       className={[stiller.kap, className].filter(Boolean).join(' ')}
+      onFocus={() => {
+        odakIceride.current = true;
+      }}
+      onBlur={(olay) => {
+        // Odak kabın dışındaki bir öğeye geçtiyse içeride değildir. İçerik kalkınca bu olay gelmez.
+        if (olay.relatedTarget && !olay.currentTarget.contains(olay.relatedTarget)) {
+          odakIceride.current = false;
+        }
+      }}
       {...aiOznitelikleri('gecis', ai, tanim.ai.eylemler)}
     >
-      <div key={anahtar} className={stiller.icerik} data-gecis={degisti ? 'belir' : undefined}>
+      <div
+        key={anahtar}
+        className={stiller.icerik}
+        data-gecis={giren === anahtar ? 'belir' : undefined}
+        onAnimationEnd={(olay) => {
+          if (olay.target === olay.currentTarget) gireniAyarla(null);
+        }}
+      >
         {children}
       </div>
     </div>

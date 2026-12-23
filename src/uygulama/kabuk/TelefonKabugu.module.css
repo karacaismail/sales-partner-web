@@ -211,7 +211,7 @@
 }
 
 .cekmeceBaglantisi[aria-current='page'] .cekmeceIkonu {
-  color: var(--sp-renk-vurgu-dolgu);
+  color: var(--sp-renk-birincil-ustu-isaret);
 }
 
 .yuva {

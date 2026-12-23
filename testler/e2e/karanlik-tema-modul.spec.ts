@@ -21,11 +21,19 @@ import {
   EV_SAHIBI_KARANLIK_MENU,
   type EvSahibi,
 } from '../ev-sahibi/sunucu';
-import { durulmayiBekle } from './hareketOlcer';
-import { BELGE_ONIZLEMELERI, KARANLIK_YUZEY_SINIRI, yuzeyleriOrnekle } from './temaYardimci';
-import { GENISLIKLER, ILK_GENISLIK, type Genislik } from './yonetimYardimci';
+import { durulmayiBekle, katmaniBekle } from './hareketOlcer';
+import {
+  BELGE_ONIZLEMELERI,
+  grafikRenkleri,
+  KARANLIK_YUZEY_SINIRI,
+  yuzeyleriOrnekle,
+} from './temaYardimci';
+import { GENISLIKLER, IPHONE4, type Genislik } from './yonetimYardimci';
 
 const MASAUSTU = GENISLIKLER.find((g) => g.ad === 'masaustu') as Genislik;
+
+/** Test ekranı. İlk kabul ekranı 320 × 480 pikseldir (iPhone 4). */
+type Ekran = { ad: string; width: number; height: number };
 const GORUNTU_KLASORU = process.env.TEMA_GORUNTU_KLASORU;
 const MODUL = '.sp-crm-modulu';
 
@@ -44,7 +52,7 @@ test.afterAll(async () => {
 async function evSahibiniAc(
   page: Page,
   yol: string,
-  secenek: { tema: 'dark' | 'light'; rol: string; genislik: Genislik },
+  secenek: { tema: 'dark' | 'light'; rol: string; genislik: Ekran },
 ): Promise<void> {
   await page.setViewportSize({ width: secenek.genislik.width, height: secenek.genislik.height });
   await page.addInitScript(
@@ -97,7 +105,7 @@ async function goruntuAl(page: Page, ad: string, motor: string): Promise<void> {
 }
 
 test.describe('Modül ev sahibinin temasını izler', () => {
-  for (const genislik of [ILK_GENISLIK, MASAUSTU]) {
+  for (const genislik of [IPHONE4, MASAUSTU]) {
     test(`${genislik.ad}: karanlık ev sahibinde modül karanlık açılır ve ilk karede de karanlıktır`, async ({
       page,
     }, bilgi) => {
@@ -192,6 +200,26 @@ test.describe('Modül ev sahibinin temasını izler', () => {
     ).toBe(true);
   });
 
+  test('modüldeki grafik ev sahibinin temasını izler', async ({ page }) => {
+    // İnceleme bulgusu: grafik rengi html öğesinden okunuyordu. Modülde html temayı taşımaz.
+    test.setTimeout(120_000);
+    await evSahibiniAc(page, '/ortaklik/yonetim/karlilik', {
+      tema: 'dark',
+      rol: 'sahip',
+      genislik: MASAUSTU,
+    });
+    await expect(page.locator(`${MODUL} [data-katalog="grafik"] svg`).first()).toBeVisible({
+      timeout: 20_000,
+    });
+    await expect.poll(() => grafikRenkleri(page, MODUL)).toContain('#9cc8ff');
+    expect(await grafikRenkleri(page, MODUL)).not.toContain('#0a4a8f');
+
+    await page.locator('#tema').click();
+    await expect(page.locator('[data-crm-modul-kok]')).toHaveAttribute('data-sp-tema', 'aydinlik');
+    await expect.poll(() => grafikRenkleri(page, MODUL)).toContain('#0a4a8f');
+    expect(await grafikRenkleri(page, MODUL)).not.toContain('#9cc8ff');
+  });
+
   test('karanlık temada çekmece ve açılan seçim listesi katmanda karanlık açılır', async ({
     page,
   }, bilgi) => {
@@ -204,10 +232,12 @@ test.describe('Modül ev sahibinin temasını izler', () => {
     await page.getByRole('button', { name: 'Kullanıcı davet edin' }).click();
     const cekmece = page.getByRole('dialog', { name: 'Kullanıcı davet edin' });
     await expect(cekmece.getByRole('textbox', { name: /Adı ve soyadı/ })).toBeVisible();
+    // Çekmece açılışı bitince odağı kendine alır. Liste ondan önce açılırsa kapanır.
+    await durulmayiBekle(page);
     await cekmece.getByRole('combobox', { name: /Rolü/ }).click();
     const liste = page.locator('.sp-crm-modulu-katman .ant-select-dropdown');
     await expect(liste).toBeVisible();
-    await durulmayiBekle(page);
+    await katmaniBekle(page, '.sp-crm-modulu-katman .ant-select-dropdown');
     // Çekmece ve liste ev sahibinin gövdesinde değil, modülün katmanındadır.
     await expect(page.locator('.sp-crm-modulu-katman .ant-drawer')).toHaveCount(1);
     const zemin = await liste.evaluate((oge) => getComputedStyle(oge).backgroundColor);

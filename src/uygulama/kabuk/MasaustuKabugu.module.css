@@ -137,7 +137,7 @@
  * Kenar çizgisi kullanılmaz. Seçili durum odak göstergesinden ayrıdır.
  */
 .menuBaglantisi[aria-current='page'] .menuIkonu {
-  color: var(--sp-renk-vurgu-dolgu);
+  color: var(--sp-renk-birincil-ustu-isaret);
 }
 
 .menuBaglantisi[aria-current='page'] {
@@ -152,7 +152,7 @@
   inline-size: 8px;
   block-size: 8px;
   border-radius: var(--sp-yaricap-tam);
-  background: var(--sp-renk-vurgu-dolgu);
+  background: var(--sp-renk-birincil-ustu-isaret);
 }
 
 /*
