@@ -118,17 +118,19 @@ Sayfanın en önemli içeriği kaydırmadan görünür.
 | --- | --- | --- |
 | Sayfa kenarı, sol ve sağ | 16 px ve 16 px | 32 px ve 32 px |
 | Bölümler arası boşluk | 32 px | 48 px |
-| Sabit üst çubuk | 0 px | 0 px |
+| Yapışık üst satır | 60 px | 78 px |
 | Sabit alt çubuk | 64 px | 0 px |
-| "Bugün": özet cümlesinin alt kenarı | 351 px, sahip | 397 px |
-| "Bugün": ana düğmenin alt kenarı | 403 px, sahip. Sınır 416 px | 394 px |
-| Dashboard: dönem seçiminin alt kenarı | 383 px. Sınır 416 px | 422 px |
+| "Bugün": özet cümlesinin alt kenarı | 196 px, sahip | 397 px |
+| "Bugün": ana düğmenin alt kenarı | 248 px, sahip. Sınır 416 px | 394 px |
+| Dashboard: dönem seçiminin alt kenarı | 228 px. Sınır 416 px | 422 px |
 | En küçük yazı | 14 px | 14 px |
 | 44 pikselden küçük dokunma hedefi | 0 adet | 0 adet |
 | Sayfanın yatay taşması | 0 px | 0 px |
 
-Örnek veri şeridi ve kabuğun üst çubuğu ilk ekranın 223 pikselini alır. İkisi de sayfayla kayar.
-Gerçek backend ile örnek veri şeridi çıkmaz. O zaman ilk ekranda daha çok yer kalır.
+Telefon sayıları kabuk yeniden kurulduktan sonra ölçüldü. Kabuğun kuralları `KABUK-320.md` belgesindedir.
+Örnek veri şeridi 60 piksel, kabuğun üst satırı 60 piksel tutar. Şerit sayfayla kayar, üst satır yapışıktır.
+Ekran adı üst satırda yazar. Sayfanın `h1` başlığı aynı adı ikinci kez çizmez.
+Gerçek backend ile örnek veri şeridi çıkmaz. O zaman ilk ekranda 60 piksel daha yer kalır.
 
 ## Yapay zekâ yüzeyi
 
