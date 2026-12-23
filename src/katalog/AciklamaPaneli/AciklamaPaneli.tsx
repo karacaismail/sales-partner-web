@@ -125,7 +125,7 @@ export function AciklamaPaneli({
       {...aiOznitelikleri('aciklama-paneli', ai, tanim.ai.eylemler)}
     >
       <div aria-busy={durum === 'yukleniyor'} aria-live="polite" className={stiller.icerik}>
-        <Gecis anahtar={`${konu}|${durum}`} tur="icerik">
+        <Gecis anahtar={`${konu}|${durum}`}>
           {durum === 'yukleniyor' ? (
             <YukleniyorDurumu metin={t('aciklama:panel.yukleniyor')} />
           ) : durum === 'hata' ? (

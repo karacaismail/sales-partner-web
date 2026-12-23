@@ -36,7 +36,8 @@ export function derinBirlestir<T extends object>(taban: T, ek: object): T {
 const ms = (deger: number): string => `${deger}ms`;
 
 function temaTokenlari(renkler: RenkSeti, durumlar: DurumRenkleri): ThemeConfig['token'] {
-  const { varsayilan, guclu } = hareket.egri;
+  // Bütün eğriler varsayılan eğridir. Güçlü eğri bugün hiçbir ekranda kullanılmaz (HAREKET.md).
+  const { varsayilan } = hareket.egri;
   return {
     // Renk
     colorText: renkler.metin,
@@ -96,12 +97,12 @@ function temaTokenlari(renkler: RenkSeti, durumlar: DurumRenkleri): ThemeConfig[
     // Hareket. Bütün eğriler token eğrisidir.
     motionEaseInOut: varsayilan,
     motionEaseOut: varsayilan,
-    motionEaseInOutCirc: guclu,
-    motionEaseOutCirc: guclu,
+    motionEaseInOutCirc: varsayilan,
+    motionEaseOutCirc: varsayilan,
     motionEaseOutBack: varsayilan,
     motionEaseInBack: varsayilan,
-    motionEaseInQuint: guclu,
-    motionEaseOutQuint: guclu,
+    motionEaseInQuint: varsayilan,
+    motionEaseOutQuint: varsayilan,
     motionDurationFast: ms(hareket.sure.kisaAcilis),
     motionDurationMid: ms(hareket.sure.ortaAcilis),
     motionDurationSlow: ms(hareket.sure.uzunAcilis),

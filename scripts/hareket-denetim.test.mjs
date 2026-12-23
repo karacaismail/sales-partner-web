@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import * as tokenlar from '../src/tasarim/tokenlar.ts';
-import { metniDenetle, tokenlariDenetle, denetlenirMi } from './hareket-denetim.mjs';
+import {
+  ISTISNALAR,
+  KALIPLAR,
+  metniDenetle,
+  tokenlariDenetle,
+  denetlenirMi,
+} from './hareket-denetim.mjs';
 
 const izinli = [tokenlar.hareket.egri.varsayilan, tokenlar.hareket.egri.guclu];
 
@@ -42,6 +48,143 @@ describe('metniDenetle', () => {
   });
 });
 
+/*
+ * Kasıtlı kötü örnekler. Sahibin gördüğü kusurlar bunlardır:
+ * eski ve yeni içerik üst üste, hareket eden boyut ve kırpılan yazı.
+ * Yeni bir bileşen bunları geri getirirse denetim durmalıdır.
+ */
+describe('metniDenetle: hareket tasarımı kuralları', () => {
+  const nedenler = (metin, yol = 'src/ozellik/yeni/Yeni.module.css') =>
+    metniDenetle(metin, yol, izinli)
+      .map((hata) => hata.neden)
+      .join('\n');
+
+  it('boyut geçişini reddeder', () => {
+    const kotu = `
+      .panel { transition: height var(--sp-sure-orta-acilis) var(--sp-egri); }
+      .liste { transition: max-height var(--sp-sure-orta-acilis) var(--sp-egri), opacity var(--sp-sure-orta-acilis) var(--sp-egri); }
+      .izgara { transition: grid-template-rows var(--sp-sure-orta-acilis) var(--sp-egri); }
+      .kutu { transition-property: width, padding; }
+    `;
+    const metin = nedenler(kotu);
+    for (const ozellik of ['height', 'max-height', 'grid-template-rows', 'width', 'padding']) {
+      expect(metin).toContain(`"${ozellik}"`);
+    }
+    expect(metin).not.toContain('"opacity"');
+  });
+
+  it('birkaç satıra yazılmış geçişin her satırını okur', () => {
+    const kotu = `
+      .panel {
+        transition:
+          opacity var(--sp-sure-orta-acilis) var(--sp-egri),
+          height 300ms ease;
+      }
+    `;
+    const metin = nedenler(kotu);
+    expect(metin).toContain('"height"');
+    expect(metin).toContain('300ms');
+    expect(metin).toContain('"ease"');
+  });
+
+  it('TS stil nesnesindeki boyut geçişini reddeder', () => {
+    const kotu = `const stil = { transition: 'max-height var(--sp-sure-orta-acilis) var(--sp-egri)' };`;
+    expect(nedenler(kotu, 'src/ozellik/yeni/Yeni.tsx')).toContain('"max-height"');
+  });
+
+  it('bileşenin kendi yazdığı @keyframes kuralını reddeder', () => {
+    const kotu = `
+      .giren { animation: panelGir var(--sp-sure-orta-acilis) var(--sp-egri) backwards; }
+      .cikan { animation: panelCik var(--sp-sure-orta-kapanis) var(--sp-egri) both; }
+      @keyframes panelGir { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes panelCik { from { opacity: 1; } to { opacity: 0; } }
+    `;
+    const metin = nedenler(kotu);
+    expect(metin).toContain('@keyframes');
+    expect(metin).toContain('animation');
+  });
+
+  it('ortak dosyada bile kırpan ve boyut değiştiren kareyi reddeder', () => {
+    const kotu = `
+      @keyframes spKotu {
+        from { clip-path: inset(0 0 100% 0); height: 0; }
+        to { clip-path: inset(0); height: auto; }
+      }
+    `;
+    const metin = nedenler(kotu, 'src/tasarim/hareket.css');
+    expect(metin).toContain('"clip-path"');
+    expect(metin).toContain('"height"');
+  });
+
+  it('eski ve yeni içeriği üst üste gösteren araçları reddeder', () => {
+    const kotu = `
+      import { AnimatePresence } from 'framer-motion';
+      import CSSMotion from 'rc-motion';
+      document.startViewTransition(() => guncelle());
+    `;
+    const metin = nedenler(kotu, 'src/ozellik/yeni/Yeni.tsx');
+    expect(metin).toContain('framer-motion');
+    expect(metin).toContain('rc-motion');
+    expect(metin).toContain('startViewTransition');
+    expect(nedenler('.a { view-transition-name: panel; }')).toContain('view-transition');
+  });
+
+  it('bilinmeyen geçiş kalıbını reddeder', () => {
+    expect(nedenler(`<div data-gecis="capraz-solma" />`, 'src/ozellik/yeni/Yeni.tsx')).toContain(
+      'capraz-solma',
+    );
+    expect(nedenler(`[data-gecis='uydurma'] { opacity: 1; }`)).toContain('uydurma');
+  });
+
+  it('eski Gecis kusurunun kaynağını bütün olarak reddeder', () => {
+    // Bu örnek, eski ve yeni içeriği aynı hücrede üst üste oynatan eski parçanın özüdür.
+    const kotu = `
+      .kap > * { grid-area: 1 / 1; }
+      .giren { animation: panelGir var(--sp-sure-sahne-acilis) var(--sp-egri) backwards; }
+      .cikan { animation: panelCik var(--sp-sure-sahne-kapanis) var(--sp-egri) both; }
+      @keyframes panelGir {
+        from { transform: translateX(24px); clip-path: inset(0 0 0 16%); }
+        to { transform: translateX(0); clip-path: inset(0 0 0 0); }
+      }
+    `;
+    const hatalar = metniDenetle(kotu, 'src/katalog/Eski/Eski.module.css', izinli);
+    expect(hatalar.length).toBeGreaterThanOrEqual(4);
+  });
+
+  it('iyi örnekleri geçirir', () => {
+    const iyi = `
+      .satir { transition: background-color var(--sp-sure-kisa-kapanis) var(--sp-egri), box-shadow var(--sp-sure-kisa-kapanis) var(--sp-egri); }
+      .ok { transition: transform var(--sp-sure-orta-kapanis) var(--sp-egri); }
+      .etiket { transition-property: background-color, color; }
+      .bolum { transition: opacity var(--sp-sure-orta-kapanis) var(--sp-egri), display var(--sp-sure-orta-kapanis) var(--sp-egri) allow-discrete; }
+      .iskelet * { animation: none; }
+      .parilti { animation-duration: calc(var(--sp-sure-uzun-acilis) * 6); animation-timing-function: var(--sp-egri); }
+    `;
+    expect(metniDenetle(iyi, 'src/ozellik/yeni/Yeni.module.css', izinli)).toEqual([]);
+    const tsx = KALIPLAR.map((kalip) => `<div data-gecis="${kalip}" />`).join('\n');
+    expect(metniDenetle(tsx, 'src/ozellik/yeni/Yeni.tsx', izinli)).toEqual([]);
+  });
+
+  it('ortak dosyadaki opacity ve transform karelerini geçirir', () => {
+    const iyi = `
+      [data-gecis='belir'] { animation: spBelir var(--sp-sure-orta-acilis) var(--sp-egri) backwards; }
+      @keyframes spBelir { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes spKatmanGir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    `;
+    expect(metniDenetle(iyi, 'src/tasarim/hareket.css', izinli)).toEqual([]);
+  });
+
+  it('istisna yalnız kayıtlı dosyada ve kayıtlı bildirimde geçerlidir', () => {
+    expect(ISTISNALAR.length).toBeGreaterThan(0);
+    for (const istisna of ISTISNALAR) {
+      expect(istisna.neden.length, istisna.yol).toBeGreaterThan(20);
+    }
+    const bildirim = `.cubuk { transition: left var(--sp-sure-orta-acilis) var(--sp-egri), width var(--sp-sure-orta-acilis) var(--sp-egri); }`;
+    // Aynı bildirim başka bir dosyada hatadır.
+    expect(nedenler(bildirim)).toContain('"left"');
+  });
+});
+
 describe('tokenlariDenetle', () => {
   it('gerçek tokenları geçirir', () => {
     expect(tokenlariDenetle(tokenlar.hareket)).toEqual([]);
@@ -53,6 +196,16 @@ describe('tokenlariDenetle', () => {
       sure: { ...tokenlar.hareket.sure, kisaKapanis: 0 },
     };
     expect(tokenlariDenetle(kotu).length).toBe(2);
+  });
+
+  it('uzun süreyi ve kapanışı olmayan açılışı yakalar', () => {
+    const uzun = { ...tokenlar.hareket, sure: { ...tokenlar.hareket.sure, uzunAcilis: 520 } };
+    expect(tokenlariDenetle(uzun).join('\n')).toContain('uzunAcilis');
+    const kapanissiz = Object.fromEntries(
+      Object.entries(tokenlar.hareket.sure).filter(([ad]) => ad !== 'kisaKapanis'),
+    );
+    const eksik = { ...tokenlar.hareket, sure: kapanissiz };
+    expect(tokenlariDenetle(eksik).join('\n')).toContain('kisaKapanis');
   });
 });
 

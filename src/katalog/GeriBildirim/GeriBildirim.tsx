@@ -106,7 +106,7 @@ export function GeriBildirim({ metinler, gonder, enCokHarf = 280, ai }: GeriBild
           <span>{metinler.kotu}</span>
         </button>
       </div>
-      <Gecis anahtar={deger === 'kotu' && durum !== 'neden-alindi' ? 'neden' : 'yok'} tur="icerik">
+      <Gecis anahtar={deger === 'kotu' && durum !== 'neden-alindi' ? 'neden' : 'yok'}>
         {deger === 'kotu' && durum !== 'neden-alindi' ? (
           <form className={stiller.neden} onSubmit={nedenGonder}>
             <label htmlFor={`${kimlik}-neden`} className={stiller.etiket}>

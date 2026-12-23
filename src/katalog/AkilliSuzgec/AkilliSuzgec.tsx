@@ -345,7 +345,7 @@ export function AkilliSuzgec({
       </AlanBaglami.Provider>
 
       <div className={stiller.sonucAlani} role="status" aria-live="polite" aria-busy={bekliyor}>
-        <Gecis anahtar={gecisAnahtari} tur="icerik">
+        <Gecis anahtar={gecisAnahtari}>
           {durum.tur === 'bekliyor' ? (
             <div className={stiller.bekleme}>
               <p className={stiller.cumle}>

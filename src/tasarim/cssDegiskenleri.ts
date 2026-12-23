@@ -97,6 +97,15 @@ function ortakDegiskenler(): CssDegiskenHaritasi {
   for (const [ad, deger] of Object.entries(hareket.sure)) {
     harita[`--sp-sure-${kebab(ad)}`] = `${deger}ms`;
   }
+  for (const [ad, deger] of Object.entries(hareket.gecikme)) {
+    harita[`--sp-gecikme-${kebab(ad)}`] = `${deger}ms`;
+  }
+  for (const [ad, deger] of Object.entries(hareket.mesafe)) {
+    harita[`--sp-mesafe-${kebab(ad)}`] = px(deger);
+  }
+  for (const [ad, deger] of Object.entries(hareket.saydamlik)) {
+    harita[`--sp-saydamlik-${kebab(ad)}`] = String(deger);
+  }
   return harita;
 }
 
@@ -130,9 +139,13 @@ function medya(sorgu: string, harita: CssDegiskenHaritasi): string {
 
 /** Bütün değişkenleri içeren stil metnini üretir. TasarimSaglayici bu metni bir kez ekler. */
 export function cssMetni(marka: MarkaKimligi): string {
+  // Az hareket tercihinde süre ve yol sıfırdır. Gecikme kalır, çünkü gecikme bir hareket değildir.
   const sifirSure: CssDegiskenHaritasi = {};
   for (const ad of Object.keys(hareket.sure)) {
     sifirSure[`--sp-sure-${kebab(ad)}`] = '0ms';
+  }
+  for (const ad of Object.keys(hareket.mesafe)) {
+    sifirSure[`--sp-mesafe-${kebab(ad)}`] = '0px';
   }
   return [
     kural(':root', cssDegiskenleri(marka, 'acik')),

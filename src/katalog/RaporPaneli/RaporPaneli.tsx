@@ -353,16 +353,14 @@ function HazirRapor({
                 />
               ),
               children: (
-                <Gecis anahtar="grafik">
-                  <Grafik
-                    ozet={rapor.grafik.ozet}
-                    secenek={secenek}
-                    yukseklik={yukseklik}
-                    yuzey="yok"
-                  >
-                    <Lejant grafik={rapor.grafik} />
-                  </Grafik>
-                </Gecis>
+                <Grafik
+                  ozet={rapor.grafik.ozet}
+                  secenek={secenek}
+                  yukseklik={yukseklik}
+                  yuzey="yok"
+                >
+                  <Lejant grafik={rapor.grafik} />
+                </Grafik>
               ),
             },
             {
@@ -373,11 +371,7 @@ function HazirRapor({
                   metin={t('katalog:raporPaneli.tablo')}
                 />
               ),
-              children: (
-                <Gecis anahtar="tablo">
-                  <VeriGorunumu model={model} baslik={rapor.baslik} yuzey="yok" />
-                </Gecis>
-              ),
+              children: <VeriGorunumu model={model} baslik={rapor.baslik} yuzey="yok" />,
             },
           ]}
         />
@@ -403,7 +397,7 @@ function HazirRapor({
  *
  * Sıra: başlık (kaydın adı), üretim etiketi, tek cümlelik özet, "Grafik" ve "Tablo" sekmeleri,
  * "Neden ve sonuç" çiftleri ve kaynaklar. İlk sekme grafiktir. Tablo aynı veriyi gösterir.
- * Önce iskelet parıltısı görünür. İçerik Gecis ile kayarak gelir. Kutu içinde kutu yoktur.
+ * Cevap gecikirse iskelet görünür. İçerik gelince Gecis ile hemen değişir. Kutu içinde kutu yoktur.
  * Bu parça hesap yapmaz. Bütün sayılar ve cümleler sunucudan gelir.
  */
 export function RaporPaneli({
@@ -488,9 +482,7 @@ export function RaporPaneli({
         {acik ? durumSozu : ''}
       </p>
       <div aria-busy={durum === 'yukleniyor'} className={stiller.icerik}>
-        <Gecis anahtar={`${konu}|${durum}`} tur="icerik">
-          {icerik}
-        </Gecis>
+        <Gecis anahtar={`${konu}|${durum}`}>{icerik}</Gecis>
       </div>
     </Drawer>
   );

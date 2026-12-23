@@ -110,15 +110,24 @@ glance, and the owner must grasp the first viewport in 5 seconds.
 - **Calm hover** (owner decision, 19 November 2026). Moving the pointer must never make the screen
   flicker, jump or teleport. Hover surfaces (tooltips, previews) open only after the pointer rests
   (hover intent, ~450 ms), stay while the pointer moves inside the same record, glide to a new record
-  instead of jumping, never cover the record's own text, and leave slowly with an exit motion. Small state
+  instead of jumping, never cover the record's own text, and leave with an exit motion. Small state
   changes (hover colour, selection) use the short motion tokens, never instant swaps.
 - **Concentric radii** (owner decision, 19 November 2026, Apple style). Nested rounded elements
   share a centre: inner radius = outer radius − the padding between them, minimum
   `--sp-yaricap-kucuk`. A container holding circles or pills is a pill itself (radius = inner
   radius + padding). Use `--sp-yaricap-ic` with `--dis-yaricap` and `--dis-dolgu`.
+- **Motion system** (owner decision, 23 December 2026, replaces the "slide or clip, not fade" rule of
+  19 November). The binding text is `docs/tasarim/HAREKET.md`. Read it before touching motion.
+  Two readable versions of one region are never on screen together: content swaps in place go through
+  the master `Gecis` (old content leaves at once, new content gets a short opacity enter, nothing
+  queues). Layout size (`height`, `width`, `max-height`, grid tracks) and `clip-path` never animate;
+  only `opacity` and `transform` move, colours and shadows only as feedback. No motion on first paint,
+  no list or card stagger. Patterns live only in `src/tasarim/hareket.css` and are chosen with
+  `data-gecis`; components do not write `@keyframes`. Durations: 120/100, 160/120, 220/160 ms.
+  The skeleton waits 300 ms. `npm run denetim:hareket` and `testler/e2e/hareket.spec.ts` enforce this.
 - **Motion carries the user between states** (owner decision, 19 November 2026). Selecting an item
-  must not feel like a new page: keep scroll position and layout stable, and move the changed part
-  in and out with the token easeInOut curve (slide or clip, not fade). Honour reduced motion.
+  must not feel like a new page: keep scroll position and layout stable. How the changed part moves
+  is set by the motion system above. Honour reduced motion.
 - Each content type has its own distinct look: warning ≠ info (different icon, colour and the
   word "Uyarı"/"Bilgi"). Ordered tasks are numbered lists. Phone uses row lists, desktop uses
   tables (contained horizontal scroll, never page overflow, no mid-word breaks in headers/ids).

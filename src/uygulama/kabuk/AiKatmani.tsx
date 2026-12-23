@@ -22,14 +22,10 @@ import { asistanaSorOlayiYayinla, useAsistanaSor } from '@/uygulama/hooks/asista
 import { useAciklama, type AciklamaNesnesi } from '@/uygulama/hooks/useAciklama';
 import { useRapor } from '@/uygulama/hooks/useRapor';
 import { useYerlesim } from '@/uygulama/hooks/useYerlesim';
-import { hareket as hareketTokenlari } from '@/tasarim/tokenlar';
+import { hareketSuresi } from '@/tasarim/hareket';
 
 /** Uzun basma süresi (dokunma). Bu süre bir etkileşim eşiğidir, hareket süresi değildir. */
 const UZUN_BASMA = 500;
-/** Çıkış hareketinin süresi. CSS'teki sahne kapanış tokenıdır. */
-const CIKIS_SURESI = hareketTokenlari.sure.sahneKapanis;
-/** Kayma hareketinin süresi. CSS'teki sahne açılış tokenıdır. */
-const KAYMA_SURESI = hareketTokenlari.sure.sahneAcilis;
 /** Çubuk ile AI düğmesi arasındaki boşluk ve ekran kenarı payı (CSS piksel). */
 const ARALIK = 8;
 
@@ -127,7 +123,7 @@ export function AiKatmani() {
   }, []);
 
   /**
-   * Çubuğu kapatır. Masaüstünde çubuk yavaşça kapanarak gider.
+   * Çubuğu kapatır. Masaüstünde çubuk silikleşerek gider.
    * `odakGeri` doğruysa odak çubuğu açan düğmeye döner.
    * `sonra` verilirse odak döndükten sonra çağrılır. Böylece açılan panel odağı düğmeye geri verir.
    */
@@ -144,10 +140,11 @@ export function AiKatmani() {
       if (yerlesim === 'masaustu') {
         hareketAyarla('cikiyor');
         zamanlayiciyiTemizle();
+        // Çubuk katman kapanış süresi kadar kalır. Az hareket tercihinde süre sıfırdır.
         zamanlayici.current = setTimeout(() => {
           zamanlayici.current = null;
           acikAyarla(null);
-        }, CIKIS_SURESI);
+        }, hareketSuresi('uzunKapanis'));
         bitir();
         return;
       }
@@ -185,7 +182,7 @@ export function AiKatmani() {
         zamanlayici.current = setTimeout(() => {
           zamanlayici.current = null;
           hareketAyarla(undefined);
-        }, KAYMA_SURESI);
+        }, hareketSuresi('uzunAcilis'));
       } else {
         hareketAyarla('giriyor');
       }
