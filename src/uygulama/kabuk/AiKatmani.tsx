@@ -22,7 +22,7 @@ import { asistanaSorOlayiYayinla, useAsistanaSor } from '@/uygulama/hooks/asista
 import { useAciklama, type AciklamaNesnesi } from '@/uygulama/hooks/useAciklama';
 import { useRapor } from '@/uygulama/hooks/useRapor';
 import { useYerlesim } from '@/uygulama/hooks/useYerlesim';
-import { hareketSuresi } from '@/tasarim/hareket';
+import { gecisVarMi } from '@/katalog/Gecis';
 
 /** Uzun basma süresi (dokunma). Bu süre bir etkileşim eşiğidir, hareket süresi değildir. */
 const UZUN_BASMA = 500;
@@ -86,18 +86,29 @@ export function AiKatmani() {
   const asistanaSor = useAsistanaSor();
   const [acik, acikAyarla] = useState<Acik | null>(null);
   const [yer, yerAyarla] = useState<Yer | null>(null);
-  const [hareket, hareketAyarla] = useState<'giriyor' | 'yerinde' | 'cikiyor' | undefined>();
+  /** Çubuk görünür mü? Yanlışken çubuk çıkış geçişini oynar, sonra ağaçtan kalkar. */
+  const [gorunur, gorunurAyarla] = useState(false);
   const [sayfaAcik, sayfaAcikAyarla] = useState(false);
   const cubuk = useRef<HTMLDivElement>(null);
   const sayfaCubugu = useRef<HTMLDivElement>(null);
   /** Mantıksal olarak açık olan çubuk. Çıkış hareketi sırasında boştur. */
   const acikRef = useRef<Acik | null>(null);
-  const zamanlayici = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const zamanlayiciyiTemizle = () => {
-    if (zamanlayici.current) clearTimeout(zamanlayici.current);
-    zamanlayici.current = null;
-  };
+  /**
+   * Kapanış geçişi bitince çubuğu ağaçtan kaldırır. Zamanlayıcı kullanılmaz.
+   * Kullanıcı geçiş bitmeden yeniden açtıysa çubuk kalır.
+   */
+  const kapanisBitti = useCallback(() => {
+    if (!acikRef.current) acikAyarla(null);
+  }, []);
+
+  // Geçiş yoksa bitiş olayı da gelmez (az hareket tercihi). Çubuk hemen kalkar.
+  useLayoutEffect(() => {
+    if (gorunur || !cubuk.current) return;
+    // Çubuk daha görünür olmadan kapandıysa geçiş başlamaz. O zaman da hemen kalkar.
+    const gizli = getComputedStyle(cubuk.current).opacity === '0';
+    if (gizli || !gecisVarMi(cubuk.current)) kapanisBitti();
+  }, [gorunur, kapanisBitti]);
 
   /*
    * Çubuk AI düğmesinin altına konur. Altta yer yoksa düğmenin üstüne konur.
@@ -138,13 +149,8 @@ export function AiKatmani() {
         secenek.sonra?.();
       };
       if (yerlesim === 'masaustu') {
-        hareketAyarla('cikiyor');
-        zamanlayiciyiTemizle();
-        // Çubuk katman kapanış süresi kadar kalır. Az hareket tercihinde süre sıfırdır.
-        zamanlayici.current = setTimeout(() => {
-          zamanlayici.current = null;
-          acikAyarla(null);
-        }, hareketSuresi('uzunKapanis'));
+        // Çubuk silikleşir. Geçişin bitiş olayı çubuğu ağaçtan kaldırır (kapanisBitti).
+        gorunurAyarla(false);
         bitir();
         return;
       }
@@ -175,17 +181,11 @@ export function AiKatmani() {
         sayfaAcikAyarla(true);
         return;
       }
-      zamanlayiciyiTemizle();
-      // Çubuk açıkken başka düğmeye geçilirse çubuk yeni yerine kayar. Işınlanmaz.
-      if (onceki) {
-        hareketAyarla('yerinde');
-        zamanlayici.current = setTimeout(() => {
-          zamanlayici.current = null;
-          hareketAyarla(undefined);
-        }, hareketSuresi('uzunAcilis'));
-      } else {
-        hareketAyarla('giriyor');
-      }
+      /*
+       * Çubuk ağaçtaysa yeniden kurulmaz. Çıkış sürerken açılırsa geçiş kaldığı yerden geri döner.
+       * Başka düğmeye geçilirse çubuk yeni yerine kayar, ışınlanmaz. Konum geçişi kalıptadır.
+       */
+      gorunurAyarla(true);
       konumla(yeni.oge, tercihYonu(yeni));
       requestAnimationFrame(() => cubuk.current?.querySelector('button')?.focus());
     },
@@ -349,10 +349,9 @@ export function AiKatmani() {
     acikRef.current = null;
     aiEylemleriDurumu({ dugme: onceki.oge, acik: false });
     sayfaAcikAyarla(false);
+    gorunurAyarla(false);
     acikAyarla(null);
   }, [yerlesim]);
-
-  useEffect(() => () => zamanlayiciyiTemizle(), []);
 
   /** Seçilen eylemi çalıştırır. Önce çubuk kapanır ve odak düğmeye döner. */
   const eylemiCalistir = useCallback(
@@ -408,7 +407,8 @@ export function AiKatmani() {
               vazgec={vazgec}
               bicim="yuzen"
               style={{ translate: `${yer.sol}px ${yer.ust}px` }}
-              hareket={hareket}
+              acik={gorunur}
+              kapanisBitti={kapanisBitti}
               yon={yer.yon}
             />,
             document.body,

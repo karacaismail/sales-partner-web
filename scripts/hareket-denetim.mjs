@@ -12,7 +12,11 @@
  * - ortak hareket dosyası dışında yazılmış `@keyframes` ve adlı `animation`,
  * - `@keyframes` içinde opacity ve transform dışında bir özellik (örneğin clip-path, height),
  * - eski ve yeni içeriği üst üste gösterebilen araçlar (view transition, hareket kütüphaneleri),
- * - bilinmeyen `data-gecis` kalıbı.
+ * - bilinmeyen `data-gecis` kalıbı,
+ * - hareket bildiriminde hareket tokenı olmayan değişken (örneğin `var(--x)`),
+ * - az hareket dalı dışında `none` ve sıfır süre,
+ * - yalnız `:hover` gibi bir durum seçicisinde tanımlı geçiş (dönüş yolu yoktur),
+ * - betikle yazılan hareket (`.animate(`) ve tema dışındaki kütüphane hareket ayarı.
  * Betik ayrıca tokenlar.ts içindeki eğriyi, sürelerin aralığını ve açılış kapanış çiftlerini denetler.
  * Bir hata bulunursa betik 1 koduyla çıkar.
  */
@@ -28,14 +32,7 @@ export const EN_KISA_SURE = 80;
 export const EN_UZUN_SURE = 240;
 
 /** `data-gecis` özniteliğinin bilinen kalıpları. Kalıplar `src/tasarim/hareket.css` içindedir. */
-export const KALIPLAR = [
-  'belir',
-  'gecikmeli-belir',
-  'katman-gir',
-  'katman-cik',
-  'katman-kay',
-  'acilir',
-];
+export const KALIPLAR = ['belir', 'gecikmeli-belir', 'katman', 'acilir'];
 
 /** Ortak hareket dosyası. Yerinde değişim, giriş, çıkış ve açılma kalıpları yalnız buradadır. */
 export const ORTAK_DOSYA = 'src/tasarim/hareket.css';
@@ -59,10 +56,37 @@ export const KARE_DOSYALARI = [
 export const ISTISNALAR = [
   {
     yol: ORTAK_DOSYA,
-    icerir: 'height 1ms var(--sp-egri) var(--sp-sure-orta-kapanis)',
+    icerir: 'height var(--sp-sure-orta-acilis) step-start',
     neden:
-      'antd açılır paneli kapanışı yalnız height geçişinin bitiş olayıyla tamamlar. ' +
-      'Yükseklik, içerik görünmez olduktan sonra tek karede kapanır. Yazı kırpılmaz.',
+      'antd açılır paneli hareketi yalnız height geçişinin bitiş olayıyla tamamlar. ' +
+      'Yükseklik ilk karede son değerini alır, arada değer almaz. Yazı kırpılmaz.',
+  },
+  {
+    yol: ORTAK_DOSYA,
+    icerir: 'height var(--sp-sure-orta-kapanis) step-end',
+    neden:
+      'antd açılır paneli kapanışı height geçişinin bitiş olayıyla tamamlar. ' +
+      'Yükseklik son karede kapanır. O anda içerik görünmezdir, yazı kırpılmaz.',
+  },
+  {
+    yol: 'src/tasarim/odak/odak.css',
+    icerir: 'transition: none !important',
+    neden:
+      'Odak çizgisi hemen görünür ve hemen kaybolur. Sözleşme odak işaretini geçişle bekletmeyi istemez. ' +
+      'Geçiş olursa fareyle odakta çizgi bir an görünür.',
+  },
+  {
+    yol: 'src/tasarim/temel.css',
+    icerir: 'transition: none !important',
+    neden:
+      'Tema değişirken renkler tek karede değişir. Eski ve yeni renk üst üste solmaz. ' +
+      'İşaret yalnız iki kare durur, durum geçişlerini kapatmaz.',
+  },
+  {
+    yol: 'src/katalog/AiKarakteri/AiKarakteri.module.css',
+    icerir: 'animation: none',
+    neden:
+      'AI karakteri bakarken gözlerin gezinme döngüsü durur. Döngü süstür, durum geçişi değildir.',
   },
   {
     yol: 'src/katalog/SekmeGrubu/sekmeTasarimi.module.css',
@@ -116,10 +140,56 @@ const YASAK_ARACLAR = [
   { desen: /from\s+['"]@?react-spring[^'"]*['"]/, ad: 'react-spring' },
 ];
 
+/** Hareket bildiriminde kullanılabilen değişkenler: süre, eğri ve gecikme tokenları. */
+const HAREKET_TOKENI = /^--sp-(sure-[a-z-]+|egri|egri-guclu|gecikme-[a-z-]+)$/;
+
+/** antd hareket ayarının tek yeri tema uyarlamasıdır. */
+const TEMA_DOSYALARI = ['src/tasarim/tema.ts', 'src/tasarim/TasarimSaglayici.tsx'];
+/** ECharts hareket ayarının tek yeri grafik parçasının temasıdır. */
+const GRAFIK_DOSYASI = 'src/katalog/Grafik/grafikTemasi.ts';
+
+/** Betikle ya da kütüphane ayarıyla yazılan hareket. `izinli` dosyalar bu ayarın tek yeridir. */
+const KUTUPHANE_AYARLARI = [
+  {
+    desen: /\.animate\s*\(/g,
+    ad: () => '.animate(',
+    izinli: [],
+    neden: 'Betikle hareket yazılmaz. Ortak kalıbı data-gecis ile seçin.',
+  },
+  {
+    desen: /(?<![\w-])(motionDuration\w*|motionEase\w*|motionUnit|motionBase)\s*:/g,
+    ad: (e) => e[1],
+    izinli: TEMA_DOSYALARI,
+    neden: 'antd hareket süresi ve eğrisi yalnız temada ayarlanır (src/tasarim/tema.ts).',
+  },
+  {
+    desen: /(?<![\w-])motion\s*:\s*(false|true|!)/g,
+    ad: () => 'motion',
+    izinli: TEMA_DOSYALARI,
+    neden: 'antd hareketi yalnız tema sağlayıcıda açılır ve kapanır.',
+  },
+  {
+    desen: /(?<![\w-])(maskTransitionName|transitionName|maskMotion|openMotion)\s*[=:]/g,
+    ad: (e) => (e[1] === 'maskTransitionName' ? 'maskTransitionName transitionName' : e[1]),
+    izinli: [],
+    neden: 'antd katmanının hareketi bileşende değiştirilmez. Uyarlama hareket.css içindedir.',
+  },
+  {
+    desen:
+      /(?<![\w-])(animationDuration\w*|animationEasing\w*|animationDelay\w*|animationThreshold)\s*:/g,
+    ad: (e) => e[1],
+    izinli: [GRAFIK_DOSYASI],
+    neden: 'Grafik hareketi yalnız Grafik parçasının temasında ayarlanır ve tokenı kullanır.',
+  },
+];
+
+/** Durum seçicileri. Geçiş yalnız bunların içinde tanımlanırsa dönüş yolu olmaz. */
+const DURUM_SECICISI = /:(hover|active|focus-visible|focus-within|focus|checked)(?![\w-])/;
+
 const UZANTILAR = ['.css', '.ts', '.tsx'];
 
 const OZELLIK =
-  /(?<![\w-])(transition-property|transition-timing-function|transition-duration|transition-delay|transitionProperty|transitionTimingFunction|transitionDuration|transitionDelay|transition|animation-timing-function|animation-duration|animation-delay|animationTimingFunction|animationDuration|animationDelay|animation)\s*:\s*/g;
+  /(?<![\w-])(transition-property|transition-timing-function|transition-duration|transition-delay|transitionProperty|transitionTimingFunction|transitionDuration|transitionDelay|transition|animation-timing-function|animation-duration|animation-delay|animation-name|animationTimingFunction|animationDuration|animationDelay|animationName|animation)\s*:\s*/g;
 
 const ANAHTAR_KELIME =
   /(?<![\w-])(ease-in-out|ease-in|ease-out|ease|linear|step-start|step-end|steps)(?![\w-])/;
@@ -261,6 +331,91 @@ function animasyonAdi(deger) {
   return null;
 }
 
+/**
+ * CSS bloklarını bulur. Dönüş: { baslik, bas, son, ust } listesi.
+ * `baslik` bloğun seçicisi ya da at-kuralıdır. `ust` üstteki bloğun sırasıdır.
+ */
+function bloklariBul(temiz) {
+  const bloklar = [];
+  const yigin = [];
+  let sonSinir = 0;
+  for (let i = 0; i < temiz.length; i += 1) {
+    const harf = temiz[i];
+    if (harf === '{') {
+      bloklar.push({
+        baslik: temiz.slice(sonSinir, i).replace(/\s+/g, ' ').trim(),
+        bas: i,
+        son: temiz.length,
+        ust: yigin.length > 0 ? yigin[yigin.length - 1] : -1,
+      });
+      yigin.push(bloklar.length - 1);
+      sonSinir = i + 1;
+    } else if (harf === '}') {
+      const sira = yigin.pop();
+      if (sira !== undefined) bloklar[sira].son = i;
+      sonSinir = i + 1;
+    } else if (harf === ';') {
+      sonSinir = i + 1;
+    }
+  }
+  return bloklar;
+}
+
+/** Bir konumu saran blokların başlıkları, içten dışa. */
+function saranBasliklar(bloklar, konum) {
+  let ic = -1;
+  for (let i = 0; i < bloklar.length; i += 1) {
+    if (bloklar[i].bas < konum && konum < bloklar[i].son) ic = i;
+  }
+  const basliklar = [];
+  for (let i = ic; i >= 0; i = bloklar[i].ust) basliklar.push(bloklar[i].baslik);
+  return basliklar;
+}
+
+const AZ_HAREKET_DALI = /^@media[^{]*prefers-reduced-motion\s*:\s*reduce/;
+
+/** Durum seçicisini seçiciden çıkarır. `.a:hover` → `.a`, `.a:is(:hover, :focus)` → `.a`. */
+function durumsuzSecici(secici) {
+  return secici
+    .replace(/:(is|where)\(\s*(:[\w-]+\s*,?\s*)+\)/g, '')
+    .replace(new RegExp(DURUM_SECICISI.source, 'g'), '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+/**
+ * Yalnız durum seçicisinde tanımlı geçişleri bulur. Örnek: `.kart:hover { transition: ... }`.
+ * Aynı dosyada durumsuz seçici de geçiş tanımlıyorsa dönüş yolu vardır ve hata yoktur.
+ */
+function tekYonluGecisler(temiz, bloklar) {
+  const kurallar = bloklar
+    .filter((blok) => blok.baslik && !blok.baslik.startsWith('@'))
+    .map((blok) => {
+      const govde = temiz.slice(blok.bas + 1, blok.son);
+      return {
+        blok,
+        seciciler: virgulleBol(blok.baslik).map((s) => s.replace(/\s+/g, ' ').trim()),
+        gecisTanimlar: /(?<![\w-])transition(-property)?\s*:(?!\s*none)/.test(govde),
+      };
+    });
+  const tabanlar = new Set();
+  for (const kural of kurallar) {
+    if (!kural.gecisTanimlar) continue;
+    for (const secici of kural.seciciler) {
+      if (!DURUM_SECICISI.test(secici)) tabanlar.add(secici);
+    }
+  }
+  const bulunan = [];
+  for (const kural of kurallar) {
+    if (!kural.gecisTanimlar) continue;
+    for (const secici of kural.seciciler) {
+      if (!DURUM_SECICISI.test(secici)) continue;
+      if (!tabanlar.has(durumsuzSecici(secici))) bulunan.push({ blok: kural.blok, secici });
+    }
+  }
+  return bulunan;
+}
+
 function yoluDuzelt(yol) {
   return yol.split(path.sep).join('/');
 }
@@ -291,6 +446,34 @@ export function metniDenetle(metin, hamYol, izinliEgriler) {
         deger: eslesme[0],
       });
     }
+  }
+
+  // Betikle yazılan hareket ve tema dışındaki kütüphane hareket ayarı.
+  if (!yol.endsWith('.css')) {
+    for (const ayar of KUTUPHANE_AYARLARI) {
+      if (ayar.izinli.includes(yol)) continue;
+      for (const eslesme of temiz.matchAll(ayar.desen)) {
+        hatalar.push({
+          yol,
+          satir: satirBul(eslesme.index),
+          neden: `"${ayar.ad(eslesme)}" burada yazılmaz. ${ayar.neden}`,
+          deger: eslesme[0],
+        });
+      }
+    }
+  }
+
+  // Geçiş yalnız durum seçicisinde tanımlıysa dönüş yolu yoktur.
+  const bloklar = yol.endsWith('.css') ? bloklariBul(temiz) : [];
+  for (const { blok, secici } of tekYonluGecisler(temiz, bloklar)) {
+    const deger = `${secici} { transition }`;
+    if (istisnaMi(yol, deger)) continue;
+    hatalar.push({
+      yol,
+      satir: satirBul(blok.bas),
+      neden: `Geçiş yalnız "${secici}" içinde tanımlı. Dönüş yolu yok. Geçişi durumsuz seçiciye de yazın.`,
+      deger,
+    });
   }
 
   // Bilinmeyen geçiş kalıbı.
@@ -340,6 +523,32 @@ export function metniDenetle(metin, hamYol, izinliEgriler) {
     const kucuk = deger.toLowerCase();
     const degiskensiz = kucuk.replace(/var\([^()]*\)/g, ' ');
 
+    // Hareket bildiriminde yalnız hareket tokenları kullanılır. Başka değişken süreyi gizler.
+    for (const degisken of deger.matchAll(/var\(\s*(--[\w-]+)/g)) {
+      if (!HAREKET_TOKENI.test(degisken[1])) {
+        ekle(
+          `"${degisken[1]}" bir hareket tokenı değil. Yalnız --sp-sure-*, --sp-egri ve --sp-gecikme-* kullanın.`,
+        );
+      }
+    }
+
+    // none ve sıfır süre yalnız az hareket dalında olur. Normal durumda hareket iki yönde de pozitiftir.
+    const azHareketDali = saranBasliklar(bloklar, eslesme.index).some((b) =>
+      AZ_HAREKET_DALI.test(b),
+    );
+    if (!azHareketDali) {
+      if (/^(transition|animation)$/.test(ozellik) && /^none(\s*!important)?$/.test(kucuk)) {
+        ekle(
+          `"${ozellik}: none" yalnız az hareket dalında yazılır (prefers-reduced-motion: reduce).`,
+        );
+      }
+      for (const sure of degiskensiz.replace(EGRI, ' ').matchAll(SABIT_SURE)) {
+        if (parseFloat(sure[1]) === 0) {
+          ekle(`Sıfır süre "${sure[0]}" yalnız az hareket dalında yazılır.`);
+        }
+      }
+    }
+
     // Geçişte yalnız saydamlık, dönüşüm ve boya özellikleri olur. Boyut ve yer geçmez.
     if (/^transition(-property|Property)?$/.test(ozellik)) {
       for (const ad of gecisOzellikleri(degiskensiz, ozellik === 'transition')) {
@@ -352,7 +561,7 @@ export function metniDenetle(metin, hamYol, izinliEgriler) {
 
     // Adlı animasyon yalnız kare yazabilen dosyalarda olur.
     if (/^animation(-name|Name)?$/.test(ozellik) && !kareDosyasi) {
-      const hamDeger = deger.replace(/var\([^()]*\)/g, ' ');
+      const hamDeger = deger.replace(/var\([^()]*\)/g, ' ').replace(/!important/g, ' ');
       const ad = ozellik === 'animation' ? animasyonAdi(hamDeger) : hamDeger.trim();
       if (ad && ad !== 'none') {
         ekle(

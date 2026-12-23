@@ -671,18 +671,21 @@
   background: transparent;
   color: var(--sp-renk-metin);
   text-decoration: none;
-  transition: background-color var(--sp-sure-kisa-acilis) var(--sp-egri);
+  transition:
+    background-color var(--sp-sure-kisa-kapanis) var(--sp-egri),
+    box-shadow var(--sp-sure-kisa-kapanis) var(--sp-egri);
 }
 
 .secimOgesi:hover {
   background: var(--sp-renk-yuzey-ikincil);
-  transition: background-color var(--sp-sure-kisa-kapanis) var(--sp-egri);
+  transition-duration: var(--sp-sure-kisa-acilis);
 }
 
 /* Seçili kayıt beyaz yüzeyle ve kalın adla ayrılır. Renkli kenar çizgisi yoktur. */
 .secimOgesi[data-secili='evet'] {
   background: var(--sp-renk-yuzey);
   box-shadow: var(--sp-golge-yuzey);
+  transition-duration: var(--sp-sure-kisa-acilis);
 }
 
 .secimAdi {

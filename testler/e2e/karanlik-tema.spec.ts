@@ -14,18 +14,28 @@
 import { mkdirSync } from 'node:fs';
 import path from 'node:path';
 import { expect, test, type Page } from '@playwright/test';
-import { durulmayiBekle } from './hareketOlcer';
-import { BELGE_ONIZLEMELERI, KARANLIK_YUZEY_SINIRI, yuzeyleriOrnekle } from './temaYardimci';
+import { durulmayiBekle, katmaniBekle } from './hareketOlcer';
+import {
+  BELGE_ONIZLEMELERI,
+  grafikRenkleri,
+  grafikYazilari,
+  KARANLIK_YUZEY_SINIRI,
+  kontrast,
+  yuzeyleriOrnekle,
+} from './temaYardimci';
 import {
   ac,
   axeDenetle,
   GENISLIKLER,
-  ILK_GENISLIK,
+  IPHONE4,
   type Genislik,
   type OrnekRol,
 } from './yonetimYardimci';
 
 const MASAUSTU = GENISLIKLER.find((g) => g.ad === 'masaustu') as Genislik;
+
+/** Test ekranı. İlk kabul ekranı 320 × 480 pikseldir (iPhone 4). */
+type Boyut = { ad: string; width: number; height: number };
 const GORUNTU_KLASORU = process.env.TEMA_GORUNTU_KLASORU;
 
 type Tema = 'aydinlik' | 'karanlik';
@@ -73,8 +83,11 @@ const EKRANLAR: readonly Ekran[] = [
       await page.getByRole('button', { name: 'Kullanıcı davet edin' }).click();
       const cekmece = page.getByRole('dialog', { name: 'Kullanıcı davet edin' });
       await expect(cekmece.getByRole('textbox', { name: /Adı ve soyadı/ })).toBeVisible();
+      // Çekmece açılışı bitince odağı kendine alır. Liste ondan önce açılırsa kapanır.
+      await durulmayiBekle(page);
       await cekmece.getByRole('combobox', { name: /Rolü/ }).click();
       await expect(page.locator('.ant-select-item-option').first()).toBeVisible();
+      await katmaniBekle(page, '.ant-select-dropdown');
     },
   },
   {
@@ -89,14 +102,14 @@ const EKRANLAR: readonly Ekran[] = [
   },
 ];
 
-async function ekraniAc(page: Page, ekran: Ekran, tema: Tema, genislik: Genislik): Promise<void> {
+async function ekraniAc(page: Page, ekran: Ekran, tema: Tema, genislik: Boyut): Promise<void> {
   await page.emulateMedia({ colorScheme: tema === 'karanlik' ? 'dark' : 'light' });
   await ac(page, ekran.yol, { rol: ekran.rol, genislik });
   await ekran.hazirla(page);
   await durulmayiBekle(page);
 }
 
-async function goruntuAl(page: Page, ekran: Ekran, tema: Tema, genislik: Genislik, motor: string) {
+async function goruntuAl(page: Page, ekran: Ekran, tema: Tema, genislik: Boyut, motor: string) {
   if (!GORUNTU_KLASORU || motor !== 'chromium') return;
   mkdirSync(GORUNTU_KLASORU, { recursive: true });
   await page.screenshot({
@@ -106,7 +119,7 @@ async function goruntuAl(page: Page, ekran: Ekran, tema: Tema, genislik: Genisli
   });
 }
 
-for (const genislik of [ILK_GENISLIK, MASAUSTU]) {
+for (const genislik of [IPHONE4, MASAUSTU]) {
   for (const tema of ['karanlik', 'aydinlik'] as const) {
     test.describe(`Tema ${tema}, ${genislik.ad}`, () => {
       for (const ekran of EKRANLAR) {
@@ -139,6 +152,103 @@ for (const genislik of [ILK_GENISLIK, MASAUSTU]) {
   }
 }
 
+/**
+ * Ana yüzeyin üstündeki işaretler. Karanlık sayfada ana yüzey kâğıt rengidir.
+ * Beyaz onay işareti ve marka sarısı simge orada görünmez. Bu testler gerçek renkleri ölçer.
+ */
+test.describe('Karanlık tema: ana yüzeydeki işaretler okunur', () => {
+  test('onay kutusunun işareti ve ipucu balonunun zemini bölgenin rengindedir', async ({
+    page,
+  }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await ac(page, '/crm/gorevler', { rol: 'ortak', genislik: MASAUSTU });
+    const kutu = page.locator('main .ant-checkbox').first();
+    await expect(kutu).toBeVisible({ timeout: 15_000 });
+    await durulmayiBekle(page);
+    // Kutu seçili duruma getirilir. Görev tamamlanmasın diye yalnız görünüm sınıfı eklenir.
+    const renkler = await kutu.evaluate(async (oge) => {
+      oge.classList.add('ant-checkbox-checked');
+      await new Promise((bitti) => requestAnimationFrame(() => requestAnimationFrame(bitti)));
+      await Promise.all(oge.getAnimations().map((a) => a.finished.catch(() => null)));
+      const stil = getComputedStyle(oge);
+      return {
+        zemin: stil.backgroundColor,
+        isaret: getComputedStyle(oge, '::after').borderBottomColor,
+        ipucu: stil.getPropertyValue('--ant-color-bg-spotlight').trim().toLowerCase(),
+      };
+    });
+    expect(kontrast(renkler.isaret, renkler.zemin), JSON.stringify(renkler)).toBeGreaterThanOrEqual(
+      3,
+    );
+    // İpucu balonu sayfanın tersi tondadır: kâğıt zemin, mürekkep yazı.
+    expect(renkler.ipucu).toBe('#f1eee6');
+  });
+
+  test('AI çubuğunun simgeleri çubuğun zemininde en az 3:1 kontrast verir', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await ac(page, '/yonetim/kararlar', { rol: 'sahip', genislik: MASAUSTU });
+    const dugme = page.locator('main nav [data-katalog="ai-dugmesi"]').first();
+    await expect(dugme).toBeVisible({ timeout: 15_000 });
+    await durulmayiBekle(page);
+    await dugme.click();
+    const cubuk = page.locator('[data-katalog="ai-eylem-cubugu"][data-bicim="yuzen"]');
+    await expect(cubuk).toBeVisible();
+    await durulmayiBekle(page);
+    const renkler = await cubuk.evaluate((oge) => {
+      const simge = oge.querySelector('.anticon');
+      return {
+        zemin: getComputedStyle(oge).backgroundColor,
+        simge: simge ? getComputedStyle(simge).color : '',
+        odak: getComputedStyle(oge).getPropertyValue('--sp-odak-renk').trim(),
+        isaret: getComputedStyle(oge).getPropertyValue('--sp-renk-birincil-ustu-isaret').trim(),
+      };
+    });
+    expect(kontrast(renkler.simge, renkler.zemin), JSON.stringify(renkler)).toBeGreaterThanOrEqual(
+      3,
+    );
+    // Odak çizgisi de aynı işaret rengindedir.
+    expect(renkler.odak).toBe(renkler.isaret);
+  });
+
+  for (const genislik of [IPHONE4, MASAUSTU]) {
+    test(`${genislik.ad}: seçili menü öğesinin simgesi zemininde en az 3:1 kontrast verir`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await ac(page, '/crm/adaylar', { rol: 'ortak', genislik });
+      await expect(page.getByText('6 açık adayınız var.')).toBeVisible({ timeout: 15_000 });
+      if (genislik === IPHONE4) {
+        await page.getByRole('button', { name: 'Daha fazla' }).click();
+        await expect(page.getByRole('dialog')).toBeVisible();
+      }
+      await durulmayiBekle(page);
+      const secili = page.locator('a[aria-current="page"]:visible').filter({ hasText: 'Adaylar' });
+      await expect(secili.first()).toBeVisible();
+      const renkler = await secili.first().evaluate((oge) => {
+        const simge = oge.querySelector('[class*="menuIkonu"], [class*="cekmeceIkonu"]');
+        const nokta = getComputedStyle(oge, '::after');
+        return {
+          zemin: getComputedStyle(oge).backgroundColor,
+          simge: simge ? getComputedStyle(simge).color : '',
+          simgeZemini: simge ? getComputedStyle(simge).backgroundColor : '',
+          nokta: nokta.content !== 'none' ? nokta.backgroundColor : '',
+        };
+      });
+      // Simgenin kendi dolgusu varsa simge o dolgunun üstündedir.
+      const arka = /rgba?\(0, 0, 0, 0\)/.test(renkler.simgeZemini)
+        ? renkler.zemin
+        : renkler.simgeZemini;
+      expect(kontrast(renkler.simge, arka), JSON.stringify(renkler)).toBeGreaterThanOrEqual(3);
+      if (renkler.nokta) {
+        expect(
+          kontrast(renkler.nokta, renkler.zemin),
+          JSON.stringify(renkler),
+        ).toBeGreaterThanOrEqual(3);
+      }
+    });
+  }
+});
+
 test.describe('Tema: canlı değişim', () => {
   test('sistem tercihi değişince ekran yeniden yüklenmeden ve hareketsiz değişir', async ({
     page,
@@ -158,12 +268,14 @@ test.describe('Tema: canlı değişim', () => {
     const karanlik = await page.evaluate(() => ({
       zemin: getComputedStyle(document.body).backgroundColor,
       isaret: (window as unknown as { temaIsareti?: string }).temaIsareti,
-      // Tema değişimi çapraz solma yapmaz: zemin ve yazı rengi geçişsiz değişir.
+      // Tema değişimi çapraz solma yapmaz: hiçbir renk geçişle değişmez.
+      // `[data-sp-tema-degisiyor]` kuralı kalkarsa antd'nin renk geçişleri burada yakalanır.
       gecis: document
         .getAnimations()
+        .filter((a) => a.playState === 'running')
         .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
         .flatMap((a) => (a.effect as KeyframeEffect).getKeyframes().flatMap((k) => Object.keys(k)))
-        .filter((ad) => ad === 'opacity'),
+        .filter((ad) => /color|shadow|opacity|background|fill|stroke/i.test(ad)),
     }));
     expect(karanlik.zemin).toBe('rgb(18, 17, 16)');
     expect(karanlik.isaret).toBe('duruyor');
@@ -177,6 +289,53 @@ test.describe('Tema: canlı değişim', () => {
       'rgb(244, 242, 236)',
     );
   });
+
+  test('grafik tema değişince renklerini yeniler', async ({ page }) => {
+    // İnceleme bulgusu: grafik rengi html öğesinden bir kez okunuyordu ve tema değişince eski kalıyordu.
+    await page.emulateMedia({ colorScheme: 'light' });
+    await ac(page, '/yonetim/karlilik', { rol: 'sahip', genislik: MASAUSTU });
+    const cizim = page.locator('main [data-katalog="grafik"] svg').first();
+    await expect(cizim).toBeVisible({ timeout: 20_000 });
+    // İkinci çizgi bilgi rengindedir. Açık temada koyu mavi, karanlık temada açık mavidir.
+    await expect.poll(() => grafikRenkleri(page, 'main')).toContain('#0a4a8f');
+
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await expect(page.locator('html')).toHaveAttribute('data-sp-tema', 'karanlik');
+    await expect.poll(() => grafikRenkleri(page, 'main')).toContain('#9cc8ff');
+    const karanlik = await grafikRenkleri(page, 'main');
+    expect(karanlik, 'açık temanın rengi kalmaz').not.toContain('#0a4a8f');
+    // Birinci çizgi ana renktedir. Karanlık temada mürekkep değil, kâğıt rengidir.
+    expect(karanlik).toContain('#f1eee6');
+    expect(karanlik).not.toContain('#14171c');
+
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect.poll(() => grafikRenkleri(page, 'main')).toContain('#0a4a8f');
+  });
+
+  for (const [ad, yol, rol] of [
+    ['yatay çubuk grafiği', '/crm/raporlar', 'sahip'],
+    ['çizgi grafiği', '/yonetim/karlilik', 'sahip'],
+  ] as const) {
+    test(`karanlık temada ${ad}: eksen ve gösterge yazısı okunur`, async ({ page }) => {
+      // Sahibin bulgusu: eksen yazıları karanlık yüzeyde çok silikti.
+      // Yatay çubukta eksen türü değişir. Grafik o eksende tema rengini kaybediyordu.
+      await page.emulateMedia({ colorScheme: 'dark' });
+      await ac(page, yol, { rol, genislik: MASAUSTU });
+      await expect(page.locator('main [data-katalog="grafik"] svg text').first()).toBeVisible({
+        timeout: 20_000,
+      });
+      await durulmayiBekle(page);
+      expect(await page.evaluate(() => document.fonts.check('16px Roboto')), 'Roboto yüklü').toBe(
+        true,
+      );
+      const yazilar = await grafikYazilari(page, 'main');
+      expect(yazilar.length, 'grafikte yazı ölçülmeli').toBeGreaterThan(3);
+      const silik = yazilar
+        .map((y) => ({ ...y, oran: Math.round(kontrast(y.renk, y.yuzey) * 100) / 100 }))
+        .filter((y) => y.oran < 4.5);
+      expect(silik, 'grafikteki her yazı en az 4,5:1 kontrast verir').toEqual([]);
+    });
+  }
 
   test('e-posta önizlemesi karanlık temada da kâğıt rengindedir ve çerçevelidir', async ({
     page,

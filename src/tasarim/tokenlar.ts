@@ -37,6 +37,15 @@ export interface RenkSeti {
   birincilUstuMetin: string;
   /** Ana düğmenin üzerine gelinmiş hali. */
   birincilUzerinde: string;
+  /**
+   * Ana yüzeyin üstündeki işaret: simge, odak çizgisi ve seçili nokta. Metin değildir.
+   * Ana yüzeyde ve üzerine gelinmiş halinde en az 3:1.
+   */
+  birincilUstuIsaret: string;
+  /** İpucu balonunun zemini. Sayfanın tersi tondadır, böylece sayfadan ayrılır. */
+  ipucuZemin: string;
+  /** İpucu balonundaki metin. En az 7:1. */
+  ipucuMetin: string;
   /** Bağlantı metni. En az 7:1. */
   baglanti: string;
   /** Marka vurgusu dolgusu. */
@@ -74,6 +83,8 @@ export interface MarkaPaketi {
   vurguUstuMetin: string;
   /** Koyu bölümdeki vurgu metni. */
   koyuVurguMetin: string;
+  /** Açık renkli ana yüzeyin üstündeki marka işareti. Karanlık sayfada ana yüzey kâğıt rengidir. */
+  acikUstuIsaret: string;
 }
 
 export const markalar: Record<MarkaKimligi, MarkaPaketi> = {
@@ -83,6 +94,7 @@ export const markalar: Record<MarkaKimligi, MarkaPaketi> = {
     vurguDolgu: '#FFC20E',
     vurguUstuMetin: '#14171C',
     koyuVurguMetin: '#FFD45C',
+    acikUstuIsaret: '#7A5200',
   },
   segika: {
     kimlik: 'segika',
@@ -90,6 +102,7 @@ export const markalar: Record<MarkaKimligi, MarkaPaketi> = {
     vurguDolgu: '#5FD3C6',
     vurguUstuMetin: '#14171C',
     koyuVurguMetin: '#7FE3D8',
+    acikUstuIsaret: '#0B5E55',
   },
 };
 
@@ -107,6 +120,9 @@ export const acikRenkler: RenkSeti = {
   birincil: '#14171C',
   birincilUstuMetin: '#FFFFFF',
   birincilUzerinde: '#2A3038',
+  birincilUstuIsaret: markalar.istoc.vurguDolgu,
+  ipucuZemin: '#14171C',
+  ipucuMetin: '#FFFFFF',
   baglanti: '#0B4A8C',
   vurguDolgu: markalar.istoc.vurguDolgu,
   vurguUstuMetin: markalar.istoc.vurguUstuMetin,
@@ -128,6 +144,9 @@ export const koyuRenkler: RenkSeti = {
   birincil: markalar.istoc.vurguDolgu,
   birincilUstuMetin: '#14171C',
   birincilUzerinde: '#FFD45C',
+  birincilUstuIsaret: '#14171C',
+  ipucuZemin: '#F4F2EC',
+  ipucuMetin: '#14171C',
   baglanti: '#A9CCFF',
   vurguDolgu: markalar.istoc.vurguDolgu,
   vurguUstuMetin: markalar.istoc.vurguUstuMetin,
@@ -152,6 +171,9 @@ export const karanlikRenkler: RenkSeti = {
   birincil: '#F1EEE6',
   birincilUstuMetin: '#14171C',
   birincilUzerinde: '#FFFFFF',
+  birincilUstuIsaret: markalar.istoc.acikUstuIsaret,
+  ipucuZemin: '#F1EEE6',
+  ipucuMetin: '#14171C',
   baglanti: '#A9CCFF',
   vurguDolgu: markalar.istoc.vurguDolgu,
   vurguUstuMetin: markalar.istoc.vurguUstuMetin,
@@ -177,6 +199,9 @@ export const karanlikKoyuRenkler: RenkSeti = {
   birincil: markalar.istoc.vurguDolgu,
   birincilUstuMetin: '#14171C',
   birincilUzerinde: '#FFD45C',
+  birincilUstuIsaret: '#14171C',
+  ipucuZemin: '#F4F2EC',
+  ipucuMetin: '#14171C',
   baglanti: '#B9D6FF',
   vurguDolgu: markalar.istoc.vurguDolgu,
   vurguUstuMetin: markalar.istoc.vurguUstuMetin,
@@ -428,10 +453,13 @@ export function markaliRenkler(marka: MarkaKimligi): Record<BolgeAdi, RenkSeti> 
       ...acikRenkler,
       vurguDolgu: paket.vurguDolgu,
       vurguUstuMetin: paket.vurguUstuMetin,
+      // Açık sayfada ana yüzey mürekkeptir. İşaret marka rengidir.
+      birincilUstuIsaret: paket.vurguDolgu,
     },
     koyu: { ...koyuRenkler, birincil: paket.vurguDolgu, ...koyuVurgu },
     // Karanlık sayfada ana düğme kâğıt rengidir. Marka rengi yalnız vurgu ve odak çizgisidir.
-    karanlik: { ...karanlikRenkler, ...koyuVurgu },
+    // Ana yüzeydeki işaret markanın koyu tonudur. Marka sarısı kâğıt renginde okunmaz.
+    karanlik: { ...karanlikRenkler, ...koyuVurgu, birincilUstuIsaret: paket.acikUstuIsaret },
     karanlikKoyu: { ...karanlikKoyuRenkler, birincil: paket.vurguDolgu, ...koyuVurgu },
   };
 }

@@ -9,7 +9,7 @@
 .kok[data-bicim='yuzen'] {
   --dis-yaricap: var(--sp-yaricap-tam);
   --dis-dolgu: var(--sp-bosluk-b1);
-  --sp-odak-renk: var(--sp-renk-vurgu-dolgu);
+  --sp-odak-renk: var(--sp-renk-birincil-ustu-isaret);
 
   position: fixed;
   inset-block-start: 0;
@@ -27,7 +27,7 @@
 
 /*
  * Sakin hareket. Çubuk ani belirmez, ani kaybolmaz, yer değiştirirken ışınlanmaz.
- * Hareket ortak katman kalıbından gelir: `tasarim/hareket.css` içindeki `data-gecis`.
+ * Hareket ortak katman kalıbından gelir: `tasarim/hareket.css` içindeki `data-gecis="katman"`.
  * Çubuk görünür olur ve düğmeden kısa bir yol alır. Kırpma yoktur, yazı hiçbir karede kesilmez.
  * Düğmenin altındaki çubuk yukarıdan gelir. Düğmenin üstündeki çubuk aşağıdan gelir.
  * Konum `translate` ile verilir. Böylece giriş hareketi (`transform`) ile karışmaz.
@@ -64,7 +64,7 @@
 }
 
 .kok[data-bicim='yuzen'] .dugme :global(.anticon) {
-  color: var(--sp-renk-vurgu-dolgu);
+  color: var(--sp-renk-birincil-ustu-isaret);
 }
 
 /*

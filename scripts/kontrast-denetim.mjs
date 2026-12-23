@@ -14,6 +14,8 @@ import { pathToFileURL } from 'node:url';
 const ESIK_METIN = 7;
 const ESIK_DEVRE_DISI = 4.5;
 const ESIK_KENAR = 3;
+/** Ayırıcı ve ızgara çizgisi siliktir ama görünür olmalıdır. Metin taşımaz. */
+const ESIK_CIZGI = 1.2;
 
 /** "#rgb" ya da "#rrggbb" yazımını [r, g, b] dizisine çevirir. */
 export function hexRgb(renk) {
@@ -64,6 +66,14 @@ function ciftler(set, renkler, durumlar) {
   ekle('birincilUstuMetin', 'birincil', ESIK_METIN);
   ekle('birincilUstuMetin', 'birincilUzerinde', ESIK_METIN);
   ekle('vurguUstuMetin', 'vurguDolgu', ESIK_METIN);
+  // Ana yüzeydeki işaret: simge, odak çizgisi ve seçili nokta. Metin değildir.
+  ekle('birincilUstuIsaret', 'birincil', ESIK_KENAR);
+  ekle('birincilUstuIsaret', 'birincilUzerinde', ESIK_KENAR);
+  // İpucu balonu. antd ipucu bu iki rengi kullanır (tema.ts).
+  ekle('ipucuMetin', 'ipucuZemin', ESIK_METIN);
+  // Anahtarın topuzu ana düğme üstü metin rengindedir. Açık yol ana yüzey, kapalı yol kenar rengidir.
+  // Onay kutusunun işareti ve seçim noktası da aynı renktedir (birincilUstuMetin > birincil).
+  ekle('birincilUstuMetin', 'kenar', ESIK_KENAR);
   for (const arka of ['zemin', 'yuzey']) {
     ekle('baglanti', arka, ESIK_METIN);
     // Koyu zeminli bölgelerde vurgu rengi metin olur. Açık sayfada marka rengi metin olmaz.
@@ -71,6 +81,8 @@ function ciftler(set, renkler, durumlar) {
       ekle('vurguMetin', arka, ESIK_METIN);
     }
     ekle('kenar', arka, ESIK_KENAR);
+    // Ayırıcı çizgi ve grafiğin ızgarası. Grafiğin eksen yazısı ikincil metindir (yukarıda denetlenir).
+    ekle('ayirici', arka, ESIK_CIZGI);
     ekle('odakGosterge', arka, ESIK_KENAR);
     ekle('devreDisiMetin', arka, ESIK_DEVRE_DISI);
   }

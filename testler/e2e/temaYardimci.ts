@@ -68,3 +68,79 @@ export const BELGE_ONIZLEMELERI = '[class*="epostaKutusu"], [class*="belgeKutusu
 
 /** Karanlık temada bir yüzeyin en büyük parlaklığı. Karanlık temanın en açık yüzeyi bunun altındadır. */
 export const KARANLIK_YUZEY_SINIRI = 0.12;
+
+/** "rgb(r, g, b)" yazımının WCAG göreli parlaklığı. Renk okunamazsa null döner. */
+export function renkParlakligi(renk: string): number | null {
+  const eslesme = /rgba?\(([^)]+)\)/.exec(renk);
+  if (!eslesme) return null;
+  const [r, g, b] = eslesme[1]
+    .split(/[,\s/]+/)
+    .filter(Boolean)
+    .map(Number);
+  const kanal = (deger: number) => {
+    const oran = deger / 255;
+    return oran <= 0.04045 ? oran / 12.92 : ((oran + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * kanal(r) + 0.7152 * kanal(g) + 0.0722 * kanal(b);
+}
+
+/** İki rengin WCAG kontrast oranı. Renk okunamazsa 0 döner. */
+export function kontrast(on: string, arka: string): number {
+  const a = renkParlakligi(on);
+  const b = renkParlakligi(arka);
+  if (a === null || b === null) return 0;
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+/** Köke bağlı grafiklerin çizgi ve dolgu renkleri, küçük harfle. Grafik SVG olarak çizilir. */
+export async function grafikRenkleri(page: Page, kok: string): Promise<string[]> {
+  return page.evaluate((secici) => {
+    const renkler = new Set<string>();
+    for (const oge of document.querySelectorAll(`${secici} [data-katalog="grafik"] svg *`)) {
+      for (const ad of ['stroke', 'fill']) {
+        const deger = oge.getAttribute(ad);
+        if (deger && deger !== 'none' && deger !== 'transparent') renkler.add(deger.toLowerCase());
+      }
+    }
+    return [...renkler];
+  }, kok);
+}
+
+/** Grafikteki bir yazının rengi ve durduğu yüzeyin rengi. */
+export interface GrafikYazisi {
+  metin: string;
+  renk: string;
+  yuzey: string;
+}
+
+/**
+ * Köke bağlı grafiklerin çizdiği yazıları verir: eksen yazısı, dönem yazısı ve gösterge.
+ * Yüzey, grafiğin arkasındaki ilk opak zemindir. Kontrast bu iki renkten hesaplanır.
+ */
+export async function grafikYazilari(page: Page, kok: string): Promise<GrafikYazisi[]> {
+  return page.evaluate((secici) => {
+    const sonuc: GrafikYazisi[] = [];
+    for (const yazi of document.querySelectorAll<SVGTextElement>(
+      `${secici} [data-katalog="grafik"] svg text`,
+    )) {
+      const metin = (yazi.textContent ?? '').trim();
+      if (!metin) continue;
+      let yuzey = 'rgb(255, 255, 255)';
+      for (
+        let oge: Element | null = yazi.closest('[data-katalog="grafik"]');
+        oge;
+        oge = oge.parentElement
+      ) {
+        const zemin = getComputedStyle(oge).backgroundColor;
+        const eslesme = /rgba?\(([^)]+)\)/.exec(zemin);
+        const alfa = eslesme ? Number(eslesme[1].split(/[,\s/]+/).filter(Boolean)[3] ?? 1) : 0;
+        if (alfa >= 0.9) {
+          yuzey = zemin;
+          break;
+        }
+      }
+      sonuc.push({ metin: metin.slice(0, 30), renk: getComputedStyle(yazi).fill, yuzey });
+    }
+    return sonuc;
+  }, kok);
+}

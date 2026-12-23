@@ -40,9 +40,11 @@ describe('metniDenetle', () => {
       .b { transition-property: opacity, transform; transition-duration: var(--sp-sure-orta-kapanis); }
       .c { transition-timing-function: cubic-bezier(.65, 0, .35, 1); }
       .d { transition-timing-function: cubic-bezier(0.76, 0, 0.24, 1); }
-      .e { transition: none; }
-      .f { animation: none; }
       .g { background: linear-gradient(red, blue); }
+      @media (prefers-reduced-motion: reduce) {
+        .e { transition: none; }
+        .f { animation: none; }
+      }
     `;
     expect(metniDenetle(iyi, 'iyi.css', izinli)).toEqual([]);
   });
@@ -157,7 +159,7 @@ describe('metniDenetle: hareket tasarımı kuralları', () => {
       .ok { transition: transform var(--sp-sure-orta-kapanis) var(--sp-egri); }
       .etiket { transition-property: background-color, color; }
       .bolum { transition: opacity var(--sp-sure-orta-kapanis) var(--sp-egri), display var(--sp-sure-orta-kapanis) var(--sp-egri) allow-discrete; }
-      .iskelet * { animation: none; }
+      @media (prefers-reduced-motion: reduce) { .iskelet * { animation: none; } }
       .parilti { animation-duration: calc(var(--sp-sure-uzun-acilis) * 6); animation-timing-function: var(--sp-egri); }
     `;
     expect(metniDenetle(iyi, 'src/ozellik/yeni/Yeni.module.css', izinli)).toEqual([]);
@@ -172,6 +174,89 @@ describe('metniDenetle: hareket tasarımı kuralları', () => {
       @keyframes spKatmanGir { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
     `;
     expect(metniDenetle(iyi, 'src/tasarim/hareket.css', izinli)).toEqual([]);
+  });
+
+  it('hareket bildiriminde hareket tokenı olmayan değişkeni reddeder', () => {
+    const kotu = `
+      .a { --x: 2s; transition: opacity var(--x) var(--sp-egri); }
+      .b { transition: opacity var(--sp-sure-orta-acilis) var(--benim-egrim); }
+      .c { animation-duration: var(--sp-bosluk-b2); }
+    `;
+    const metin = nedenler(kotu);
+    expect(metin).toContain('--x');
+    expect(metin).toContain('--benim-egrim');
+    expect(metin).toContain('--sp-bosluk-b2');
+    const iyi = `.a { transition: opacity var(--sp-sure-orta-acilis) var(--sp-egri) var(--sp-gecikme-yukleniyor); }`;
+    expect(nedenler(iyi)).toBe('');
+  });
+
+  it('animation-name ile yazılan adlı animasyonu da reddeder', () => {
+    expect(nedenler('.a { animation-name: panelGir; }')).toContain('panelGir');
+    expect(nedenler(`const stil = { animationName: 'panelGir' };`, 'src/ozellik/yeni/Yeni.tsx')).toContain(
+      'panelGir',
+    );
+  });
+
+  it('normal durumda none ve sıfır süreyi reddeder, az hareket dalında kabul eder', () => {
+    const kotu = `
+      .a { transition: none; }
+      .b { animation: none; }
+      .c { transition-duration: 0ms; }
+      .d { transition: opacity 0s var(--sp-egri); }
+    `;
+    const hatalar = metniDenetle(kotu, 'src/ozellik/yeni/Yeni.module.css', izinli);
+    expect(hatalar.map((h) => h.satir).sort()).toEqual([2, 3, 4, 5]);
+    expect(nedenler(`const stil = { transition: 'none' };`, 'src/ozellik/yeni/Yeni.tsx')).toContain(
+      'none',
+    );
+    const iyi = `
+      @media (prefers-reduced-motion: reduce) {
+        .a { transition: none; }
+        .b { animation: none; }
+        .c { transition-duration: 0ms; }
+      }
+    `;
+    expect(nedenler(iyi)).toBe('');
+    // Başka bir medya sorgusu az hareket dalı değildir.
+    expect(nedenler('@media (min-width: 600px) { .a { transition: none; } }')).toContain('none');
+  });
+
+  it('yalnız :hover içinde tanımlı geçişi reddeder', () => {
+    const kotu = `
+      .kart { background: white; }
+      .kart:hover { background: black; transition: background-color var(--sp-sure-kisa-acilis) var(--sp-egri); }
+      .dugme:is(:hover, :focus-visible) { transition-property: color; }
+    `;
+    const metin = nedenler(kotu);
+    expect(metin).toContain('.kart:hover');
+    expect(metin).toContain('.dugme:is(:hover, :focus-visible)');
+    const iyi = `
+      .kart { transition: background-color var(--sp-sure-kisa-kapanis) var(--sp-egri); }
+      .kart:hover { transition: background-color var(--sp-sure-kisa-acilis) var(--sp-egri); }
+      .satir { transition: color var(--sp-sure-kisa-kapanis) var(--sp-egri); }
+      .satir:hover { transition-duration: var(--sp-sure-kisa-acilis); }
+    `;
+    expect(nedenler(iyi)).toBe('');
+  });
+
+  it('betikle yazılan hareketi ve kütüphane hareket ayarını reddeder', () => {
+    const tsx = 'src/ozellik/yeni/Yeni.tsx';
+    expect(nedenler(`oge.animate([{ opacity: 0 }, { opacity: 1 }], 300);`, tsx)).toContain('animate');
+    expect(nedenler(`const tema = { token: { motionDurationMid: '0.5s' } };`, tsx)).toContain(
+      'motionDurationMid',
+    );
+    expect(nedenler(`const tema = { token: { motion: false } };`, tsx)).toContain('motion');
+    expect(nedenler(`<Modal transitionName="" maskTransitionName="" />`, tsx)).toContain(
+      'transitionName',
+    );
+    expect(nedenler(`const secenek = { animationDurationUpdate: 900 };`, tsx)).toContain(
+      'animationDurationUpdate',
+    );
+    expect(nedenler(`const secenek = { animationEasing: 'bounceOut' };`, tsx)).toContain(
+      'animationEasing',
+    );
+    // Tema uyarlaması ve grafik parçası bu ayarların tek yeridir.
+    expect(nedenler(`const t = { motionDurationMid: ms(hareket.sure.ortaAcilis) };`, 'src/tasarim/tema.ts')).toBe('');
   });
 
   it('istisna yalnız kayıtlı dosyada ve kayıtlı bildirimde geçerlidir', () => {

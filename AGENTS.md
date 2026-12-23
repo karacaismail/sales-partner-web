@@ -127,9 +127,11 @@ glance, and the owner must grasp the first viewport in 5 seconds.
   radius + padding). Use `--sp-yaricap-ic` with `--dis-yaricap` and `--dis-dolgu`.
 - **Motion system** (owner decision, 23 December 2026, replaces the "slide or clip, not fade" rule of
   19 November). The binding text is `docs/tasarim/HAREKET.md`. Read it before touching motion.
-  Two readable versions of one region are never on screen together: content swaps in place go through
-  the master `Gecis` (old content leaves at once, new content gets a short opacity enter, nothing
-  queues). Layout size (`height`, `width`, `max-height`, grid tracks) and `clip-path` never animate;
+  Two readable versions of one region are never on screen together. When one record replaces
+  another in place, use the master `Gecis`: the old record leaves at once and the new one gets a
+  short opacity enter. That is a text update under the owner's contract, not a departure from it.
+  When a part appears or disappears in flow, use the master `Acilir`: positive duration both ways,
+  reversible mid-flight, removed on the real end event (no timers). Layout size (`height`, `width`, `max-height`, grid tracks) and `clip-path` never animate;
   only `opacity` and `transform` move, colours and shadows only as feedback. No motion on first paint,
   no list or card stagger. Patterns live only in `src/tasarim/hareket.css` and are chosen with
   `data-gecis`; components do not write `@keyframes`. Durations: 120/100, 160/120, 220/160 ms.
@@ -160,8 +162,9 @@ the same checks.
 
 ## 7. Mobile first, TDD first
 
-- Build and accept every screen at **320 CSS px first**, then 360, 375, 390, landscape phone,
-  tablet, 1024×768 and desktop.
+- Build and accept every screen at **320 × 480 CSS px first** (iPhone 4; owner decision of
+  23 December 2026), then 360, 375, 390, landscape phone, tablet, 1024×768 and desktop. Height
+  counts: sticky bars, drawers, modals and select lists must fit or scroll inside 480 px.
 - TDD: write the acceptance sentence, write the failing test (ViewModel unit test and a 320 px
   Playwright test), run it and see it fail, then implement. Bug fixes start with a failing test.
 - Do not weaken checks, skip tests, or refresh visual baselines blindly.

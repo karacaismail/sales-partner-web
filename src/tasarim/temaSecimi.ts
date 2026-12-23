@@ -8,6 +8,7 @@
  *
  * Karar değişince tema hemen değişir. Sayfa yenilenmez.
  * Seçim `data-sp-tema` özniteliğiyle öğelere yazılır. CSS değişkenleri bu özniteliğe bakar.
+ * Kaynağı dinleyen ve öğelere yazan yer `TasarimSaglayici` parçasıdır.
  */
 import { TEMA_OZNITELIGI } from './cssDegiskenleri';
 import type { TemaModu } from './tokenlar';
@@ -114,18 +115,4 @@ export function temayiSil(hedefler: readonly Element[]): void {
     hedef.removeAttribute(TEMA_DEGISIM_OZNITELIGI);
     if ('style' in hedef) (hedef as HTMLElement).style.colorScheme = '';
   }
-}
-
-/**
- * Temayı öğelere hemen yazar ve kaynak değiştikçe yeniden yazar.
- * İlk yazma eşzamanlıdır. Böylece ilk çizimde yanlış tema görünmez.
- * Dönen işlev izlemeyi kapatır ve temayı öğelerden siler.
- */
-export function temayiBagla(kaynak: TemaKaynagi, hedefler: readonly Element[]): () => void {
-  temayiYaz(kaynak.oku(), hedefler);
-  const birak = kaynak.aboneOl(() => temayiYaz(kaynak.oku(), hedefler));
-  return () => {
-    birak();
-    temayiSil(hedefler);
-  };
 }

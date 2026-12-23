@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { cssDegiskenleri, cssMetni, TEMA_OZNITELIGI } from './cssDegiskenleri';
 import { KoyuBolum } from './KoyuBolum';
 import { TasarimSaglayici, useTemaModu } from './TasarimSaglayici';
-import { karanlikTema, koyuTema } from './tema';
+import { karanlikTema, koyuTema, sayfaTemasi } from './tema';
 import type { TemaKaynagi, TemaModu } from './temaSecimi';
 import { BOLGELER, durumRenkleri, golgeler, markaliRenkler, markalar } from './tokenlar';
 
@@ -117,6 +117,25 @@ describe('karanlık antd teması', () => {
     expect(koyuTema('segika', 'karanlik').token?.colorBgContainer).toBe(karanlikKoyu.yuzey);
     expect(koyuTema('segika', 'karanlik').token?.colorPrimary).toBe(karanlikKoyu.birincil);
   });
+});
+
+describe('antd işaretleri her bölgede okunur', () => {
+  // İnceleme bulgusu: karanlık sayfada onay işareti ve topuz beyaz kalıyordu, zemin kâğıt rengiydi.
+  for (const bolge of BOLGELER) {
+    it(`${bolge}: onay işareti, seçim noktası, anahtar topuzu ve ipucu bölgenin rengini alır`, () => {
+      const mod = bolge === 'karanlik' || bolge === 'karanlikKoyu' ? 'karanlik' : 'aydinlik';
+      const koyuBolum = bolge === 'koyu' || bolge === 'karanlikKoyu';
+      const tema = koyuBolum ? koyuTema('istoc', mod) : sayfaTemasi('istoc', mod);
+      const renkler = markaliRenkler('istoc')[bolge];
+      const parca = tema.components ?? {};
+      expect(parca.Checkbox?.colorWhite).toBe(renkler.birincilUstuMetin);
+      expect(parca.Radio?.colorWhite).toBe(renkler.birincilUstuMetin);
+      expect(parca.Switch?.handleBg).toBe(renkler.birincilUstuMetin);
+      expect(parca.Switch?.colorTextQuaternary).toBe(renkler.kenar);
+      expect(tema.token?.colorBgSpotlight).toBe(renkler.ipucuZemin);
+      expect(parca.Tooltip?.colorTextLightSolid).toBe(renkler.ipucuMetin);
+    });
+  }
 });
 
 describe('TasarimSaglayici: tema', () => {

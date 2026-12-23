@@ -18,7 +18,6 @@ export {
 export {
   evSahibiTemaKaynagi,
   sistemTemaKaynagi,
-  temayiBagla,
   TEMA_OZNITELIGI,
   type TemaKaynagi,
 } from './temaSecimi';

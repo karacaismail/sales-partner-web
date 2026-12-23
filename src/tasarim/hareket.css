@@ -7,7 +7,7 @@
  * Kalıplar:
  * - `belir`: aynı yerde değişen içerik girer. Yalnız saydamlık değişir.
  * - `gecikmeli-belir`: yükleniyor iskeleti. Kısa bir bekleyişten sonra girer.
- * - `katman-gir`, `katman-cik`, `katman-kay`: yüzen katman açılır, kapanır ve yer değiştirir.
+ * - `katman` ve `data-acik`: yüzen katman açılır, kapanır ve yer değiştirir.
  * - `acilir` ve `data-acik`: bir bölüm açılır ve kapanır.
  *
  * Kurallar:
@@ -24,33 +24,38 @@
   [data-gecis='belir'] {
     animation: spBelir var(--sp-sure-orta-acilis) var(--sp-egri) backwards;
   }
-
-  /*
-   * Yüzen katman. `--giris-yonu` yönü verir: 1 aşağıdan gelir, -1 yukarıdan gelir.
-   * Katman kısa bir yol alır. Kırpma yoktur, yazı hiçbir karede kesilmez.
-   */
-  [data-gecis='katman-gir'] {
-    animation: spKatmanGir var(--sp-sure-uzun-acilis) var(--sp-egri) backwards;
-  }
-
-  [data-gecis='katman-cik'] {
-    animation: spKatmanCik var(--sp-sure-uzun-kapanis) var(--sp-egri) forwards;
-  }
-
-  /* Açık katman başka bir öğeye geçer. Katman yeni yerine kayar, ışınlanmaz. */
-  [data-gecis='katman-kay'] {
-    transition: translate var(--sp-sure-uzun-acilis) var(--sp-egri);
-  }
 }
 
-/* Çıkan katman tıklanmaz. Az hareket tercihinde katman hemen gider. */
-[data-gecis='katman-cik'] {
+/*
+ * Yüzen katman (örneğin AI çubuğu). `data-acik` varken görünür, yokken gizlidir.
+ * Hareket bir geçiştir, kare dizisi değildir. Kullanıcı hareket bitmeden vazgeçerse
+ * tarayıcı geçişi kaldığı yerden geri çevirir. Katman sıçramaz ve baştan başlamaz.
+ * `--giris-yonu` yönü verir: 1 aşağıdan gelir, -1 yukarıdan gelir. Yol kısadır, kırpma yoktur.
+ * Konum `translate` ile verilir. Katman başka bir öğeye geçince yeni yerine kayar.
+ * Katman ağaca eklendiği karede `@starting-style` değerinden başlar ve açılır.
+ * Kapalı katman tıklanmaz. Katmanı ağaçtan, geçişin gerçek bitiş olayı kaldırır.
+ */
+[data-gecis='katman'] {
+  opacity: 0;
+  transform: translateY(calc(var(--sp-mesafe-giris) * var(--giris-yonu, 1)));
   pointer-events: none;
+  transition:
+    opacity var(--sp-sure-uzun-kapanis) var(--sp-egri),
+    transform var(--sp-sure-uzun-kapanis) var(--sp-egri),
+    translate var(--sp-sure-uzun-acilis) var(--sp-egri);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  [data-gecis='katman-cik'] {
-    display: none;
+[data-gecis='katman'][data-acik] {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  transition-duration: var(--sp-sure-uzun-acilis);
+}
+
+@starting-style {
+  [data-gecis='katman'][data-acik] {
+    opacity: 0;
+    transform: translateY(calc(var(--sp-mesafe-giris) * var(--giris-yonu, 1)));
   }
 }
 
@@ -141,24 +146,28 @@
 
 /*
  * Açılır panel (Collapse, menü, ağaç). antd yüksekliği hareket ettirir ve yazıyı kırpar.
- * Burada açılırken yer hemen açılır ve içerik saydamlıkla girer.
+ * antd hareketin bittiğini yalnız `height` geçişinin bitiş olayından anlar.
+ * Bu yüzden `height` listede kalır ama basamaklıdır: yükseklik arada hiçbir değer almaz.
+ * Böylece yazı hiçbir karede kırpılmaz ve hareket token süresinde biter.
  * Seçici üç kez yazılır. Böylece antd'nin iki sınıflı `!important` kuralının önüne geçer.
+ *
+ * Açılırken yükseklik ilk karede son değerini alır (`step-start`). İçerik saydamlıkla girer.
  */
 .ant-motion-collapse.ant-motion-collapse.ant-motion-collapse {
   overflow: visible !important;
-  transition: opacity var(--sp-sure-orta-acilis) var(--sp-egri) !important;
+  transition:
+    opacity var(--sp-sure-orta-acilis) var(--sp-egri),
+    height var(--sp-sure-orta-acilis) step-start !important;
 }
 
 /*
- * Kapanırken içerik önce silikleşir. Yer, içerik görünmez olduktan sonra kapanır.
- * antd hareketin bittiğini yalnız `height` geçişinin sonundan anlar. Bu yüzden `height` listede kalır.
- * Yükseklik bekleyişten sonra tek karede kapanır. O anda içerik görünmez, yazı kırpılmaz.
+ * Kapanırken içerik önce silikleşir. Yükseklik son karede kapanır (`step-end`).
+ * O anda içerik görünmez. Yer, içerik gittikten sonra kapanır.
  */
 .ant-motion-collapse-leave.ant-motion-collapse-leave.ant-motion-collapse-leave {
-  /* hareket-denetim-istisna: antd kapanışı height olayıyla bitirir. İçerik o anda görünmezdir. */
   transition:
     opacity var(--sp-sure-orta-kapanis) var(--sp-egri),
-    height 1ms var(--sp-egri) var(--sp-sure-orta-kapanis) !important;
+    height var(--sp-sure-orta-kapanis) step-end !important;
 }
 
 /*
@@ -173,8 +182,19 @@
   [class*='-enter'],
   [class*='-appear']
 ) {
-  transform: none !important;
   animation-timing-function: var(--sp-egri) !important;
+}
+
+/*
+ * antd katmanı hareket başlamadan önce `scale(0)` ile bekletir. O bekleyişte ölçek kaldırılır.
+ * Kural hareket sürerken geçerli değildir. `!important` bildirim animasyonun önüne geçer.
+ * Geçerli olsaydı giriş yol almaz, yalnız çıkış yol alırdı.
+ */
+:is([class*='ant-slide-up-'], [class*='ant-slide-down-'], [class*='ant-zoom-']):is(
+    [class*='-enter'],
+    [class*='-appear']
+  ):not([class*='-enter-active'], [class*='-appear-active']) {
+  transform: none !important;
 }
 
 :is([class*='ant-slide-up-'], [class*='ant-slide-down-'], [class*='ant-zoom-'])[class*='-leave'] {
