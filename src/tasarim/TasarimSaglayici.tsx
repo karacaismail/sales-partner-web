@@ -122,7 +122,7 @@ export function TasarimSaglayici({
   // Yazma ve silme ayrı iştir. Tema değişince öznitelik silinmez, yalnız değeri değişir.
   useLayoutEffect(() => temayiYaz(mod, hedefler), [mod, hedefler]);
   useLayoutEffect(() => () => temayiSil(hedefler), [hedefler]);
-  // Ekran klavyesinin payı aynı öğelere yazılır. Alt sayfalar bu değerle klavyenin üstünde kalır.
+  // Ekran klavyesinin payı bu öğelerin içindeki alt sayfalara yazılır. Alt sayfa klavyenin üstünde kalır.
   useEffect(() => gorunenAlaniIzle(hedefler), [hedefler]);
 
   return (

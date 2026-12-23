@@ -2,29 +2,36 @@
  * Katman sözleşmesi: çekmece ve alt sayfa.
  *
  * Uygulamadaki bütün çekmeceler antd Drawer parçasıdır. Hepsi bu tek dosyadan aynı yerleşimi alır:
- * 1. Başlık: solda ad, sağda kapatma düğmesi. Düğmenin dokunma alanı en az 44 pikseldir.
+ * 1. Başlık: telefonda solda ad, sağda kapatma düğmesi. Düğmenin dokunma alanı en az 44 pikseldir.
  * 2. Gövde: kendi içinde kayar. Başlık ve alt alan yerinde kalır.
  * 3. Alt alan: ana eylem buradadır ve her zaman görünür.
  * 4. İç kenar tek değerdir: `--katman-kenari`. Telefonda sayfa kenarıyla aynıdır (16 piksel).
  * 5. Alt sayfa güvenli alanı ve ekran klavyesini hesaba katar.
+ *
+ * Telefon ve masaüstü değerleri `cssDegiskenleri.ts` içinde üretilir (`--sp-katman-*`).
+ * Eşik kabuk yerleşimiyle aynı tokendır: `yerlesim.masaustuEsigi`. Bu dosyaya eşik yazılmaz.
+ * Böylece tarayıcının yazı boyu 16 piksel olmasa da çekmece ile kabuk aynı anda değişir.
  *
  * Bileşen bu değerleri yeniden yazmaz. Gövdesi kenarsız olması gereken bileşen yalnız
  * gövdenin yan dolgusunu sıfırlar ve içeriğine `--katman-kenari` verir.
  * Seçici iki kez yazılır. Böylece kural antd'nin kendi kuralının önüne geçer.
  */
 .ant-drawer.ant-drawer {
-  --katman-kenari: var(--sp-sayfa-kenari);
-}
-
-/* Masaüstünde çekmece yan paneldir. Sayfa kenarı orada 32 pikseldir, panelin iç kenarı 24 pikseldir. */
-@media (min-width: 64em) {
-  .ant-drawer.ant-drawer {
-    --katman-kenari: var(--sp-bosluk-b5);
-  }
+  --katman-kenari: var(--sp-katman-kenari);
 }
 
 .ant-drawer.ant-drawer .ant-drawer-header {
   padding: var(--sp-bosluk-b2) var(--katman-kenari);
+}
+
+/*
+ * Telefonda ve tablette ad solda sayfa kenarı hizasında durur, kapatma düğmesi sağdadır.
+ * Belgedeki sıra değişmez: klavye ve ekran okuyucu önce kapatma düğmesine gelir.
+ * Masaüstünde çekmece yan paneldir: kapatma düğmesi adın solunda kalır.
+ */
+.ant-drawer.ant-drawer .ant-drawer-header-title {
+  flex-direction: var(--sp-katman-baslik-yonu);
+  gap: var(--sp-katman-baslik-araligi);
 }
 
 .ant-drawer.ant-drawer .ant-drawer-title {
@@ -37,6 +44,7 @@
 /*
  * Kapatma düğmesi. Görünen çarpı küçüktür, dokunma alanı 44 pikseldir (kaba işaretçide 48).
  * Görsel boyut ve dokunma alanı ayrı değerlerdir.
+ * Telefonda çarpının sağ kenarı iç kenara hizalanır. Dokunma alanının fazlası dolgunun içine taşar.
  */
 .ant-drawer.ant-drawer .ant-drawer-close {
   display: inline-flex;
@@ -45,7 +53,7 @@
   justify-content: center;
   inline-size: var(--sp-dokunma-alani);
   block-size: var(--sp-dokunma-alani);
-  margin-inline: 0 var(--sp-bosluk-b2);
+  margin-inline: 0 var(--sp-katman-kapat-payi);
   padding: 0;
   font-size: var(--sp-yazi-govde);
 }
@@ -60,31 +68,24 @@
 }
 
 /*
- * Telefon ve tablet. Ad solda sayfa kenarı hizasında durur, kapatma düğmesi sağdadır.
- * Belgedeki sıra değişmez: klavye ve ekran okuyucu önce kapatma düğmesine gelir.
- * Çarpının sağ kenarı iç kenara hizalanır. Dokunma alanının fazlası dolgunun içine taşar.
- */
-@media (max-width: 63.99em) {
-  .ant-drawer.ant-drawer .ant-drawer-header-title {
-    flex-direction: row-reverse;
-    gap: var(--sp-bosluk-b2);
-  }
-
-  .ant-drawer.ant-drawer .ant-drawer-close {
-    margin-inline: 0 calc((var(--sp-yazi-govde) - var(--sp-dokunma-alani)) / 2);
-  }
-}
-
-/*
  * Alt sayfa: alttan açılan çekmece.
  * Güvenli alan: çentik ve ana ekran çizgisi içeriği örtmez.
- * Ekran klavyesi: `gorunenAlan.ts` klavyenin kapladığı yüksekliği `--klavye-payi` ile yazar.
- * Sayfa o kadar yukarı kayar ve boyu görünen alana sığar. Böylece alt alandaki ana düğme
- * klavyenin altında kalmaz. Klavye yokken değer sıfırdır.
+ * Ekran klavyesi: `gorunenAlan.ts` klavyenin kapladığı yüksekliği alt sayfaya `--klavye-payi`
+ * ile yazar. Sayfa o kadar yukarı kayar ve boyu görünen alana sığar. Böylece alt alandaki
+ * ana düğme klavyenin altında kalmaz. Klavye yokken değer sıfırdır.
  */
 .ant-drawer.ant-drawer-bottom > .ant-drawer-content-wrapper {
   inset-block-end: var(--klavye-payi, 0px);
   max-block-size: calc(100dvh - var(--klavye-payi, 0px));
+}
+
+/*
+ * antd çekmecenin sarmalına `transition: all` yazar. Klavye açılınca alt sayfanın yeri ve boyu
+ * o zaman 220 milisaniyede kayar: sayfa klavyenin arkasından gelir ve yazı o sırada kırpılır.
+ * Yer ve boy hemen değişir. Yalnız açılış ve kapanış hareketinin özellikleri geçer.
+ */
+.ant-drawer.ant-drawer > .ant-drawer-content-wrapper {
+  transition-property: transform, opacity;
 }
 
 /*
@@ -109,6 +110,28 @@
 
 .ant-drawer.ant-drawer-bottom .ant-drawer-footer {
   padding-block-end: max(var(--sp-bosluk-b3), env(safe-area-inset-bottom));
+}
+
+/*
+ * Kısa alan: klavye açıkken üstünde 240 pikselden az yer kalır. Örnek: yatay telefonda 320
+ * pikselin 180 pikselini klavye alır. Sabit başlık (60) ve sabit alt alan (68) gövdeye yer
+ * bırakmaz ve kullanıcı yazdığı alanı göremez.
+ * Bu durumda başlık ve alt alan gövdeyle birlikte kayar. Sayfanın tamamı tek kaydırma alanıdır.
+ * Yazılan alan görünür kalır. Ana düğme formun sonundadır ve kaydırınca gelir.
+ * İşareti `gorunenAlan.ts` koyar ve klavye kapanınca kaldırır.
+ */
+.ant-drawer.ant-drawer-bottom[data-gorunen-alan='kisa'] .ant-drawer-section {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ant-drawer.ant-drawer-bottom[data-gorunen-alan='kisa']
+  :is(.ant-drawer-header, .ant-drawer-body, .ant-drawer-footer) {
+  flex: none;
+}
+
+.ant-drawer.ant-drawer-bottom[data-gorunen-alan='kisa'] .ant-drawer-body {
+  overflow: visible;
 }
 
 /* Alt alandaki tek düğme telefonda tam genişliktedir. Böylece başparmak her yerden ulaşır. */

@@ -77,6 +77,15 @@ function ortakDegiskenler(): CssDegiskenHaritasi {
     '--sp-sayfa-kenari': px(yerlesim.sayfaKenari.telefon),
     '--sp-oge-arasi': px(yerlesim.ogeArasi.normal),
     '--sp-bolum-arasi': px(yerlesim.bolumArasi.telefon),
+    /*
+     * Katman sözleşmesinin (`katman.css`) telefon değerleri: iç kenar sayfa kenarıdır,
+     * başlıkta ad solda ve kapatma düğmesi sağdadır. Masaüstü değerleri aşağıda masaüstü eşiğinde
+     * yazılır. Eşik `useYerlesim` ile aynı tokendır: iki karar hiçbir yazı boyunda ayrışmaz.
+     */
+    '--sp-katman-kenari': 'var(--sp-sayfa-kenari)',
+    '--sp-katman-baslik-yonu': 'row-reverse',
+    '--sp-katman-baslik-araligi': px(bosluk.b2),
+    '--sp-katman-kapat-payi': 'calc((var(--sp-yazi-govde) - var(--sp-dokunma-alani)) / 2)',
     '--sp-tablo-dolgu': px(yerlesim.tabloHucreDolgusu.rahat),
     '--sp-kontrol-yuksekligi': px(dokunma.kontrolYuksekligi),
     '--sp-dokunma-alani': px(dokunma.alanInce),
@@ -187,6 +196,11 @@ export function cssMetni(marka: MarkaKimligi): string {
     medya(`(min-width: ${yerlesim.masaustuEsigi}px)`, {
       '--sp-sayfa-kenari': px(yerlesim.sayfaKenari.masaustu),
       '--sp-bolum-arasi': px(yerlesim.bolumArasi.masaustu),
+      // Masaüstünde çekmece yan paneldir: iç kenar 24 piksel, kapatma düğmesi adın solunda.
+      '--sp-katman-kenari': px(bosluk.b5),
+      '--sp-katman-baslik-yonu': 'row',
+      '--sp-katman-baslik-araligi': '0px',
+      '--sp-katman-kapat-payi': px(bosluk.b2),
     }),
     medya('(pointer: coarse)', { '--sp-dokunma-alani': px(dokunma.alanKaba) }),
     medya('(prefers-reduced-motion: reduce)', sifirSure),

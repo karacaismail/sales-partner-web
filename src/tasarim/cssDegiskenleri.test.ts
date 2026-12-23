@@ -156,6 +156,24 @@ function kaynakDosyalari(klasor: string): string[] {
   return sonuc;
 }
 
+describe('katman değişkenleri', () => {
+  /*
+   * Çekmecenin iç kenarı ve başlık sırası kabuk yerleşimiyle aynı eşikte değişir.
+   * Eşik tek tokendır: `yerlesim.masaustuEsigi`. `useYerlesim` de aynı tokenı kullanır.
+   * Stil dosyasına "64em" yazılırsa tarayıcının yazı boyu 16 piksel değilken iki eşik ayrışır.
+   */
+  it('telefon değerlerini köke, masaüstü değerlerini masaüstü eşiğine yazar', () => {
+    const kok = cssDegiskenleri('istoc', 'acik');
+    expect(kok['--sp-katman-kenari']).toBe('var(--sp-sayfa-kenari)');
+    expect(kok['--sp-katman-baslik-yonu']).toBe('row-reverse');
+    const metin = cssMetni('istoc');
+    const esik = new RegExp(
+      `@media \\(min-width: ${yerlesim.masaustuEsigi}px\\) \\{[^@]*--sp-katman-kenari: ${bosluk.b5}px;[^@]*--sp-katman-baslik-yonu: row;`,
+    );
+    expect(metin).toMatch(esik);
+  });
+});
+
 describe('kullanılan CSS değişkenleri', () => {
   it('kaynakta kullanılan her var(--sp-...) değişkeni tanımlıdır', () => {
     const tanimli = new Set([
