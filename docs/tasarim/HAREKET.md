@@ -158,6 +158,26 @@ Ekran okuyucu "yükleniyor" durumunu hemen duyar. Bekleyen yalnız görüntüdü
 15. Açılma ve kapanma iki yönde de pozitif sürelidir ve yarıda geri dönebilir.
 16. `none` ve sıfır süre yalnız az hareket dalında yazılır.
 
+## Süs hareketi
+
+Süs hareketi bir durum geçişi değildir. İçerik taşımaz ve hiçbir işi bekletmez.
+Süs hareketi de tokenları kullanır: eğri token eğrisidir, süre bir süre tokenından türer.
+Süresi ölçeğin dışındadır. Bu yüzden her biri denetim betiğinde tek tek kayıtlıdır.
+Az hareket tercihinde hiçbiri oynamaz.
+
+| Süs hareketi                        | Süre                    | Neden ölçek dışı                         |
+| ----------------------------------- | ----------------------- | ---------------------------------------- |
+| AI karakterinin dalga ve kalp jesti | 660 ms, tek sefer       | Jest birkaç adımdır, kısa sürede okunmaz |
+| AI karakterinin titreme jesti       | 330 ms, tek sefer       | Üç küçük sallanmadır                     |
+| AI karakterinin baş, bakış ve göz döngüleri | 2,9 ile 6,8 saniye | Yavaş döngüdür, yalnız ilk 5 saniyede oynar |
+| İskelet parıltısı                   | 1,3 saniyelik döngü     | Bekleyişi gösteren sürekli döngüdür      |
+
+Süre tokenı çarpılarak uzatılamaz. Denetim betiği çarpımı reddeder.
+Yeni bir süs hareketi isterseniz önce ürün sahibine sorun, sonra betiğe gerekçesiyle kaydedin.
+
+Sekme başparmağı da kayıtlı bir istisnadır. antd başparmağın yerini `left` ve `width` ile verir.
+Başparmak yazı taşımaz. Süresi orta süredir (160 ms), eğrisi token eğrisidir.
+
 ## Ant Design
 
 - Tema bütün eğrileri varsayılan eğriye bağlar. Hızlı, orta ve yavaş süre kısa, orta ve uzun tokendir.

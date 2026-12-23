@@ -5,9 +5,17 @@ import { useSyncExternalStore } from 'react';
  * Mod kapalı başlar. Yalnız Tab ve Shift+Tab modu açar.
  * pointerdown ve touchstart modu kapatır. Diğer tuşlar modu değiştirmez.
  * Mod açıkken `<html data-klavye="acik">` olur. Odak hiçbir zaman kaldırılmaz.
+ *
+ * Mod açıkken odaklanan öğe ekrana getirilir. Tarayıcı kısmen görünen öğeyi her zaman
+ * kaydırmaz (WebKit, metin girdisi). Odak çizgisi öğenin altındadır ve o zaman görünmez.
+ * Öğe en yakın kenara gelir. Zaten görünen öğe yerinden oynamaz.
+ * Bırakılan boşluk `odak.css` içindeki `scroll-margin` değeridir.
  */
 
 export const KLAVYE_OZNITELIGI = 'data-klavye';
+/** Panelin içinde çalışan modülün kökü ve açılır katmanı (`src/modul/stil.ts` ile aynı adlar). */
+const MODUL_KOKU = '.sp-crm-modulu';
+const MODUL_ALANI = '.sp-crm-modulu, .sp-crm-modulu-katman';
 const ACIK = 'acik';
 
 type Dinleyici = () => void;
@@ -46,11 +54,20 @@ export function odakModunuBaslat(belge: Document = document): () => void {
       if (olay.key === 'Tab') moduAyarla(belge, true);
     };
     const isaretciKullanildi = () => moduAyarla(belge, false);
+    const odakGeldi = (olay: FocusEvent) => {
+      if (!klavyeModu) return;
+      const hedef = olay.target;
+      if (!(hedef instanceof Element) || typeof hedef.scrollIntoView !== 'function') return;
+      // Modül panelin belgesinde çalışır. Panelin kendi öğelerine dokunulmaz.
+      if (belge.querySelector(MODUL_KOKU) && !hedef.closest(MODUL_ALANI)) return;
+      hedef.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    };
     const secenek: AddEventListenerOptions = { capture: true, passive: true };
 
     belge.addEventListener('keydown', tusaBasildi, true);
     belge.addEventListener('pointerdown', isaretciKullanildi, secenek);
     belge.addEventListener('touchstart', isaretciKullanildi, secenek);
+    belge.addEventListener('focusin', odakGeldi, secenek);
     moduAyarla(belge, false);
 
     kayitlar.set(belge, {
@@ -59,6 +76,7 @@ export function odakModunuBaslat(belge: Document = document): () => void {
         belge.removeEventListener('keydown', tusaBasildi, true);
         belge.removeEventListener('pointerdown', isaretciKullanildi, secenek);
         belge.removeEventListener('touchstart', isaretciKullanildi, secenek);
+        belge.removeEventListener('focusin', odakGeldi, secenek);
         moduAyarla(belge, false);
       },
     });

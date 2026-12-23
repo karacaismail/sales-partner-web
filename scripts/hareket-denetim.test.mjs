@@ -160,7 +160,7 @@ describe('metniDenetle: hareket tasarımı kuralları', () => {
       .etiket { transition-property: background-color, color; }
       .bolum { transition: opacity var(--sp-sure-orta-kapanis) var(--sp-egri), display var(--sp-sure-orta-kapanis) var(--sp-egri) allow-discrete; }
       @media (prefers-reduced-motion: reduce) { .iskelet * { animation: none; } }
-      .parilti { animation-duration: calc(var(--sp-sure-uzun-acilis) * 6); animation-timing-function: var(--sp-egri); }
+      .parilti { animation-duration: var(--sp-sure-uzun-acilis); animation-timing-function: var(--sp-egri); }
     `;
     expect(metniDenetle(iyi, 'src/ozellik/yeni/Yeni.module.css', izinli)).toEqual([]);
     const tsx = KALIPLAR.map((kalip) => `<div data-gecis="${kalip}" />`).join('\n');
@@ -192,9 +192,9 @@ describe('metniDenetle: hareket tasarımı kuralları', () => {
 
   it('animation-name ile yazılan adlı animasyonu da reddeder', () => {
     expect(nedenler('.a { animation-name: panelGir; }')).toContain('panelGir');
-    expect(nedenler(`const stil = { animationName: 'panelGir' };`, 'src/ozellik/yeni/Yeni.tsx')).toContain(
-      'panelGir',
-    );
+    expect(
+      nedenler(`const stil = { animationName: 'panelGir' };`, 'src/ozellik/yeni/Yeni.tsx'),
+    ).toContain('panelGir');
   });
 
   it('normal durumda none ve sıfır süreyi reddeder, az hareket dalında kabul eder', () => {
@@ -241,7 +241,9 @@ describe('metniDenetle: hareket tasarımı kuralları', () => {
 
   it('betikle yazılan hareketi ve kütüphane hareket ayarını reddeder', () => {
     const tsx = 'src/ozellik/yeni/Yeni.tsx';
-    expect(nedenler(`oge.animate([{ opacity: 0 }, { opacity: 1 }], 300);`, tsx)).toContain('animate');
+    expect(nedenler(`oge.animate([{ opacity: 0 }, { opacity: 1 }], 300);`, tsx)).toContain(
+      'animate',
+    );
     expect(nedenler(`const tema = { token: { motionDurationMid: '0.5s' } };`, tsx)).toContain(
       'motionDurationMid',
     );
@@ -256,7 +258,38 @@ describe('metniDenetle: hareket tasarımı kuralları', () => {
       'animationEasing',
     );
     // Tema uyarlaması ve grafik parçası bu ayarların tek yeridir.
-    expect(nedenler(`const t = { motionDurationMid: ms(hareket.sure.ortaAcilis) };`, 'src/tasarim/tema.ts')).toBe('');
+    expect(
+      nedenler(
+        `const t = { motionDurationMid: ms(hareket.sure.ortaAcilis) };`,
+        'src/tasarim/tema.ts',
+      ),
+    ).toBe('');
+  });
+
+  it('çarpılarak uzatılan süre tokenını reddeder', () => {
+    // Ekran ölçümünün bulgusu (R11): süre tokenı üçle çarpılmış, hareket 660 milisaniye sürüyordu.
+    // Çarpım süre ölçeğinin üst sınırını (240 milisaniye) sessizce aşar.
+    const kotu = `
+      .a { animation-duration: calc(var(--sp-sure-uzun-acilis) * 3); }
+      .b { transition: opacity calc(var(--sp-sure-orta-acilis) * 2) var(--sp-egri); }
+      .c { transition-duration: calc(2 * var(--sp-sure-kisa-acilis)); }
+    `;
+    const hatalar = metniDenetle(kotu, 'src/ozellik/yeni/Yeni.module.css', izinli);
+    expect(hatalar.map((h) => h.satir)).toEqual([2, 3, 4]);
+    expect(hatalar[0].neden).toContain('çarp');
+    // Tokenın kendisi ve gecikme olarak kullanımı serbesttir.
+    const iyi = `.a { transition: opacity var(--sp-sure-orta-acilis) var(--sp-egri) var(--sp-sure-kisa-acilis); }`;
+    expect(nedenler(iyi)).toBe('');
+  });
+
+  it('süs hareketinin uzun süresi yalnız kayıtlı dosyada ve kayıtlı çarpanla geçerlidir', () => {
+    const suslu = ISTISNALAR.filter((i) => i.icerir.includes('calc(var(--sp-sure-'));
+    expect(suslu.length).toBeGreaterThan(0);
+    for (const istisna of suslu) {
+      const css = `.a { animation-duration: ${istisna.icerir}; }`;
+      expect(nedenler(css, istisna.yol), istisna.icerir).toBe('');
+      expect(nedenler(css), istisna.icerir).toContain('çarp');
+    }
   });
 
   it('istisna yalnız kayıtlı dosyada ve kayıtlı bildirimde geçerlidir', () => {

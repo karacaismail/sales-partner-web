@@ -58,6 +58,8 @@ export interface RenkSeti {
   odakGosterge: string;
   /** Devre dışı metin. Okunur kalır: en az 4,5:1. */
   devreDisiMetin: string;
+  /** Çekmecenin ve pencerenin arkasındaki örtü. Yarı saydamdır, metin taşımaz. */
+  ortu: string;
 }
 
 export interface DurumRengi {
@@ -129,6 +131,7 @@ export const acikRenkler: RenkSeti = {
   vurguMetin: '#14171C',
   odakGosterge: '#0B4A8C',
   devreDisiMetin: '#5E5B55',
+  ortu: 'rgba(20, 23, 28, 0.45)',
 };
 
 export const koyuRenkler: RenkSeti = {
@@ -153,6 +156,7 @@ export const koyuRenkler: RenkSeti = {
   vurguMetin: markalar.istoc.koyuVurguMetin,
   odakGosterge: markalar.istoc.koyuVurguMetin,
   devreDisiMetin: '#A5A9B0',
+  ortu: 'rgba(0, 0, 0, 0.6)',
 };
 
 /**
@@ -180,6 +184,7 @@ export const karanlikRenkler: RenkSeti = {
   vurguMetin: markalar.istoc.koyuVurguMetin,
   odakGosterge: markalar.istoc.koyuVurguMetin,
   devreDisiMetin: '#A39E93',
+  ortu: 'rgba(0, 0, 0, 0.6)',
 };
 
 /**
@@ -208,6 +213,7 @@ export const karanlikKoyuRenkler: RenkSeti = {
   vurguMetin: markalar.istoc.koyuVurguMetin,
   odakGosterge: markalar.istoc.koyuVurguMetin,
   devreDisiMetin: '#B4B9C2',
+  ortu: 'rgba(0, 0, 0, 0.6)',
 };
 
 /** Durum renkleri açık sayfa için. Uyarı ve bilgi hem renkte hem ikonda ayrıdır. */

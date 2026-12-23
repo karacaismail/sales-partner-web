@@ -144,3 +144,73 @@ export async function grafikYazilari(page: Page, kok: string): Promise<GrafikYaz
     return sonuc;
   }, kok);
 }
+
+/** Bir yazının rengi, arkasındaki zemin ve kontrast oranı. */
+export interface MetinKontrasti {
+  metin: string;
+  renk: string;
+  zemin: string;
+  oran: number;
+}
+
+/**
+ * Kökün içindeki görünen her yazının kontrastını ölçer.
+ * Zemin, yazının arkasındaki ilk opak dolgudur (üst öğelere doğru aranır).
+ * Dolguyu kardeş bir öğe boyuyorsa (örneğin sekme başparmağı) bu ölçüm onu göremez.
+ */
+export async function metinKontrastlari(page: Page, kok: string): Promise<MetinKontrasti[]> {
+  return page.evaluate((secici) => {
+    const kanal = (deger: number) => {
+      const oran = deger / 255;
+      return oran <= 0.04045 ? oran / 12.92 : ((oran + 0.055) / 1.055) ** 2.4;
+    };
+    const coz = (renk: string) => {
+      const eslesme = /rgba?\(([^)]+)\)/.exec(renk);
+      if (!eslesme) return null;
+      const [r, g, b, a = 1] = eslesme[1]
+        .split(/[,\s/]+/)
+        .filter(Boolean)
+        .map(Number);
+      return { r, g, b, a };
+    };
+    const parlaklik = (c: { r: number; g: number; b: number }) =>
+      0.2126 * kanal(c.r) + 0.7152 * kanal(c.g) + 0.0722 * kanal(c.b);
+    const sonuc: MetinKontrasti[] = [];
+    for (const kokOge of document.querySelectorAll(secici)) {
+      const gezgin = document.createTreeWalker(kokOge, NodeFilter.SHOW_TEXT);
+      const gorulen = new Set<Element>();
+      for (let dugum = gezgin.nextNode(); dugum; dugum = gezgin.nextNode()) {
+        const ust = dugum.parentElement;
+        const metin = (dugum.textContent ?? '').trim();
+        if (!ust || !metin || gorulen.has(ust)) continue;
+        gorulen.add(ust);
+        const kutu = ust.getBoundingClientRect();
+        if (kutu.width < 2 || kutu.height < 2 || ust.closest('[aria-hidden="true"]')) continue;
+        const stil = getComputedStyle(ust);
+        if (stil.visibility !== 'visible' || stil.clipPath === 'inset(50%)') continue;
+        const renk = coz(stil.color);
+        if (!renk) continue;
+        let zemin = { r: 255, g: 255, b: 255, a: 1 };
+        let zeminMetni = 'rgb(255, 255, 255)';
+        for (let oge: Element | null = ust; oge; oge = oge.parentElement) {
+          const dolgu = coz(getComputedStyle(oge).backgroundColor);
+          if (dolgu && dolgu.a >= 0.9) {
+            zemin = dolgu;
+            zeminMetni = getComputedStyle(oge).backgroundColor;
+            break;
+          }
+        }
+        const a = parlaklik(renk);
+        const b = parlaklik(zemin);
+        const oran = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+        sonuc.push({
+          metin: metin.slice(0, 40),
+          renk: stil.color,
+          zemin: zeminMetni,
+          oran: Math.round(oran * 100) / 100,
+        });
+      }
+    }
+    return sonuc;
+  }, kok);
+}

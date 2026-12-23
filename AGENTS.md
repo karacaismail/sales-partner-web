@@ -75,6 +75,16 @@ glance, and the owner must grasp the first viewport in 5 seconds.
 - **Contrast**: body text ≥ 7:1, large headings ≥ 4.5:1, control boundaries ≥ 3:1, measured
   separately in each of the four colour regions (light page, dark section, dark page, dark-theme
   dark section) by `npm run denetim:kontrast`. Brand yellow is never body text on white.
+- **Ant Design colours**: antd derives its colours from seed colours, and derived colours escape
+  the contrast gate. Every colour token read by an antd component we import is mapped explicitly,
+  per colour region and from our own tokens, in `src/tasarim/antdRenkleri.ts`.
+  `src/tasarim/antdRenkleri.test.tsx` renders every imported component and fails on an unmapped
+  token. Non-text marks (select arrow, date icon, switch track) are ≥ 3:1. Every select shows the
+  same option states (hover on the secondary surface, selected in the info tone).
+- **"On-fill" colours** (`vurguUstuMetin`, `birincilUstuMetin`, `birincilUstuIsaret`) are readable
+  only on their own fill. Write them in the rule that paints the fill, or in a rule under it; other
+  elements use `color: inherit`, so the colour leaves together with the fill.
+  `npm run denetim:kontrast` rejects an on-fill colour without its fill.
 - Font: **Roboto** first in every font-family list (owner decision of 22 December 2026, replaces
   Outfit; it covers the app, e-mails and PDF documents; self-hosted WOFF2, 400/500/600, Latin
   Extended). Body text ≥ 16 CSS px, every readable text ≥ 14 CSS px. Never shrink text to fit.
@@ -88,6 +98,10 @@ glance, and the owner must grasp the first viewport in 5 seconds.
   turns off on pointerdown/touchstart. Only exception: under `forced-colors: active` with
   keyboard mode on, `:focus-visible` may use `outline: 2px solid CanvasText`.
   Focus is distinct from selected state. Never remove keyboard focus without an alternative.
+  A focusable region (scrolling table, tab panel) can be taller than the screen, so its bar sits
+  inside its top edge. On a primary fill (selected tab) the bar takes the "mark on primary" colour.
+  In keyboard mode the focused element is scrolled to the nearest edge with room for the bar.
+  `testler/e2e/odak-cizgisi.spec.ts` checks the bar on Chromium and WebKit (visible, ≥ 3:1).
 - **No coloured accent stripe on the edge of a rounded box.** If a straight accent line is used,
   the corners it touches must be square.
 - Do not wrap everything in cards/borders; separate with spacing and surface hierarchy.
@@ -136,6 +150,8 @@ glance, and the owner must grasp the first viewport in 5 seconds.
   no list or card stagger. Patterns live only in `src/tasarim/hareket.css` and are chosen with
   `data-gecis`; components do not write `@keyframes`. Durations: 120/100, 160/120, 220/160 ms.
   The skeleton waits 300 ms. `npm run denetim:hareket` and `testler/e2e/hareket.spec.ts` enforce this.
+  A duration token is never multiplied. Decorative motion (AI mascot gestures, skeleton shimmer) is a
+  short registered list in the gate and in HAREKET.md ("Süs hareketi"); ask the owner before adding one.
 - **Motion carries the user between states** (owner decision, 19 November 2026). Selecting an item
   must not feel like a new page: keep scroll position and layout stable. How the changed part moves
   is set by the motion system above. Honour reduced motion.

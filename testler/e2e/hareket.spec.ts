@@ -360,6 +360,24 @@ test.describe('Hareket, masaüstü: katman ve açılan bölüm', () => {
     );
   });
 
+  test('sekme başparmağı orta sürede ve token eğrisiyle kayar', async ({ page }) => {
+    // Ekran ölçümünün bulgusu (R11): başparmak 220 milisaniyede kayıyordu. antd'nin kendi süresi kazanıyordu.
+    await ac(page, '/crm/gorevler', { rol: 'ortak', genislik: MASAUSTU });
+    const basparmak = page.locator('main .ant-tabs-ink-bar').first();
+    await expect(basparmak).toBeAttached({ timeout: 15_000 });
+    const gecis = await basparmak.evaluate((oge) => {
+      const stil = getComputedStyle(oge);
+      return {
+        sureler: [...new Set(stil.transitionDuration.split(',').map((s) => s.trim()))],
+        egriler: [
+          ...new Set(stil.transitionTimingFunction.split(/,(?![^(]*\))/).map((s) => s.trim())),
+        ],
+      };
+    });
+    expect(gecis.sureler).toEqual(['0.16s']);
+    expect(gecis.egriler).toEqual(['cubic-bezier(0.65, 0, 0.35, 1)']);
+  });
+
   test('ağaçta alt liste açılınca yer hemen açılır ve yazı kırpılmaz', async ({ page }) => {
     await ac(page, '/ag', { rol: 'ag-lideri', genislik: MASAUSTU });
     const tutamak = page.locator('main button[aria-expanded="false"][aria-controls]').first();
@@ -549,8 +567,9 @@ test.describe('Hareket, 320 piksel', () => {
 
     const kareleriDenetle = (kareler: Awaited<ReturnType<typeof olc>>) => {
       for (const kare of kareler.filter((k) => k.saydamlik > 0)) {
+        // Kayan katmanda tarayıcı boyu yarım pikselin çok altında yuvarlar (43,99998 gibi).
         expect(kare.ekran, 'seçenek hareket ederken de en az 44 pikseldir').toBeGreaterThanOrEqual(
-          44,
+          43.99,
         );
         expect(Math.abs(kare.ekran - kare.yerlesim), 'ölçek yoktur').toBeLessThanOrEqual(0.5);
         expect(kare.olcek, 'dönüşüm yalnız kaymadır').toEqual([1, 1]);

@@ -65,9 +65,15 @@
   white-space: nowrap;
 }
 
+/*
+ * Seçili düğme ana yüzeydedir. Klavye odak çizgisi de ana yüzeyin işaret rengini alır.
+ * Sayfanın odak rengi ana yüzeyde okunmaz: açık temada mavi mürekkepte, karanlıkta sarı kâğıtta kaybolur.
+ */
 .grup :global(.ant-segmented-item-selected),
 .grup :global(.ant-segmented-item-selected .ant-segmented-item-label) {
   color: var(--sp-renk-birincil-ustu-metin);
+
+  --sp-odak-renk: var(--sp-renk-birincil-ustu-isaret);
 }
 
 .grup[data-blok] {
@@ -139,8 +145,11 @@
   }
 }
 
+/* Seçili sekme ana yüzeydedir. Odak çizgisi ana yüzeyin işaret rengini alır. */
 .sekmeler :global(.ant-tabs-tab.ant-tabs-tab-active .ant-tabs-tab-btn) {
   color: var(--sp-renk-birincil-ustu-metin);
+
+  --sp-odak-renk: var(--sp-renk-birincil-ustu-isaret);
 }
 
 .sekmeler :global(.ant-tabs-ink-bar) {
@@ -149,13 +158,21 @@
   z-index: 0;
   border-radius: 0;
   background: var(--sp-renk-birincil);
+}
+
+/*
+ * Başparmağın kayması. antd yerini `left` ve `width` ile verir ve eğri yazmaz (tarayıcının `ease` eğrisi).
+ * Bu kural antd'nin kuralından özgüldür. Süre orta süredir, eğri token eğrisidir.
+ * Başparmak süs yüzeyidir, yazı taşımaz. Sekmenin kutusu ve dokunma alanı sabittir.
+ */
+.sekmeler :global(.ant-tabs-ink-bar.ant-tabs-ink-bar-animated) {
   transition:
     left var(--sp-sure-orta-acilis) var(--sp-egri),
     width var(--sp-sure-orta-acilis) var(--sp-egri);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sekmeler :global(.ant-tabs-ink-bar) {
+  .sekmeler :global(.ant-tabs-ink-bar.ant-tabs-ink-bar-animated) {
     transition: none;
   }
 }
