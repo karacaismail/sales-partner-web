@@ -115,8 +115,8 @@ test.describe('CRM 320 piksel: adaylar', () => {
 
     const not = page.getByRole('textbox', { name: 'Yeni not' });
     await not.fill('Cuma günü yeniden arayacağım.');
-    await page.getByRole('button', { name: 'Notu kaydedin' }).click();
-    await expect(page.getByText('Notu kaydettiniz.')).toBeVisible();
+    await page.getByRole('button', { name: 'Notu ekleyin' }).click();
+    await expect(page.getByText('Notunuz eklendi. Başka bir not ekleyebilirsiniz.')).toBeVisible();
     await expect(
       page.getByRole('log', { name: 'Not günlüğü' }).getByText('Cuma günü yeniden arayacağım.'),
     ).toBeVisible();

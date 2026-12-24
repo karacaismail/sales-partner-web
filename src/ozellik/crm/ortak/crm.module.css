@@ -445,12 +445,6 @@
   font-weight: var(--sp-agirlik-orta);
 }
 
-.notAlani {
-  display: flex;
-  flex-direction: column;
-  gap: var(--sp-bosluk-b2);
-}
-
 .sender.sender {
   min-height: var(--sp-kontrol-yuksekligi);
   padding: var(--sp-bosluk-b1) var(--sp-bosluk-b1) var(--sp-bosluk-b1) var(--sp-bosluk-b3);

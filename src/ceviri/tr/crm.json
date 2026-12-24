@@ -419,11 +419,13 @@
     "gunluk": "Not günlüğü",
     "yazEtiketi": "Yeni not",
     "yerTutucu": "Notunuzu yazın",
-    "kaydet": "Notu kaydedin",
     "kaydediliyor": "Not kaydediliyor.",
-    "kaydedildi": "Notu kaydettiniz.",
-    "siz": "Siz",
-    "tarih": "{{tarih}} günü yazıldı."
+    "kaydedildi": "Notunuz eklendi. Başka bir not ekleyebilirsiniz.",
+    "tarih": "{{tarih}} günü yazdı.",
+    "sayi": "Bu kayıtta {{sayi}} not var.",
+    "sizin": "Bu not sizin.",
+    "ekle": "Notu ekleyin",
+    "ipucu": "Birden çok not ekleyebilirsiniz. Her not ayrı durur."
   },
   "gecmis": {
     "baslik": "Geçmiş",
