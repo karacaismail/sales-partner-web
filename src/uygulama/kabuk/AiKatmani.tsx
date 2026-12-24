@@ -1,12 +1,19 @@
 import { CloseOutlined } from '@ant-design/icons';
 import { Drawer } from 'antd';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ComponentType,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
-import { AciklamaPaneli } from '@/katalog/AciklamaPaneli';
 import { AiEylemCubugu } from '@/katalog/AiEylemCubugu';
 import { altSayfaStilleri } from '@/katalog/altSayfa';
-import { RaporPaneli } from '@/katalog/RaporPaneli';
 import {
   AI_EYLEMLERI_AC_OLAYI,
   AI_OZNITELIK,
@@ -23,6 +30,34 @@ import { useAciklama, type AciklamaNesnesi } from '@/uygulama/hooks/useAciklama'
 import { useRapor } from '@/uygulama/hooks/useRapor';
 import { useYerlesim } from '@/uygulama/hooks/useYerlesim';
 import { gecisVarMi } from '@/katalog/Gecis';
+
+/*
+ * İki panel Ant Design X kullanır ve ağırdır. Panel ilk açılışta iner, sayfa açılırken inmez.
+ * Panel bir kez açıldıktan sonra ağaçta kalır. Böylece kapanış hareketi oynar.
+ */
+const AciklamaPaneli = lazy(() =>
+  import('@/katalog/AciklamaPaneli').then((m) => ({ default: m.AciklamaPaneli })),
+);
+const RaporPaneli = lazy(() =>
+  import('@/katalog/RaporPaneli').then((m) => ({ default: m.RaporPaneli })),
+);
+
+function IlkAcilistaInen<O extends { acik: boolean }>({
+  Panel,
+  ozellikler,
+}: {
+  Panel: ComponentType<O>;
+  ozellikler: O;
+}) {
+  const [acildi, acildiAyarla] = useState(ozellikler.acik);
+  if (ozellikler.acik && !acildi) acildiAyarla(true);
+  if (!acildi && !ozellikler.acik) return null;
+  return (
+    <Suspense fallback={null}>
+      <Panel {...ozellikler} />
+    </Suspense>
+  );
+}
 
 /** Uzun basma süresi (dokunma). Bu süre bir etkileşim eşiğidir, hareket süresi değildir. */
 const UZUN_BASMA = 500;
@@ -443,8 +478,8 @@ export function AiKatmani() {
           ) : null}
         </Drawer>
       ) : null}
-      <AciklamaPaneli {...aciklama.panel} />
-      <RaporPaneli {...rapor.panel} />
+      <IlkAcilistaInen Panel={AciklamaPaneli} ozellikler={aciklama.panel} />
+      <IlkAcilistaInen Panel={RaporPaneli} ozellikler={rapor.panel} />
     </>
   );
 }

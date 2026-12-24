@@ -5165,6 +5165,11 @@ export interface components {
       adres?: string;
       kip?: components['schemas']['AsistanKipi'];
       kapsam?: components['schemas']['AsistanKapsami'];
+      /**
+       * @description Aynı konuşmadaki son çalışmanın kodu. Sunucu önceki soru ve cevapları kendi kaydından okur.
+       *     Kod başka bir kullanıcının çalışmasıysa yok sayılır.
+       */
+      onceki_calisma?: string;
     };
     /** @description Cevabın dayandığı kaynak. */
     AsistanKaynagi: {
@@ -5172,7 +5177,8 @@ export interface components {
        * @description Kaynağın türü.
        * @enum {string}
        */
-      tur: 'hakedis_satiri' | 'ay' | 'kural_seti' | 'ortak' | 'belge' | 'senaryo' | 'karar';
+      tur:
+        'hakedis_satiri' | 'ay' | 'kural_seti' | 'ortak' | 'belge' | 'senaryo' | 'karar' | 'kayit';
       /** @description Kaynağın adı. */
       baslik: string;
       /** @description Kaynağın ekrandaki adresi. */
@@ -5186,7 +5192,20 @@ export interface components {
        * @description Çalışan aracın adı. Örneğin `ozet_getir`.
        * @enum {string}
        */
-      arac: 'ozet_getir' | 'hakedis_acikla' | 'senaryo_calistir' | 'kural_taslagi_hazirla';
+      arac:
+        | 'ozet_getir'
+        | 'hakedis_acikla'
+        | 'senaryo_calistir'
+        | 'kural_taslagi_hazirla'
+        | 'donem_rakamlari'
+        | 'grafik_oku'
+        | 'bugunun_isleri'
+        | 'crm_listele'
+        | 'crm_ara'
+        | 'crm_kayit_oku'
+        | 'hakedis_ozeti'
+        | 'bekleyen_kararlar'
+        | 'prim_senaryosu';
       /** @description Adımın yalın Türkçe anlatımı. */
       aciklama: string;
       /**
@@ -5208,10 +5227,10 @@ export interface components {
       /** @description Cevabın yalın Türkçe metni. */
       cevap: string;
       /**
-       * @description Cevabın nasıl üretildiği. `kural` sabit kuralla, `yapay_zeka` yapay zekâyla üretildi demektir.
+       * @description Cevabın nasıl üretildiği. `kural` sabit kuralla, `model` yapay zekâyla üretildi demektir. Eski sunucu `model` yerine `yapay_zeka` yazar.
        * @enum {string}
        */
-      uretim: 'kural' | 'yapay_zeka';
+      uretim: 'kural' | 'model' | 'yapay_zeka';
       kip?: components['schemas']['AsistanKipi'];
       zaman: components['schemas']['Tarih'];
       kaynaklar: components['schemas']['AsistanKaynagi'][];
@@ -5330,10 +5349,10 @@ export interface components {
        */
       sonuc: 'tamam' | 'durduruldu' | 'hata';
       /**
-       * @description Cevabın nasıl üretildiği. `kural` yapay zekâ kullanılmadı demektir.
+       * @description Cevabın nasıl üretildiği. `kural` yapay zekâ kullanılmadı demektir. `model` cevabı yapay zekâ yazdı demektir. Eski sunucu `yapay_zeka` yazar.
        * @enum {string}
        */
-      uretim: 'kural' | 'yapay_zeka';
+      uretim: 'kural' | 'model' | 'yapay_zeka';
       zaman: components['schemas']['Tarih'];
     };
     /**
