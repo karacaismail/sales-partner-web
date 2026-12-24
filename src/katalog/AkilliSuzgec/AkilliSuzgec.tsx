@@ -68,7 +68,6 @@ type Durum =
 interface AlanBaglami {
   etiketKimligi: string;
   ipucuKimligi: string;
-  acik: boolean;
 }
 
 const AlanBaglami = createContext<AlanBaglami | null>(null);
@@ -86,7 +85,6 @@ const SuzgecAlani = forwardRef<TextAreaRef, ComponentProps<typeof Input.TextArea
         ref={ref}
         aria-labelledby={baglam?.etiketKimligi}
         aria-describedby={baglam?.ipucuKimligi}
-        aria-expanded={baglam?.acik ?? false}
         aria-autocomplete="list"
         enterKeyHint="search"
       />
@@ -295,7 +293,7 @@ export function AkilliSuzgec({
           {t('katalog:akilliSuzgec.ipucu')}
         </p>
       </div>
-      <AlanBaglami.Provider value={{ etiketKimligi, ipucuKimligi, acik }}>
+      <AlanBaglami.Provider value={{ etiketKimligi, ipucuKimligi }}>
         <div ref={alanKutusu} className={stiller.alanKutusu}>
           <Suggestion<string>
             items={ogeler}
