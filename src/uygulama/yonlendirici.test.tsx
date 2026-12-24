@@ -8,7 +8,7 @@ import { ADRESLER } from './adresler';
 import { testSorguIstemcisi } from '@/test/cizim';
 import { matchMediaKur } from '@/test/matchMediaTaklidi';
 import { ornekOturum, sahteOturumPortu } from '@/test/sahteOturum';
-import { yonlendiriciOlustur } from './yonlendirici';
+import { ekranKoku, yonlendiriciOlustur } from './yonlendirici';
 
 function ac(
   yol: string,
@@ -116,5 +116,26 @@ describe('yönlendirici', () => {
       'href',
       '#ana-icerik',
     );
+  });
+});
+
+describe('ekranKoku', () => {
+  it('geniş ekranda liste ile seçili kaydı aynı ekran sayar, telefonda ayırır', () => {
+    expect(ekranKoku('/musteriler/IST-0001', 'masaustu')).toBe(
+      ekranKoku('/musteriler', 'masaustu'),
+    );
+    expect(ekranKoku('/yonetim/ortaklar/x', 'masaustu')).toBe('yonetim/ortaklar');
+    expect(ekranKoku('/musteriler/IST-0001', 'telefon')).not.toBe(
+      ekranKoku('/musteriler', 'telefon'),
+    );
+  });
+
+  it('satış takibinde her adres kendi ekranıdır', () => {
+    for (const yerlesim of ['masaustu', 'telefon'] as const) {
+      expect(ekranKoku('/crm/adaylar', yerlesim)).not.toBe(ekranKoku('/crm/firsatlar', yerlesim));
+      expect(ekranKoku('/crm/adaylar/ADY-0001', yerlesim)).not.toBe(
+        ekranKoku('/crm/adaylar', yerlesim),
+      );
+    }
   });
 });

@@ -20,7 +20,7 @@ import {
 } from './adresler';
 import { KokDuzen } from './kabuk/KokDuzen';
 import { ozellikBileseni } from './ozellikYukleyici';
-import { useYerlesim } from './hooks/useYerlesim';
+import { simdikiYerlesim, useYerlesim, type Yerlesim } from './hooks/useYerlesim';
 
 /**
  * Yönlendirici.
@@ -70,7 +70,7 @@ function sayfaUret(ozellik: OzellikAdi, sabitKimlik?: string): SayfaBileseni {
     // Yerleşim değişince öteki kabuğun parçası ilk kez o an indirilir.
     const Sayfa = ozellikBileseni(ozellik, useYerlesim());
     return (
-      <Suspense fallback={<YukleniyorDurumu />}>
+      <Suspense fallback={<YukleniyorDurumu bicim="sayfa" />}>
         <Sayfa adresKimligi={sabitKimlik ?? etkinKimlik ?? BULUNAMADI_KIMLIGI} />
       </Suspense>
     );
@@ -108,13 +108,20 @@ function rotaKur(adres: AdresTanimi): AnyRoute {
 
 const rotaAgaci = kokRota.addChildren(ADRESLER.map(rotaKur));
 
+/** Geniş ekranda liste ile kaydın yan yana durduğu ekranlar. Telefonda ikisi ayrı ekrandır. */
+const BOLUNMUS_EKRANLAR = ['musteriler', 'ag', 'yonetim/ortaklar'];
+
 /**
- * Bir yolun "ekran kökü". Aynı kökteki adresler aynı ekranın durumlarıdır.
- * Örnek: "/yonetim/ortaklar" ve "/yonetim/ortaklar/istoc-cozum-04" aynı ekrandır.
+ * Bir yolun "ekran kökü". Aynı kökteki adresler aynı ekranın durumlarıdır ve kaydırma yeri korunur.
+ * - Geniş ekran: "/yonetim/ortaklar" ve "/yonetim/ortaklar/istoc-cozum-04" aynı ekrandır.
+ * - Telefon: liste ve kayıt ayrı ekrandır. Kayıt başından açılır, geri dönünce liste yerini bulur.
+ * - Satış takibi: her adres kendi ekranıdır. "/crm/adaylar" ve "/crm/adaylar/ADY-0001" ayrıdır.
  */
-export function ekranKoku(yol: string): string {
+export function ekranKoku(yol: string, yerlesim: Yerlesim): string {
   const parcalar = yol.split('/').filter(Boolean);
-  return parcalar[0] === 'yonetim' ? parcalar.slice(0, 2).join('/') : (parcalar[0] ?? '');
+  if (parcalar[0] === 'crm') return parcalar.join('/');
+  const kok = parcalar[0] === 'yonetim' ? parcalar.slice(0, 2).join('/') : (parcalar[0] ?? '');
+  return yerlesim === 'telefon' && BOLUNMUS_EKRANLAR.includes(kok) ? parcalar.join('/') : kok;
 }
 
 export function yonlendiriciOlustur(gecmis?: RouterHistory) {
@@ -133,7 +140,7 @@ export function yonlendiriciOlustur(gecmis?: RouterHistory) {
      * Kaydırma yeri ekran köküne göre saklanır.
      * Süzgeç, sekme ya da seçim değişince sayfa başa kaymaz. Başka bir ekrana geçince başa gider.
      */
-    getScrollRestorationKey: (konum) => ekranKoku(konum.pathname),
+    getScrollRestorationKey: (konum) => ekranKoku(konum.pathname, simdikiYerlesim()),
   });
 
   /*
@@ -147,7 +154,8 @@ export function yonlendiriciOlustur(gecmis?: RouterHistory) {
       ...sonraki,
       resetScroll:
         sonraki.resetScroll ??
-        ekranKoku(yonlendirici.state.location.pathname) !== ekranKoku(sonraki.pathname),
+        ekranKoku(yonlendirici.state.location.pathname, simdikiYerlesim()) !==
+          ekranKoku(sonraki.pathname, simdikiYerlesim()),
     });
 
   return yonlendirici;

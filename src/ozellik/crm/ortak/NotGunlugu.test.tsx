@@ -75,7 +75,9 @@ describe('NotGunlugu', () => {
     const kaydet = vi.fn();
     render(<NotGunlugu notlar={NOTLAR} islem={islem({ taslak: 'Yarın arayacağım.', kaydet })} />);
     expect(
-      screen.getByText('Birden çok not ekleyebilirsiniz. Her not ayrı durur.'),
+      screen.getByText(
+        'Birden çok not ekleyebilirsiniz. Her not ayrı durur. Enter tuşu notu ekler.',
+      ),
     ).toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Notu ekleyin' }));
     expect(kaydet).toHaveBeenCalledTimes(1);
