@@ -79,6 +79,7 @@ export const MENU_IKONLARI: Record<string, ReactNode> = {
   'yonetim-senaryolar': <ExperimentOutlined aria-hidden />,
   'yonetim-karlilik': <LineChartOutlined aria-hidden />,
   asistan: <RobotOutlined aria-hidden />,
+  sohbet: <MessageOutlined aria-hidden />,
   yardim: <QuestionCircleOutlined aria-hidden />,
   profil: <UserOutlined aria-hidden />,
 };

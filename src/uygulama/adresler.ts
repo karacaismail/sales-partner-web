@@ -32,6 +32,7 @@ export const OZELLIKLER = [
   'yonetim-karlilik',
   'asistan',
   'crm',
+  'sohbet',
 ] as const;
 
 export type OzellikAdi = (typeof OZELLIKLER)[number];
@@ -401,6 +402,7 @@ export const ADRESLER: readonly AdresTanimi[] = [
     bolum: 'genel',
     ornekYol: '/asistan',
   },
+  { kimlik: 'sohbet', yol: '/sohbet', ozellik: 'sohbet', bolum: 'genel', ornekYol: '/sohbet' },
 
   // Murat Bey'in (Sahip) adresleri
   {

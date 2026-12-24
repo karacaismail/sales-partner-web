@@ -190,6 +190,7 @@ export function gezinmeModeli(
 
   const genel = gorunur([
     oge('asistan', t('ortak:gezinme.asistan'), ay),
+    oge('sohbet', t('ortak:gezinme.sohbet'), ay),
     oge('yardim', t('ortak:gezinme.yardim'), ay),
     oge('profil', t('ortak:gezinme.profil'), ay),
   ]);
