@@ -3,11 +3,12 @@ import {
   createRoute,
   createRouter,
   notFound,
+  useMatch,
   type AnyRoute,
   type ErrorComponentProps,
   type RouterHistory,
 } from '@tanstack/react-router';
-import { Suspense } from 'react';
+import { Suspense, type ReactElement } from 'react';
 import { HataDurumu } from '@/katalog/HataDurumu';
 import { YukleniyorDurumu } from '@/katalog/YukleniyorDurumu';
 import {
@@ -38,14 +39,39 @@ declare module '@tanstack/react-router' {
   }
 }
 
-/** Özelliğin sayfasını tembel yükleyen rota bileşenini kurar. */
-function sayfaKur(ozellik: OzellikAdi, kimlik: string) {
+type SayfaBileseni = () => ReactElement;
+
+const ozellikSayfalari = new Map<OzellikAdi, SayfaBileseni>();
+
+/**
+ * Özelliğin sayfasını tembel yükleyen rota bileşenini verir.
+ *
+ * Aynı özelliğin bütün adresleri aynı bileşeni kullanır. Örneğin "/musteriler" ve
+ * "/musteriler/IST-0001" tek bir sayfadır. Adres bu ikisi arasında değişince sayfa
+ * sökülüp yeniden kurulmaz: liste, kaydırma yeri ve yazılan metin yerinde kalır.
+ * Sayfa hangi adreste olduğunu etkin rotadan okur.
+ */
+function sayfaKur(ozellik: OzellikAdi, sabitKimlik?: string): SayfaBileseni {
+  if (sabitKimlik !== undefined) return sayfaUret(ozellik, sabitKimlik);
+  let sayfa = ozellikSayfalari.get(ozellik);
+  if (!sayfa) {
+    sayfa = sayfaUret(ozellik);
+    ozellikSayfalari.set(ozellik, sayfa);
+  }
+  return sayfa;
+}
+
+function sayfaUret(ozellik: OzellikAdi, sabitKimlik?: string): SayfaBileseni {
   return function OzellikSayfasi() {
+    const etkinKimlik = useMatch({
+      strict: false,
+      select: (eslesme) => eslesme.staticData.adresKimligi,
+    });
     // Yerleşim değişince öteki kabuğun parçası ilk kez o an indirilir.
     const Sayfa = ozellikBileseni(ozellik, useYerlesim());
     return (
       <Suspense fallback={<YukleniyorDurumu />}>
-        <Sayfa adresKimligi={kimlik} />
+        <Sayfa adresKimligi={sabitKimlik ?? etkinKimlik ?? BULUNAMADI_KIMLIGI} />
       </Suspense>
     );
   };
@@ -76,7 +102,7 @@ function rotaKur(adres: AdresTanimi): AnyRoute {
     path: adres.yol,
     staticData: { adresKimligi: adres.kimlik, acik: adres.acik === true },
     beforeLoad: ayiDenetle,
-    component: sayfaKur(adres.ozellik, adres.kimlik),
+    component: sayfaKur(adres.ozellik),
   });
 }
 
