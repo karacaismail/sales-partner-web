@@ -93,10 +93,6 @@
   min-width: 0;
 }
 
-.kok[data-yogun] .eylem {
-  margin-block-start: var(--sp-bosluk-b2);
-}
-
 .kok[data-yogun] .eylem > :only-child {
   flex: 1 1 100%;
 }

@@ -96,6 +96,8 @@ export function GorunumSecici({
         className={stiller.govde}
         role={sekmeli ? 'tabpanel' : undefined}
         aria-labelledby={sekmeli ? `${SEKME_KIMLIGI}-tab-${secili}` : undefined}
+        // Bölge ekrandan uzun olabilir. Klavye kullanıcısı bölgeye gelir ve ok tuşlarıyla kaydırır.
+        tabIndex={sekmeli ? 0 : undefined}
       >
         {aciklama ? <p className={stiller.cumle}>{aciklama}</p> : null}
         {children}

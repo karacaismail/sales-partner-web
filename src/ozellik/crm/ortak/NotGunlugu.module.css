@@ -97,6 +97,16 @@
   font-weight: var(--sp-agirlik-orta);
 }
 
+/*
+ * Kutu yazdıkça büyür. Boy hemen değişir, hareketle değişmez. antd bütün özelliklere geçiş verir.
+ * Burada yalnız kenar ve zemin rengi geçişlidir.
+ */
+.alan.alan {
+  transition-property: border-color, background-color;
+  transition-duration: var(--sp-sure-kisa-kapanis);
+  transition-timing-function: var(--sp-egri);
+}
+
 .ipucu {
   margin: 0;
   color: var(--sp-renk-metin-ikincil);

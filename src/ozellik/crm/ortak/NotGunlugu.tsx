@@ -87,6 +87,7 @@ export function NotGunlugu({ notlar, islem }: NotGunluguOzellikleri) {
           </label>
           <Input.TextArea
             id={alanKimligi}
+            className={stiller.alan}
             value={islem.taslak}
             onChange={(olay) => islem.taslakDegistir(olay.target.value)}
             onPressEnter={tusaBasildi}
