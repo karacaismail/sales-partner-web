@@ -1,9 +1,11 @@
 import { Link, useSearch } from '@tanstack/react-router';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { Gecis } from '@/katalog/Gecis';
 import { useYerlesim } from '@/uygulama/hooks/useYerlesim';
 import stiller from './crm.module.css';
 import { gecerliKodMu } from './model';
+import { DahaFazla } from './Sayfali';
+import { SAYFA_BOYUTU, adresAnahtari, useSayfalama, type SayfalamaTuru } from './useSayfalama';
 
 export interface BolunmusOgesi {
   kod: string;
@@ -22,6 +24,8 @@ export interface BolunmusOzellikleri {
   ayrinti: (kod: string) => ReactNode;
   /** Telefonda gösterilen kart listesi. */
   telefonListesi: ReactNode;
+  /** Listedeki kaydın türü. Sayaç cümlesi bu türle kurulur. */
+  tur: SayfalamaTuru;
   metinler: { liste: string; ayrinti: string; telefon: string; secin: string };
 }
 
@@ -31,6 +35,7 @@ export interface BolunmusOzellikleri {
  * Telefonda iki bölme sığmaz. Orada liste görünür ve kayda dokununca ayrıntı sayfası açılır.
  * Başka kayıt seçilince ayrıntı ortak Gecis parçasıyla değişir. Eski kayıt hemen gider,
  * yeni kayıt kısa bir girişle görünür. Yeni kayıt yüklenirken bölme eski boyunu tutar.
+ * Liste önce ilk sayfasını çizer. Seçili kayıt ilk sayfada değilse liste o kayda kadar açılır.
  */
 export function Bolunmus({
   adres,
@@ -38,9 +43,25 @@ export function Bolunmus({
   ayrinti,
   telefonListesi,
   metinler,
+  tur,
 }: BolunmusOzellikleri) {
   const yerlesim = useYerlesim();
   const arama: Record<string, unknown> = useSearch({ strict: false });
+  const liste = useRef<HTMLElement>(null);
+
+  const istenen = typeof arama.secili === 'string' ? arama.secili : '';
+  const secili =
+    gecerliKodMu(istenen) && ogeler.some((oge) => oge.kod === istenen)
+      ? istenen
+      : (ogeler[0]?.kod ?? '');
+  const sayfalama = useSayfalama({
+    satirlar: ogeler,
+    kodu: (oge) => oge.kod,
+    boyut: SAYFA_BOYUTU.bolunmus,
+    tur,
+    anahtar: adresAnahtari(arama),
+    secili,
+  });
 
   if (yerlesim === 'telefon') {
     return (
@@ -51,17 +72,11 @@ export function Bolunmus({
     );
   }
 
-  const istenen = typeof arama.secili === 'string' ? arama.secili : '';
-  const secili =
-    gecerliKodMu(istenen) && ogeler.some((oge) => oge.kod === istenen)
-      ? istenen
-      : (ogeler[0]?.kod ?? '');
-
   return (
     <div className={stiller.bolunmus}>
-      <nav aria-label={metinler.liste} className={stiller.bolunmusListe}>
+      <nav ref={liste} aria-label={metinler.liste} className={stiller.bolunmusListe}>
         <ul className={stiller.secimListesi}>
-          {ogeler.map((oge) => (
+          {sayfalama.gorunen.map((oge) => (
             <li key={oge.kod}>
               <Link
                 to={adres}
@@ -84,6 +99,7 @@ export function Bolunmus({
             </li>
           ))}
         </ul>
+        <DahaFazla sayfalama={sayfalama} kapsayici={liste} />
       </nav>
       <section aria-label={metinler.ayrinti} className={stiller.bolunmusAyrinti}>
         {secili ? (
