@@ -4229,6 +4229,8 @@ export interface components {
       /**
        * @description Kaç ödemenin göründüğünü söyleyen cümle. Yalnız `durum` verilince gelir.
        * @example 305 ödemenin 12 tanesi görünüyor.
+       * @example 28 ödemenin hepsi görünüyor.
+       * @example 1 ödeme görünüyor.
        */
       cumle?: string;
       /**
